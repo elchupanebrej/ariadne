@@ -114,6 +114,13 @@ export interface GraphBatch {
   writeCards(cards: ReadonlyArray<{ id: string; content: string }>): void;
   /** Queue a full index/card regeneration; executed in call order after commit. */
   regenerateIndex(): void;
+  /**
+   * Immediately regenerate index/cards within the batch lock and await
+   * persistence, so later reads in the same callback observe the post-regen
+   * bytes (including driver normalization). Use only when the callback must
+   * read back what landed; otherwise prefer the queued `regenerateIndex`.
+   */
+  regenerateIndexNow(): Promise<void>;
   /** Queue a raw state projection write; executed in call order after commit. */
   writeStateProjection(content: string): void;
   /** Queue a card deletion; executed in call order after commit. */
@@ -491,6 +498,7 @@ export class EpistemicGraph {
         regenerateIndex: () => {
           projections.push(() => this.regenerateIndexUnlocked());
         },
+        regenerateIndexNow: () => this.regenerateIndexUnlocked(),
         writeStateProjection: (content) => {
           projections.push(() => this.#driver.writeStateProjection(content));
         },

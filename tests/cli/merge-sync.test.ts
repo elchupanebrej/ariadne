@@ -7,6 +7,10 @@ import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
+import { preserveStableCards } from "../../src/cli/commands/merge-sync.js";
+import type { GraphBatch } from "../../src/graph/epistemic-graph.js";
+import { renderCard } from "../../src/graph/domain.js";
+import type { Node } from "../../src/core/schemas/nodes.js";
 
 const exec = promisify(execFile);
 
@@ -276,6 +280,65 @@ describe("ariadne merge-sync", () => {
     } finally {
       vi.useRealTimers();
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("restores stable cards from post-regen bytes when the driver normalizes writes", async () => {
+    const node = {
+      id: "TASK-STABLE",
+      type: "TASK",
+      provenance_type: "FACT",
+      statement: "TASK-STABLE",
+    } as unknown as Node;
+    const rendered = renderCard(node);
+    const withOldRevision = (content: string): string =>
+      content.replace(
+        /^- Revised: \d{4}-\d{2}-\d{2}$/m,
+        "- Revised: 2000-01-01",
+      );
+    const stubBatch = (postRegen: Map<string, string>) => {
+      const written: Array<{ id: string; content: string }> = [];
+      const batch = {
+        readCard: async (id: string) => postRegen.get(id),
+        writeCards: (cards: ReadonlyArray<{ id: string; content: string }>) => {
+          written.push(...cards);
+        },
+      } as unknown as GraphBatch;
+      return { batch, written };
+    };
+
+    // A normalizing driver kept the footer on disk: the in-memory render
+    // differs from `before` by more than the revision date, but the
+    // post-regen bytes differ by the date alone, so `before` is restored.
+    {
+      const onDiskBefore = `${withOldRevision(rendered)}\n<!-- normalized -->\n`;
+      const postRegen = new Map([
+        ["TASK-STABLE", `${rendered}\n<!-- normalized -->\n`],
+      ]);
+      const { batch, written } = stubBatch(postRegen);
+      await preserveStableCards(
+        batch,
+        new Map([["TASK-STABLE", onDiskBefore]]),
+        ["TASK-STABLE"],
+      );
+      expect(written).toEqual([{ id: "TASK-STABLE", content: onDiskBefore }]);
+    }
+
+    // A driver injected substantive content on write: the in-memory render
+    // differs from `before` by revision date alone, but the post-regen
+    // bytes differ substantively, so nothing is restored.
+    {
+      const onDiskBefore = withOldRevision(rendered);
+      const postRegen = new Map([
+        ["TASK-STABLE", `${rendered}\n<!-- driver banner -->\n`],
+      ]);
+      const { batch, written } = stubBatch(postRegen);
+      await preserveStableCards(
+        batch,
+        new Map([["TASK-STABLE", onDiskBefore]]),
+        ["TASK-STABLE"],
+      );
+      expect(written).toEqual([]);
     }
   });
 });

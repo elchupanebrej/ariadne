@@ -155,8 +155,35 @@ describe("EpistemicGraph engine surface", () => {
     });
   });
 
-  it("rejects a batch whose queued events do not form a valid graph", async () => {
+  it("makes post-regen bytes visible to later reads via regenerateIndexNow", async () => {
     await withTempRoot(async (root) => {
+      const graph = EpistemicGraph.open(root);
+      await graph.init();
+      await graph.addNode("TASK", "TASK-001", "Seed node", {
+        provenance_type: "FACT",
+        statement: "Seed node",
+      });
+
+      await writeFile(join(root, "cards", "TASK-001.md"), "stale card\n", "utf8");
+
+      const seen = await graph.batch(async (batch) => {
+        const beforeRegen = await batch.readCard("TASK-001");
+        batch.regenerateIndex();
+        const afterQueuedRegen = await batch.readCard("TASK-001");
+        await batch.regenerateIndexNow();
+        const afterImmediateRegen = await batch.readCard("TASK-001");
+        return { beforeRegen, afterQueuedRegen, afterImmediateRegen };
+      });
+
+      // The queued regeneration has not run yet inside the callback, while
+      // the immediate one has persisted before the later read.
+      expect(seen.beforeRegen).toBe("stale card\n");
+      expect(seen.afterQueuedRegen).toBe("stale card\n");
+      expect(seen.afterImmediateRegen).toContain("Seed node");
+    });
+  });
+
+  it("rejects a batch whose queued events do not form a valid graph", async () => {    await withTempRoot(async (root) => {
       const graph = EpistemicGraph.open(root);
       await graph.init();
 

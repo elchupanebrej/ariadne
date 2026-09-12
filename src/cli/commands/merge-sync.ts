@@ -4,7 +4,7 @@ import { constants } from "node:fs";
 import { join, relative } from "node:path";
 import { promisify } from "node:util";
 import { EpistemicGateEngine } from "../../gates/gate-engine.js";
-import { isFrontierNode, renderCard } from "../../graph/domain.js";
+import { isFrontierNode } from "../../graph/domain.js";
 import type { GraphBatch } from "../../graph/epistemic-graph.js";
 import { buildMergeCheckReceipt } from "./merge-check.js";
 import { resolveCliWorkspace } from "../workspace.js";
@@ -62,22 +62,22 @@ const existingCards = async (
 const withoutRevisionDate = (content: string): string =>
   content.replace(/^- Revised: \d{4}-\d{2}-\d{2}$/mu, "- Revised: <derived>");
 
-const preserveStableCards = (
+export const preserveStableCards = async (
   batch: GraphBatch,
   previous: ReadonlyMap<string, string>,
   ids: readonly string[],
-): void => {
-  const nodes = new Map(batch.graph.nodes.map((node) => [node.id, node]));
-  const restores = ids.flatMap((id) => {
+): Promise<void> => {  const restores: Array<{ id: string; content: string }> = [];
+  for (const id of ids) {
     const before = previous.get(id);
-    const node = nodes.get(id);
-    if (before === undefined || node === undefined) return [];
-    const regenerated = renderCard(node);
-    if (regenerated === before) return [];
-    return withoutRevisionDate(regenerated) === withoutRevisionDate(before)
-      ? [{ id, content: before }]
-      : [];
-  });
+    if (before === undefined) continue;
+    // Decide against the post-regen bytes on disk, not the in-memory
+    // render, so a driver write transform or normalization is honoured.
+    const after = await batch.readCard(id);
+    if (after === undefined || after === before) continue;
+    if (withoutRevisionDate(after) === withoutRevisionDate(before)) {
+      restores.push({ id, content: before });
+    }
+  }
   if (restores.length > 0) batch.writeCards(restores);
 };
 
@@ -375,8 +375,8 @@ export async function runMergeSync(
   await engine.batch(async (batch) => {
     const previousCards = await existingCards(batch, ids);
     removedCards = await removeStaleCards(batch, new Set(ids), cardsDirectory);
-    batch.regenerateIndex();
-    preserveStableCards(batch, previousCards, ids);
+    await batch.regenerateIndexNow();
+    await preserveStableCards(batch, previousCards, ids);
     state = await syncState(batch, environment.storageRoot);
   });
   const staged = shouldStageDerived
