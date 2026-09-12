@@ -279,4 +279,45 @@ describe("ariadne node", () => {
     const indexAfter = await readFile(join(cwd, ".ariadne", "INDEX.md"), "utf8");
     expect(indexAfter).toBe(initialIndex);
   });
+
+  it("parses =-form options and rejects duplicates through the shared parser", async () => {
+    const cwd = workspace();
+    const stdout = capture();
+    const stderr = capture();
+
+    expect(
+      await runCli(
+        [
+          "node",
+          "add",
+          "ASM",
+          "ASM-1",
+          "--title=Check capacity",
+          `--payload=${JSON.stringify({ provenance_type: "ASSUMED", statement: "s" })}`,
+        ],
+        { cwd, stdout: stdout.stream, stderr: stderr.stream },
+      ),
+    ).toBe(0);
+    expect(JSON.parse(stdout.text())).toMatchObject({ id: "ASM-1" });
+
+    const dupErr = capture();
+    expect(
+      await runCli(
+        [
+          "node",
+          "add",
+          "ASM",
+          "ASM-2",
+          "--title",
+          "One",
+          "--title",
+          "Two",
+          "--payload",
+          JSON.stringify({ provenance_type: "ASSUMED", statement: "s" }),
+        ],
+        { cwd, stdout: capture().stream, stderr: dupErr.stream },
+      ),
+    ).toBe(2);
+    expect(dupErr.text()).toContain("only once");
+  });
 });

@@ -9,7 +9,7 @@ import {
   mergeContradictionGuidance,
   mergeContradictionSubject,
 } from "../../merge/three-way.js";
-import { hasHelp, parseOutputFormat, syntaxError } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
 
@@ -591,12 +591,15 @@ export async function runStatus(args: readonly string[], io: CliIO): Promise<num
     return 0;
   }
   const output = parseOutputFormat(args, ["json"], "human", STATUS_USAGE.trim());
-  const legacyJson = output.rest.includes("--json");
-  const rest = output.rest.filter((arg) => arg !== "--json");
-  if (rest.length > 1 || rest.some((arg) => arg.startsWith("--"))) {
+  const parsed = parseOptions(output.rest, [{ name: "json" }], STATUS_USAGE.trim());
+  if (parsed.positionals.length > 1) {
     throw syntaxError(STATUS_USAGE.trim());
   }
-  const frameId = rest[0];
+  if (output.format === "json" && parsed.flags.has("json")) {
+    throw syntaxError("Specify only one JSON output option.");
+  }
+  const json = output.format === "json" || parsed.flags.has("json");
+  const frameId = parsed.positionals[0];
 
   const { graph: engine } = await resolveCliWorkspace(io);
   const graph = await engine.materialize();
@@ -609,7 +612,7 @@ export async function runStatus(args: readonly string[], io: CliIO): Promise<num
     continuation = buildContinuation(graph, frameId);
   }
 
-  if (output.format === "json" || legacyJson) {
+  if (json) {
     io.stdout.write(
       `${JSON.stringify(continuation ? { ...report, continuation } : report)}\n`,
     );

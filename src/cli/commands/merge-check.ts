@@ -5,8 +5,9 @@ import {
   mergeContradictionGuidance,
 } from "../../merge/three-way.js";
 import { GraphEventSchema, type GraphEvent } from "../../graph/domain.js";
-import { hasHelp, resolveCliWorkspace } from "../workspace.js";
+import { resolveCliWorkspace } from "../workspace.js";
 import {
+  hasHelp,
   parseOptions,
   parseOutputFormat,
   syntaxError,
@@ -117,17 +118,17 @@ export async function runMergeCheck(
     return 0;
   }
   const output = parseOutputFormat(args, ["json"], "human", USAGE.trim());
-  const legacyJson = output.rest.filter((arg) => arg === "--json");
-  if (legacyJson.length > 1 || (legacyJson.length === 1 && output.format === "json")) {
-    throw syntaxError("Specify only one JSON output option.");
-  }
   const parsed = parseOptions(
-    output.rest.filter((arg) => arg !== "--json"),
-    [],
+    output.rest,
+    [{ name: "json" }],
     USAGE.trim(),
   );
-  if (parsed.positionals.length > 0 || parsed.flags.size > 0) {
+  if (parsed.positionals.length > 0) {
     throw syntaxError(USAGE.trim());
+  }
+  const legacyJson = parsed.flags.has("json");
+  if (legacyJson && output.format === "json") {
+    throw syntaxError("Specify only one JSON output option.");
   }
 
   const { environment } = await resolveCliWorkspace(io);
@@ -136,7 +137,7 @@ export async function runMergeCheck(
     environment.storageRoot,
     await readOnlyMaterialize(environment.storageRoot),
   );
-  if (output.format === "json" || legacyJson.length === 1) {
+  if (output.format === "json" || legacyJson) {
     io.stdout.write(`${JSON.stringify(receipt, null, 2)}\n`);
   } else {
     io.stdout.write(
@@ -152,7 +153,7 @@ export async function runMergeCheck(
   if (!receipt.passed) {
     writeDomainDiagnostic(
       io,
-      output.format === "json" || legacyJson.length === 1 ? "json" : "human",
+      output.format === "json" || legacyJson ? "json" : "human",
       "MERGE_DIVERGED",
       "Ariadne publication is blocked by unresolved merge contradictions.",
       { conflicts: receipt.unresolved_conflicts },

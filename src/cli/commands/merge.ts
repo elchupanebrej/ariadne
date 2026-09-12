@@ -6,7 +6,7 @@ import {
   MERGE_PROTOCOL_VERSION,
   type MergeReceipt,
 } from "../../merge/three-way.js";
-import { hasHelp, syntaxError, writeDomainDiagnostic } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
 import type { CliIO } from "../workspace.js";
 
 const MERGE_USAGE =
@@ -20,33 +20,26 @@ type ParsedArgs = {
 };
 
 const parseArgs = (args: readonly string[]): ParsedArgs => {
-  const positionals: string[] = [];
-  let json = false;
-  let protocolVersion: number = MERGE_PROTOCOL_VERSION;
-  let protocolSeen = false;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--protocol-version" || arg.startsWith("--protocol-version=")) {
-      if (protocolSeen) throw syntaxError(MERGE_USAGE.trim());
-      protocolSeen = true;
-      const value = arg === "--protocol-version" ? args[++index] : arg.slice("--protocol-version=".length);
-      if (!value || !/^\d+$/u.test(value)) throw syntaxError(MERGE_USAGE.trim());
-      protocolVersion = Number(value);
-      continue;
-    }
-    if (arg === "--format" || arg.startsWith("--format=")) {
-      const value = arg === "--format" ? args[++index] : arg.slice("--format=".length);
-      if (json || value !== "json") throw syntaxError("Merge-driver supports only --format json.");
-      json = true;
-      continue;
-    }
-    if (arg.startsWith("--")) throw syntaxError(MERGE_USAGE.trim());
-    positionals.push(arg);
+  const output = parseOutputFormat(args, ["json"], "human", MERGE_USAGE.trim());
+  const parsed = parseOptions(
+    output.rest,
+    [
+      { name: "json" },
+      { name: "protocol-version", takesValue: true },
+    ],
+    MERGE_USAGE.trim(),
+  );
+  if (output.format === "json" && parsed.flags.has("json")) {
+    throw syntaxError("Specify only one JSON output option.");
   }
+  const json = output.format === "json" || parsed.flags.has("json");
+  const protocolText = parsed.values.get("protocol-version");
+  let protocolVersion: number = MERGE_PROTOCOL_VERSION;
+  if (protocolText !== undefined) {
+    if (!/^\d+$/u.test(protocolText)) throw syntaxError(MERGE_USAGE.trim());
+    protocolVersion = Number(protocolText);
+  }
+  const { positionals } = parsed;
   if (positionals.length !== 3 && positionals.length !== 4) {
     throw syntaxError(MERGE_USAGE.trim());
   }

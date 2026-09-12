@@ -4,8 +4,9 @@ import {
   EDGE_TYPE_HINT,
   unknownEdgeRelation,
 } from "../../core/schemas/edges.js";
-import { hasHelp, resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
-import { syntaxError } from "../contract.js";
+import { hasHelp } from "../contract.js";
+import { resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
+import { parseOptions, syntaxError } from "../contract.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 type Flags = Map<string, string>;
@@ -13,31 +14,31 @@ type Flags = Map<string, string>;
 const parseFlags = (
   args: readonly string[],
   allowed: readonly string[],
+  usage: string,
 ): { positionals: string[]; flags: Flags } => {
-  const positionals: string[] = [];
-  const flags: Flags = new Map();
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (!arg.startsWith("--")) {
-      positionals.push(arg);
-      continue;
-    }
-    if (!allowed.includes(arg) || index + 1 >= args.length) {
-      throw syntaxError(`Unknown or incomplete option: ${arg}`);
-    }
-    flags.set(arg.slice(2), args[index + 1]);
-    index += 1;
-  }
-  return { positionals, flags };
+  const parsed = parseOptions(
+    args,
+    allowed.map((name) => ({ name, takesValue: true })),
+    usage,
+  );
+  if (parsed.flags.size > 0) throw syntaxError(usage);
+  return { positionals: parsed.positionals, flags: parsed.values };
+};
+
+const parsePositionalOnly = (args: readonly string[], usage: string): string[] => {
+  const parsed = parseOptions(args, [], usage);
+  if (parsed.flags.size > 0 || parsed.values.size > 0) throw syntaxError(usage);
+  return parsed.positionals;
 };
 
 const graphFor = async (io: CliIO) => (await resolveCliWorkspace(io)).graph;
 
 const parseEdgeArgs = (args: readonly string[], usage: string): [string, string, string] => {
-  if (args.length !== 3) {
-    throw syntaxError(`${usage} (got ${args.length}, expected 3)`);
+  const positionals = parsePositionalOnly(args, usage);
+  if (positionals.length !== 3) {
+    throw syntaxError(`${usage} (got ${positionals.length}, expected 3)`);
   }
-  return [args[0], args[1], args[2]];
+  return [positionals[0]!, positionals[1]!, positionals[2]!];
 };
 
 async function addEdge(
@@ -51,7 +52,7 @@ async function addEdge(
 }
 
 async function listEdges(args: readonly string[], io: CliIO): Promise<EpistemicEdge[]> {
-  const { positionals, flags } = parseFlags(args, ["--from", "--to", "--relation"]);
+  const { positionals, flags } = parseFlags(args, ["from", "to", "relation"], EDGE_LIST_USAGE.trim());
   if (positionals.length > 0) throw syntaxError("Usage: ariadne edge list [--from] [--to] [--relation]");
   const from = flags.get("from");
   const to = flags.get("to");

@@ -36,12 +36,18 @@ export async function runReport(args: readonly string[], io: CliIO): Promise<num
     return 0;
   }
   const output = parseOutputFormat(args, ["json", "markdown"], "markdown", REPORT_USAGE.trim());
-  const legacyJson = output.rest.includes("--json");
-  const rest = output.rest.filter((arg) => arg !== "--json");
-  const parsed = parseOptions(rest, [{ name: "out", takesValue: true }], REPORT_USAGE.trim());
-  if (parsed.positionals.length > 1 || parsed.flags.size > 0) {
+  const parsed = parseOptions(
+    output.rest,
+    [{ name: "json" }, { name: "out", takesValue: true }],
+    REPORT_USAGE.trim(),
+  );
+  if (parsed.positionals.length > 1) {
     throw syntaxError(REPORT_USAGE.trim());
   }
+  if (output.format === "json" && parsed.flags.has("json")) {
+    throw syntaxError("Specify only one JSON output option.");
+  }
+  const legacyJson = parsed.flags.has("json");
   const frameArg = parsed.positionals[0];
   const format = legacyJson ? "json" : output.format;
   const outPath = parsed.values.get("out");

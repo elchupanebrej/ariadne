@@ -7,38 +7,25 @@ import {
   PROVENANCE_TYPES,
   type ProvenanceType,
 } from "../../core/types/nodes.js";
-import { hasHelp, resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
-import { syntaxError } from "../contract.js";
+import { hasHelp, parseOptions, syntaxError } from "../contract.js";
+import { resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
-type Flags = Map<string, string | true>;
+type Flags = Map<string, string>;
 
 const parseFlags = (
   args: readonly string[],
   valueFlags: readonly string[],
-  booleanFlags: readonly string[] = [],
+  usage: string,
 ): { positionals: string[]; flags: Flags } => {
-  const positionals: string[] = [];
-  const flags: Flags = new Map();
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (!arg.startsWith("--")) {
-      positionals.push(arg);
-      continue;
-    }
-    if (booleanFlags.includes(arg)) {
-      flags.set(arg.slice(2), true);
-      continue;
-    }
-    if (!valueFlags.includes(arg) || index + 1 >= args.length) {
-      throw syntaxError(`Unknown or incomplete option: ${arg}`);
-    }
-    flags.set(arg.slice(2), args[index + 1]);
-    index += 1;
-  }
-  return { positionals, flags };
+  const parsed = parseOptions(
+    args,
+    valueFlags.map((name) => ({ name, takesValue: true })),
+    usage,
+  );
+  if (parsed.flags.size > 0) throw syntaxError(usage);
+  return { positionals: parsed.positionals, flags: parsed.values };
 };
-
 const isNodeType = (value: string): value is NodeType =>
   NODE_TYPES.includes(value as NodeType);
 
@@ -71,7 +58,7 @@ const parsePayload = (flags: Flags): Record<string, unknown> => {
 const graphFor = async (io: CliIO) => (await resolveCliWorkspace(io)).graph;
 
 async function addNode(args: readonly string[], io: CliIO): Promise<Node> {
-  const { positionals, flags } = parseFlags(args, ["--title", "--payload"]);
+  const { positionals, flags } = parseFlags(args, ["title", "payload"], NODE_ADD_USAGE.trim());
   if (positionals.length !== 2) {
     throw syntaxError(`${NODE_ADD_USAGE.trim()} (got ${positionals.length}, expected 2)`);
   }
@@ -90,7 +77,7 @@ async function addNode(args: readonly string[], io: CliIO): Promise<Node> {
 }
 
 async function getNode(args: readonly string[], io: CliIO): Promise<Node> {
-  const { positionals, flags } = parseFlags(args, []);
+  const { positionals, flags } = parseFlags(args, [], NODE_GET_USAGE.trim());
   if (positionals.length !== 1 || flags.size > 0) {
     throw syntaxError("Usage: ariadne node get <id>");
   }
@@ -102,7 +89,7 @@ async function getNode(args: readonly string[], io: CliIO): Promise<Node> {
 }
 
 async function listNodes(args: readonly string[], io: CliIO): Promise<Node[]> {
-  const { positionals, flags } = parseFlags(args, ["--type", "--provenance"]);
+  const { positionals, flags } = parseFlags(args, ["type", "provenance"], NODE_LIST_USAGE.trim());
   if (positionals.length > 0) throw syntaxError("Usage: ariadne node list [--type] [--provenance]");
   const type = flags.get("type");
   const provenance = flags.get("provenance");
@@ -121,7 +108,7 @@ async function listNodes(args: readonly string[], io: CliIO): Promise<Node[]> {
 }
 
 async function removeNode(args: readonly string[], io: CliIO): Promise<Node> {
-  const { positionals, flags } = parseFlags(args, []);
+  const { positionals, flags } = parseFlags(args, [], NODE_REMOVE_USAGE.trim());
   if (positionals.length !== 1 || flags.size > 0) {
     throw syntaxError("Usage: ariadne node remove <id>");
   }
@@ -137,7 +124,7 @@ async function removeNode(args: readonly string[], io: CliIO): Promise<Node> {
 }
 
 async function updateNode(args: readonly string[], io: CliIO): Promise<Node> {
-  const { positionals, flags } = parseFlags(args, ["--title", "--payload"]);
+  const { positionals, flags } = parseFlags(args, ["title", "payload"], NODE_UPDATE_USAGE.trim());
   if (positionals.length !== 1) {
     throw syntaxError(
       "Usage: ariadne node update <id> [--title <title>] --payload <json>",

@@ -309,4 +309,12 @@ describe("ariadne gate", () => {
       ],
     });
   });
+
+  it("rejects a duplicated --strict flag through the shared parser", async () => {
+    const cwd = await workspace();
+    const result = await invoke(cwd, ["gate", "structural", "--strict", "--strict"]);
+
+    expect(result.code).toBe(2);
+    expect(result.stderr.text()).toContain("only once");
+  });
 });

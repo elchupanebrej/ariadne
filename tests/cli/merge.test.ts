@@ -673,4 +673,45 @@ describe("ariadne merge-driver", () => {
       await rm(repo, { recursive: true, force: true });
     }
   });
+
+  it("parses =-form options and rejects duplicates through the shared parser", async () => {
+    const repo = await mkdtemp(join(tmpdir(), "ariadne-merge-parser-"));
+    try {
+      const ancestor = join(repo, "ancestor.jsonl");
+      const current = join(repo, "current.jsonl");
+      const other = join(repo, "other.jsonl");
+      const result = join(repo, "result.jsonl");
+      const base = `${nodeEvent("TASK-BASE")}\n`;
+      await writeFile(ancestor, base);
+      await writeFile(current, `${base}${nodeEvent("TASK-CURRENT")}\n`);
+      await writeFile(other, base);
+      await writeFile(result, "sentinel\n");
+
+      const equals = await invoke(repo, [
+        "merge-driver",
+        "--protocol-version=1",
+        ancestor,
+        current,
+        other,
+        result,
+      ]);
+      expect(equals.code).toBe(0);
+
+      const duplicate = await invoke(repo, [
+        "merge-driver",
+        "--protocol-version",
+        "1",
+        "--protocol-version",
+        "1",
+        ancestor,
+        current,
+        other,
+        result,
+      ]);
+      expect(duplicate.code).toBe(2);
+      expect(duplicate.stderr.text()).toContain("only once");
+    } finally {
+      await rm(repo, { recursive: true, force: true });
+    }
+  });
 });

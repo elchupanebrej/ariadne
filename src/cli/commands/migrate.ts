@@ -1,6 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
-import { findCliWorkspaceRoot, hasHelp, type CliIO } from "../workspace.js";
+import { findCliWorkspaceRoot, type CliIO } from "../workspace.js";
 import { detectGsd } from "../../adapters/gsd/detector.js";
 import {
   migrateWorkspace,
@@ -9,7 +9,7 @@ import {
   type RollbackResult,
 } from "../../graph/migration.js";
 import { AriadneError } from "../../core/errors.js";
-import { parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 
 const MIGRATE_USAGE = `Usage:
   ariadne migrate [--dry-run] [--rollback <id>]
@@ -28,24 +28,20 @@ export interface ParsedMigrateArgs {
 
 export function parseMigrateArgs(args: readonly string[]): ParsedMigrateArgs {
   const output = parseOutputFormat(args, ["json"], "human", MIGRATE_USAGE.trim());
-  const compatibilityJson = output.rest.filter((arg) => arg === "--json");
-  const withoutCompatibilityJson = output.rest.filter((arg) => arg !== "--json");
-  if (compatibilityJson.length > 1 || (compatibilityJson.length === 1 && output.format === "json")) {
-    throw syntaxError("Specify only one JSON output option.");
-  }
-  const normalized = withoutCompatibilityJson.flatMap((arg) => {
-    if (arg.startsWith("--rollback=")) return ["--rollback", arg.slice("--rollback=".length)];
-    return [arg];
-  });
   const parsed = parseOptions(
-    normalized,
+    output.rest,
     [
       { name: "dry-run" },
       { name: "rollback", takesValue: true },
+      { name: "json" },
     ],
     MIGRATE_USAGE.trim(),
   );
   if (parsed.positionals.length > 0) throw syntaxError(MIGRATE_USAGE.trim());
+  const compatibilityJson = parsed.flags.has("json");
+  if (compatibilityJson && output.format === "json") {
+    throw syntaxError("Specify only one JSON output option.");
+  }
   const dryRun = parsed.flags.has("dry-run");
   const rollbackId = parsed.values.get("rollback");
   if (rollbackId !== undefined && rollbackId.trim() === "") {
@@ -57,7 +53,7 @@ export function parseMigrateArgs(args: readonly string[]): ParsedMigrateArgs {
   return {
     dryRun,
     ...(rollbackId === undefined ? {} : { rollbackId }),
-    json: output.format === "json" || compatibilityJson.length === 1,
+    json: output.format === "json" || compatibilityJson,
   };
 }
 

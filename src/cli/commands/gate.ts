@@ -5,7 +5,7 @@ import {
   type GateReceipt,
   type GateResult,
 } from "../../gates/gate-engine.js";
-import { hasHelp, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
 import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
@@ -15,7 +15,8 @@ export type { GateCommand, GateName, GateReceipt, GateResult };
 const GATE_USAGE = "Usage: ariadne gate <name> [--format json]\n";
 
 const parse = (args: readonly string[]): { gate: GateCommand; strict: boolean } => {
-  const [gate, ...options] = args;
+  const parsed = parseOptions(args, [{ name: "strict" }], GATE_USAGE.trim());
+  const [gate, ...extra] = parsed.positionals;
   if (
     gate !== "structural" &&
     gate !== "semantic" &&
@@ -25,10 +26,10 @@ const parse = (args: readonly string[]): { gate: GateCommand; strict: boolean } 
   ) {
     throw syntaxError(`Unknown gate: ${gate ?? ""}`.trim());
   }
-  if (options.some((option) => option !== "--strict") || options.length > 1) {
+  if (extra.length > 0) {
     throw syntaxError(GATE_USAGE.trim());
   }
-  return { gate, strict: options.length === 1 };
+  return { gate, strict: parsed.flags.has("strict") };
 };
 
 export async function runGate(args: readonly string[], io: CliIO): Promise<number> {
@@ -37,9 +38,7 @@ export async function runGate(args: readonly string[], io: CliIO): Promise<numbe
     return 0;
   }
   const output = parseOutputFormat(args, ["json"], "human", GATE_USAGE.trim());
-  const strict = output.rest.includes("--strict");
-  const remaining = output.rest.filter((arg) => arg !== "--strict");
-  const { gate } = parse(remaining);
+  const { gate, strict } = parse(output.rest);
   const { environment, graph } = await resolveCliWorkspace(io);
   await assertNotLegacyWorkspace(environment.storageRoot);
 

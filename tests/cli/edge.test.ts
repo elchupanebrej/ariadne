@@ -154,6 +154,21 @@ describe("ariadne edge", () => {
     );
   });
 
+  it("parses =-form options and rejects duplicates through the shared parser", async () => {
+    const { cwd } = await workspace();
+    expect((await invoke(cwd, ["edge", "add", "TASK-2", "supports", "TASK-1"])).code).toBe(0);
+
+    const listed = await invoke(cwd, ["edge", "list", "--from=TASK-2"]);
+    expect(listed.code).toBe(0);
+    expect(JSON.parse(listed.stdout.text())).toEqual([
+      { source: "TASK-2", type: "supports", target: "TASK-1" },
+    ]);
+
+    const duplicate = await invoke(cwd, ["edge", "list", "--from", "TASK-2", "--from", "TASK-1"]);
+    expect(duplicate.code).toBe(2);
+    expect(duplicate.stderr.text()).toContain("only once");
+  });
+
   it("removes an edge with an append-only tombstone", async () => {
     const { cwd, graph } = await workspace();
     expect((await invoke(cwd, ["edge", "add", "TASK-2", "supports", "TASK-1"])).code).toBe(0);

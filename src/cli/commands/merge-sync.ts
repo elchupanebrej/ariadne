@@ -7,9 +7,10 @@ import { EpistemicGateEngine } from "../../gates/gate-engine.js";
 import { isFrontierNode, renderCard } from "../../graph/domain.js";
 import type { GraphBatch } from "../../graph/epistemic-graph.js";
 import { buildMergeCheckReceipt } from "./merge-check.js";
-import { hasHelp, resolveCliWorkspace } from "../workspace.js";
+import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
 import {
+  hasHelp,
   parseOptions,
   parseOutputFormat,
   syntaxError,
@@ -338,19 +339,19 @@ export async function runMergeSync(
     return 0;
   }
   const output = parseOutputFormat(args, ["json"], "human", USAGE.trim());
-  const legacyJson = output.rest.filter((arg) => arg === "--json");
-  if (legacyJson.length > 1 || (legacyJson.length === 1 && output.format === "json")) {
-    throw syntaxError("Specify only one JSON output option.");
-  }
   const parsed = parseOptions(
-    output.rest.filter((arg) => arg !== "--json"),
-    [{ name: "stage-derived" }],
+    output.rest,
+    [{ name: "json" }, { name: "stage-derived" }],
     USAGE.trim(),
   );
   if (parsed.positionals.length > 0) {
     throw syntaxError(USAGE.trim());
   }
-  const json = output.format === "json" || legacyJson.length === 1;
+  const legacyJson = parsed.flags.has("json");
+  if (legacyJson && output.format === "json") {
+    throw syntaxError("Specify only one JSON output option.");
+  }
+  const json = output.format === "json" || legacyJson;
   const shouldStageDerived = parsed.flags.has("stage-derived");
 
   const { environment, graph: engine } = await resolveCliWorkspace(io);

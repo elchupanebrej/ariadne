@@ -150,9 +150,9 @@ describe("subcommand and option help", () => {
   describe("unknown options and invalid commands rejection", () => {
     it.each([
       [["node", "unknown-subcommand"], "Unknown node command: unknown-subcommand", 2],
-      [["node", "add", "--unknown-flag"], "Unknown or incomplete option: --unknown-flag", 2],
+      [["node", "add", "--unknown-flag"], "Unknown option: --unknown-flag", 2],
       [["edge", "unknown-subcommand"], "Usage: ariadne edge (add|remove|list) [options]", 2],
-      [["edge", "list", "--unknown-flag"], "Unknown or incomplete option: --unknown-flag", 2],
+      [["edge", "list", "--unknown-flag"], "Unknown option: --unknown-flag", 2],
       [["status", "--unknown-flag"], "Usage: ariadne status [--format json]", 2],
       [["init", "--unknown-flag"], "Usage: ariadne init [--root <path>]", 2],
       [["unknown-command"], "Unknown command: unknown-command", 2],

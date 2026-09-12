@@ -167,6 +167,21 @@ describe("ariadne status", () => {
     expect(stderr.text()).toBe("");
   });
 
+  it("rejects a duplicated --json flag through the shared parser", async () => {
+    const cwd = await createWorkspace();
+    const stdout = capture();
+    const stderr = capture();
+
+    const code = await runCli(["status", "--json", "--json"], {
+      cwd,
+      stdout: stdout.stream,
+      stderr: stderr.stream,
+    });
+
+    expect(code).toBe(2);
+    expect(stderr.text()).toContain("only once");
+  });
+
   it("runs the built executable when a build is available", async () => {
     const builtCli = resolve(
       fileURLToPath(new URL("../../dist/cli/index.js", import.meta.url)),

@@ -6,8 +6,8 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectGsd } from "../../adapters/gsd/detector.js";
 import { MERGE_PROTOCOL_VERSION } from "../../merge/three-way.js";
-import { hasHelp, type CliIO } from "../workspace.js";
-import { parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
+import type { CliIO } from "../workspace.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 
 const runFile = promisify(execFile);
 const DRIVER_KEY = "merge.ariadne.driver";
@@ -502,20 +502,20 @@ const parseCommandOptions = (
   flags: readonly string[] = [],
 ): { json: boolean; flags: Set<string> } => {
   const output = parseOutputFormat(args, ["json"], "human", usage.trim());
-  const legacyJson = output.rest.filter((arg) => arg === "--json");
-  if (legacyJson.length > 1 || (legacyJson.length === 1 && output.format === "json")) {
-    throw syntaxError("Specify only one JSON output option.");
-  }
-  const rest = output.rest.filter((arg) => arg !== "--json");
   const parsed = parseOptions(
-    rest,
-    flags.map((name) => ({ name })),
+    output.rest,
+    [{ name: "json" }, ...flags.map((name) => ({ name }))],
     usage.trim(),
   );
   if (parsed.positionals.length > 0) throw syntaxError(usage.trim());
+  const legacyJson = parsed.flags.has("json");
+  if (legacyJson && output.format === "json") {
+    throw syntaxError("Specify only one JSON output option.");
+  }
+  const rest = parsed.flags;
   return {
-    json: output.format === "json" || legacyJson.length === 1,
-    flags: parsed.flags,
+    json: output.format === "json" || legacyJson,
+    flags: new Set([...rest].filter((flag) => flag !== "json")),
   };
 };
 

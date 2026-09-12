@@ -10,7 +10,7 @@ import {
   reachableCount,
   type FoldedGraph,
 } from "../../graph/traversal.js";
-import { hasHelp, parseOutputFormat, syntaxError } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 import { resolveCliWorkspace, type CliIO } from "../workspace.js";
 import {
   answerText,
@@ -440,12 +440,12 @@ export async function runViz(args: readonly string[], io: CliIO): Promise<number
     "html",
     VIZ_USAGE.trim(),
   );
-  const legacyJson = output.rest.includes("--json");
-  const rest = output.rest.filter((arg) => arg !== "--json");
-  if (rest.length > 1 || rest.some((arg) => arg.startsWith("--"))) {
+  const parsed = parseOptions(output.rest, [{ name: "json" }], VIZ_USAGE.trim());
+  if (parsed.positionals.length > 1) {
     throw syntaxError(VIZ_USAGE.trim());
   }
-  const frameArg = rest[0];
+  const legacyJson = parsed.flags.has("json");
+  const frameArg = parsed.positionals[0];
 
   const { environment, graph } = await resolveCliWorkspace(io);
   const events = await graph.readEvents();

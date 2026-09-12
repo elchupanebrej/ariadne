@@ -4,8 +4,8 @@ import {
   reconcileMergeContradiction,
   type MergeReconciliationReceipt,
 } from "../../merge/reconcile.js";
-import { hasHelp, resolveCliWorkspace, type CliIO } from "../workspace.js";
-import { parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
+import { resolveCliWorkspace, type CliIO } from "../workspace.js";
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
 
 const MERGE_RESOLVE_USAGE =
   "Usage: ariadne merge-resolve [--auto]\n" +
@@ -24,13 +24,10 @@ type ParsedArgs = {
 
 const parseArgs = (args: readonly string[]): ParsedArgs => {
   const output = parseOutputFormat(args, ["json"], "human", MERGE_RESOLVE_USAGE.trim());
-  const legacyJson = output.rest.filter((arg) => arg === "--json");
-  if (legacyJson.length > 1 || (legacyJson.length === 1 && output.format === "json")) {
-    throw syntaxError("Specify only one JSON output option.");
-  }
   const parsed = parseOptions(
-    output.rest.filter((arg) => arg !== "--json"),
+    output.rest,
     [
+      { name: "json" },
       { name: "expected-digest", takesValue: true },
       { name: "select-digest", takesValue: true },
       { name: "delta", takesValue: true },
@@ -39,21 +36,28 @@ const parseArgs = (args: readonly string[]): ParsedArgs => {
     ],
     MERGE_RESOLVE_USAGE.trim(),
   );
+  const legacyJson = parsed.flags.has("json");
+  if (legacyJson && output.format === "json") {
+    throw syntaxError("Specify only one JSON output option.");
+  }
+  const json = output.format === "json" || legacyJson;
   if (parsed.positionals.length === 0 && parsed.flags.has("auto")) {
+    const extraFlags = [...parsed.flags].filter((flag) => flag !== "auto" && flag !== "json");
     if (
       parsed.values.size > 0 ||
-      parsed.flags.size !== 1
+      extraFlags.length > 0
     ) {
       throw syntaxError(MERGE_RESOLVE_USAGE.trim());
     }
     return {
       conflictId: "",
       expectedDigest: "",
-      json: output.format === "json" || legacyJson.length === 1,
+      json,
       auto: true,
     };
   }
-  if (parsed.positionals.length !== 1 || parsed.flags.size > 0) {
+  const nonJsonFlags = [...parsed.flags].filter((flag) => flag !== "json");
+  if (parsed.positionals.length !== 1 || nonJsonFlags.length > 0) {
     throw syntaxError(MERGE_RESOLVE_USAGE.trim());
   }
   const expectedDigest = parsed.values.get("expected-digest");
@@ -68,7 +72,7 @@ const parseArgs = (args: readonly string[]): ParsedArgs => {
     ...(parsed.values.has("decision-owner")
       ? { decisionOwner: parsed.values.get("decision-owner")! }
       : {}),
-    json: output.format === "json" || legacyJson.length === 1,
+    json,
     auto: false,
   };
 };
