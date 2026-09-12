@@ -40,6 +40,10 @@ _Avoid_: source of truth, cache, snapshot
 A rebuildable representation of canonical records for reading or interoperability; it cannot authorize replacement of canonical history.
 _Avoid_: replica, shadow state, source record
 
+**Test Seam**:
+The sanctioned public surface of the Epistemic Graph Engine through which tests establish Canonical Records and observe Derived Projections; it introduces no test-only seeding surface.
+_Avoid_: seeding API, storage internals, private fixture writer
+
 **Persisted-Format Version**:
 The compatibility identity of a stored authority or derived projection, independent of package and Merge Protocol versions; it determines whether data may be read, migrated, or rejected.
 _Avoid_: package version, release version, merge protocol version

@@ -15,6 +15,9 @@ import { Writable } from "node:stream";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
+// Persistence-layer import (not the engine test seam): branch fixtures write framed
+// bytes per git branch before any engine handle exists, plus a malformed-tail case
+// the engine cannot produce by design.
 import { createFramedRecord } from "../../src/graph/journal.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
 
