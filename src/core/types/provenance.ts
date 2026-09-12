@@ -1,7 +1,7 @@
-import { PROVENANCE_TYPES, type ProvenanceType } from "./nodes.js";
+import { PROVENANCE_TYPES, type ProvenanceType } from "../schemas/nodes.js";
 
-export { PROVENANCE_TYPES } from "./nodes.js";
-export type { ProvenanceType } from "./nodes.js";
+export { PROVENANCE_TYPES } from "../schemas/nodes.js";
+export type { ProvenanceType } from "../schemas/nodes.js";
 
 export const PROVENANCE_ORDER = PROVENANCE_TYPES;
 

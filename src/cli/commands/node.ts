@@ -1,12 +1,10 @@
 import {
   NODE_TYPES,
+  PROVENANCE_TYPES,
   type Node,
   type NodeType,
-} from "../../core/schemas/nodes.js";
-import {
-  PROVENANCE_TYPES,
   type ProvenanceType,
-} from "../../core/types/nodes.js";
+} from "../../core/schemas/nodes.js";
 import { hasHelp, parseOptions, syntaxError } from "../contract.js";
 import { resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";

@@ -10,8 +10,8 @@ import {
   NodeSchemas,
   type Node,
   type NodeType,
+  type ProvenanceType,
 } from "../../src/core/schemas/nodes.js";
-import type { ProvenanceType } from "../../src/core/types/nodes.js";
 // Persistence-layer import (not the engine test seam): bulk benchmark fabrication
 // writes framed bytes directly; the engine batch cannot produce capacity-scale fixtures.
 import { createFramedRecord } from "../../src/graph/journal.js";

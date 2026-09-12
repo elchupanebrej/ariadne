@@ -6,8 +6,8 @@ import {
 import {
   NodeSchema,
   type Node,
+  type ProvenanceType,
 } from "../core/schemas/nodes.js";
-import type { ProvenanceType } from "../core/types/nodes.js";
 
 export type MaterializedGraph = {
   nodes: Node[];

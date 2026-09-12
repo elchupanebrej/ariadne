@@ -1,10 +1,6 @@
 import { z } from "zod";
-import { NODE_TYPES, NodeIdSchema } from "./nodes.js";
-import type { NodeType } from "../types/nodes.js";
-import {
-  PROVENANCE_TYPES,
-  type ProvenanceType,
-} from "../types/provenance.js";
+import { NODE_TYPES, NodeIdSchema, PROVENANCE_TYPES } from "./nodes.js";
+import type { NodeType, ProvenanceType } from "./nodes.js";
 
 export const EDGE_TYPES = [
   "supports",

@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
 import { readFile } from "node:fs/promises";
-import { NodeSchema, type Node } from "../../core/schemas/nodes.js";
-import type { ProvenanceType } from "../../core/types/nodes.js";
+import { NodeSchema, type Node, type ProvenanceType } from "../../core/schemas/nodes.js";
 
 export const MATT_SKILLS = [
   "diagnosing-bugs",

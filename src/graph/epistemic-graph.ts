@@ -12,9 +12,9 @@ import {
   type DecisionNode,
   type Node,
   type NodeType,
+  type ProvenanceType,
   type UnknownNode,
 } from "../core/schemas/nodes.js";
-import type { ProvenanceType } from "../core/types/nodes.js";
 import { AriadneError } from "../core/errors.js";
 import { validateGraph } from "./integrity.js";
 import { assertWithinCapacity } from "./capacity.js";

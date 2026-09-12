@@ -1,24 +1,48 @@
 import { z } from "zod";
-import {
-  NODE_TYPES,
-  PROVENANCE_TYPES,
-  TRANSITION_LIFECYCLE,
-  type NodeType,
-} from "../types/nodes.js";
 
-export {
-  NODE_TYPES,
-  PROVENANCE_TYPES,
-  TRANSITION_LIFECYCLE,
-} from "../types/nodes.js";
-export type {
-  NodeType,
-  ProvenanceType,
-  TransitionLifecycle,
-  NodeId,
-  UnknownNode,
-  DecisionNode,
-} from "../types/nodes.js";
+export const NODE_TYPES = [
+  "TASK",
+  "FRAME",
+  "OBS",
+  "CLM",
+  "HYP",
+  "CTR",
+  "TRF",
+  "SPACE",
+  "CAN",
+  "UNK",
+  "ASM",
+  "DEP",
+  "DYN",
+  "VAL-SELECT",
+  "EVDREQ",
+  "EVD",
+  "VAL",
+  "TRANS",
+  "DEC",
+  "STATE",
+  "HANDOFF",
+  "LEAN-TASK",
+] as const;
+
+export const PROVENANCE_TYPES = [
+  "UNKNOWN",
+  "ASSUMED",
+  "PROPOSED",
+  "DERIVED",
+  "MEASURED",
+  "FACT",
+  "DECIDED",
+] as const;
+
+export const TRANSITION_LIFECYCLE = [
+  "PROPOSED",
+  "EXPANDED",
+  "DUAL_RUNNING",
+  "MIGRATING",
+  "CONTRACTED",
+  "RETIRED",
+] as const;
 
 const NODE_ID_SUFFIX = "[0-9A-Za-z_-]+";
 
@@ -202,3 +226,34 @@ export const NodeSchema = z.discriminatedUnion("type", [
 ]);
 
 export type Node = z.infer<typeof NodeSchema>;
+export type NodeType = z.infer<typeof NodeTypeSchema>;
+export type ProvenanceType = z.infer<typeof ProvenanceTypeSchema>;
+export type TransitionLifecycle = z.infer<typeof TransitionLifecycleSchema>;
+export type NodeId = `${NodeType}-${string}`;
+
+export type TaskNode = z.infer<typeof TaskNodeSchema>;
+export type FrameNode = z.infer<typeof FrameNodeSchema>;
+export type ObservationNode = z.infer<typeof ObservationNodeSchema>;
+export type ClaimNode = z.infer<typeof ClaimNodeSchema>;
+export type HypothesisNode = z.infer<typeof HypothesisNodeSchema>;
+export type ContradictionNode = z.infer<typeof ContradictionNodeSchema>;
+export type TransformationNode = z.infer<typeof TransformationNodeSchema>;
+export type SolutionSpaceNode = z.infer<typeof SolutionSpaceNodeSchema>;
+export type CandidateNode = z.infer<typeof CandidateNodeSchema>;
+export type UnknownNode = z.infer<typeof UnknownNodeSchema>;
+export type AssumptionNode = z.infer<typeof AssumptionNodeSchema>;
+export type DependencyNode = z.infer<typeof DependencyNodeSchema>;
+export type DynamicsNode = z.infer<typeof DynamicsNodeSchema>;
+export type ValueSelectionNode = z.infer<typeof ValueSelectionNodeSchema>;
+export type EvidenceRequestNode = z.infer<typeof EvidenceRequestNodeSchema>;
+export type EvidenceNode = z.infer<typeof EvidenceNodeSchema>;
+export type ValidationNode = z.infer<typeof ValidationNodeSchema>;
+export type TransitionNode = z.infer<typeof TransitionNodeSchema>;
+export type DecisionNode = z.infer<typeof DecisionNodeSchema>;
+export type StateNode = z.infer<typeof StateNodeSchema>;
+export type HandoffNode = z.infer<typeof HandoffNodeSchema>;
+export type LeanTaskNode = z.infer<typeof LeanTaskNodeSchema>;
+
+export type CanonicalNode = Node;
+export type EpistemicNode = Node;
+export type NodeOfType<T extends NodeType> = Extract<Node, { type: T }>;

@@ -5,8 +5,7 @@ import { Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
-import { NodeSchema, type Node } from "../../src/core/schemas/nodes.js";
-import type { NodeType, ProvenanceType } from "../../src/core/types/nodes.js";
+import { NodeSchema, type Node, type NodeType, type ProvenanceType } from "../../src/core/schemas/nodes.js";
 
 const capture = () => {
   let output = "";
