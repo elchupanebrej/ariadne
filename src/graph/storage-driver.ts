@@ -59,6 +59,15 @@ const graphEventIdempotencyKey = (event: GraphEvent): string =>
   `graph-event:${createHash("sha256").update(JSON.stringify(event), "utf8").digest("hex")}`;
 
 /**
+ * Canonical STATE.yaml bytes for a state object. Both drivers serialize
+ * `writeState` through here so `readRawState` returns identical bytes and
+ * host-field patching preserves formatting on either driver.
+ */
+export const serializeStateProjection = (
+  state: Record<string, unknown>,
+): string => `${JSON.stringify({ schema_version: 1, ...state }, null, 2)}\n`;
+
+/**
  * Prevents readers and writers from observing a partially swapped authority set.
  * Migration uses the marker as a durable read barrier because portable Node.js
  * filesystems cannot rename several canonical authority files as one operation.
@@ -401,12 +410,11 @@ export class FileSystemStorageDriver implements StorageDriver {
 
   async writeState(state: Record<string, unknown>): Promise<void> {
     await this.inMutation(async () => {
-      const toWrite = { schema_version: 1, ...state };
       try {
         await stageAndSwapProjection(
           this.root,
           this.statePath,
-          `${JSON.stringify(toWrite, null, 2)}\n`,
+          serializeStateProjection(state),
         );
       } catch (error) {
         throw this.projectionFailure(this.statePath, error);
@@ -467,6 +475,7 @@ export class InMemoryStorageDriver implements StorageDriver {
   public events: GraphEvent[] = [];
   public revision = 0;
   public state: Record<string, unknown> | null = null;
+  public rawState: string | null = null;
   public indexContent = "";
   public cards: Map<string, string> = new Map();
   private locked = false;
@@ -503,7 +512,7 @@ export class InMemoryStorageDriver implements StorageDriver {
   }
 
   async readRawState(): Promise<string | null> {
-    return this.state ? JSON.stringify(this.state) : null;
+    return this.rawState;
   }
 
   async readCard(id: string): Promise<string | undefined> {
@@ -515,11 +524,14 @@ export class InMemoryStorageDriver implements StorageDriver {
   }
 
   async writeState(state: Record<string, unknown>): Promise<void> {
-    this.state = JSON.parse(JSON.stringify(state));
+    const raw = serializeStateProjection(state);
+    this.state = JSON.parse(raw);
+    this.rawState = raw;
   }
 
   async writeStateProjection(content: string): Promise<void> {
     this.state = JSON.parse(content) as Record<string, unknown>;
+    this.rawState = content;
   }
 
   async writeIndex(content: string): Promise<void> {

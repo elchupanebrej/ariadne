@@ -37,6 +37,7 @@ import {
 import {
   FileSystemStorageDriver,
   InMemoryStorageDriver,
+  serializeStateProjection,
   type StorageDriver,
 } from "./storage-driver.js";
 
@@ -156,7 +157,9 @@ export class EpistemicGraph {
       for (const node of initialGraph.nodes) {
         driver.cards.set(node.id, renderCard(node));
       }
-      driver.state = stateForGraph({}, initialGraph);
+      const raw = serializeStateProjection(stateForGraph({}, initialGraph));
+      driver.state = JSON.parse(raw);
+      driver.rawState = raw;
     }
     graph.#driver = driver;
     return graph;
