@@ -55,6 +55,9 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isFramedLine = (value: unknown): boolean =>
   isObject(value) && "schemaVersion" in value;
 
+const isEnoent = (error: unknown): boolean =>
+  (error as NodeJS.ErrnoException).code === "ENOENT";
+
 const graphEventIdempotencyKey = (event: GraphEvent): string =>
   `graph-event:${createHash("sha256").update(JSON.stringify(event), "utf8").digest("hex")}`;
 
@@ -87,7 +90,7 @@ const assertStableWorkspace = async (root: string): Promise<void> => {
     }
     markerContent = await readFile(markerPath, "utf8");
   } catch (error: unknown) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    if (isEnoent(error)) return;
     if (error instanceof AriadneError) throw error;
     throw new AriadneError({
       code: "CORRUPT_PERSISTED_HISTORY",
@@ -286,7 +289,7 @@ export class FileSystemStorageDriver implements StorageDriver {
       try {
         content = await readFile(this.graphPath, "utf8");
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        if (isEnoent(error)) return [];
         throw error;
       }
 
@@ -365,7 +368,7 @@ export class FileSystemStorageDriver implements StorageDriver {
         const parsed = JSON.parse(content) as unknown;
         return isObject(parsed) ? parsed : null;
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        if (isEnoent(error)) return null;
         return null;
       }
     });
@@ -376,7 +379,7 @@ export class FileSystemStorageDriver implements StorageDriver {
       try {
         return await readFile(this.statePath, "utf8");
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        if (isEnoent(error)) return null;
         throw error;
       }
     });
@@ -387,7 +390,7 @@ export class FileSystemStorageDriver implements StorageDriver {
       try {
         return await readFile(join(this.cardsDir, `${id}.md`), "utf8");
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+        if (isEnoent(error)) return undefined;
         throw error;
       }
     });
@@ -402,7 +405,7 @@ export class FileSystemStorageDriver implements StorageDriver {
           .map((entry) => entry.name.slice(0, -3))
           .sort();
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        if (isEnoent(error)) return [];
         throw error;
       }
     });

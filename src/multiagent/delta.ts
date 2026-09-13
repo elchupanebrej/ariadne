@@ -3,7 +3,7 @@ import { EdgeSchema } from "../core/schemas/edges.js";
 import { NodeIdSchema, NodeSchema, type Node } from "../core/schemas/nodes.js";
 import { validateGraph } from "../graph/integrity.js";
 import type { EpistemicGraph } from "../graph/epistemic-graph.js";
-import type { MaterializedGraph } from "../graph/domain.js";
+import { edgeKey, type MaterializedGraph } from "../graph/domain.js";
 
 const ExistingNodeMutationSchema = z
   .object({
@@ -58,7 +58,10 @@ const stableJson = (value: unknown): string => {
   return JSON.stringify(value);
 };
 
-const edgeReceiptKey = (edge: { source: string; type: string; target: string }): string =>
+// Receipt-facing edge label (`source:type:target`, human-readable and
+// test-pinned). Edge identity and dedup use the canonical `edgeKey` from the
+// domain module, whose NUL separator cannot collide with id characters.
+const edgeReceiptLabel = (edge: { source: string; type: string; target: string }): string =>
   `${edge.source}:${edge.type}:${edge.target}`;
 
 const nodeMutationId = (mutation: z.infer<typeof ExistingNodeMutationSchema>): string =>
@@ -130,7 +133,7 @@ export async function mergeDelta(
 
     const nodes = new Map(current.nodes.map((node) => [node.id, node]));
     const existingNodeIds = new Set(nodes.keys());
-    const edges = new Map(current.edges.map((edge) => [edgeReceiptKey(edge), edge]));
+    const edges = new Map(current.edges.map((edge) => [edgeKey(edge), edge]));
     const events: Array<
       | { kind: "node"; node: (typeof current.nodes)[number] }
       | { kind: "edge"; edge: (typeof current.edges)[number] }
@@ -191,14 +194,15 @@ export async function mergeDelta(
       }
 
       for (const edge of delta.edges) {
-        const key = edgeReceiptKey(edge);
+        const key = edgeKey(edge);
+        const label = edgeReceiptLabel(edge);
         if (edges.has(key)) {
-          addUnique(receipt.skipped.edges, key);
+          addUnique(receipt.skipped.edges, label);
           continue;
         }
         edges.set(key, edge);
         events.push({ kind: "edge", edge });
-        addUnique(receipt.applied.edges, key);
+        addUnique(receipt.applied.edges, label);
       }
     }
 

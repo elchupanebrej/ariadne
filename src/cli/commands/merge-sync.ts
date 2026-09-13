@@ -32,6 +32,12 @@ const exists = async (path: string): Promise<boolean> => {
 const relativePath = (root: string, path: string): string =>
   relative(root, path).replaceAll("\\", "/");
 
+// Projection file names are on-disk contract (ADR-0002 freezes the hybrid
+// layout); these helpers keep the literals in one place per file.
+const statePathFor = (storageRoot: string): string => join(storageRoot, "STATE.yaml");
+const indexPathFor = (storageRoot: string): string => join(storageRoot, "INDEX.md");
+const cardsDirFor = (storageRoot: string): string => join(storageRoot, "cards");
+
 const removeStaleCards = async (
   batch: GraphBatch,
   ids: Set<string>,
@@ -265,7 +271,7 @@ const syncState = async (
   if ("active_frontier" in state) projections.active_frontier = frontier;
   if ("openUnknowns" in state) projections.openUnknowns = openUnknowns;
   if ("unknowns" in state) projections.unknowns = openUnknowns;
-  const statePath = join(storageRoot, "STATE.yaml");
+  const statePath = statePathFor(storageRoot);
   const previous = (await batch.readRawState()) ?? undefined;
   const next = { ...state, ...projections };
   const serialized = previous
@@ -283,9 +289,9 @@ const stageDerived = async (
   storageRoot: string,
   cardPaths: readonly string[],
 ): Promise<string[]> => {
-  const indexPath = join(storageRoot, "INDEX.md");
-  const statePath = join(storageRoot, "STATE.yaml");
-  const cardsDirectory = join(storageRoot, "cards");
+  const indexPath = indexPathFor(storageRoot);
+  const statePath = statePathFor(storageRoot);
+  const cardsDirectory = cardsDirFor(storageRoot);
   const relativeIndexPath = relativePath(root, indexPath);
   const relativeCardPaths = (
     await Promise.all(
@@ -365,11 +371,11 @@ export async function runMergeSync(
     environment.storageRoot,
     graph,
   );
-  const cardsDirectory = join(environment.storageRoot, "cards");
+  const cardsDirectory = cardsDirFor(environment.storageRoot);
   const ids = graph.nodes.map(({ id }) => id);
   let removedCards: string[] = [];
   let state: { path: string; changed: boolean } = {
-    path: join(environment.storageRoot, "STATE.yaml"),
+    path: statePathFor(environment.storageRoot),
     changed: false,
   };
   await engine.batch(async (batch) => {
@@ -399,7 +405,7 @@ export async function runMergeSync(
     generated: {
       index: relativePath(
         environment.rootPath,
-        join(environment.storageRoot, "INDEX.md"),
+        indexPathFor(environment.storageRoot),
       ),
       cards: relativePath(environment.rootPath, cardsDirectory),
       state: relativePath(environment.rootPath, state.path),

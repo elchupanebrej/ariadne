@@ -11,6 +11,8 @@ import type { EpistemicGraph } from "../graph/epistemic-graph.js";
 import {
   applyEvents,
   edgeKey,
+  isEdgeEvent,
+  isNodeEvent,
   type GraphEvent,
   type MaterializedGraph,
 } from "../graph/domain.js";
@@ -312,10 +314,10 @@ const errorDiagnostics = (
 
 const addEvent = (events: GraphEvent[], event: GraphEvent): void => {
   if (
-    event.kind === "node" &&
+    isNodeEvent(event) &&
     events.some(
       (existing) =>
-        existing.kind === "node" &&
+        isNodeEvent(existing) &&
         existing.node.id === event.node.id &&
         equal(existing.node, event.node),
     )
@@ -323,10 +325,10 @@ const addEvent = (events: GraphEvent[], event: GraphEvent): void => {
     return;
   }
   if (
-    event.kind === "edge" &&
+    isEdgeEvent(event) &&
     events.some(
       (existing) =>
-        existing.kind === "edge" &&
+        isEdgeEvent(existing) &&
         edgeKey(existing.edge) === edgeKey(event.edge) &&
         existing.tombstone === event.tombstone,
     )
@@ -1002,7 +1004,7 @@ export async function reconcileMergeContradiction(
       }
       events.push(...applied.events);
       for (const event of applied.events) {
-        if (event.kind === "node") {
+        if (isNodeEvent(event)) {
           appliedSubjects.push(event.node.id);
           const previous = current.nodes.find(
             (node) => node.id === event.node.id,

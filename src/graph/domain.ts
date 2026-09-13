@@ -25,6 +25,14 @@ export const GraphEventSchema = z.discriminatedUnion("kind", [
 
 export type GraphEvent = z.infer<typeof GraphEventSchema>;
 
+export const isNodeEvent = (
+  event: GraphEvent,
+): event is Extract<GraphEvent, { kind: "node" }> => event.kind === "node";
+
+export const isEdgeEvent = (
+  event: GraphEvent,
+): event is Extract<GraphEvent, { kind: "edge" }> => event.kind === "edge";
+
 /**
  * Validates one payload recovered from GRAPH.jsonl and normalizes the legacy
  * node/edge payload shape still understood by the migration boundary.
@@ -82,7 +90,7 @@ export const applyEvents = (
   const edges = new Map(graph.edges.map((edge) => [edgeKey(edge), edge]));
 
   for (const event of events) {
-    if (event.kind === "node") nodes.set(event.node.id, event.node);
+    if (isNodeEvent(event)) nodes.set(event.node.id, event.node);
     else if (event.tombstone) edges.delete(edgeKey(event.edge));
     else edges.set(edgeKey(event.edge), event.edge);
   }

@@ -51,6 +51,7 @@ export type {
 import {
   applyEvents,
   edgeKey,
+  isNodeEvent,
   renderCard,
   renderIndex,
   GraphEventSchema,
@@ -536,7 +537,7 @@ export class EpistemicGraph {
         await this.#driver.appendEvents(parsed);
         await this.#driver.writeIndex(renderIndex(prospective));
         const changedNodeIds = new Set(
-          parsed.flatMap((event) => event.kind === "node" ? [event.node.id] : []),
+          parsed.flatMap((event) => isNodeEvent(event) ? [event.node.id] : []),
         );
         // Project each node's final state once. Concurrent writes of earlier
         // events for the same card can otherwise overwrite its latest state.
@@ -545,7 +546,7 @@ export class EpistemicGraph {
             .filter((node) => changedNodeIds.has(node.id))
             .map((node) => ({ id: node.id, content: renderCard(node) })),
         );
-        if (parsed.some((event) => event.kind === "node")) {
+        if (parsed.some(isNodeEvent)) {
           const previous = (await this.#driver.readState()) ?? {};
           await this.#driver.writeState(stateForGraph(previous, prospective));
         }
