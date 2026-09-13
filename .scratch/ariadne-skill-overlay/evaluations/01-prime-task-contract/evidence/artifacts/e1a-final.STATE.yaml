@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-1",
+    "CAN-2",
+    "CLM-1",
+    "EVD-1",
+    "EVD-2",
+    "FRAME-1",
+    "OBS-1"
+  ],
+  "open_unknowns": [],
+  "last_invalidation": {
+    "node_id": "ASM-1",
+    "evidence_id": "EVD-2",
+    "affected_node_ids": [
+      "ASM-1",
+      "CAN-1",
+      "CLM-1",
+      "DEC-1"
+    ]
+  },
+  "active_notices": [
+    "NOT-001"
+  ]
+}

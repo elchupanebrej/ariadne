@@ -9,6 +9,7 @@ const repoRoot = resolve(__dirname, "../..");
 
 const CANONICAL_SKILLS = [
   "ariadne",
+  "ariadne-prime",
   "codebase-design",
   "grilling",
   "domain-modeling",
@@ -33,10 +34,11 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       });
     });
 
-    it("explicitly enumerates dist, the 4 canonical skills, README.md, and LICENSE in files", () => {
+    it("explicitly enumerates dist, the 5 canonical skills, README.md, and LICENSE in files", () => {
       expect(pkg.files).toEqual([
         "dist",
         ".agents/skills/ariadne",
+        ".agents/skills/ariadne-prime",
         ".agents/skills/codebase-design",
         ".agents/skills/grilling",
         ".agents/skills/domain-modeling",

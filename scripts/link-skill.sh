@@ -2,16 +2,18 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$REPO/.agents/skills/ariadne"
+SKILLS=(ariadne ariadne-prime)
 
-if [[ ! -f "$SRC/SKILL.md" ]]; then
-    echo "error: SKILL.md not found at $SRC" >&2
-    exit 1
-fi
+for skill in "${SKILLS[@]}"; do
+    if [[ ! -f "$REPO/.agents/skills/$skill/SKILL.md" ]]; then
+        echo "error: SKILL.md not found for $skill" >&2
+        exit 1
+    fi
+done
 
 link_one() {
-    local dir="$1" target="$2"
-    local path="$dir/ariadne"
+    local dir="$1" target="$2" name="$3"
+    local path="$dir/$name"
     mkdir -p "$dir"
     if [[ -L "$path" ]]; then
         if [[ "$(readlink "$path")" == "$target" ]]; then
@@ -29,8 +31,11 @@ link_one() {
 }
 
 echo "== WSL =="
-link_one "$HOME/.agents/skills" "$SRC"
-link_one "$HOME/.gemini/config/skills" "$SRC"
+for skill in "${SKILLS[@]}"; do
+    SRC="$REPO/.agents/skills/$skill"
+    link_one "$HOME/.agents/skills" "$SRC" "$skill"
+    link_one "$HOME/.gemini/config/skills" "$SRC" "$skill"
+done
 
 echo "== Windows =="
 if command -v powershell.exe >/dev/null 2>&1; then

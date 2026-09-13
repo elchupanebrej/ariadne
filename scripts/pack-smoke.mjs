@@ -74,6 +74,8 @@ const REQUIRED_FILES = [
   "package/dist/cli/index.js",
   "package/.agents/skills/ariadne/SKILL.md",
   "package/.agents/skills/ariadne/example/check.mjs",
+  "package/.agents/skills/ariadne-prime/SKILL.md",
+  "package/.agents/skills/ariadne-prime/example/check.mjs",
   "package/.agents/skills/codebase-design/SKILL.md",
   "package/.agents/skills/codebase-design/example/check.mjs",
   "package/.agents/skills/grilling/SKILL.md",
@@ -100,6 +102,7 @@ const ALLOWED_PATTERNS = [
   /^package\/LICENSE$/,
   /^package\/dist\//,
   /^package\/\.agents\/skills\/ariadne\//,
+  /^package\/\.agents\/skills\/ariadne-prime\//,
   /^package\/\.agents\/skills\/codebase-design\//,
   /^package\/\.agents\/skills\/grilling\//,
   /^package\/\.agents\/skills\/domain-modeling\//,
@@ -179,8 +182,8 @@ try {
     writeFileSync(testImportScript, readFileSync(join(publicConsumerFixture, "index.mjs")));
     run(process.execPath, [testImportScript], consumerNpm);
 
-    // 4 canonical skills test
-    const canonicalSkills = ["ariadne", "codebase-design", "grilling", "domain-modeling"];
+    // 5 canonical skills test
+    const canonicalSkills = ["ariadne", "ariadne-prime", "codebase-design", "grilling", "domain-modeling"];
     for (const skill of canonicalSkills) {
       const checker = join(
         consumerNpm,

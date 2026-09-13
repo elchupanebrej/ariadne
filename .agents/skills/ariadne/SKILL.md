@@ -18,10 +18,12 @@ Route each task branch in order; load only the matching rule:
 8. Candidate selection against hard requirements: `rules/80-value.md`.
 9. Claim or transition validation: `rules/90-validate.md`.
 
-For graph/provenance, evidence, invalidation, host roles, depth, or agent
-invariants, load only the matching `rules/00-core.md`, `rules/evidence.md`,
-`rules/invalidation.md`, `rules/roles.md`, `rules/depth-modes.md`, or
-`rules/agent-rules.md`. Load value/validation only after discriminating
+For graph/provenance, evidence, invalidation, host roles, depth, agent
+invariants, or cross-skill composition, load only the matching
+`rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+`rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`, or
+`rules/composition.md`. The `ariadne-prime` skill activates that composition
+contract for a whole task. Load value/validation only after discriminating
 evidence; otherwise use knowledge first.
 
 Artifact operations must embed the decision tree and change log produced by

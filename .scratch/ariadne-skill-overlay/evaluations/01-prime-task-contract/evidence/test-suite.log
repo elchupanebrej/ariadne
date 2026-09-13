@@ -1,0 +1,91 @@
+
+> ariadne-reasoning@0.2.0 pretest
+> npm run build
+
+
+> ariadne-reasoning@0.2.0 build
+> tsc -p tsconfig.build.json
+
+
+> ariadne-reasoning@0.2.0 test
+> vitest run --testTimeout 15000
+
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-007
+Evidence: EVD-044
+Affected: CAN-002
+Reason: Measured evidence falsified the assumption.
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+ ❯ tests/e2e/mode-d.test.ts (1 test | 1 failed) 29712ms
+     × recovers the complete graph lifecycle across fresh CLI processes 29706ms
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: HYP-004
+Evidence: EVD-045
+Affected: CAN-009
+Reason: Evidence EVD-045 falsifies HYP-004
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-001
+Evidence: EVD-001
+Affected: CAN-001
+Reason: Evidence EVD-001 falsifies ASM-001
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-002
+Falsified: HYP-002
+Evidence: EVD-002
+Affected: CAN-002
+Reason: Evidence EVD-002 falsifies HYP-002
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-003
+Falsified: ASM-003
+Evidence: EVD-003
+Affected: CAN-003
+Reason: Evidence EVD-003 falsifies ASM-003
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/mode-d.test.ts > standalone Mode D recovery > recovers the complete graph lifecycle across fresh CLI processes
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ expectSuccess tests/e2e/mode-d.test.ts:29:25
+     27|
+     28| const expectSuccess = (result: ProcessResult): ProcessResult => {
+     29|   expect(result.status).toBe(0);
+       |                         ^
+     30|   expect(result.stderr).toBe("");
+     31|   return result;
+ ❯ tests/e2e/mode-d.test.ts:86:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 91 passed (92)
+      Tests  1 failed | 1018 passed (1019)
+   Start at  00:57:21
+   Duration  94.18s (transform 56.77s, setup 0ms, import 267.06s, tests 318.99s, environment 41ms)
+

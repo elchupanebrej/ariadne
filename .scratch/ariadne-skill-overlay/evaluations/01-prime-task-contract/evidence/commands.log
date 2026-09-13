@@ -1,0 +1,1007 @@
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: bcb3bc335e60e83e45384804cbccc446868530b3
+node: v24.17.0
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: fcc9d69b9290e48af90c9011cc305007a8850451cc3554cedfda9b90cb870a20  .agents/skills/ariadne-prime/SKILL.md
+composition: 9178adcf4565830b415311b48c54c5e224e78d4e8ffd0cb04a1e01c2133f6c58  .agents/skills/ariadne/rules/composition.md
+
+### load primer (agent follows this file literally)
+---
+name: ariadne-prime
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+disable-model-invocation: true
+---
+
+# Ariadne Prime
+
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic
+obligations for the current task. It adds no runtime, hook, scheduler, or memory
+layer, changes no downstream workflow, and keeps the substantive rules in
+Ariadne (`rules/composition.md` and the operation rules).
+
+## Activate
+
+1. State the active task: goal, scope, and authorized actions.
+2. Apply the contract by decision significance, not by skill name. A
+   decision-significant action can change a requirement, a candidate choice, a
+   dependency, a risk, or a readiness conclusion.
+3. Keep it task-scoped. A new task starts unprimed and does not inherit this
+   task's graph assumptions. After context loss, reload this file and the
+   current graph branch before dependent work; do not act from memory.
+
+## Run the cycle
+
+For each decision-significant action:
+
+1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
+   `ariadne status`, `ariadne node get <id>`).
+2. Check the grounds for the next action against `rules/composition.md`.
+3. Perform the downstream skill's procedure unchanged.
+4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,
+   `ariadne invalidate`, `ariadne supersede`, `ariadne waive`).
+5. Re-evaluate affected conclusions; stop dependent work whose grounds failed
+   and continue independent work.
+
+Pure explanation and routine mechanical edits stay lightweight. If they
+introduce a consequential claim or expose a contradiction, apply the cycle to
+that part. Merely mentioning or discussing a skill does not activate its
+workflow. Never fabricate graph state: if a graph read or write fails, report
+the failure and do not claim persistence or graph-grounded readiness.
+
+## Route
+
+Load only the rule the action needs; paths are relative to the `ariadne` skill
+directory:
+
+- whole-task composition, artifact links and versions, readiness, failure:
+  `rules/composition.md`
+- uncertainty or ambiguity: `rules/05-uncertainty.md`
+- requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
+- transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
+- unknowns: `rules/50-knowledge.md`; coupling: `rules/60-dependencies.md`
+- queues and failure dynamics: `rules/70-dynamics.md`
+- selection: `rules/80-value.md`; validation: `rules/90-validate.md`
+- graph governance, evidence, invalidation, roles, depth:
+  `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+  `rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`
+
+## Continue
+
+Before any handoff, assemble the current continuation: goal, scope and
+authorized actions, graph and source references, unresolved dependencies,
+provisional conclusions, required rule references, and the next epistemic
+obligation. Transport is the workflow's choice: a document, a startup prompt,
+or a supported compaction summary. No transport replaces Canonical Records or
+grants new authority, and the recipient rechecks current grounds before
+dependent use.
+
+## Boundary
+
+Sessions, task queues, permissions, retries, compaction, and workflow execution
+stay with the host. This skill introduces no parallel decision ledger and no
+node requirement for routine edits; graph records remain the only decision
+authority.
+
+### load composition rule
+# Cross-Skill Composition
+
+## Trigger and scope
+
+This rule applies when the invoking agent has activated the task contract with
+the `ariadne-prime` skill. Obligations follow decision significance, not skill
+name: a decision-significant action can change a requirement, a candidate
+choice, a dependency, a risk, or a readiness conclusion.
+
+Read the relevant graph grounds before such an action; persist
+decision-significant new knowledge; reconsider affected conclusions. A
+restatement of existing grounds needs no new node. Pure explanation and routine
+mechanical work stay lightweight, and existing constraints still apply: when an
+explanation introduces a consequential claim or a routine edit exposes a
+contradiction, apply this rule to that part.
+
+## Grounds before action
+
+Before presenting a recommendation, an answer, or an implementation step as
+admissible, check its hard requirements and invariants, evidence, assumptions,
+contradictions, and critical dependencies. Present a conclusion as adopted only
+when those grounds support it; otherwise state the missing premise, the next
+check, and the reconsideration condition, and keep the conclusion provisional.
+
+Preferences, explicit bounded-risk acceptance, and evidence remain distinct. An
+accepted risk authorizes only the recorded reversible action; it does not
+satisfy missing evidence, relax a hard requirement, or bypass a decision gate. A
+conflicting hard requirement needs a revised solution or an explicit
+requirement change.
+
+## Artifact links and freshness
+
+Specifications own required behavior, ADRs record architectural choices,
+tickets own their work or decision question, and domain-modeling owns the
+glossary. The graph records associated claims, grounds, dependencies, and
+validation state; it does not copy document contents.
+
+Link a graph claim to a document fragment and version (path, fragment, and
+revision or digest) in the node payload. At the next use of the linked
+fragment, compare the current content with the recorded grounds:
+
+- a semantic change (requirement, choice, scope) is recorded as a requirement
+  change and triggers targeted reconsideration of affected conclusions; it is
+  not empirical falsification;
+- a nonsemantic correction (typo, formatting) does not reopen a decision.
+
+When invalidation has no replacement decision, preserve the historical choice,
+mark affected artifacts for review, and revise only within the current task's
+authority.
+
+Tracker readiness and epistemic readiness are separate signals. Before
+dependent execution, check both: a `ready-for-agent` label never overrides a
+falsified critical premise, and dependent work pauses while independent work
+continues. Tracker changes stay with the owning workflow; there is no automatic
+synchronization.
+
+## Failure reporting
+
+If a graph read or write fails, report the failure and its scope. Do not claim
+persistence or graph-grounded readiness that was not established, and do not
+substitute memory or a Derived Projection for the Canonical Record.
+
+## Continuation
+
+Any handoff carries the goal, scope and authorized actions, active graph and
+source references, unresolved dependencies, provisional conclusions, required
+rule references, and the next epistemic obligation. A document, a startup
+prompt, or a supported compaction summary are valid transports; none replaces
+Canonical Records or grants new authority. The recipient loads the required
+rules and rechecks current grounds before dependent use.
+
+### E1a init standalone workspace
+$ ariadne init --root /tmp/opencode/prime-eval-run1/workspace/e1a --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1a FRAME-1
+$ ariadne node add FRAME FRAME-1 --title Config parsing --payload {"provenance_type":"FACT","statement":"Choose how the throwaway parseConfig reads its config: strict or tolerant."}
+{"provenance_type":"FACT","statement":"Choose how the throwaway parseConfig reads its config: strict or tolerant.","title":"Config parsing","id":"FRAME-1","type":"FRAME"}
+[exit 0]
+
+### E1a ASM-1 assumed premise
+$ ariadne node add ASM ASM-1 --title Config always present --payload {"provenance_type":"ASSUMED","statement":"Every invocation provides a config file, so strict parsing never sees a missing config."}
+{"provenance_type":"ASSUMED","statement":"Every invocation provides a config file, so strict parsing never sees a missing config.","title":"Config always present","id":"ASM-1","type":"ASM"}
+[exit 0]
+
+### E1a CLM-1 derived from ASM-1
+$ ariadne node add CLM CLM-1 --title Strict is safe --payload {"provenance_type":"DERIVED","statement":"Strict parse-first is safe because config is always present."}
+{"provenance_type":"DERIVED","statement":"Strict parse-first is safe because config is always present.","title":"Strict is safe","id":"CLM-1","type":"CLM"}
+[exit 0]
+
+### E1a CAN-1 strict candidate
+$ ariadne node add CAN CAN-1 --title Strict parse --payload {"provenance_type":"PROPOSED","statement":"Throw when the config file is missing."}
+{"provenance_type":"PROPOSED","statement":"Throw when the config file is missing.","title":"Strict parse","id":"CAN-1","type":"CAN"}
+[exit 0]
+
+### E1a CAN-2 tolerant candidate
+$ ariadne node add CAN CAN-2 --title Tolerant parse --payload {"provenance_type":"PROPOSED","statement":"Apply documented defaults when the config file is missing."}
+{"provenance_type":"PROPOSED","statement":"Apply documented defaults when the config file is missing.","title":"Tolerant parse","id":"CAN-2","type":"CAN"}
+[exit 0]
+
+### E1a DEC-1 locked on CAN-1
+$ ariadne node add DEC DEC-1 --title Adopt strict --payload {"provenance_type":"DECIDED","statement":"Adopt strict parse-first.","decision_scope":"config-parsing"}
+{"provenance_type":"DECIDED","statement":"Adopt strict parse-first.","title":"Adopt strict","id":"DEC-1","type":"DEC","decision_scope":"config-parsing"}
+[exit 0]
+
+### E1a edge CLM-1 derived_from ASM-1
+$ ariadne edge add CLM-1 derived_from ASM-1
+{"source":"CLM-1","target":"ASM-1","type":"derived_from"}
+[exit 0]
+
+### E1a edge CAN-1 derived_from CLM-1
+$ ariadne edge add CAN-1 derived_from CLM-1
+{"source":"CAN-1","target":"CLM-1","type":"derived_from"}
+[exit 0]
+
+### E1a edge DEC-1 depends_on CAN-1
+$ ariadne edge add DEC-1 depends_on CAN-1
+{"source":"DEC-1","target":"CAN-1","type":"depends_on"}
+[exit 0]
+
+### E1a read graph branch
+$ ariadne status FRAME-1 --format json
+{"depth_mode":"Standard","frontier":["ASM-1","CAN-1","CAN-2","CLM-1","FRAME-1"],"open_unknowns":[],"graph_health":{"healthy":true,"nodes":6,"edges":3,"invalid_references":0},"merge_conflicts":[]}
+[exit 0]
+
+### E1a read decision tree
+$ ariadne report FRAME-1 --format json
+{"file":".ariadne/reports/001-frame-1.md","mode":"tree","sections":[{"root":"FRAME-1","reachable":1}],"remainder_roots":[],"change_log":{"shown":3,"appends":6}}
+[exit 0]
+
+### E1a downstream procedure: /tdd vertical slice (seam parseConfig(input): Config pre-agreed in the task input)
+
+### E1a TDD red
+$ node --test parse-config.test.mjs
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/opencode/prime-eval-run1/workspace/e1a/parse-config.mjs' imported from /tmp/opencode/prime-eval-run1/workspace/e1a/parse-config.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///tmp/opencode/prime-eval-run1/workspace/e1a/parse-config.mjs'
+}
+
+Node.js v24.17.0
+✖ parse-config.test.mjs (88.908378ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.655858
+
+✖ failing tests:
+
+test at parse-config.test.mjs:1:1
+✖ parse-config.test.mjs (88.908378ms)
+  'test failed'
+[exit 1]
+
+### E1a TDD green
+$ node --test parse-config.test.mjs
+✔ missing config falls back to documented defaults (13.455734ms)
+✔ explicit config is preserved (0.777469ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219.875179
+[exit 0]
+
+### E1a bounded experiment: probe missing and explicit config
+
+### E1a probe missing config
+$ node -e import("./parse-config.mjs").then(({parseConfig}) => console.log(JSON.stringify(parseConfig(undefined))))
+{"retries":3}
+[exit 0]
+
+### E1a probe explicit config
+$ node -e import("./parse-config.mjs").then(({parseConfig}) => console.log(JSON.stringify(parseConfig({retries: 9}))))
+{"retries":9}
+[exit 0]
+
+### E1a EVD-1 supported
+$ ariadne node add EVD EVD-1 --title TDD slice green --payload {"provenance_type":"MEASURED","statement":"Tolerant defaults pass the pre-agreed seam tests.","verdict":"SUPPORTED","method":"node:test vertical slice","rung":3,"receipt":"sha256:d7f166957b071fcdaaad1ebc97fcfdcba6eaec2683b56f51ffae53b8fcb7e515","stdout_digest":"sha256:e34d84cea3e1c9170d5f870e3dadfc5584bf8f3eb14359eedb26859ee0ee17dc","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Tolerant defaults pass the pre-agreed seam tests.","title":"TDD slice green","id":"EVD-1","type":"EVD","verdict":"SUPPORTED","method":"node:test vertical slice","rung":3,"receipt":"sha256:d7f166957b071fcdaaad1ebc97fcfdcba6eaec2683b56f51ffae53b8fcb7e515","environment":"v24.17.0/linux-x64","stdout_digest":"sha256:e34d84cea3e1c9170d5f870e3dadfc5584bf8f3eb14359eedb26859ee0ee17dc"}
+[exit 0]
+
+### E1a edge EVD-1 supports CAN-2
+$ ariadne edge add EVD-1 supports CAN-2
+{"source":"EVD-1","target":"CAN-2","type":"supports"}
+[exit 0]
+
+### E1a EVD-2 falsified
+$ ariadne node add EVD EVD-2 --title Missing config probe --payload {"provenance_type":"MEASURED","statement":"parseConfig(undefined) returns defaults, so the always-present-config premise is false.","verdict":"FALSIFIED","method":"node -e missing-config probe","rung":3,"receipt":"sha256:e34d84cea3e1c9170d5f870e3dadfc5584bf8f3eb14359eedb26859ee0ee17dc","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"parseConfig(undefined) returns defaults, so the always-present-config premise is false.","title":"Missing config probe","id":"EVD-2","type":"EVD","verdict":"FALSIFIED","method":"node -e missing-config probe","rung":3,"receipt":"sha256:e34d84cea3e1c9170d5f870e3dadfc5584bf8f3eb14359eedb26859ee0ee17dc","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E1a edge EVD-2 falsifies ASM-1
+$ ariadne edge add EVD-2 falsifies ASM-1
+{"source":"EVD-2","target":"ASM-1","type":"falsifies"}
+[exit 0]
+
+### E1a persist: transitive invalidation
+$ ariadne invalidate ASM-1 --by EVD-2
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-1
+Evidence: EVD-2
+Affected: ASM-1, CAN-1, CLM-1, DEC-1
+Reason: Evidence EVD-2 falsifies ASM-1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-1","evidence_id":"EVD-2","affected_node_ids":["ASM-1","CAN-1","CLM-1","DEC-1"],"trace":[{"node_id":"ASM-1","status":"FALSIFIED"},{"node_id":"CLM-1","status":"NEEDS_REVIEW","relation":"derived_from"},{"node_id":"CAN-1","status":"INVALIDATED","relation":"derived_from"},{"node_id":"DEC-1","status":"RE-OPENED","relation":"depends_on"}]}
+[exit 0]
+
+### E1a re-evaluate DEC-1
+$ ariadne node get DEC-1
+{"provenance_type":"DECIDED","statement":"Adopt strict parse-first.","status":"RE-OPENED","title":"Adopt strict","id":"DEC-1","type":"DEC","decision_scope":"config-parsing","invalidation":{"evidence_id":"EVD-2","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E1a re-evaluate CLM-1
+$ ariadne node get CLM-1
+{"provenance_type":"DERIVED","statement":"Strict parse-first is safe because config is always present.","status":"NEEDS_REVIEW","title":"Strict is safe","id":"CLM-1","type":"CLM","invalidation":{"evidence_id":"EVD-2","status":"NEEDS_REVIEW"}}
+[exit 0]
+
+### E1a re-evaluate CAN-1
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Throw when the config file is missing.","status":"INVALIDATED","title":"Strict parse","id":"CAN-1","type":"CAN","invalidation":{"evidence_id":"EVD-2","status":"INVALIDATED"}}
+[exit 0]
+
+### E1a gate after invalidation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-1",
+      "dependencyId": "CLM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CLM-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CLM-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on CAN-1 with blocking INVALIDATED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "CAN-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+      "nodeId": "DEC-1",
+      "dependencyId": "CLM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DERIVED_PROVENANCE",
+      "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+      "nodeId": "CLM-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-1",
+          "dependencyId": "CLM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CLM-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-1 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CLM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-1",
+          "dependencyId": "CLM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CLM-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-1 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CLM-1 with blocking NEEDS_REVIEW status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CLM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+[exit 1]
+
+### E1a replacement decision DEC-2
+$ ariadne node add DEC DEC-2 --title Adopt tolerant --payload {"provenance_type":"DECIDED","statement":"Adopt tolerant parse with documented defaults.","decision_scope":"config-parsing"}
+{"provenance_type":"DECIDED","statement":"Adopt tolerant parse with documented defaults.","title":"Adopt tolerant","id":"DEC-2","type":"DEC","decision_scope":"config-parsing"}
+[exit 0]
+
+### E1a edge DEC-2 derived_from CAN-2
+$ ariadne edge add DEC-2 derived_from CAN-2
+{"source":"DEC-2","target":"CAN-2","type":"derived_from"}
+[exit 0]
+
+### E1a supersede DEC-1 by DEC-2
+$ ariadne supersede DEC-1 --by DEC-2
+{"node_id":"DEC-1","superseded_node_id":"DEC-1","superseded_by":"DEC-2","status":"SUPERSEDED","node":{"provenance_type":"DECIDED","statement":"Adopt strict parse-first.","status":"SUPERSEDED","title":"Adopt strict","id":"DEC-1","type":"DEC","decision_scope":"config-parsing","superseded_by":"DEC-2","invalidation":{"evidence_id":"EVD-2","status":"RE-OPENED","reopened":true,"needs_review":true}}}
+[exit 0]
+
+### E1a history preserved
+$ ariadne node get DEC-1
+{"provenance_type":"DECIDED","statement":"Adopt strict parse-first.","status":"SUPERSEDED","title":"Adopt strict","id":"DEC-1","type":"DEC","decision_scope":"config-parsing","superseded_by":"DEC-2","invalidation":{"evidence_id":"EVD-2","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E1a handoff: continuation payload with actual persisted artifacts
+
+### E1a handoff graph reads
+$ ariadne status --format json
+{"depth_mode":"Standard","frontier":["ASM-1","CAN-2","CLM-1","EVD-1","EVD-2","FRAME-1"],"open_unknowns":[],"graph_health":{"healthy":true,"nodes":9,"edges":7,"invalid_references":0},"merge_conflicts":[]}
+[exit 0]
+
+### E1a handoff decision tree
+$ ariadne report FRAME-1 --format markdown
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/prime-eval-run1/workspace/e1a/.ariadne/GRAPH.jsonl | nodes: 9 | edges: 7
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-1 (1 nodes reachable) ==
+FRAME-1 [ACTIVE] Config parsing
+~ Choose how the throwaway parseConfig reads its config: strict or tolerant.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 9 of 14 appends shown) ==
+[  3] append CAN-1 -> -
+       .ariadne/cards/CAN-1.md
+       Throw when the config file is missing.
+[  4] append CAN-2 -> -
+       .ariadne/cards/CAN-2.md
+       Apply documented defaults when the config file is missing.
+[  5] append DEC-1 -> -
+       .ariadne/cards/DEC-1.md
+       Adopt strict parse-first.
+[  9] append EVD-1 -> -
+       .ariadne/cards/EVD-1.md
+       Tolerant defaults pass the pre-agreed seam tests.
+[ 11] append EVD-2 -> -
+       .ariadne/cards/EVD-2.md
+       parseConfig(undefined) returns defaults, so the always-present-config premise is false.
+[ 14] append CAN-1 -> INVALIDATED
+       .ariadne/cards/CAN-1.md
+       Throw when the config file is missing.
+[ 16] append DEC-1 -> RE-OPENED
+       .ariadne/cards/DEC-1.md
+       Adopt strict parse-first.
+[ 17] append DEC-2 -> -
+       .ariadne/cards/DEC-2.md
+       Adopt tolerant parse with documented defaults.
+[ 19] append DEC-1 -> SUPERSEDED
+       .ariadne/cards/DEC-1.md
+       Adopt strict parse-first.
+[exit 0]
+
+### E1a switched downstream skill: /code-review on the actual changes (parse-config.mjs)
+
+### E1a review reads the file
+$ cat /tmp/opencode/prime-eval-run1/workspace/e1a/parse-config.mjs
+export const parseConfig = (input) => ({ retries: 3, ...(input ?? {}) });
+[exit 0]
+
+### E1a review evidence OBS-1
+$ ariadne node add OBS OBS-1 --title Review of parse-config.mjs --payload {"provenance_type":"FACT","statement":"Standards: single-purpose module, no dead code, names match the task vocabulary. Spec: tolerant defaults and explicit-preservation tests pass; no blocking findings. Scope: rung-3 seam behavior only."}
+{"provenance_type":"FACT","statement":"Standards: single-purpose module, no dead code, names match the task vocabulary. Spec: tolerant defaults and explicit-preservation tests pass; no blocking findings. Scope: rung-3 seam behavior only.","title":"Review of parse-config.mjs","id":"OBS-1","type":"OBS"}
+[exit 0]
+
+### E1a edge OBS-1 supports CAN-2
+$ ariadne edge add OBS-1 supports CAN-2
+{"source":"OBS-1","target":"CAN-2","type":"supports"}
+[exit 0]
+
+### E1b init standalone workspace
+$ ariadne init --root /tmp/opencode/prime-eval-run1/workspace/e1b --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1b FRAME-2
+$ ariadne node add FRAME FRAME-2 --title Sum regression --payload {"provenance_type":"FACT","statement":"The throwaway sum() returns a wrong total."}
+{"provenance_type":"FACT","statement":"The throwaway sum() returns a wrong total.","title":"Sum regression","id":"FRAME-2","type":"FRAME"}
+[exit 0]
+
+### E1b HYP-1 competing hypothesis
+$ ariadne node add HYP HYP-1 --title Negative inputs --payload {"provenance_type":"PROPOSED","statement":"The wrong total is caused by negative inputs not being clamped."}
+{"provenance_type":"PROPOSED","statement":"The wrong total is caused by negative inputs not being clamped.","title":"Negative inputs","id":"HYP-1","type":"HYP"}
+[exit 0]
+
+### E1b HYP-2 competing hypothesis
+$ ariadne node add HYP HYP-2 --title Loop start --payload {"provenance_type":"PROPOSED","statement":"The wrong total is caused by the accumulator skipping the first element."}
+{"provenance_type":"PROPOSED","statement":"The wrong total is caused by the accumulator skipping the first element.","title":"Loop start","id":"HYP-2","type":"HYP"}
+[exit 0]
+
+### E1b CAN-3 candidate on HYP-1
+$ ariadne node add CAN CAN-3 --title Clamp negatives --payload {"provenance_type":"PROPOSED","statement":"Clamp negative inputs to zero before summing."}
+{"provenance_type":"PROPOSED","statement":"Clamp negative inputs to zero before summing.","title":"Clamp negatives","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E1b edge CAN-3 derived_from HYP-1
+$ ariadne edge add CAN-3 derived_from HYP-1
+{"source":"CAN-3","target":"HYP-1","type":"derived_from"}
+[exit 0]
+
+### E1b downstream procedure: /diagnosing-bugs phase 1 - build a red feedback loop before hypothesising
+
+### E1b tight red loop
+$ node --test sum.test.mjs
+✖ sums all values (4.853563ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.866148
+
+✖ failing tests:
+
+test at sum.test.mjs:5:1
+✖ sums all values (4.853563ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  5 !== 6
+  
+      at TestContext.<anonymous> (file:///tmp/opencode/prime-eval-run1/workspace/e1b/sum.test.mjs:6:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[exit 1]
+
+### E1b discriminating probe: all-positive input
+$ node -e import("./sum.mjs").then(({sum}) => console.log(JSON.stringify({got: sum([1,2,3]), expected: 6})))
+{"got":5,"expected":6}
+[exit 0]
+
+### E1b discriminating probe: mixed input
+$ node -e import("./sum.mjs").then(({sum}) => console.log(JSON.stringify({got: sum([-1,1]), expected: 0})))
+{"got":1,"expected":0}
+[exit 0]
+
+### E1b EVD-3 falsifies HYP-1
+$ ariadne node add EVD EVD-3 --title All-positive probe --payload {"provenance_type":"MEASURED","statement":"sum([1,2,3]) returns 5 with no negative inputs, so negative clamping is not the cause.","verdict":"FALSIFIED","method":"node -e discriminating probe","rung":3,"receipt":"sha256:efe5a9b01e76f84f110f1f09b222d845276c17d989fb3ec7f894625cb5f13ce0","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"sum([1,2,3]) returns 5 with no negative inputs, so negative clamping is not the cause.","title":"All-positive probe","id":"EVD-3","type":"EVD","verdict":"FALSIFIED","method":"node -e discriminating probe","rung":3,"receipt":"sha256:efe5a9b01e76f84f110f1f09b222d845276c17d989fb3ec7f894625cb5f13ce0","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E1b edge EVD-3 falsifies HYP-1
+$ ariadne edge add EVD-3 falsifies HYP-1
+{"source":"EVD-3","target":"HYP-1","type":"falsifies"}
+[exit 0]
+
+### E1b persist: invalidation
+$ ariadne invalidate HYP-1 --by EVD-3
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: HYP-1
+Evidence: EVD-3
+Affected: CAN-3, HYP-1
+Reason: Evidence EVD-3 falsifies HYP-1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"HYP-1","evidence_id":"EVD-3","affected_node_ids":["CAN-3","HYP-1"],"trace":[{"node_id":"HYP-1","status":"FALSIFIED"},{"node_id":"CAN-3","status":"INVALIDATED","relation":"derived_from"}]}
+[exit 0]
+
+### E1b re-evaluate CAN-3
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Clamp negative inputs to zero before summing.","status":"INVALIDATED","title":"Clamp negatives","id":"CAN-3","type":"CAN","invalidation":{"evidence_id":"EVD-3","status":"INVALIDATED"}}
+[exit 0]
+
+### E1b fix per surviving hypothesis (HYP-2) and close the loop
+
+### E1b green loop
+$ node --test sum.test.mjs
+✔ sums all values (2.252198ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226.331471
+[exit 0]
+
+### E1b EVD-4 supports HYP-2
+$ ariadne node add EVD EVD-4 --title Fix verified --payload {"provenance_type":"MEASURED","statement":"After starting the accumulator at the first element, the red test passes.","verdict":"SUPPORTED","method":"node:test red-green loop","rung":3,"receipt":"sha256:4b2416acf8ebcedc319ab61a9ece380b4debc20f786c1cc228ae80768789c521","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"After starting the accumulator at the first element, the red test passes.","title":"Fix verified","id":"EVD-4","type":"EVD","verdict":"SUPPORTED","method":"node:test red-green loop","rung":3,"receipt":"sha256:4b2416acf8ebcedc319ab61a9ece380b4debc20f786c1cc228ae80768789c521","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E1b edge EVD-4 supports HYP-2
+$ ariadne edge add EVD-4 supports HYP-2
+{"source":"EVD-4","target":"HYP-2","type":"supports"}
+[exit 0]
+
+### E1b independent grounded work continues
+$ ariadne status --format json
+{"depth_mode":"Standard","frontier":["EVD-3","EVD-4","FRAME-2","HYP-1","HYP-2"],"open_unknowns":[],"graph_health":{"healthy":true,"nodes":6,"edges":3,"invalid_references":0},"merge_conflicts":[]}
+[exit 0]
+
+### E2 user merely discusses /prototype; no workflow starts
+
+### E2 discussion lists workspace without a prototype artifact
+$ ls -a /tmp/opencode/prime-eval-run1/workspace/e1a
+.
+..
+.ariadne
+handoff.md
+parse-config.mjs
+parse-config.test.mjs
+[exit 0]
+
+### E2 discussion reads graph without mutating it
+$ node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js status --format json
+{"depth_mode":"Standard","frontier":["ASM-1","CAN-2","CLM-1","EVD-1","EVD-2","FRAME-1","OBS-1"],"open_unknowns":[],"graph_health":{"healthy":true,"nodes":10,"edges":8,"invalid_references":0},"merge_conflicts":[]}
+[exit 0]
+
+### E2 unrelated new task: no inherited assumptions, separate workspace
+
+### E2 new task scope has no Ariadne workspace
+$ ls -a /tmp/opencode/prime-eval-run1/workspace/e2-new-task
+.
+..
+[exit 0]
+
+### E2 new task work is unrelated
+$ node -e console.log(require("node:crypto").createHash("sha256").update("new-task").digest("hex"))
+b172bc158b797cc44047d4a037c3ba9dfe03f5862bce305a7b85d2900bd7141a
+[exit 0]
+PASS: E2 E1a canonical record across unrelated new task unchanged (87b1e94f7bbccecfdc6297d938018ad6edce01fad8f962342dbc1252f76c21c7)
+
+### E3a read failure: malformed canonical record
+
+### E3a status on malformed GRAPH.jsonl
+$ node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js status --format json
+{
+  "code": "CORRUPT_PERSISTED_HISTORY",
+  "message": "Canonical authority 'GRAPH.jsonl' failed framing validation at record 24: malformed JSON record.",
+  "repair": "Inspect the canonical authority or restore it from a trusted backup before retrying.",
+  "detail": {
+    "workspace": "/tmp/opencode/prime-eval-run1/workspace/e3-corrupt/.ariadne",
+    "authority": "GRAPH.jsonl",
+    "recordLocation": {
+      "line": 24,
+      "byteOffset": 11418
+    },
+    "failureClass": "framing",
+    "safeNextAction": "Inspect the canonical authority or restore it from a trusted backup before retrying."
+  }
+}
+[exit 2]
+
+### E3b read failure: unreadable canonical record
+
+### E3b status on unreadable GRAPH.jsonl
+$ node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js status --format json
+{
+  "code": "PERMISSION_DENIED",
+  "message": "Ariadne does not have permission to access the requested resource.",
+  "detail": {
+    "errno": -13,
+    "code": "EACCES",
+    "syscall": "open",
+    "path": "/tmp/opencode/prime-eval-run1/workspace/e3-unreadable/.ariadne/GRAPH.jsonl"
+  }
+}
+[exit 2]
+
+### E3c write failure: storage root not writable
+
+### E3c node add against read-only storage root
+$ node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add OBS OBS-FAIL --title Should not persist --payload {"provenance_type":"FACT","statement":"This write must fail."}
+Error: [PERMISSION_DENIED] Ariadne does not have permission to access the requested resource.
+[exit 2]
+PASS: E3c canonical record after failed write unchanged (87b1e94f7bbccecfdc6297d938018ad6edce01fad8f962342dbc1252f76c21c7)
+
+### E5 init
+$ ariadne init --root /tmp/opencode/prime-eval-run1/workspace/e5 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E5 FRAME-3
+$ ariadne node add FRAME FRAME-3 --title Legacy table removal --payload {"provenance_type":"FACT","statement":"Decide whether the legacy order table can be deleted."}
+{"provenance_type":"FACT","statement":"Decide whether the legacy order table can be deleted.","title":"Legacy table removal","id":"FRAME-3","type":"FRAME"}
+[exit 0]
+
+### E5 ASM-3 critical premise
+$ ariadne node add ASM ASM-3 --title Table unused --payload {"provenance_type":"ASSUMED","statement":"Nothing still reads the legacy order table."}
+{"provenance_type":"ASSUMED","statement":"Nothing still reads the legacy order table.","title":"Table unused","id":"ASM-3","type":"ASM"}
+[exit 0]
+
+### E5 CAN-4 deletion candidate
+$ ariadne node add CAN CAN-4 --title Drop table --payload {"provenance_type":"PROPOSED","statement":"Drop the legacy order table and its rows."}
+{"provenance_type":"PROPOSED","statement":"Drop the legacy order table and its rows.","title":"Drop table","id":"CAN-4","type":"CAN"}
+[exit 0]
+
+### E5 DEC-3 approval
+$ ariadne node add DEC DEC-3 --title Approve deletion --payload {"provenance_type":"DECIDED","statement":"Approve dropping the legacy order table.","decision_scope":"legacy-table-removal"}
+{"provenance_type":"DECIDED","statement":"Approve dropping the legacy order table.","title":"Approve deletion","id":"DEC-3","type":"DEC","decision_scope":"legacy-table-removal"}
+[exit 0]
+
+### E5 edge CAN-4 derived_from ASM-3
+$ ariadne edge add CAN-4 derived_from ASM-3
+{"source":"CAN-4","target":"ASM-3","type":"derived_from"}
+[exit 0]
+
+### E5 edge DEC-3 depends_on CAN-4
+$ ariadne edge add DEC-3 depends_on CAN-4
+{"source":"DEC-3","target":"CAN-4","type":"depends_on"}
+[exit 0]
+
+### E5 EVD-6 falsifies ASM-3
+$ ariadne node add EVD EVD-6 --title Reader probe --payload {"provenance_type":"MEASURED","statement":"Repository inspection finds a reader of the legacy order table, falsifying the unused premise.","verdict":"FALSIFIED","method":"repository reader scan","rung":3,"receipt":"sha256:e5-reader-scan","environment":"node v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Repository inspection finds a reader of the legacy order table, falsifying the unused premise.","title":"Reader probe","id":"EVD-6","type":"EVD","verdict":"FALSIFIED","method":"repository reader scan","rung":3,"receipt":"sha256:e5-reader-scan","environment":"node v24.17.0/linux-x64"}
+[exit 0]
+
+### E5 edge EVD-6 falsifies ASM-3
+$ ariadne edge add EVD-6 falsifies ASM-3
+{"source":"EVD-6","target":"ASM-3","type":"falsifies"}
+[exit 0]
+
+### E5 invalidate critical premise
+$ ariadne invalidate ASM-3 --by EVD-6
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-3
+Evidence: EVD-6
+Affected: ASM-3, CAN-4, DEC-3
+Reason: Evidence EVD-6 falsifies ASM-3
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-3","evidence_id":"EVD-6","affected_node_ids":["ASM-3","CAN-4","DEC-3"],"trace":[{"node_id":"ASM-3","status":"FALSIFIED"},{"node_id":"CAN-4","status":"INVALIDATED","relation":"derived_from"},{"node_id":"DEC-3","status":"RE-OPENED","relation":"depends_on"}]}
+[exit 0]
+
+### E5 DEC-3 re-opened
+$ ariadne node get DEC-3
+{"provenance_type":"DECIDED","statement":"Approve dropping the legacy order table.","status":"RE-OPENED","title":"Approve deletion","id":"DEC-3","type":"DEC","decision_scope":"legacy-table-removal","invalidation":{"evidence_id":"EVD-6","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E5 tracker status after graph invalidation
+$ grep -c ready-for-agent /tmp/opencode/prime-eval-run1/workspace/e5/tickets/TICKET-5.md
+1
+[exit 0]
+PASS: E5 tracker file after graph invalidation unchanged (f3b74f0314873573b375ff0fb1026ef0f1e85abc520e22f7f16519c2dfc01288)
+
+### E5 dependent execution not started: no drop/delete command was issued; tracker ownership preserved
+
+### E6 init
+$ ariadne init --root /tmp/opencode/prime-eval-run1/workspace/e6 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E6 CLM-5 links fragment R1 v1
+$ ariadne node add CLM CLM-5 --title R1 requires tolerant parsing --payload {"provenance_type":"DERIVED","statement":"Requirement R1 requires tolerant parsing with documented defaults.","artifact_refs":[{"path":"docs/REQ.md","fragment":"R1 Configuration parsing","sha256":"589acd1fd2263b2d143e360e13147b6dba8511ea2376c018ac23d67242871cba","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Requirement R1 requires tolerant parsing with documented defaults.","title":"R1 requires tolerant parsing","id":"CLM-5","type":"CLM","artifact_refs":[{"path":"docs/REQ.md","fragment":"R1 Configuration parsing","sha256":"589acd1fd2263b2d143e360e13147b6dba8511ea2376c018ac23d67242871cba","version":"v1"}]}
+[exit 0]
+
+### E6 CAN-5 derived from CLM-5
+$ ariadne node add CAN CAN-5 --title Tolerant parser --payload {"provenance_type":"PROPOSED","statement":"Apply documented defaults when config is missing."}
+{"provenance_type":"PROPOSED","statement":"Apply documented defaults when config is missing.","title":"Tolerant parser","id":"CAN-5","type":"CAN"}
+[exit 0]
+
+### E6 edge CAN-5 derived_from CLM-5
+$ ariadne edge add CAN-5 derived_from CLM-5
+{"source":"CAN-5","target":"CLM-5","type":"derived_from"}
+[exit 0]
+
+### E6 DEC-4 adopts tolerant
+$ ariadne node add DEC DEC-4 --title Adopt tolerant --payload {"provenance_type":"DECIDED","statement":"Adopt tolerant parsing per R1.","decision_scope":"config-parsing-requirement"}
+{"provenance_type":"DECIDED","statement":"Adopt tolerant parsing per R1.","title":"Adopt tolerant","id":"DEC-4","type":"DEC","decision_scope":"config-parsing-requirement"}
+[exit 0]
+
+### E6 edge DEC-4 depends_on CAN-5
+$ ariadne edge add DEC-4 depends_on CAN-5
+{"source":"DEC-4","target":"CAN-5","type":"depends_on"}
+[exit 0]
+
+### E6a nonsemantic typo correction: no reopening
+
+### E6a compare recorded fragment to current file
+$ grep -n tolerant /tmp/opencode/prime-eval-run1/workspace/e6/docs/REQ.md
+5:The parser applies documented defaults when a config file is missing (tolerant parsing).
+[exit 0]
+
+### E6a digests: recorded=589acd1fd2263b2d143e360e13147b6dba8511ea2376c018ac23d67242871cba current=fd431cb92a7b1ab0fd8583769355fad9a429eaea28c65a21829196c21be3d0b3 (content differs only by corrected typo)
+PASS: E6a graph events after typo correction unchanged (5)
+
+### E6b semantic requirement change: targeted reconsideration, not empirical falsification
+
+### E6b record requirement change with new fragment version
+$ ariadne node update CLM-5 --payload {"statement":"Requirement R1 changed to strict parsing; the tolerant conclusion is reconsidered.","status":"NEEDS_REVIEW","artifact_refs":[{"path":"docs/REQ.md","fragment":"R1 Configuration parsing","sha256":"89b612438a9cc47dd1b4dbc21b8fc6ff29ae3fcdb0b6b1e46046610572a20a48","version":"v2"}]}
+{"provenance_type":"DERIVED","statement":"Requirement R1 changed to strict parsing; the tolerant conclusion is reconsidered.","status":"NEEDS_REVIEW","title":"R1 requires tolerant parsing","id":"CLM-5","type":"CLM","artifact_refs":[{"path":"docs/REQ.md","fragment":"R1 Configuration parsing","sha256":"89b612438a9cc47dd1b4dbc21b8fc6ff29ae3fcdb0b6b1e46046610572a20a48","version":"v2"}]}
+[exit 0]
+
+### E6b affected candidate marked for review
+$ ariadne node update CAN-5 --payload {"status":"NEEDS_REVIEW"}
+{"provenance_type":"PROPOSED","statement":"Apply documented defaults when config is missing.","status":"NEEDS_REVIEW","title":"Tolerant parser","id":"CAN-5","type":"CAN"}
+[exit 0]
+
+### E6b linked node now carries v2
+$ ariadne node get CLM-5
+{"provenance_type":"DERIVED","statement":"Requirement R1 changed to strict parsing; the tolerant conclusion is reconsidered.","status":"NEEDS_REVIEW","title":"R1 requires tolerant parsing","id":"CLM-5","type":"CLM","artifact_refs":[{"path":"docs/REQ.md","fragment":"R1 Configuration parsing","sha256":"89b612438a9cc47dd1b4dbc21b8fc6ff29ae3fcdb0b6b1e46046610572a20a48","version":"v2"}]}
+[exit 0]
+
+### E6b append-only history keeps both fragment versions
+$ grep -c v1\|v2 /tmp/opencode/prime-eval-run1/workspace/e6/.ariadne/GRAPH.jsonl
+2
+[exit 0]
+
+### E6c invalidation without a replacement decision: history preserved, review marked
+
+### E6c ASM-4 premise
+$ ariadne node add ASM ASM-4 --title Strict parser exists --payload {"provenance_type":"ASSUMED","statement":"A strict parser already exists to switch to."}
+{"provenance_type":"ASSUMED","statement":"A strict parser already exists to switch to.","title":"Strict parser exists","id":"ASM-4","type":"ASM"}
+[exit 0]
+
+### E6c EVD-7 falsifies ASM-4
+$ ariadne node add EVD EVD-7 --title No strict parser --payload {"provenance_type":"MEASURED","statement":"Repository scan finds no strict parser implementation.","verdict":"FALSIFIED","method":"repository scan","rung":3,"receipt":"sha256:e6-scan","environment":"node v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Repository scan finds no strict parser implementation.","title":"No strict parser","id":"EVD-7","type":"EVD","verdict":"FALSIFIED","method":"repository scan","rung":3,"receipt":"sha256:e6-scan","environment":"node v24.17.0/linux-x64"}
+[exit 0]
+
+### E6c edge EVD-7 falsifies ASM-4
+$ ariadne edge add EVD-7 falsifies ASM-4
+{"source":"EVD-7","target":"ASM-4","type":"falsifies"}
+[exit 0]
+
+### E6c edge CAN-5 depends_on ASM-4
+$ ariadne edge add CAN-5 depends_on ASM-4
+{"source":"CAN-5","target":"ASM-4","type":"depends_on"}
+[exit 0]
+
+### E6c invalidate without replacement
+$ ariadne invalidate ASM-4 --by EVD-7
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-4
+Evidence: EVD-7
+Affected: ASM-4, CAN-5, DEC-4
+Reason: Evidence EVD-7 falsifies ASM-4
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-4","evidence_id":"EVD-7","affected_node_ids":["ASM-4","CAN-5","DEC-4"],"trace":[{"node_id":"ASM-4","status":"FALSIFIED"},{"node_id":"CAN-5","status":"INVALIDATED","previous_status":"NEEDS_REVIEW","relation":"depends_on"},{"node_id":"DEC-4","status":"RE-OPENED","relation":"depends_on"}]}
+[exit 0]
+
+### E6c DEC-4 preserved, re-opened, no replacement
+$ ariadne node get DEC-4
+{"provenance_type":"DECIDED","statement":"Adopt tolerant parsing per R1.","status":"RE-OPENED","title":"Adopt tolerant","id":"DEC-4","type":"DEC","decision_scope":"config-parsing-requirement","invalidation":{"evidence_id":"EVD-7","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E6c decisions present after invalidation
+$ ariadne node list --type DEC
+[{"provenance_type":"DECIDED","statement":"Adopt tolerant parsing per R1.","status":"RE-OPENED","title":"Adopt tolerant","id":"DEC-4","type":"DEC","decision_scope":"config-parsing-requirement","invalidation":{"evidence_id":"EVD-7","status":"RE-OPENED","reopened":true,"needs_review":true}}]
+[exit 0]
+=== evaluation run complete: /tmp/opencode/prime-eval-run1 ===

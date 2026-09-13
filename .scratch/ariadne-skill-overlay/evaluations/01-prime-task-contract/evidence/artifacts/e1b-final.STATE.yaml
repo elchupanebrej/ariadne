@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "EVD-3",
+    "EVD-4",
+    "FRAME-2",
+    "HYP-1",
+    "HYP-2"
+  ],
+  "open_unknowns": [],
+  "last_invalidation": {
+    "node_id": "HYP-1",
+    "evidence_id": "EVD-3",
+    "affected_node_ids": [
+      "CAN-3",
+      "HYP-1"
+    ]
+  },
+  "active_notices": [
+    "NOT-001"
+  ]
+}

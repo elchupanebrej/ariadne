@@ -17,6 +17,7 @@
   "files": [
     "dist",
     ".agents/skills/ariadne",
+    ".agents/skills/ariadne-prime",
     ".agents/skills/codebase-design",
     ".agents/skills/grilling",
     ".agents/skills/domain-modeling",

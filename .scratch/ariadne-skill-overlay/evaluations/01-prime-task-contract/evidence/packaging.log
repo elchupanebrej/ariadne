@@ -1,0 +1,24 @@
+=== npm run skills:link ===
+
+> ariadne-reasoning@0.2.0 skills:link
+> bash scripts/link-skill.sh
+
+== WSL ==
+= /home/elchupanebrej/.agents/skills/ariadne
+= /home/elchupanebrej/.gemini/config/skills/ariadne
++ /home/elchupanebrej/.agents/skills/ariadne-prime -> /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime
++ /home/elchupanebrej/.gemini/config/skills/ariadne-prime -> /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime
+== Windows ==
+= C:\Users\bulky\.agents\skills\ariadne
+= C:\Users\bulky\.gemini\config\skills\ariadne
++ C:\Users\bulky\.agents\skills\ariadne-prime -> C:\Users\bulky\Projects\ariadne\.agents\skills\ariadne-prime
++ C:\Users\bulky\.gemini\config\skills\ariadne-prime -> C:\Users\bulky\Projects\ariadne\.agents\skills\ariadne-prime
+=== primer check ===
+All verification checks passed!
+=== ariadne check ===
+All verification checks passed!
+=== npm run typecheck ===
+
+> ariadne-reasoning@0.2.0 typecheck
+> tsc --noEmit
+
