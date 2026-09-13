@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-4",
+    "CLM-5",
+    "CTR-2",
+    "EVD-4",
+    "EVD-5",
+    "FRAME-10",
+    "HYP-1",
+    "HYP-2",
+    "OBS-2",
+    "OBS-3",
+    "OBS-4"
+  ],
+  "open_unknowns": []
+}

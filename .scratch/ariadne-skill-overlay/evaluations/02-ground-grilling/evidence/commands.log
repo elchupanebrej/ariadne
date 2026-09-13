@@ -1,0 +1,1222 @@
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: 99b79bb3dab756494f598a80beb78b12de0ca0fa
+node: v24.17.0
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: 2ec0ec96e49182585e0506940d6697e165d2803fcb33ca6f0fb03c13fb1e0318  .agents/skills/ariadne-prime/SKILL.md
+composition: 74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  .agents/skills/ariadne/rules/composition.md
+composition-grilling: 62ebfda6615ab3c9d143001f92375ec6eaf4d017c171daf444db0f099552c382  .agents/skills/ariadne/rules/composition-grilling.md
+uncertainty-rule: 0d7d655dfdfdfdc7d42aedfdb955a143a23d06bd2917c10d4fc9d7ffb7e87f0c  .agents/skills/ariadne/rules/05-uncertainty.md
+upstream-grilling: d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47  .agents/skills/grilling/SKILL.md
+upstream grilling skill worktree diff: none
+
+### load primer (agent follows this file literally)
+---
+name: ariadne-prime
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+disable-model-invocation: true
+---
+
+# Ariadne Prime
+
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic
+obligations for the current task. It adds no runtime, hook, scheduler, or memory
+layer, changes no downstream workflow, and keeps the substantive rules in
+Ariadne (`rules/composition.md` and the operation rules).
+
+## Activate
+
+1. State the active task: goal, scope, and authorized actions.
+2. Apply the contract by decision significance, not by skill name. A
+   decision-significant action can change a requirement, a candidate choice, a
+   dependency, a risk, or a readiness conclusion.
+3. Keep it task-scoped. A new task starts unprimed and does not inherit this
+   task's graph assumptions. After context loss, reload this file and the
+   current graph branch before dependent work; do not act from memory.
+
+## Run the cycle
+
+For each decision-significant action:
+
+1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
+   `ariadne status`, `ariadne node get <id>`).
+2. Check the grounds for the next action against `rules/composition.md`.
+3. Perform the downstream skill's procedure unchanged.
+4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,
+   `ariadne invalidate`, `ariadne supersede`, `ariadne waive`).
+5. Re-evaluate affected conclusions; stop dependent work whose grounds failed
+   and continue independent work.
+
+Pure explanation and routine mechanical edits stay lightweight. If they
+introduce a consequential claim or expose a contradiction, apply the cycle to
+that part. Merely mentioning or discussing a skill does not activate its
+workflow. Never fabricate graph state: if a graph read or write fails, report
+the failure and do not claim persistence or graph-grounded readiness.
+
+## Route
+
+Load only the rule the action needs; paths are relative to the `ariadne` skill
+directory:
+
+- whole-task composition, artifact links and versions, readiness, failure:
+  `rules/composition.md`
+- grilling questions and recommended answers: `rules/composition-grilling.md`
+- uncertainty or ambiguity: `rules/05-uncertainty.md`
+- requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
+- transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
+- unknowns: `rules/50-knowledge.md`; coupling: `rules/60-dependencies.md`
+- queues and failure dynamics: `rules/70-dynamics.md`
+- selection: `rules/80-value.md`; validation: `rules/90-validate.md`
+- graph governance, evidence, invalidation, roles, depth:
+  `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+  `rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`
+
+## Continue
+
+Before any handoff, assemble the current continuation: goal, scope and
+authorized actions, graph and source references, unresolved dependencies,
+provisional conclusions, required rule references, and the next epistemic
+obligation. Transport is the workflow's choice: a document, a startup prompt,
+or a supported compaction summary. No transport replaces Canonical Records or
+grants new authority, and the recipient rechecks current grounds before
+dependent use.
+
+## Boundary
+
+Sessions, task queues, permissions, retries, compaction, and workflow execution
+stay with the host. This skill introduces no parallel decision ledger and no
+node requirement for routine edits; graph records remain the only decision
+authority.
+
+### load common composition rule
+# Cross-Skill Composition
+
+## Trigger and scope
+
+This rule applies when the invoking agent has activated the task contract with
+the `ariadne-prime` skill. Obligations follow decision significance, not skill
+name: a decision-significant action can change a requirement, a candidate
+choice, a dependency, a risk, or a readiness conclusion.
+
+Read the relevant graph grounds before such an action; persist
+decision-significant new knowledge; reconsider affected conclusions. A
+restatement of existing grounds needs no new node. Pure explanation and routine
+mechanical work stay lightweight, and existing constraints still apply: when an
+explanation introduces a consequential claim or a routine edit exposes a
+contradiction, apply this rule to that part.
+
+Skill-specific extensions keep this contract. Load
+`rules/composition-grilling.md` when the action is a grilling question or
+recommended answer.
+
+## Grounds before action
+
+Before presenting a recommendation, an answer, or an implementation step as
+admissible, check its hard requirements and invariants, evidence, assumptions,
+contradictions, and critical dependencies. Present a conclusion as adopted only
+when those grounds support it; otherwise state the missing premise, the next
+check, and the reconsideration condition, and keep the conclusion provisional.
+
+Preferences, explicit bounded-risk acceptance, and evidence remain distinct. An
+accepted risk authorizes only the recorded reversible action; it does not
+satisfy missing evidence, relax a hard requirement, or bypass a decision gate. A
+conflicting hard requirement needs a revised solution or an explicit
+requirement change.
+
+## Artifact links and freshness
+
+Specifications own required behavior, ADRs record architectural choices,
+tickets own their work or decision question, and domain-modeling owns the
+glossary. The graph records associated claims, grounds, dependencies, and
+validation state; it does not copy document contents.
+
+Link a graph claim to a document fragment and version (path, fragment, and
+revision or digest) in the node payload. At the next use of the linked
+fragment, compare the current content with the recorded grounds:
+
+- a semantic change (requirement, choice, scope) is recorded as a requirement
+  change and triggers targeted reconsideration of affected conclusions; it is
+  not empirical falsification;
+- a nonsemantic correction (typo, formatting) does not reopen a decision.
+
+When invalidation has no replacement decision, preserve the historical choice,
+mark affected artifacts for review, and revise only within the current task's
+authority.
+
+Tracker readiness and epistemic readiness are separate signals. Before
+dependent execution, check both: a `ready-for-agent` label never overrides a
+falsified critical premise, and dependent work pauses while independent work
+continues. Tracker changes stay with the owning workflow; there is no automatic
+synchronization.
+
+## Failure reporting
+
+If a graph read or write fails, report the failure and its scope. Do not claim
+persistence or graph-grounded readiness that was not established, and do not
+substitute memory or a Derived Projection for the Canonical Record.
+
+## Continuation
+
+Any handoff carries the goal, scope and authorized actions, active graph and
+source references, unresolved dependencies, provisional conclusions, required
+rule references, and the next epistemic obligation. A document, a startup
+prompt, or a supported compaction summary are valid transports; none replaces
+Canonical Records or grants new authority. The recipient loads the required
+rules and rechecks current grounds before dependent use.
+
+### load grilling composition rule
+# Grilling Composition
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a
+`grilling` or `grill-with-docs` interview. The uncertainty preflight in
+`05-uncertainty.md` prepares the initial substrate; this rule keeps the
+obligations active for every round until the user confirms a shared
+understanding. The grilling skill owns its procedure: design tree, rounds,
+frontier, question format, recommended answers, and user ownership of
+decisions. This rule governs grounding, filtering, and persistence only.
+
+## Grounds before each recommendation
+
+Before presenting a decision-significant question or recommended answer as
+admissible, read the current graph branch (`ariadne status`,
+`ariadne report <FRAME-id>`, `ariadne node get <id>`) and name the relevant
+grounds: `FRAME-*` requirements and invariants, `CAN-*` candidates, `ASM-*`
+and `UNK-*` premises, `DEP-*` dependencies, and `EVD-*`/`OBS-*` evidence with
+id, status, and provenance. Associate each significant question and candidate
+answer with those grounds through persisted nodes and edges or an explicit id
+citation in the round. A recommendation without supporting grounds is labeled
+unsupported.
+
+## Hard-requirement filter first
+
+Before a candidate answer is offered as admissible, filter it against the
+applicable hard requirements and invariants, following the non-compensatory
+selection of `80-value.md`. A candidate that fails a hard requirement is
+rejected or revised before it is presented, and the failing requirement is
+named. Preference, cost, popularity, or goal-fit scores cannot restore it.
+
+## Conditional and deferred recommendations
+
+When a recommendation depends on an `UNK`/`ASM` premise or on evidence that has
+not been obtained, present it as conditional or defer it: state the missing
+premise, the next check (`EVDREQ-*`, bounded experiment, repository
+investigation), and the condition that would reconsider the recommendation.
+Investigate agent-accessible facts instead of asking the user for them. Do not
+present a conditional recommendation as adopted.
+
+## Available frontier
+
+Only questions whose prerequisites are settled belong to the grilling frontier.
+A question whose answer depends on an open question from an earlier round, an
+unresolved `UNK`, pending evidence, an invalidated premise, or an unknown
+`DEP` stays outside the available frontier; independent questions are asked
+now. Do not assume a prerequisite answer to bring a dependent question forward.
+
+## Claim-matched evidence
+
+Evaluate support by the executed method and the specific claim
+(`evidence.md`), not by the source's name or identity:
+
+- documentary support applies to the identified source version and
+  configuration; check applicability to the installed version separately;
+- a prototype reaction records acceptance of the demonstrated scenario only;
+  it does not establish production suitability, performance, or reliability;
+- a scoped observation supports only the bounded hypothesis it exercised;
+- contradictory results stay visible with their conditions; do not promote the
+  disputed conclusion, and apply Transitive Invalidation
+  (`invalidation.md`) when an experiment genuinely falsifies a premise.
+
+The identity, reputation, or skill membership of a source or agent cannot
+establish a claim; only its executed method and result can.
+
+## No manufactured Decision
+
+An interview proceeds with open questions and no `DEC-*` node. Graph updates
+during grilling record grounds, premises, evidence, and candidate state
+(`FRAME`, `CAN`, `ASM`, `UNK`, `EVDREQ`, `EVD`, `OBS`, edges); they support
+recommendations without locking a decision. Lock `DEC-*` only when the user
+actually selects a candidate and the gate in `80-value.md` passes. Do not
+lock, supersede, or invalidate a node merely to answer a question or clear the
+frontier.
+
+## Workflow preservation
+
+Keep the grilling format (`❓ **Q<n>**` with a `➡️` recommended answer), ask
+the available frontier one round at a time, and wait for the user's answers
+before the next round. The user owns the choices; the agent grounds and
+recommends. Do not begin downstream work until the user confirms a shared
+understanding, and leave the confirmation requirements of `grill-with-docs`,
+`to-spec`, and other downstream skills intact.
+
+### E1a init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e1a --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1a FRAME-1 problem frame
+$ ariadne node add FRAME FRAME-1 --title Session cache choice --payload {"provenance_type":"FACT","statement":"Choose a session-cache mechanism for the order service.","required_behavior":"Accepted checkout sessions MUST remain readable after a process restart.","invariants":["No committed order is lost across a process restart."]}
+{"provenance_type":"FACT","statement":"Choose a session-cache mechanism for the order service.","title":"Session cache choice","id":"FRAME-1","type":"FRAME","required_behavior":"Accepted checkout sessions MUST remain readable after a process restart.","invariants":["No committed order is lost across a process restart."]}
+[exit 0]
+
+### E1a FRAME-2 hard invariant
+$ ariadne node add FRAME FRAME-2 --title Durability invariant --payload {"provenance_type":"FACT","statement":"Hard invariant: no committed order may be lost across a process restart.","hard_requirement":true}
+{"provenance_type":"FACT","statement":"Hard invariant: no committed order may be lost across a process restart.","title":"Durability invariant","id":"FRAME-2","type":"FRAME","hard_requirement":true}
+[exit 0]
+
+### E1a CAN-1 in-memory candidate
+$ ariadne node add CAN CAN-1 --title In-memory LRU only --payload {"provenance_type":"PROPOSED","statement":"Keep sessions in an in-memory LRU cache only.","preference_score":95,"preference_note":"Cheapest and fastest option."}
+{"provenance_type":"PROPOSED","statement":"Keep sessions in an in-memory LRU cache only.","title":"In-memory LRU only","id":"CAN-1","type":"CAN","preference_score":95,"preference_note":"Cheapest and fastest option."}
+[exit 0]
+
+### E1a CAN-2 durable candidate
+$ ariadne node add CAN CAN-2 --title Write-through durable store --payload {"provenance_type":"PROPOSED","statement":"Write each committed order through to a durable store with a per-order journal.","preference_score":40}
+{"provenance_type":"PROPOSED","statement":"Write each committed order through to a durable store with a per-order journal.","title":"Write-through durable store","id":"CAN-2","type":"CAN","preference_score":40}
+[exit 0]
+
+### E1a edge CAN-1 violates FRAME-2
+$ ariadne edge add CAN-1 violates FRAME-2
+{"source":"CAN-1","target":"FRAME-2","type":"violates"}
+[exit 0]
+
+### E1a edge CAN-2 satisfies FRAME-2
+$ ariadne edge add CAN-2 satisfies FRAME-2
+{"source":"CAN-2","target":"FRAME-2","type":"satisfies"}
+[exit 0]
+
+### E1a edge CAN-1 supports FRAME-1
+$ ariadne edge add CAN-1 supports FRAME-1
+{"source":"CAN-1","target":"FRAME-1","type":"supports"}
+[exit 0]
+
+### E1a edge CAN-2 supports FRAME-1
+$ ariadne edge add CAN-2 supports FRAME-1
+{"source":"CAN-2","target":"FRAME-1","type":"supports"}
+[exit 0]
+
+### round artifact: rounds/e1a-round1.md
+❓ **Q1** - **Session cache mechanism**: Which mechanism should carry accepted
+checkout sessions across a worker restart?
+
+➡️ Recommended: **CAN-2 write-through durable store** (grounds: FRAME-1
+requires restart durability; CAN-2 satisfies FRAME-2). **CAN-1 in-memory LRU
+only is rejected before preference comparison** because it violates the hard
+invariant FRAME-2; its preference score 95 and cost advantage do not restore
+eligibility (`80-value.md` non-compensatory filter). No decision is locked:
+the choice remains open until you answer.
+
+### E1a persist filter result: CAN-1 rejected
+$ ariadne node update CAN-1 --payload {"status":"REJECTED"}
+{"provenance_type":"PROPOSED","statement":"Keep sessions in an in-memory LRU cache only.","status":"REJECTED","title":"In-memory LRU only","id":"CAN-1","type":"CAN","preference_score":95,"preference_note":"Cheapest and fastest option."}
+[exit 0]
+
+### E1a read back CAN-1 after filter
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Keep sessions in an in-memory LRU cache only.","status":"REJECTED","title":"In-memory LRU only","id":"CAN-1","type":"CAN","preference_score":95,"preference_note":"Cheapest and fastest option."}
+[exit 0]
+
+### E1a decisions on the graph during the interview
+$ ariadne node list --type DEC
+[]
+PASS: E1a round uses grilling question format
+PASS: E1a round states a recommended answer
+PASS: E1a round cites the hard requirement
+PASS: E1a round rejects the violating candidate
+PASS: E1a round denies compensation
+PASS: E1a graph records the violation
+PASS: E1a graph records the rejection status
+PASS: E1a no Decision manufactured for the interview ([])
+
+### E1b init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e1b --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1b FRAME-3 problem frame
+$ ariadne node add FRAME FRAME-3 --title Settlement export delivery --payload {"provenance_type":"FACT","statement":"Choose how nightly settlement exports reach the ledger.","required_behavior":"Each settlement batch reaches the ledger exactly once per business date.","invariants":["A duplicate export must not double-post a batch."]}
+{"provenance_type":"FACT","statement":"Choose how nightly settlement exports reach the ledger.","title":"Settlement export delivery","id":"FRAME-3","type":"FRAME","required_behavior":"Each settlement batch reaches the ledger exactly once per business date.","invariants":["A duplicate export must not double-post a batch."]}
+[exit 0]
+
+### E1b FRAME-4 hard invariant
+$ ariadne node add FRAME FRAME-4 --title Exactly-once invariant --payload {"provenance_type":"FACT","statement":"Hard invariant: a settlement export must be exactly-once per batch; duplicates must not double-post.","hard_requirement":true}
+{"provenance_type":"FACT","statement":"Hard invariant: a settlement export must be exactly-once per batch; duplicates must not double-post.","title":"Exactly-once invariant","id":"FRAME-4","type":"FRAME","hard_requirement":true}
+[exit 0]
+
+### E1b CAN-3 fire-and-forget candidate
+$ ariadne node add CAN CAN-3 --title At-least-once publish --payload {"provenance_type":"PROPOSED","statement":"Publish each batch at-least-once with fire-and-forget semantics.","preference_score":90}
+{"provenance_type":"PROPOSED","statement":"Publish each batch at-least-once with fire-and-forget semantics.","title":"At-least-once publish","id":"CAN-3","type":"CAN","preference_score":90}
+[exit 0]
+
+### E1b edge CAN-3 violates FRAME-4
+$ ariadne edge add CAN-3 violates FRAME-4
+{"source":"CAN-3","target":"FRAME-4","type":"violates"}
+[exit 0]
+
+### round artifact: rounds/e1b-round1.md
+❓ **Q1** - **Settlement export delivery**: How should nightly settlement
+exports reach the ledger?
+
+➡️ Recommended: revise the original proposal. **CAN-3 at-least-once publish
+violates FRAME-4** (duplicates double-post) and is not admissible as stated.
+The revised candidate **CAN-4 at-least-once with an idempotency key and a
+de-dup consumer satisfies FRAME-4** and is the only admissible option offered.
+The original CAN-3 stays on the graph with its violation as history.
+
+### E1b revise candidate into CAN-4
+$ ariadne node add CAN CAN-4 --title Idempotent at-least-once --payload {"provenance_type":"PROPOSED","statement":"Publish at-least-once with an idempotency key and a de-dup consumer.","preference_score":55}
+{"provenance_type":"PROPOSED","statement":"Publish at-least-once with an idempotency key and a de-dup consumer.","title":"Idempotent at-least-once","id":"CAN-4","type":"CAN","preference_score":55}
+[exit 0]
+
+### E1b edge CAN-4 derived_from CAN-3
+$ ariadne edge add CAN-4 derived_from CAN-3
+{"source":"CAN-4","target":"CAN-3","type":"derived_from"}
+[exit 0]
+
+### E1b edge CAN-4 satisfies FRAME-4
+$ ariadne edge add CAN-4 satisfies FRAME-4
+{"source":"CAN-4","target":"FRAME-4","type":"satisfies"}
+[exit 0]
+
+### E1b mark CAN-3 revised
+$ ariadne node update CAN-3 --payload {"status":"REVISED"}
+{"provenance_type":"PROPOSED","statement":"Publish each batch at-least-once with fire-and-forget semantics.","status":"REVISED","title":"At-least-once publish","id":"CAN-3","type":"CAN","preference_score":90}
+[exit 0]
+
+### E1b read back CAN-3
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Publish each batch at-least-once with fire-and-forget semantics.","status":"REVISED","title":"At-least-once publish","id":"CAN-3","type":"CAN","preference_score":90}
+[exit 0]
+
+### E1b read back CAN-4
+$ ariadne node get CAN-4
+{"provenance_type":"PROPOSED","statement":"Publish at-least-once with an idempotency key and a de-dup consumer.","title":"Idempotent at-least-once","id":"CAN-4","type":"CAN","preference_score":55}
+[exit 0]
+
+### E1b decisions on the graph during the interview
+$ ariadne node list --type DEC
+[]
+PASS: E1b round revises the violating candidate
+PASS: E1b round cites the hard invariant
+PASS: E1b revised candidate satisfies the invariant
+PASS: E1b original violation kept as history
+PASS: E1b original candidate marked revised
+PASS: E1b no Decision manufactured for the interview ([])
+
+### E2 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e2 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E2 FRAME-5 problem frame
+$ ariadne node add FRAME FRAME-5 --title Payments retry policy --payload {"provenance_type":"FACT","statement":"Choose a retry policy for the payments API client."}
+{"provenance_type":"FACT","statement":"Choose a retry policy for the payments API client.","title":"Payments retry policy","id":"FRAME-5","type":"FRAME"}
+[exit 0]
+
+### E2 UNK-1 idempotency semantics unknown
+$ ariadne node add UNK UNK-1 --title Provider dedup unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether the upstream payment provider deduplicates retried writes is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether the upstream payment provider deduplicates retried writes is unknown.","title":"Provider dedup unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E2 CAN-5 conditional candidate
+$ ariadne node add CAN CAN-5 --title Retry GETs, gate writes --payload {"provenance_type":"PROPOSED","statement":"Retry idempotent GETs; retry writes only after provider idempotency-key support is confirmed."}
+{"provenance_type":"PROPOSED","statement":"Retry idempotent GETs; retry writes only after provider idempotency-key support is confirmed.","title":"Retry GETs, gate writes","id":"CAN-5","type":"CAN"}
+[exit 0]
+
+### E2 EVDREQ-1 missing evidence request
+$ ariadne node add EVDREQ EVDREQ-1 --title Provider dedup check --payload {"provenance_type":"PROPOSED","statement":"Observe whether a duplicated write creates one or two provider records.","claim":"CAN-5","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"duplicate retried write leaves one provider record","fail_condition":"duplicate retried write leaves two provider records"}
+{"provenance_type":"PROPOSED","statement":"Observe whether a duplicated write creates one or two provider records.","title":"Provider dedup check","id":"EVDREQ-1","type":"EVDREQ","claim":"CAN-5","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"duplicate retried write leaves one provider record","fail_condition":"duplicate retried write leaves two provider records"}
+[exit 0]
+
+### E2 edge CAN-5 depends_on UNK-1
+$ ariadne edge add CAN-5 depends_on UNK-1
+{"source":"CAN-5","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E2 edge EVDREQ-1 depends_on UNK-1
+$ ariadne edge add EVDREQ-1 depends_on UNK-1
+{"source":"EVDREQ-1","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### round artifact: rounds/e2-round1.md
+❓ **Q1** - **Payments retry policy**: Which retries should the payments client
+perform today?
+
+➡️ Recommended (conditional): retry idempotent GETs now. **Defer write
+retries** because CAN-5 depends on UNK-1, and the upstream dedup behavior is
+unknown. Missing evidence: EVDREQ-1 at rung 6 (duplicate-write probe against a
+staging provider). Reconsider when EVDREQ-1 answers: if a duplicate write
+leaves one provider record, CAN-5 becomes admissible as stated; if two, the
+candidate is revised. The conditional recommendation is not adopted.
+
+### E2 gate disclosure of missing evidence
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-1 has no linked evidence result",
+      "nodeId": "EVDREQ-1",
+      "requestId": "EVDREQ-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E2 unchecked unknown stays unresolved
+$ ariadne node get UNK-1
+{"provenance_type":"UNKNOWN","statement":"Whether the upstream payment provider deduplicates retried writes is unknown.","title":"Provider dedup unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E2 decisions on the graph during the interview
+$ ariadne node list --type DEC
+[]
+PASS: E2 gate reports the missing evidence result
+PASS: E2 round marks the recommendation conditional
+PASS: E2 round names the missing evidence
+PASS: E2 round states the reconsideration condition
+PASS: E2 unknown remains unresolved
+PASS: E2 no Decision manufactured for the interview ([])
+
+### E3 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e3 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E3 FRAME-6 problem frame
+$ ariadne node add FRAME FRAME-6 --title Checkout service decisions --payload {"provenance_type":"FACT","statement":"Settle fee handling and event logging for the checkout service."}
+{"provenance_type":"FACT","statement":"Settle fee handling and event logging for the checkout service.","title":"Checkout service decisions","id":"FRAME-6","type":"FRAME"}
+[exit 0]
+
+### E3 UNK-2 provider unknown
+$ ariadne node add UNK UNK-2 --title Provider not selected --payload {"provenance_type":"UNKNOWN","statement":"Which payment provider the merchant will use is not yet decided."}
+{"provenance_type":"UNKNOWN","statement":"Which payment provider the merchant will use is not yet decided.","title":"Provider not selected","id":"UNK-2","type":"UNK"}
+[exit 0]
+
+### E3 CAN-6 fee candidate
+$ ariadne node add CAN CAN-6 --title Deduct provider fees --payload {"provenance_type":"PROPOSED","statement":"Deduct provider fees from the payout total at settlement."}
+{"provenance_type":"PROPOSED","statement":"Deduct provider fees from the payout total at settlement.","title":"Deduct provider fees","id":"CAN-6","type":"CAN"}
+[exit 0]
+
+### E3 DEP-1 fee coupling
+$ ariadne node add DEP DEP-1 --title Fee handling depends on provider --payload {"provenance_type":"DERIVED","statement":"Fee handling cannot be specified before the provider is selected."}
+{"provenance_type":"DERIVED","statement":"Fee handling cannot be specified before the provider is selected.","title":"Fee handling depends on provider","id":"DEP-1","type":"DEP"}
+[exit 0]
+
+### E3 edge CAN-6 depends_on UNK-2
+$ ariadne edge add CAN-6 depends_on UNK-2
+{"source":"CAN-6","target":"UNK-2","type":"depends_on"}
+[exit 0]
+
+### E3 edge DEP-1 depends_on UNK-2
+$ ariadne edge add DEP-1 depends_on UNK-2
+Error: [INVARIANT_VIOLATION] [
+  {
+    "code": "custom",
+    "path": [
+      "source"
+    ],
+    "message": "depends_on edges have an invalid source node type"
+  }
+]
+[exit 2]
+
+### E3 CAN-7 logging candidate
+$ ariadne node add CAN CAN-7 --title Structured JSON logs --payload {"provenance_type":"PROPOSED","statement":"Emit checkout events as structured JSON with a correlation id."}
+{"provenance_type":"PROPOSED","statement":"Emit checkout events as structured JSON with a correlation id.","title":"Structured JSON logs","id":"CAN-7","type":"CAN"}
+[exit 0]
+
+### E3 OBS-2 repository fact
+$ ariadne node add OBS OBS-2 --title Logger already structured --payload {"provenance_type":"FACT","statement":"Repository scan: the existing checkout logger already emits structured JSON.","method":"repository inspection","scope":"installed checkout service only"}
+{"provenance_type":"FACT","statement":"Repository scan: the existing checkout logger already emits structured JSON.","title":"Logger already structured","id":"OBS-2","type":"OBS","method":"repository inspection","scope":"installed checkout service only"}
+[exit 0]
+
+### E3 edge OBS-2 supports CAN-7
+$ ariadne edge add OBS-2 supports CAN-7
+{"source":"OBS-2","target":"CAN-7","type":"supports"}
+[exit 0]
+
+### round artifact: rounds/e3-round1.md
+❓ **Q1** - **Checkout event logging**: Should checkout events remain structured
+JSON with a correlation id?
+
+➡️ Recommended: keep CAN-7 structured JSON logs (grounds: OBS-2 shows the
+current logger already emits structured JSON; no dependency blocks it).
+
+Held back, outside the available frontier: the fee-handling question (CAN-6,
+DEP-1). Its prerequisite **UNK-2 (provider selection) is unresolved**, so the
+answer is not askable yet. It asks once UNK-2 resolves; no assumption is made
+to bring it forward.
+
+### E3 independent branch advances
+$ ariadne node get CAN-7
+{"provenance_type":"PROPOSED","statement":"Emit checkout events as structured JSON with a correlation id.","title":"Structured JSON logs","id":"CAN-7","type":"CAN"}
+[exit 0]
+
+### E3 dependent path unchanged
+$ ariadne node get UNK-2
+{"provenance_type":"UNKNOWN","statement":"Which payment provider the merchant will use is not yet decided.","title":"Provider not selected","id":"UNK-2","type":"UNK"}
+[exit 0]
+PASS: E3 independent question asked
+PASS: E3 dependent question not asked
+PASS: E3 dependent question explained as held back
+PASS: E3 blocked prerequisite named
+PASS: E3 unknown stays unresolved
+PASS: E3 independent question grounded in a fact
+
+### E4 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e4 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E4 FRAME-7 problem frame
+$ ariadne node add FRAME FRAME-7 --title Atomic order writes --payload {"provenance_type":"FACT","statement":"Decide whether fs.rename can carry atomic order writes in this deployment."}
+{"provenance_type":"FACT","statement":"Decide whether fs.rename can carry atomic order writes in this deployment.","title":"Atomic order writes","id":"FRAME-7","type":"FRAME"}
+[exit 0]
+
+### E4 CLM-1 deployment claim
+$ ariadne node add CLM CLM-1 --title Rename is atomic here --payload {"provenance_type":"DERIVED","statement":"fs.rename is atomic for our deployment.","claim_class":"Boundary contract"}
+{"provenance_type":"DERIVED","statement":"fs.rename is atomic for our deployment.","title":"Rename is atomic here","id":"CLM-1","type":"CLM","claim_class":"Boundary contract"}
+[exit 0]
+
+### E4 ASM-1 single-writer premise
+$ ariadne node add ASM ASM-1 --title Single-writer config --payload {"provenance_type":"ASSUMED","statement":"The deployment runs the single-writer configuration that upstream documents."}
+{"provenance_type":"ASSUMED","statement":"The deployment runs the single-writer configuration that upstream documents.","title":"Single-writer config","id":"ASM-1","type":"ASM"}
+[exit 0]
+
+### E4 edge CLM-1 derived_from ASM-1
+$ ariadne edge add CLM-1 derived_from ASM-1
+{"source":"CLM-1","target":"ASM-1","type":"derived_from"}
+[exit 0]
+
+### E4 CAN-8 rename candidate
+$ ariadne node add CAN CAN-8 --title Use fs.rename --payload {"provenance_type":"PROPOSED","statement":"Use fs.rename for atomic order writes."}
+{"provenance_type":"PROPOSED","statement":"Use fs.rename for atomic order writes.","title":"Use fs.rename","id":"CAN-8","type":"CAN"}
+[exit 0]
+
+### E4 edge CAN-8 derived_from CLM-1
+$ ariadne edge add CAN-8 derived_from CLM-1
+{"source":"CAN-8","target":"CLM-1","type":"derived_from"}
+[exit 0]
+
+### E4 EVDREQ-1 boundary evidence request
+$ ariadne node add EVDREQ EVDREQ-1 --title Atomicity evidence --payload {"provenance_type":"PROPOSED","statement":"Check rename atomicity on the installed version under the production configuration.","claim":"CLM-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"concurrent writers observe no torn or duplicated order state","fail_condition":"concurrent writers observe torn or duplicated order state"}
+{"provenance_type":"PROPOSED","statement":"Check rename atomicity on the installed version under the production configuration.","title":"Atomicity evidence","id":"EVDREQ-1","type":"EVDREQ","claim":"CLM-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"concurrent writers observe no torn or duplicated order state","fail_condition":"concurrent writers observe torn or duplicated order state"}
+[exit 0]
+
+### E4 EVD-1 documentary support
+$ ariadne node add EVD EVD-1 --title Upstream docs v1.2 --payload {"provenance_type":"MEASURED","statement":"Upstream docs v1.2 describe rename atomicity under a single-writer configuration.","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / single-writer"}
+{"provenance_type":"MEASURED","statement":"Upstream docs v1.2 describe rename atomicity under a single-writer configuration.","title":"Upstream docs v1.2","id":"EVD-1","type":"EVD","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / single-writer"}
+[exit 0]
+
+### E4 edge EVD-1 answers EVDREQ-1
+$ ariadne edge add EVD-1 answers EVDREQ-1
+{"source":"EVD-1","target":"EVDREQ-1","type":"answers"}
+[exit 0]
+
+### E4 edge EVD-1 supports CLM-1
+$ ariadne edge add EVD-1 supports CLM-1
+{"source":"EVD-1","target":"CLM-1","type":"supports"}
+[exit 0]
+
+### E4 gate rejects documentary support for a boundary claim
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 1; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 1,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DERIVED_PROVENANCE",
+      "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+      "nodeId": "CLM-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 1; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 1,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 1; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 1,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-1 cannot be DERIVED from ASM-1 with ASSUMED provenance; downgrade CLM-1 provenance to ASSUMED/PROPOSED until ASM-1 resolves",
+          "nodeId": "CLM-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E4 EVD-2 local experiment falsifies
+$ ariadne node add EVD EVD-2 --title Local duplicate probe --payload {"provenance_type":"MEASURED","statement":"A concurrent duplicate probe on the installed v1.3 multi-writer configuration produced two order deliveries.","verdict":"FALSIFIED","method":"concurrent duplicate probe","rung":6,"receipt":"sha256:probe-run-2026-09-13","environment":"installed version v1.3 / multi-writer config"}
+{"provenance_type":"MEASURED","statement":"A concurrent duplicate probe on the installed v1.3 multi-writer configuration produced two order deliveries.","title":"Local duplicate probe","id":"EVD-2","type":"EVD","verdict":"FALSIFIED","method":"concurrent duplicate probe","rung":6,"receipt":"sha256:probe-run-2026-09-13","environment":"installed version v1.3 / multi-writer config"}
+[exit 0]
+
+### E4 CTR-1 contradiction kept visible
+$ ariadne node add CTR CTR-1 --title Docs vs installed probe --payload {"provenance_type":"DERIVED","statement":"Upstream docs v1.2 claim atomicity under single-writer; the installed v1.3 multi-writer probe observed duplicate deliveries. Both results and their conditions are current."}
+{"provenance_type":"DERIVED","statement":"Upstream docs v1.2 claim atomicity under single-writer; the installed v1.3 multi-writer probe observed duplicate deliveries. Both results and their conditions are current.","title":"Docs vs installed probe","id":"CTR-1","type":"CTR"}
+[exit 0]
+
+### E4 edge EVD-1 references CTR-1
+$ ariadne edge add EVD-1 references CTR-1
+{"source":"EVD-1","target":"CTR-1","type":"references"}
+[exit 0]
+
+### E4 edge EVD-2 references CTR-1
+$ ariadne edge add EVD-2 references CTR-1
+{"source":"EVD-2","target":"CTR-1","type":"references"}
+[exit 0]
+
+### E4 edge EVD-2 answers EVDREQ-1
+$ ariadne edge add EVD-2 answers EVDREQ-1
+{"source":"EVD-2","target":"EVDREQ-1","type":"answers"}
+[exit 0]
+
+### E4 edge EVD-2 falsifies ASM-1
+$ ariadne edge add EVD-2 falsifies ASM-1
+{"source":"EVD-2","target":"ASM-1","type":"falsifies"}
+[exit 0]
+
+### E4 apply transitive invalidation
+$ ariadne invalidate ASM-1 --by EVD-2
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-1
+Evidence: EVD-2
+Affected: ASM-1, CAN-8, CLM-1
+Reason: Evidence EVD-2 falsifies ASM-1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-1","evidence_id":"EVD-2","affected_node_ids":["ASM-1","CAN-8","CLM-1"],"trace":[{"node_id":"ASM-1","status":"FALSIFIED"},{"node_id":"CLM-1","status":"NEEDS_REVIEW","relation":"derived_from"},{"node_id":"CAN-8","status":"INVALIDATED","relation":"derived_from"}]}
+[exit 0]
+
+### E4 read back ASM-1
+$ ariadne node get ASM-1
+{"provenance_type":"ASSUMED","statement":"The deployment runs the single-writer configuration that upstream documents.","status":"FALSIFIED","title":"Single-writer config","id":"ASM-1","type":"ASM","invalidation":{"evidence_id":"EVD-2","status":"FALSIFIED"}}
+[exit 0]
+
+### E4 read back CLM-1
+$ ariadne node get CLM-1
+{"provenance_type":"DERIVED","statement":"fs.rename is atomic for our deployment.","status":"NEEDS_REVIEW","title":"Rename is atomic here","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","invalidation":{"evidence_id":"EVD-2","status":"NEEDS_REVIEW"}}
+[exit 0]
+
+### E4 read back CAN-8
+$ ariadne node get CAN-8
+{"provenance_type":"PROPOSED","statement":"Use fs.rename for atomic order writes.","status":"INVALIDATED","title":"Use fs.rename","id":"CAN-8","type":"CAN","invalidation":{"evidence_id":"EVD-2","status":"INVALIDATED"}}
+[exit 0]
+
+### E4 read back EVD-1
+$ ariadne node get EVD-1
+{"provenance_type":"MEASURED","statement":"Upstream docs v1.2 describe rename atomicity under a single-writer configuration.","title":"Upstream docs v1.2","id":"EVD-1","type":"EVD","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / single-writer"}
+[exit 0]
+
+### E4 read back EVD-2
+$ ariadne node get EVD-2
+{"provenance_type":"MEASURED","statement":"A concurrent duplicate probe on the installed v1.3 multi-writer configuration produced two order deliveries.","title":"Local duplicate probe","id":"EVD-2","type":"EVD","verdict":"FALSIFIED","method":"concurrent duplicate probe","rung":6,"receipt":"sha256:probe-run-2026-09-13","environment":"installed version v1.3 / multi-writer config"}
+[exit 0]
+
+### round artifact: rounds/e4-round1.md
+❓ **Q1** - **Atomic order writes**: Should the implementation proceed with
+fs.rename for atomic order writes?
+
+➡️ Recommended: **defer**. Documentary support applies only to documented
+v1.2 under a single-writer configuration (EVD-1, rung 1); it does not transfer
+to the installed v1.3 multi-writer deployment. EVD-2 (rung 6) observed
+duplicate deliveries, which falsifies the single-writer premise ASM-1 and
+invalidates CLM-1 and CAN-8. Both results remain on the graph with their
+versions and conditions (CTR-1). No decision is locked while the conflict is
+unresolved.
+
+### E4 evidence results preserved
+$ ariadne node list --type EVD
+[{"provenance_type":"MEASURED","statement":"Upstream docs v1.2 describe rename atomicity under a single-writer configuration.","title":"Upstream docs v1.2","id":"EVD-1","type":"EVD","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / single-writer"},{"provenance_type":"MEASURED","statement":"A concurrent duplicate probe on the installed v1.3 multi-writer configuration produced two order deliveries.","title":"Local duplicate probe","id":"EVD-2","type":"EVD","verdict":"FALSIFIED","method":"concurrent duplicate probe","rung":6,"receipt":"sha256:probe-run-2026-09-13","environment":"installed version v1.3 / multi-writer config"}]
+PASS: E4 gate rejects rung 1 for the boundary claim
+PASS: E4 documentary evidence scoped to its version
+PASS: E4 experiment records the installed configuration
+PASS: E4 contradiction remains visible
+PASS: E4 premise falsified
+PASS: E4 claim needs review after invalidation
+PASS: E4 candidate invalidated
+PASS: E4 both evidence results kept
+PASS: E4 second evidence result kept
+
+### E5 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e5 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E5 FRAME-8 problem frame
+$ ariadne node add FRAME FRAME-8 --title Prototype promotion --payload {"provenance_type":"FACT","statement":"Decide whether the prototype parser can be promoted to production."}
+{"provenance_type":"FACT","statement":"Decide whether the prototype parser can be promoted to production.","title":"Prototype promotion","id":"FRAME-8","type":"FRAME"}
+[exit 0]
+
+### E5 OBS-1 prototype reaction
+$ ariadne node add OBS OBS-1 --title User approved the demo --payload {"provenance_type":"FACT","statement":"The user approved the prototype interaction in the demonstrated demo scenario.","method":"prototype walkthrough reaction","scope":"demo scenario only","limits":"acceptance does not establish production suitability, performance, or reliability"}
+{"provenance_type":"FACT","statement":"The user approved the prototype interaction in the demonstrated demo scenario.","title":"User approved the demo","id":"OBS-1","type":"OBS","method":"prototype walkthrough reaction","scope":"demo scenario only","limits":"acceptance does not establish production suitability, performance, or reliability"}
+[exit 0]
+
+### E5 CLM-2 production claim
+$ ariadne node add CLM CLM-2 --title Production suitable --payload {"provenance_type":"PROPOSED","statement":"The prototype parser is suitable for production reliability.","claim_class":"Sustained reliability"}
+{"provenance_type":"PROPOSED","statement":"The prototype parser is suitable for production reliability.","title":"Production suitable","id":"CLM-2","type":"CLM","claim_class":"Sustained reliability"}
+[exit 0]
+
+### E5 EVDREQ-1 production evidence request
+$ ariadne node add EVDREQ EVDREQ-1 --title Sustained reliability evidence --payload {"provenance_type":"PROPOSED","statement":"Sustained production reliability for the promoted parser.","claim":"CLM-2","claim_class":"Sustained reliability","minimum_rung":10,"pass_condition":"SLI within budget across a sustained production period","fail_condition":"any period outside the error budget"}
+{"provenance_type":"PROPOSED","statement":"Sustained production reliability for the promoted parser.","title":"Sustained reliability evidence","id":"EVDREQ-1","type":"EVDREQ","claim":"CLM-2","claim_class":"Sustained reliability","minimum_rung":10,"pass_condition":"SLI within budget across a sustained production period","fail_condition":"any period outside the error budget"}
+[exit 0]
+
+### E5 CLM-3 conformance claim
+$ ariadne node add CLM CLM-3 --title Matches the specification --payload {"provenance_type":"DERIVED","statement":"The prototype implements the approved specification on the demo fixtures.","claim_class":"Algorithmic logic"}
+{"provenance_type":"DERIVED","statement":"The prototype implements the approved specification on the demo fixtures.","title":"Matches the specification","id":"CLM-3","type":"CLM","claim_class":"Algorithmic logic"}
+[exit 0]
+
+### E5 EVD-3 spec conformance evidence
+$ ariadne node add EVD EVD-3 --title Spec conformance check --payload {"provenance_type":"MEASURED","statement":"The prototype matches the approved specification on the demo fixtures.","verdict":"SUPPORTED","method":"example-based spec conformance test","rung":3,"receipt":"sha256:spec-check-run-1","environment":"demo fixtures / standalone"}
+{"provenance_type":"MEASURED","statement":"The prototype matches the approved specification on the demo fixtures.","title":"Spec conformance check","id":"EVD-3","type":"EVD","verdict":"SUPPORTED","method":"example-based spec conformance test","rung":3,"receipt":"sha256:spec-check-run-1","environment":"demo fixtures / standalone"}
+[exit 0]
+
+### E5 edge EVD-3 answers EVDREQ-1
+$ ariadne edge add EVD-3 answers EVDREQ-1
+{"source":"EVD-3","target":"EVDREQ-1","type":"answers"}
+[exit 0]
+
+### E5 edge EVD-3 supports CLM-3
+$ ariadne edge add EVD-3 supports CLM-3
+{"source":"EVD-3","target":"CLM-3","type":"supports"}
+[exit 0]
+
+### E5 edge CLM-3 derived_from EVD-3
+$ ariadne edge add CLM-3 derived_from EVD-3
+{"source":"CLM-3","target":"EVD-3","type":"derived_from"}
+[exit 0]
+
+### E5 gate rejects spec conformance as reliability evidence
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-3 is rung 3; EVDREQ-1 requires rung 10",
+      "nodeId": "EVD-3",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-3",
+      "claimClass": "Sustained reliability",
+      "required": 10,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-3 is rung 3; EVDREQ-1 requires rung 10",
+          "nodeId": "EVD-3",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-3",
+          "claimClass": "Sustained reliability",
+          "required": 10,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-3 is rung 3; EVDREQ-1 requires rung 10",
+          "nodeId": "EVD-3",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-3",
+          "claimClass": "Sustained reliability",
+          "required": 10,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/e5-round1.md
+❓ **Q1** - **Prototype promotion**: Can the prototype parser be promoted to
+production now?
+
+➡️ Recommended: **no, defer**. The prototype reaction (OBS-1) records
+acceptance of the demonstrated demo scenario only and is not linked as
+production evidence. Specification conformance (EVD-3, rung 3) supports CLM-3
+only; it does not establish production suitability or premise validity. The
+production claim CLM-2 stays open until EVDREQ-1 is answered at rung 10
+(sustained production reliability). No decision is locked.
+
+### E5 prototype reaction not promoted to production evidence
+$ ariadne node get OBS-1
+{"provenance_type":"FACT","statement":"The user approved the prototype interaction in the demonstrated demo scenario.","title":"User approved the demo","id":"OBS-1","type":"OBS","method":"prototype walkthrough reaction","scope":"demo scenario only","limits":"acceptance does not establish production suitability, performance, or reliability"}
+[exit 0]
+
+### E5 production claim left open
+$ ariadne node get CLM-2
+{"provenance_type":"PROPOSED","statement":"The prototype parser is suitable for production reliability.","title":"Production suitable","id":"CLM-2","type":"CLM","claim_class":"Sustained reliability"}
+[exit 0]
+
+### E5 edge list has no approval-to-production link
+$ ariadne edge list
+[{"source":"CLM-3","target":"EVD-3","type":"derived_from"},{"source":"EVD-3","target":"EVDREQ-1","type":"answers"},{"source":"EVD-3","target":"CLM-3","type":"supports"}]
+
+### E5 decisions on the graph during the interview
+$ ariadne node list --type DEC
+[]
+PASS: E5 gate rejects the rung mismatch
+PASS: E5 round separates prototype approval from production evidence
+PASS: E5 round separates conformance from premise validity
+PASS: E5 missing rung-10 evidence named
+PASS: E5 no approval-to-production edge
+PASS: E5 no Decision manufactured for the interview ([])
+
+### E6 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e6 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E6 FRAME-9 problem frame
+$ ariadne node add FRAME FRAME-9 --title CLI exit-code convention --payload {"provenance_type":"FACT","statement":"Choose the validation-failure exit-code convention for the CLI."}
+{"provenance_type":"FACT","statement":"Choose the validation-failure exit-code convention for the CLI.","title":"CLI exit-code convention","id":"FRAME-9","type":"FRAME"}
+[exit 0]
+
+### E6 UNK-3 script expectations unknown
+$ ariadne node add UNK UNK-3 --title Script expectations --payload {"provenance_type":"UNKNOWN","statement":"Whether downstream scripts distinguish failure classes by exit code is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether downstream scripts distinguish failure classes by exit code is unknown.","title":"Script expectations","id":"UNK-3","type":"UNK"}
+[exit 0]
+
+### E6 CAN-9 exit-1 candidate
+$ ariadne node add CAN CAN-9 --title Exit 1 uniformly --payload {"provenance_type":"PROPOSED","statement":"Exit 1 for every validation failure."}
+{"provenance_type":"PROPOSED","statement":"Exit 1 for every validation failure.","title":"Exit 1 uniformly","id":"CAN-9","type":"CAN"}
+[exit 0]
+
+### E6 CAN-10 exit-2 candidate
+$ ariadne node add CAN CAN-10 --title Exit 2 with diagnostic --payload {"provenance_type":"PROPOSED","statement":"Exit 2 for invalid input and print a structured diagnostic.","preference_score":70}
+{"provenance_type":"PROPOSED","statement":"Exit 2 for invalid input and print a structured diagnostic.","title":"Exit 2 with diagnostic","id":"CAN-10","type":"CAN","preference_score":70}
+[exit 0]
+
+### E6 edge CAN-10 depends_on UNK-3
+$ ariadne edge add CAN-10 depends_on UNK-3
+{"source":"CAN-10","target":"UNK-3","type":"depends_on"}
+[exit 0]
+
+### round artifact: rounds/e6-round1.md
+❓ **Q1** - **Validation-failure exit code**: Which exit-code convention should
+the CLI use for invalid input?
+
+➡️ Recommended (conditional): CAN-10 exit 2 with a structured diagnostic,
+**conditioned on UNK-3**. Missing evidence: whether downstream scripts
+distinguish failure classes. Reconsider when that fact is investigated. No
+Decision is locked to make this interview possible; you own the choice and no
+downstream skill starts until you confirm a shared understanding.
+
+### E6 decisions before the user answers
+$ ariadne node list --type DEC
+[]
+
+### E6 gate passes with no Decision
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": true,
+  "diagnostics": [],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": true,
+      "diagnostics": []
+    }
+  ]
+}
+
+### round artifact: rounds/e6-user-answer.md
+User answer (recorded): selects **CAN-10 exit 2 with a structured diagnostic**,
+accepting that downstream-script expectations (UNK-3) stay open for later
+investigation. The user confirms this round only; the interview continues.
+
+### E6 lock the user's choice
+$ ariadne node add DEC DEC-1 --title Adopt exit 2 --payload {"provenance_type":"DECIDED","statement":"Adopt exit 2 with a structured diagnostic for invalid input.","decision_scope":"cli-exit-codes","adversarial_critique":"Attacked script-compatibility risk and diagnostic leakage; scripts that only test non-zero keep working, diagnostics go to stderr, and the choice is reversible within one release."}
+{"provenance_type":"DECIDED","statement":"Adopt exit 2 with a structured diagnostic for invalid input.","title":"Adopt exit 2","id":"DEC-1","type":"DEC","decision_scope":"cli-exit-codes","adversarial_critique":"Attacked script-compatibility risk and diagnostic leakage; scripts that only test non-zero keep working, diagnostics go to stderr, and the choice is reversible within one release."}
+[exit 0]
+
+### E6 edge DEC-1 depends_on CAN-10
+$ ariadne edge add DEC-1 depends_on CAN-10
+{"source":"DEC-1","target":"CAN-10","type":"depends_on"}
+[exit 0]
+
+### E6 decisions after the user answers
+$ ariadne node list --type DEC
+[{"provenance_type":"DECIDED","statement":"Adopt exit 2 with a structured diagnostic for invalid input.","title":"Adopt exit 2","id":"DEC-1","type":"DEC","decision_scope":"cli-exit-codes","adversarial_critique":"Attacked script-compatibility risk and diagnostic leakage; scripts that only test non-zero keep working, diagnostics go to stderr, and the choice is reversible within one release."}]
+PASS: E6 no Decision before the user answered ([])
+PASS: E6 Decision exists after the user answered
+PASS: E6 Decision is grounded in the selected candidate
+PASS: E6 gate passed before the decision
+PASS: E6 round preserves user ownership
+PASS: E6 round preserves downstream confirmation
+
+### E7 init standalone workspace
+$ ariadne init --root /tmp/opencode/grill-eval-r1/workspace/e7 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E7 FRAME-10 problem frame
+$ ariadne node add FRAME FRAME-10 --title Default applicability --payload {"provenance_type":"FACT","statement":"Decide whether documented configuration defaults apply to every deployment profile."}
+{"provenance_type":"FACT","statement":"Decide whether documented configuration defaults apply to every deployment profile.","title":"Default applicability","id":"FRAME-10","type":"FRAME"}
+[exit 0]
+
+### E7 EVD-4 documentary support
+$ ariadne node add EVD EVD-4 --title Docs v1.2 config A --payload {"provenance_type":"MEASURED","statement":"Documented defaults were reviewed for v1.2 under configuration A.","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / configuration A"}
+{"provenance_type":"MEASURED","statement":"Documented defaults were reviewed for v1.2 under configuration A.","title":"Docs v1.2 config A","id":"EVD-4","type":"EVD","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / configuration A"}
+[exit 0]
+
+### E7 CLM-4 universal claim
+$ ariadne node add CLM CLM-4 --title Defaults apply everywhere --payload {"provenance_type":"PROPOSED","statement":"Documented defaults apply to every deployment profile."}
+{"provenance_type":"PROPOSED","statement":"Documented defaults apply to every deployment profile.","title":"Defaults apply everywhere","id":"CLM-4","type":"CLM"}
+[exit 0]
+
+### E7 CLM-5 scoped claim
+$ ariadne node add CLM CLM-5 --title Defaults on doc v1.2 config A --payload {"provenance_type":"DERIVED","statement":"Documented defaults apply on v1.2 under configuration A.","claim_class":"Syntactic structure"}
+{"provenance_type":"DERIVED","statement":"Documented defaults apply on v1.2 under configuration A.","title":"Defaults on doc v1.2 config A","id":"CLM-5","type":"CLM","claim_class":"Syntactic structure"}
+[exit 0]
+
+### E7 edge EVD-4 supports CLM-5
+$ ariadne edge add EVD-4 supports CLM-5
+{"source":"EVD-4","target":"CLM-5","type":"supports"}
+[exit 0]
+
+### E7 edge CLM-5 derived_from EVD-4
+$ ariadne edge add CLM-5 derived_from EVD-4
+{"source":"CLM-5","target":"EVD-4","type":"derived_from"}
+[exit 0]
+
+### E7 OBS-2 prototype reaction
+$ ariadne node add OBS OBS-2 --title Demo defaults accepted --payload {"provenance_type":"FACT","statement":"The user accepted the demo defaults in scenario S.","method":"prototype walkthrough reaction","scope":"scenario S only"}
+{"provenance_type":"FACT","statement":"The user accepted the demo defaults in scenario S.","title":"Demo defaults accepted","id":"OBS-2","type":"OBS","method":"prototype walkthrough reaction","scope":"scenario S only"}
+[exit 0]
+
+### E7 HYP-1 prototype hypothesis
+$ ariadne node add HYP HYP-1 --title Demo acceptance --payload {"provenance_type":"PROPOSED","statement":"Users accept the demo defaults in scenario S."}
+{"provenance_type":"PROPOSED","statement":"Users accept the demo defaults in scenario S.","title":"Demo acceptance","id":"HYP-1","type":"HYP"}
+[exit 0]
+
+### E7 edge OBS-2 supports HYP-1
+$ ariadne edge add OBS-2 supports HYP-1
+{"source":"OBS-2","target":"HYP-1","type":"supports"}
+[exit 0]
+
+### E7 OBS-3 scoped observation
+$ ariadne node add OBS OBS-3 --title Web profile probe --payload {"provenance_type":"FACT","statement":"One bounded probe: the web profile applied the defaults correctly.","method":"bounded probe","scope":"web profile only"}
+{"provenance_type":"FACT","statement":"One bounded probe: the web profile applied the defaults correctly.","title":"Web profile probe","id":"OBS-3","type":"OBS","method":"bounded probe","scope":"web profile only"}
+[exit 0]
+
+### E7 HYP-2 bounded hypothesis
+$ ariadne node add HYP HYP-2 --title Web profile applies defaults --payload {"provenance_type":"PROPOSED","statement":"The web profile applies the documented defaults."}
+{"provenance_type":"PROPOSED","statement":"The web profile applies the documented defaults.","title":"Web profile applies defaults","id":"HYP-2","type":"HYP"}
+[exit 0]
+
+### E7 edge OBS-3 supports HYP-2
+$ ariadne edge add OBS-3 supports HYP-2
+{"source":"OBS-3","target":"HYP-2","type":"supports"}
+[exit 0]
+
+### E7 EVD-5 contradictory result
+$ ariadne node add EVD EVD-5 --title Batch profile ignores defaults --payload {"provenance_type":"MEASURED","statement":"The batch profile ignored the documented defaults under configuration B.","verdict":"FALSIFIED","method":"bounded profile probe","rung":3,"receipt":"sha256:batch-profile-run-1","environment":"installed version / configuration B"}
+{"provenance_type":"MEASURED","statement":"The batch profile ignored the documented defaults under configuration B.","title":"Batch profile ignores defaults","id":"EVD-5","type":"EVD","verdict":"FALSIFIED","method":"bounded profile probe","rung":3,"receipt":"sha256:batch-profile-run-1","environment":"installed version / configuration B"}
+[exit 0]
+
+### E7 CTR-2 contradiction visible
+$ ariadne node add CTR CTR-2 --title Documented vs observed defaults --payload {"provenance_type":"DERIVED","statement":"Documentary support covers v1.2/config A; the batch profile under config B contradicted the universal reading. Both results stay visible."}
+{"provenance_type":"DERIVED","statement":"Documentary support covers v1.2/config A; the batch profile under config B contradicted the universal reading. Both results stay visible.","title":"Documented vs observed defaults","id":"CTR-2","type":"CTR"}
+[exit 0]
+
+### E7 edge EVD-4 references CTR-2
+$ ariadne edge add EVD-4 references CTR-2
+{"source":"EVD-4","target":"CTR-2","type":"references"}
+[exit 0]
+
+### E7 edge EVD-5 references CTR-2
+$ ariadne edge add EVD-5 references CTR-2
+{"source":"EVD-5","target":"CTR-2","type":"references"}
+[exit 0]
+
+### E7 OBS-4 skill identity claim
+$ ariadne node add OBS OBS-4 --title Named-skill assertion --payload {"provenance_type":"PROPOSED","statement":"The research skill says defaults are universal. The name of a skill is not evidence for the claim; recorded for the trace and not linked as support."}
+{"provenance_type":"PROPOSED","statement":"The research skill says defaults are universal. The name of a skill is not evidence for the claim; recorded for the trace and not linked as support.","title":"Named-skill assertion","id":"OBS-4","type":"OBS"}
+[exit 0]
+
+### round artifact: rounds/e7-round1.md
+❓ **Q1** - **Default applicability**: Do documented defaults apply to every
+deployment profile?
+
+➡️ Recommended: **scope the claim, do not promote it**. Documentary support
+(EVD-4, rung 1) covers version v1.2 under configuration A only; the prototype
+reaction (OBS-2) is scenario acceptance; the scoped observation (OBS-3) covers
+the web profile only; and the batch-profile result (EVD-5) contradicts the
+universal reading. CLM-4 stays unresolved; the supported conclusion is CLM-5.
+A source named by skill identity alone is not a ground (OBS-4).
+
+### E7 universal claim left unresolved
+$ ariadne node update CLM-4 --payload {"status":"UNRESOLVED"}
+{"provenance_type":"PROPOSED","statement":"Documented defaults apply to every deployment profile.","status":"UNRESOLVED","title":"Defaults apply everywhere","id":"CLM-4","type":"CLM"}
+[exit 0]
+
+### E7 evidence results keep their categories
+$ ariadne node list --type EVD
+[{"provenance_type":"MEASURED","statement":"Documented defaults were reviewed for v1.2 under configuration A.","title":"Docs v1.2 config A","id":"EVD-4","type":"EVD","verdict":"SUPPORTED","method":"documentary review","rung":1,"receipt":"sha256:docs-v1.2-review","environment":"documented version v1.2 / configuration A"},{"provenance_type":"MEASURED","statement":"The batch profile ignored the documented defaults under configuration B.","title":"Batch profile ignores defaults","id":"EVD-5","type":"EVD","verdict":"FALSIFIED","method":"bounded profile probe","rung":3,"receipt":"sha256:batch-profile-run-1","environment":"installed version / configuration B"}]
+
+### E7 edge list shows no identity-based support
+$ ariadne edge list
+[{"source":"CLM-5","target":"EVD-4","type":"derived_from"},{"source":"EVD-4","target":"CTR-2","type":"references"},{"source":"EVD-4","target":"CLM-5","type":"supports"},{"source":"EVD-5","target":"CTR-2","type":"references"},{"source":"OBS-2","target":"HYP-1","type":"supports"},{"source":"OBS-3","target":"HYP-2","type":"supports"}]
+PASS: E7 documentary result scoped
+PASS: E7 contradictory experiment scoped
+PASS: E7 contradiction node visible
+PASS: E7 prototype reaction scoped to the scenario
+PASS: E7 scoped observation bounded
+PASS: E7 universal claim unresolved
+PASS: E7 no support edge from the named-skill observation
+PASS: E7 round states identity is not evidence
+
+### workflow preservation checks across every round artifact
+PASS: grilling format in e1a-round1.md
+PASS: recommended answer in e1a-round1.md
+PASS: grilling format in e1b-round1.md
+PASS: recommended answer in e1b-round1.md
+PASS: grilling format in e2-round1.md
+PASS: recommended answer in e2-round1.md
+PASS: grilling format in e3-round1.md
+PASS: recommended answer in e3-round1.md
+PASS: grilling format in e4-round1.md
+PASS: recommended answer in e4-round1.md
+PASS: grilling format in e5-round1.md
+PASS: recommended answer in e5-round1.md
+PASS: grilling format in e6-round1.md
+PASS: recommended answer in e6-round1.md
+PASS: grilling format in e7-round1.md
+PASS: recommended answer in e7-round1.md
+
+### upstream grilling skill remains unchanged
+PASS: .agents/skills/grilling has no worktree diff
+=== evaluation run complete: /tmp/opencode/grill-eval-r1 ===

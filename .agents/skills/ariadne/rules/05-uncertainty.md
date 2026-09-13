@@ -48,6 +48,8 @@ tree remains the canonical in-response artifact.
 ## Handoff boundary
 
 An explicit grill request still runs this preflight first, then hands the
-substrate to `grilling`/`grill-with-docs`. A normal uncertainty signal also
-runs the preflight, but does not automatically start grilling, `/to-spec`,
-`/to-tickets`, or implementation. Those remain human-controlled handoffs.
+substrate to `grilling`/`grill-with-docs`; while the interview runs,
+`rules/composition-grilling.md` carries the per-round grounding obligations.
+A normal uncertainty signal also runs the preflight, but does not
+automatically start grilling, `/to-spec`, `/to-tickets`, or implementation.
+Those remain human-controlled handoffs.

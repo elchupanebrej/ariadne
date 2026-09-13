@@ -14,6 +14,10 @@ mechanical work stay lightweight, and existing constraints still apply: when an
 explanation introduces a consequential claim or a routine edit exposes a
 contradiction, apply this rule to that part.
 
+Skill-specific extensions keep this contract. Load
+`rules/composition-grilling.md` when the action is a grilling question or
+recommended answer.
+
 ## Grounds before action
 
 Before presenting a recommendation, an answer, or an implementation step as

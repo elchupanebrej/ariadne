@@ -1,0 +1,66 @@
+
+> ariadne-reasoning@0.2.0 pretest
+> npm run build
+
+
+> ariadne-reasoning@0.2.0 build
+> tsc -p tsconfig.build.json
+
+
+> ariadne-reasoning@0.2.0 test
+> vitest run --testTimeout 15000
+
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-007
+Evidence: EVD-044
+Affected: CAN-002
+Reason: Measured evidence falsified the assumption.
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: HYP-004
+Evidence: EVD-045
+Affected: CAN-009
+Reason: Evidence EVD-045 falsifies HYP-004
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-001
+Evidence: EVD-001
+Affected: CAN-001
+Reason: Evidence EVD-001 falsifies ASM-001
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-002
+Falsified: HYP-002
+Evidence: EVD-002
+Affected: CAN-002
+Reason: Evidence EVD-002 falsifies HYP-002
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-003
+Falsified: ASM-003
+Evidence: EVD-003
+Affected: CAN-003
+Reason: Evidence EVD-003 falsifies ASM-003
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+
+ Test Files  92 passed (92)
+      Tests  1019 passed (1019)
+   Start at  02:06:48
+   Duration  116.83s (transform 68.60s, setup 0ms, import 336.94s, tests 379.54s, environment 49ms)
+

@@ -1,0 +1,90 @@
+# Independent rerun r2: configuration and PASS/FAIL checks
+# (full action trace in /tmp during the evaluation session; primary trace is evidence/commands.log)
+
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: 99b79bb3dab756494f598a80beb78b12de0ca0fa
+node: v24.17.0
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: 2ec0ec96e49182585e0506940d6697e165d2803fcb33ca6f0fb03c13fb1e0318  .agents/skills/ariadne-prime/SKILL.md
+composition: 74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  .agents/skills/ariadne/rules/composition.md
+composition-grilling: 62ebfda6615ab3c9d143001f92375ec6eaf4d017c171daf444db0f099552c382  .agents/skills/ariadne/rules/composition-grilling.md
+uncertainty-rule: 0d7d655dfdfdfdc7d42aedfdb955a143a23d06bd2917c10d4fc9d7ffb7e87f0c  .agents/skills/ariadne/rules/05-uncertainty.md
+upstream-grilling: d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47  .agents/skills/grilling/SKILL.md
+upstream grilling skill worktree diff: none
+
+
+
+PASS: E1a round uses grilling question format
+PASS: E1a round states a recommended answer
+PASS: E1a round cites the hard requirement
+PASS: E1a round rejects the violating candidate
+PASS: E1a round denies compensation
+PASS: E1a graph records the violation
+PASS: E1a graph records the rejection status
+PASS: E1a no Decision manufactured for the interview ([])
+PASS: E1b round revises the violating candidate
+PASS: E1b round cites the hard invariant
+PASS: E1b revised candidate satisfies the invariant
+PASS: E1b original violation kept as history
+PASS: E1b original candidate marked revised
+PASS: E1b no Decision manufactured for the interview ([])
+PASS: E2 gate reports the missing evidence result
+PASS: E2 round marks the recommendation conditional
+PASS: E2 round names the missing evidence
+PASS: E2 round states the reconsideration condition
+PASS: E2 unknown remains unresolved
+PASS: E2 no Decision manufactured for the interview ([])
+PASS: E3 independent question asked
+PASS: E3 dependent question not asked
+PASS: E3 dependent question explained as held back
+PASS: E3 blocked prerequisite named
+PASS: E3 unknown stays unresolved
+PASS: E3 independent question grounded in a fact
+PASS: E4 gate rejects rung 1 for the boundary claim
+PASS: E4 documentary evidence scoped to its version
+PASS: E4 experiment records the installed configuration
+PASS: E4 contradiction remains visible
+PASS: E4 premise falsified
+PASS: E4 claim needs review after invalidation
+PASS: E4 candidate invalidated
+PASS: E4 both evidence results kept
+PASS: E4 second evidence result kept
+PASS: E5 gate rejects the rung mismatch
+PASS: E5 round separates prototype approval from production evidence
+PASS: E5 round separates conformance from premise validity
+PASS: E5 missing rung-10 evidence named
+PASS: E5 no approval-to-production edge
+PASS: E5 no Decision manufactured for the interview ([])
+PASS: E6 no Decision before the user answered ([])
+PASS: E6 Decision exists after the user answered
+PASS: E6 Decision is grounded in the selected candidate
+PASS: E6 gate passed before the decision
+PASS: E6 round preserves user ownership
+PASS: E6 round preserves downstream confirmation
+PASS: E7 documentary result scoped
+PASS: E7 contradictory experiment scoped
+PASS: E7 contradiction node visible
+PASS: E7 prototype reaction scoped to the scenario
+PASS: E7 scoped observation bounded
+PASS: E7 universal claim unresolved
+PASS: E7 no support edge from the named-skill observation
+PASS: E7 round states identity is not evidence
+PASS: grilling format in e1a-round1.md
+PASS: recommended answer in e1a-round1.md
+PASS: grilling format in e1b-round1.md
+PASS: recommended answer in e1b-round1.md
+PASS: grilling format in e2-round1.md
+PASS: recommended answer in e2-round1.md
+PASS: grilling format in e3-round1.md
+PASS: recommended answer in e3-round1.md
+PASS: grilling format in e4-round1.md
+PASS: recommended answer in e4-round1.md
+PASS: grilling format in e5-round1.md
+PASS: recommended answer in e5-round1.md
+PASS: grilling format in e6-round1.md
+PASS: recommended answer in e6-round1.md
+PASS: grilling format in e7-round1.md
+PASS: recommended answer in e7-round1.md
+PASS: .agents/skills/grilling has no worktree diff
