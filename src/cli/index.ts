@@ -10,6 +10,7 @@ import { runSupersede } from "./commands/supersede.js";
 import { runIngest } from "./commands/ingest.js";
 import { runInit } from "./commands/init.js";
 import { runNode } from "./commands/node.js";
+import { runFreshness } from "./commands/freshness.js";
 import { runReport } from "./commands/report.js";
 import { runStatus } from "./commands/status.js";
 import { runTemplate } from "./commands/template.js";
@@ -67,6 +68,7 @@ export async function runCli(
       return await runGate(["all", ...args.slice(1)], io);
     }
     if (command === "ingest") return await runIngest(args.slice(1), io);
+    if (command === "freshness") return await runFreshness(args.slice(1), io);
     if (command === "report") return await runReport(args.slice(1), io);
     if (command === "viz") return await runViz(args.slice(1), io);
     if (command === "init") return await runInit(args.slice(1), io);

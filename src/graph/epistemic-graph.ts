@@ -35,6 +35,11 @@ import {
   type ReportOutput,
 } from "./report-engine.js";
 import {
+  readSourceFreshness,
+  type CurrentSourceObservations,
+  type SourceFreshnessReport,
+} from "./freshness.js";
+import {
   FileSystemStorageDriver,
   InMemoryStorageDriver,
   serializeStateProjection,
@@ -47,6 +52,14 @@ export type {
   ReportOutput,
   ReportSummary,
 } from "./report-engine.js";
+export type {
+  CurrentSourceObservations,
+  FreshnessObligation,
+  SourceComparison,
+  SourceComparisonStatus,
+  SourceFreshness,
+  SourceFreshnessReport,
+} from "./freshness.js";
 
 import {
   applyEvents,
@@ -927,5 +940,19 @@ export class EpistemicGraph {
         ? this.#driver.graphPath
         : undefined;
     return buildReport(events, { graphPath, ...options });
+  }
+
+  /**
+   * Read source-freshness obligations for an explicitly selected FRAME root.
+   * Pure read-only projection over the materialized graph and caller-supplied
+   * current source observations: compares declared checked digests by exact
+   * whole-file content equality, mutates nothing, and reopens nothing.
+   */
+  async readSourceFreshness(
+    frameId: string,
+    current: CurrentSourceObservations = {},
+  ): Promise<SourceFreshnessReport> {
+    const graph = await this.materializeForQuery();
+    return readSourceFreshness(graph, frameId, current);
   }
 }

@@ -19,6 +19,7 @@ Usage:
   ariadne gate <name> [--format json]
   ariadne verify [--format json]
   ariadne ingest <file> [--type <type>]
+  ariadne freshness <FRAME-id> [--storage <path>] [--format json]
   ariadne report [--format (json|markdown)] [--out <path>]
   ariadne viz [--format (dot|svg|mermaid)]
   ariadne template (init|apply|list) [options]
