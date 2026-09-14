@@ -74,6 +74,14 @@ actually selects a candidate and the gate in `80-value.md` passes. Do not
 lock, supersede, or invalidate a node merely to answer a question or clear the
 frontier.
 
+## User answers
+
+Evaluate every significant user answer with `rules/composition-answers.md`:
+classify it as a preference, requirement, factual assertion, or mechanism
+proposal; check its grounds; open a linked clarification branch for an
+unsupported premise or an active-constraint conflict; and recompute the
+frontier only after the branch's grounds are persisted.
+
 ## Workflow preservation
 
 Keep the grilling format (`❓ **Q<n>**` with a `➡️` recommended answer), ask

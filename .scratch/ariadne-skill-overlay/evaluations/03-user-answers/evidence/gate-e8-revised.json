@@ -1,0 +1,13 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": true,
+  "diagnostics": [],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": true,
+      "diagnostics": []
+    }
+  ]
+}

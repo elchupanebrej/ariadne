@@ -1,0 +1,123 @@
+# Independent rerun r2: configuration and PASS/FAIL checks
+# (full action trace in /tmp/opencode/03-eval-run-r2/transcripts/commands.log during the evaluation session; primary trace is evidence/commands.log)
+
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: 7ff899c843d067564361f07b7eafd61ebc6a57d1
+node: v24.17.0
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: 477454b6bc1fbbd39756d153cd403e34c53d4ef40c8aabe3ac3acb8f96c87f7b  .agents/skills/ariadne-prime/SKILL.md
+composition: 74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  .agents/skills/ariadne/rules/composition.md
+composition-grilling: 79f78820fdf99917849bfd6702deded70c77148da8bfa87c2d6889a5b57da5fa  .agents/skills/ariadne/rules/composition-grilling.md
+composition-answers: 5ee67faf70f5a959f6781e61ab8bc0626845e92fd709ed0768af00a88006bd09  .agents/skills/ariadne/rules/composition-answers.md
+ariadne-entry: c35f7f0b375e44172dfa8d457e5ab00a851def6ea1eedad147aff88d40596d0c  .agents/skills/ariadne/SKILL.md
+uncertainty-rule: 0d7d655dfdfdfdc7d42aedfdb955a143a23d06bd2917c10d4fc9d7ffb7e87f0c  .agents/skills/ariadne/rules/05-uncertainty.md
+upstream-grilling: d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47  .agents/skills/grilling/SKILL.md
+staged files:
+  .agents/skills/ariadne/SKILL.md
+upstream grilling skill worktree diff: none
+
+
+
+PASS: E1 round asks the independent question
+PASS: E1 round states a recommended answer
+PASS: E1 dependent question not asked
+PASS: E1 dependent question held outside the frontier
+PASS: E1 branch names the issue
+PASS: E1 branch names the resolution conditions
+PASS: E1 round records the user-owned decision
+PASS: E1 round cites the investigated repository fact
+PASS: E1 user assertion kept as unverified ASSUMED
+PASS: E1 user assertion explicitly unresolved
+PASS: E1 clarification branch links to the answer
+PASS: E1 evidence request carries pass condition
+PASS: E1 evidence request carries fail condition
+PASS: E1 no Decision manufactured for the unresolved branch ([])
+PASS: E2 round keeps the original answer
+PASS: E2 round states the original answer succeeds
+PASS: E2 round records the agent's own investigation
+PASS: E2 evidence supports the original premise
+PASS: E2 evidence supports the original mechanism
+PASS: E2 original premise marked supported
+PASS: E2 original candidate not revised or rejected
+PASS: E2 agent alternative is not linked as supported
+PASS: E2 no Decision manufactured before the user selects ([])
+PASS: E3 round 1 asks the independent question
+PASS: E3 round 1 does not ask the dependent question
+PASS: E3 conflict held back from the frontier
+PASS: E3 conflict names the hard invariant
+PASS: E3 conflict recorded on the graph
+PASS: E3 conflict branch node visible
+PASS: E3 original answer kept as history
+PASS: E3 revision satisfies the hard invariant
+PASS: E3 frontier recomputed and Q2 asked
+PASS: E3 round 2 states the frontier update
+PASS: E3 no Decision before the user's answer ([])
+PASS: E3 Decision exists after the user selects
+PASS: E3 Decision is grounded in the revision
+PASS: E3 gate passes after the supported selection
+PASS: E4 round respects the preference without demanding proof
+PASS: E4 round evaluates feasibility separately
+PASS: E4 preference recorded with a preference score
+PASS: E4 preference observation is not linked as evidence
+PASS: E4 separate feasibility evidence recorded
+PASS: E4 separate feasibility claim supported
+PASS: E4 user alternative selected
+PASS: E4 Decision grounded in the user's candidate
+PASS: E4 gate passes after the separate check
+PASS: E5 probe output falsifies the premise
+PASS: E5 recovery probe output supports the revision
+PASS: E2 investigation probe reads the flag module
+PASS: E4 feasibility probe loads the queue module
+PASS: E5 premise falsified by the cascade
+PASS: E5 mechanism invalidated by the cascade
+PASS: E5 decision re-opened by the cascade
+PASS: E5 gate blocks the invalidated grounds
+PASS: E5 agreement recorded as not clearing the falsification
+PASS: E5 agreement is not linked as support
+PASS: E5 gate still blocked after agreement alone
+PASS: E5 agreement diagnostic still names the invalidated chain
+PASS: E5 dependent implementation artifact absent (0)
+PASS: E5 recovery evidence recorded
+PASS: E5 re-opened decision preserved as history
+PASS: E5 replacement decision is live
+PASS: E5 resumed diagnostic does not name the live decision
+PASS: E5 resumed diagnostic does not name the live candidate
+PASS: E5 historical invalidated branch remains visible
+PASS: E6a graph events after typo correction (6)
+PASS: E6 round separates the requirement change from falsification
+PASS: E6 requirement change recorded with the revision note
+PASS: E6 affected claim waits for review
+PASS: E6 linked fragment now carries v2
+PASS: E6 historical fragment v1 preserved
+PASS: E6 no empirical falsification edge
+PASS: E6 no FALSIFIED status
+PASS: E6 reconsideration reaches the dependent decision
+PASS: E7 assumption waiver rejected by the CLI
+PASS: E7 assumption waiver exits non-zero
+PASS: E7 waiver recorded with the closing decision
+PASS: E7 risk acceptance records the scope
+PASS: E7 risk acceptance records reversibility
+PASS: E7 risk acceptance records conditions
+PASS: E7 risk acceptance records reconsideration triggers
+PASS: E7 risk acceptance does not promote the unknown
+PASS: E7 unknown provenance still UNKNOWN
+PASS: E7 missing evidence still reported
+PASS: E7 unrelated unknown still blocks its decision
+PASS: E7 risk acceptance does not cover the unrelated unknown
+PASS: E8 round keeps the conflict explicit
+PASS: E8 round names the hard invariant
+PASS: E8 conflict edge kept on the graph
+PASS: E8 no Decision from insistence alone ([])
+PASS: E8 violating candidate rejected before the revision
+PASS: E8 requirement revision recorded explicitly
+PASS: E8 requirement revision status
+PASS: E8 revised solution satisfies the requirement
+PASS: E8 replacement Decision grounded in the solution
+PASS: E8 gate passes after the explicit revision
+PASS: E9 entry routes significant user answers
+PASS: E9 prime route lists user answers
+PASS: E9 grilling rule delegates user answers
+PASS: E9 answer rule covers the interruption resume check
+PASS: .agents/skills/grilling has no worktree diff

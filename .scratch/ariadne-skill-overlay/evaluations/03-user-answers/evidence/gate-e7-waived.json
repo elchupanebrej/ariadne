@@ -1,0 +1,50 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-3 has no linked evidence result",
+      "nodeId": "EVDREQ-3",
+      "requestId": "EVDREQ-3",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

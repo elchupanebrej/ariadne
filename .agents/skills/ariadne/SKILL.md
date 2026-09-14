@@ -25,8 +25,9 @@ invariants, or cross-skill composition, load only the matching
 `rules/composition.md`. The `ariadne-prime` skill activates that composition
 contract for a whole task. When that contract governs a grilling interview,
 load `rules/composition-grilling.md` for the per-round grounding obligations.
-Load value/validation only after discriminating evidence; otherwise use
-knowledge first.
+When it must evaluate a significant user answer or clarify an unsupported
+premise, load `rules/composition-answers.md`. Load value/validation only after
+discriminating evidence; otherwise use knowledge first.
 
 Artifact operations must embed the decision tree and change log produced by
 `ariadne report`, plus the actual-file Markdown links required by

@@ -48,6 +48,7 @@ directory:
 - whole-task composition, artifact links and versions, readiness, failure:
   `rules/composition.md`
 - grilling questions and recommended answers: `rules/composition-grilling.md`
+- user answers and clarification branches: `rules/composition-answers.md`
 - uncertainty or ambiguity: `rules/05-uncertainty.md`
 - requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
 - transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`

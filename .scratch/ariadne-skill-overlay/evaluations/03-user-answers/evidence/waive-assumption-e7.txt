@@ -1,0 +1,5 @@
+
+### E7 waive of an assumption is rejected
+$ ariadne waive ASM-9 --by DEC-1
+Error: [INVARIANT_VIOLATION] Waive target ASM-9 must be an UNK node (got ASM)
+[exit 2]

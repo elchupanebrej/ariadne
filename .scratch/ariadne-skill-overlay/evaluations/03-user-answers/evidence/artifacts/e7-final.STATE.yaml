@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-9",
+    "CAN-13",
+    "CAN-14",
+    "EVDREQ-3",
+    "FRAME-8",
+    "UNK-2"
+  ],
+  "open_unknowns": [
+    "UNK-2"
+  ]
+}

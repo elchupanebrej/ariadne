@@ -1,0 +1,27 @@
+=== typecheck ===
+
+> ariadne-reasoning@0.2.0 typecheck
+> tsc --noEmit
+
+rc=0
+
+=== skill tests ===
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+
+ Test Files  6 passed (6)
+      Tests  32 passed (32)
+   Start at  12:15:54
+   Duration  8.19s (transform 1.88s, setup 0ms, import 4.51s, tests 3.81s, environment 3ms)
+
+
+=== ariadne example check ===
+All verification checks passed!
+rc=0
+=== ariadne-prime example check ===
+All verification checks passed!
+rc=0
+=== grilling example check ===
+All verification checks passed!
+rc=0

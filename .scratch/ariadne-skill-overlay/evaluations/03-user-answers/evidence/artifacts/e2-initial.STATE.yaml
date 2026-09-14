@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CAN-3",
+    "CAN-4",
+    "CLM-2",
+    "FRAME-2"
+  ],
+  "open_unknowns": []
+}

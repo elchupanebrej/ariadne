@@ -1,0 +1,1 @@
+[{"provenance_type":"DECIDED","statement":"Adopt the Redis queue per the user preference; feasibility support is EVD-1 at rung 3.","title":"Adopt Redis queue","id":"DEC-2","type":"DEC","decision_scope":"queue-driver","adversarial_critique":"Attacked Redis persistence and failover; accepted with AOF and replica monitoring, and the managed service remains a documented fallback."}]

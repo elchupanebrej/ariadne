@@ -1,0 +1,1 @@
+{"replicas":3,"writerMode":"multi-writer","verdict":"FALSIFIED","premise":"the deployment is single-writer"}
