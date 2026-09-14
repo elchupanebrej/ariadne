@@ -218,6 +218,7 @@ const buildEvidenceIndex = (
 
   for (const candidate of evidence) {
     for (const requestId of [
+      candidate.evidence_request,
       candidate.evidence_request_id,
       candidate.evidenceRequestId,
       candidate.request_id,

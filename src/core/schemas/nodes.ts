@@ -98,6 +98,37 @@ const ReceiptSchema = z.union([
   z.record(z.string(), z.unknown()),
 ]);
 
+const isRepoRelativePath = (value: string): boolean => {
+  if (
+    value.length === 0 ||
+    value.includes("\\") ||
+    value.startsWith("/") ||
+    /^[A-Za-z]:/u.test(value)
+  ) {
+    return false;
+  }
+  return !value.split("/").some(
+    (segment) => segment.length === 0 || segment === "." || segment === "..",
+  );
+};
+
+/**
+ * One declared local source bound by repository-relative path plus the
+ * whole-file checked-content digest (sha256 hex). A Git revision may ride
+ * along as additional context but never replaces `content_digest`.
+ */
+export const SourceBindingSchema = z
+  .object({
+    path: z.string().min(1).refine(isRepoRelativePath, {
+      message: "sources[].path must be a repository-relative path",
+    }),
+    content_digest: z.string().regex(/^[0-9a-f]{64}$/iu, {
+      message: "sources[].content_digest must be a sha256 hex digest",
+    }),
+    digest_algorithm: z.literal("sha256").optional(),
+  })
+  .passthrough();
+
 export const EvidenceRequestNodeSchema = createNodeSchema("EVDREQ").extend({
   claim: NodeIdSchema.optional(),
   candidate: NodeIdSchema.optional(),
@@ -119,6 +150,13 @@ export const EvidenceNodeSchema = createNodeSchema("EVD").extend({
   reproducible_environment: z.string().min(1).optional(),
   stdout_digest: z.string().min(1).optional(),
   telemetry_reference: z.string().min(1).optional(),
+  evidence_request: z.string().regex(/^EVDREQ-[0-9A-Za-z_-]+$/u).optional(),
+  checked_claim: z.string().min(1).optional(),
+  checked_scope: z.string().min(1).optional(),
+  observed_at: z.string().min(1).refine((value) => !Number.isNaN(Date.parse(value)), {
+    message: "observed_at must be a parseable date",
+  }).optional(),
+  sources: z.array(SourceBindingSchema).optional(),
 });
 export const ValidationNodeSchema = createNodeSchema("VAL");
 export const TransitionNodeSchema = createNodeSchema("TRANS")
@@ -247,6 +285,7 @@ export type DynamicsNode = z.infer<typeof DynamicsNodeSchema>;
 export type ValueSelectionNode = z.infer<typeof ValueSelectionNodeSchema>;
 export type EvidenceRequestNode = z.infer<typeof EvidenceRequestNodeSchema>;
 export type EvidenceNode = z.infer<typeof EvidenceNodeSchema>;
+export type SourceBinding = z.infer<typeof SourceBindingSchema>;
 export type ValidationNode = z.infer<typeof ValidationNodeSchema>;
 export type TransitionNode = z.infer<typeof TransitionNodeSchema>;
 export type DecisionNode = z.infer<typeof DecisionNodeSchema>;
