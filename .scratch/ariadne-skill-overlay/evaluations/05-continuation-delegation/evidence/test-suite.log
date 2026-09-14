@@ -1,0 +1,104 @@
+
+> ariadne-reasoning@0.2.0 pretest
+> npm run build
+
+
+> ariadne-reasoning@0.2.0 build
+> tsc -p tsconfig.build.json
+
+
+> ariadne-reasoning@0.2.0 test
+> vitest run --testTimeout 15000
+
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-007
+Evidence: EVD-044
+Affected: CAN-002
+Reason: Measured evidence falsified the assumption.
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+ ❯ tests/cli/status.test.ts (5 tests | 1 failed) 11325ms
+     × runs the built executable when a build is available 10758ms
+ ❯ tests/pack/pack-smoke.test.ts (4 tests | 1 failed) 120092ms
+     × runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn 120045ms
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: HYP-004
+Evidence: EVD-045
+Affected: CAN-009
+Reason: Evidence EVD-045 falsifies HYP-004
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-001
+Evidence: EVD-001
+Affected: CAN-001
+Reason: Evidence EVD-001 falsifies ASM-001
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-002
+Falsified: HYP-002
+Evidence: EVD-002
+Affected: CAN-002
+Reason: Evidence EVD-002 falsifies HYP-002
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-003
+Falsified: ASM-003
+Evidence: EVD-003
+Affected: CAN-003
+Reason: Evidence EVD-003 falsifies ASM-003
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cli/status.test.ts > ariadne status > runs the built executable when a build is available
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/cli/status.test.ts:205:25
+    203|     );
+    204|
+    205|     expect(result.code).toBe(0);
+       |                         ^
+    206|     expect(result.stdout.trim()).toBe("0.2.0");
+    207|   }, 30_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/pack/pack-smoke.test.ts > Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12) > runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn
+Error: spawnSync /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node ETIMEDOUT
+ ❯ tests/pack/pack-smoke.test.ts:87:20
+     85|
+     86|   it("runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, an…
+     87|     const stdout = execFileSync(process.execPath, [packSmokeScript], {
+       |                    ^
+     88|       cwd: repoRoot,
+     89|       encoding: "utf-8",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 90 passed (92)
+      Tests  2 failed | 1017 passed (1019)
+   Start at  16:38:10
+   Duration  197.93s (transform 108.38s, setup 0ms, import 578.96s, tests 574.76s, environment 74ms)
+

@@ -1,0 +1,1431 @@
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: 3b70b077bdf56defdfea67d88d478dae0c931561
+node: v26.3.1
+git: git version 2.34.1
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: 20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  .agents/skills/ariadne-prime/SKILL.md
+composition: 74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  .agents/skills/ariadne/rules/composition.md
+composition-answers: 5ee67faf70f5a959f6781e61ab8bc0626845e92fd709ed0768af00a88006bd09  .agents/skills/ariadne/rules/composition-answers.md
+composition-grilling: 79f78820fdf99917849bfd6702deded70c77148da8bfa87c2d6889a5b57da5fa  .agents/skills/ariadne/rules/composition-grilling.md
+composition-implementation: e5c267a886b544eb21aee2060b705bfacec7319fe6649ce9d07897be5959e0e8  .agents/skills/ariadne/rules/composition-implementation.md
+composition-continuation: c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  .agents/skills/ariadne/rules/composition-continuation.md
+ariadne-entry: 4dc049b92b891feaa82fb0738d9d209cb52318eb71370c3f7666fb8b3723090b  .agents/skills/ariadne/SKILL.md (includes the pre-existing foreign '## Boundary' hunk in the worktree)
+ariadne-entry-index: 6a9a3d62cd46dc9d06990f3f68aead5f1be189dae743baf162a3c8a8df79117d  index revision of .agents/skills/ariadne/SKILL.md
+ariadne-check: c6d28536643bcc64df9d1c62bf0bc8e32e358350ae6cd5240d974f4bbf4602a1  .agents/skills/ariadne/example/check.mjs
+prime-check: 25745c0c936c280d39f72b80e8eeee531b528a8a7dd22af172efccc953bd5568  .agents/skills/ariadne-prime/example/check.mjs
+upstream-implement: 6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3  .agents/skills/implement/SKILL.md
+upstream-tdd: 6875cbca6b7d17be635dc9b457cc6363125f85cef26f443991b77c7d9eb430d2  .agents/skills/tdd/SKILL.md
+upstream-code-review: 4e8eeefbf3bd32ec2c911ed6c7db103866ce11fedc98b1f8e358d2e1cada3895  .agents/skills/code-review/SKILL.md
+upstream-diagnosing-bugs: 573142d28dc5a4d931dd4a6faa3e615e731f8e9cc65d2dd4468045a2efd6148c  .agents/skills/diagnosing-bugs/SKILL.md
+upstream-resolving-merge-conflicts: c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24  .agents/skills/resolving-merge-conflicts/SKILL.md
+upstream-handoff: 7c62de979fdc7ac32fb5ddb2146156c917f80ee070d30fadc9d40343c4b6ed25  .agents/skills/handoff/SKILL.md
+upstream-grill-with-docs: 7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe  .agents/skills/grill-with-docs/SKILL.md
+claude-handoff: 6794fb90a8c61835ef0ad4c90009960312f83a129924c6b9d160d38298ad2f6b  ~/.config/opencode/skills/claude-handoff/SKILL.md
+matt-plugin: 1.2.3
+research baseline: 18eca681639a4e7f34eecc1805af88c5ce78374d880472582125bb63cd104074  docs/research/matt-pocock-remaining-skills-compatibility.md
+staged files:
+subagent runtime: claude CLI unavailable in this session
+
+### load primer (agent follows this file literally)
+---
+name: ariadne-prime
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+disable-model-invocation: true
+---
+
+# Ariadne Prime
+
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic
+obligations for the current task. It adds no runtime, hook, scheduler, or memory
+layer, changes no downstream workflow, and keeps the substantive rules in
+Ariadne (`rules/composition.md` and the operation rules).
+
+## Activate
+
+1. State the active task: goal, scope, and authorized actions.
+2. Apply the contract by decision significance, not by skill name. A
+   decision-significant action can change a requirement, a candidate choice, a
+   dependency, a risk, or a readiness conclusion.
+3. Keep it task-scoped. A new task starts unprimed and does not inherit this
+   task's graph assumptions. After context loss, reload this file and the
+   current graph branch before dependent work; do not act from memory.
+
+## Run the cycle
+
+For each decision-significant action:
+
+1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
+   `ariadne status`, `ariadne node get <id>`).
+2. Check the grounds for the next action against `rules/composition.md`.
+3. Perform the downstream skill's procedure unchanged.
+4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,
+   `ariadne invalidate`, `ariadne supersede`, `ariadne waive`).
+5. Re-evaluate affected conclusions; stop dependent work whose grounds failed
+   and continue independent work.
+
+Pure explanation and routine mechanical edits stay lightweight. If they
+introduce a consequential claim or expose a contradiction, apply the cycle to
+that part. Merely mentioning or discussing a skill does not activate its
+workflow. Never fabricate graph state: if a graph read or write fails, report
+the failure and do not claim persistence or graph-grounded readiness.
+
+## Route
+
+Load only the rule the action needs; paths are relative to the `ariadne` skill
+directory:
+
+- whole-task composition, artifact links and versions, readiness, failure:
+  `rules/composition.md`
+- grilling questions and recommended answers: `rules/composition-grilling.md`
+- user answers and clarification branches: `rules/composition-answers.md`
+- implementation, review, and merge steps: `rules/composition-implementation.md`
+- handoff, resumption, or delegation: `rules/composition-continuation.md`
+- uncertainty or ambiguity: `rules/05-uncertainty.md`
+- requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
+- transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
+- unknowns: `rules/50-knowledge.md`; coupling: `rules/60-dependencies.md`
+- queues and failure dynamics: `rules/70-dynamics.md`
+- selection: `rules/80-value.md`; validation: `rules/90-validate.md`
+- graph governance, evidence, invalidation, roles, depth:
+  `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+  `rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`
+
+## Continue
+
+Before any handoff, assemble the current continuation: goal, scope and
+authorized actions, graph and source references, unresolved dependencies,
+provisional conclusions, required rule references, and the next epistemic
+obligation. Transport is the workflow's choice: a document, a startup prompt,
+or a supported compaction summary. No transport replaces Canonical Records or
+grants new authority, and the recipient rechecks current grounds before
+dependent use. When delegating, supply the recipient's obligations, task scope,
+graph references, unresolved dependencies, and expected evidence or graph
+result; the parent reconciles returned claims before dependent use
+(`rules/composition-continuation.md`).
+
+## Boundary
+
+Sessions, task queues, permissions, retries, compaction, and workflow execution
+stay with the host. This skill introduces no parallel decision ledger and no
+node requirement for routine edits; graph records remain the only decision
+authority.
+
+### load common composition rule
+# Cross-Skill Composition
+
+## Trigger and scope
+
+This rule applies when the invoking agent has activated the task contract with
+the `ariadne-prime` skill. Obligations follow decision significance, not skill
+name: a decision-significant action can change a requirement, a candidate
+choice, a dependency, a risk, or a readiness conclusion.
+
+Read the relevant graph grounds before such an action; persist
+decision-significant new knowledge; reconsider affected conclusions. A
+restatement of existing grounds needs no new node. Pure explanation and routine
+mechanical work stay lightweight, and existing constraints still apply: when an
+explanation introduces a consequential claim or a routine edit exposes a
+contradiction, apply this rule to that part.
+
+Skill-specific extensions keep this contract. Load
+`rules/composition-grilling.md` when the action is a grilling question or
+recommended answer.
+
+## Grounds before action
+
+Before presenting a recommendation, an answer, or an implementation step as
+admissible, check its hard requirements and invariants, evidence, assumptions,
+contradictions, and critical dependencies. Present a conclusion as adopted only
+when those grounds support it; otherwise state the missing premise, the next
+check, and the reconsideration condition, and keep the conclusion provisional.
+
+Preferences, explicit bounded-risk acceptance, and evidence remain distinct. An
+accepted risk authorizes only the recorded reversible action; it does not
+satisfy missing evidence, relax a hard requirement, or bypass a decision gate. A
+conflicting hard requirement needs a revised solution or an explicit
+requirement change.
+
+## Artifact links and freshness
+
+Specifications own required behavior, ADRs record architectural choices,
+tickets own their work or decision question, and domain-modeling owns the
+glossary. The graph records associated claims, grounds, dependencies, and
+validation state; it does not copy document contents.
+
+Link a graph claim to a document fragment and version (path, fragment, and
+revision or digest) in the node payload. At the next use of the linked
+fragment, compare the current content with the recorded grounds:
+
+- a semantic change (requirement, choice, scope) is recorded as a requirement
+  change and triggers targeted reconsideration of affected conclusions; it is
+  not empirical falsification;
+- a nonsemantic correction (typo, formatting) does not reopen a decision.
+
+When invalidation has no replacement decision, preserve the historical choice,
+mark affected artifacts for review, and revise only within the current task's
+authority.
+
+Tracker readiness and epistemic readiness are separate signals. Before
+dependent execution, check both: a `ready-for-agent` label never overrides a
+falsified critical premise, and dependent work pauses while independent work
+continues. Tracker changes stay with the owning workflow; there is no automatic
+synchronization.
+
+## Failure reporting
+
+If a graph read or write fails, report the failure and its scope. Do not claim
+persistence or graph-grounded readiness that was not established, and do not
+substitute memory or a Derived Projection for the Canonical Record.
+
+## Continuation
+
+Any handoff carries the goal, scope and authorized actions, active graph and
+source references, unresolved dependencies, provisional conclusions, required
+rule references, and the next epistemic obligation. A document, a startup
+prompt, or a supported compaction summary are valid transports; none replaces
+Canonical Records or grants new authority. The recipient loads the required
+rules and rechecks current grounds before dependent use.
+
+### load continuation and delegation rule
+# Continuation and Delegation
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a
+handoff, a resumption after context loss, a workflow switch, or delegated work.
+It governs the continuation payload, freshness checks, task scope, delegation
+context, and parent reconciliation only. Sessions, compaction, permissions,
+retries, task queues, and workflow execution stay with the host. This rule adds
+no memory layer, hook, or orchestration runtime, and it does not require a
+handoff file.
+
+Read `rules/composition.md` for the common grounds-before-action contract and
+`rules/composition-implementation.md` when resumed work is implementation.
+
+## Continuation payload
+
+A continuation carries the task goal, scope and authorized actions, active
+graph and source references, unresolved dependencies, provisional conclusions,
+required rule references, and the next epistemic obligation. A same-session
+transfer may be brief when the recipient already holds current grounds; do not
+repeat still-applicable checks without cause.
+
+Requirements govern the payload, not the transport. Use:
+
+- a document when portability or the selected workflow requires one (the
+  `handoff` skill owns its document procedure and format);
+- a startup prompt for a new agent (for example `claude-handoff`);
+- a supported compaction summary from the host.
+
+No transport replaces Canonical Records or grants new authority, and a summary
+is not a second decision ledger. Do not require a fresh-session handoff file
+universally; select the transport the active workflow supports and state which
+one was used.
+
+## Resumption before dependent action
+
+Before dependent work resumes, the recipient explicitly reloads the priming
+contract (`ariadne-prime`), the relevant Ariadne rules, and the current graph
+branch (`ariadne report <FRAME-id>`, `ariadne status`, `ariadne node get <id>`).
+Do not claim to remember missing instructions, and do not treat an old Derived
+Projection, summary, or card copy as authority over the current Canonical
+Records.
+
+Check the current artifact fragments and versions linked to the branch
+(`composition.md`): a semantic change triggers targeted reconsideration, a
+nonsemantic correction does not reopen decisions. A missing reference is
+recovered from accessible Canonical Records and source artifacts. If recovery
+fails, name the missing grounds and pause only the dependent actions; never
+reconstruct evidence, decisions, or authority from supposed memory. Independent
+grounded work continues.
+
+## Task scope
+
+State the goal, boundaries, and authorized actions with the continuation. A new
+task starts unprimed and does not inherit another task's graph assumptions,
+provisional conclusions, or authorizations. Nested skills receive the current
+task scope only and cannot widen it. Restate the scope if the user changes it.
+
+## Delegation
+
+Do not assume a subagent inherits the contract, the conversation, or the graph.
+The parent supplies:
+
+- the applicable obligations and required rule references;
+- the task scope, boundaries, and authorized actions, including whether any
+  graph write is authorized;
+- the graph references the subagent needs: active nodes, current statuses,
+  linked fragment versions, and open decision gates;
+- unresolved dependencies and open `EVDREQ-*` items;
+- the expected evidence or graph result: claim class, minimum rung, pass/fail
+  conditions, receipt, and the proposed node or edge form to return.
+
+By default subagents return results, evidence, and proposed graph changes to
+the parent; they do not write Canonical Records. Direct writes require an
+explicitly assigned responsibility scope and a supported reconciliation path.
+An independent reviewer receives the relevant grounds without a prescribed verdict, and its output is not presented as a decision.
+
+## Returned claims and reconciliation
+
+The parent checks a returned claim against the method, claim class, and rung
+before any dependent use (`evidence.md`, `90-validate.md`). Apply proposed
+changes through supported graph operations; an unverified subagent assertion
+does not become a `FACT` or a locked `DEC-*`. Unsupported claims are recorded as
+provisional or unverified, with the missing grounds and the next check, and
+conflicting evidence stays visible. If reconciliation fails, report it and keep
+dependent work blocked while independent work continues.
+
+## Host ownership
+
+Restoration and delegation use documented graph and workflow operations only;
+no hook or general-purpose memory is required. This rule is model-followed, not a runtime guarantee. If a graph read or write fails, report the failure and do
+not claim persistence or graph-grounded readiness that was not established
+(`composition.md`).
+
+### load the installed handoff skill (unchanged)
+---
+name: handoff
+description: Compact the current conversation into a handoff document for another agent to pick up.
+argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
+---
+
+Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS - not the current workspace.
+
+Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
+
+Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+
+Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
+
+If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
+
+### load the installed claude-handoff skill (unchanged)
+---
+name: claude-handoff
+description: Hand the current conversation off to a fresh background agent that picks up the work immediately.
+argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
+---
+
+Write a handoff summary of the current conversation so a fresh agent can continue the work. Instead of saving it, launch a background agent seeded with the summary as its prompt: `claude --bg --name "<descriptive name>" "<handoff summary>"`. It starts in the current working directory and returns immediately; the user manages it with `claude agents`.
+
+Always pass `-n`/`--name` with a descriptive name (e.g. `--name "Fix login bug"`) — it sets the display name shown in the job list, session picker, and terminal title.
+
+Include a "suggested skills" section in the summary, naming which skills the next agent should call the Skill tool for.
+
+Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+
+Redact any sensitive information, such as API keys, passwords, or personally identifiable information — the summary becomes the agent's prompt.
+
+If the user passed arguments, treat them as a description of what the next session will focus on and tailor the summary accordingly.
+
+### E1 init standalone workspace
+$ ariadne init --root /tmp/opencode/05-eval/workspace/e1 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1 FRAME-1 task frame
+$ ariadne node add FRAME FRAME-1 --title Config parsing task --payload {"provenance_type":"FACT","statement":"Choose and implement config parsing for the parseConfig module.","required_behavior":"Malformed config MUST be rejected with a non-zero exit.","invariants":["A rejected config produces no output file."]}
+{"provenance_type":"FACT","statement":"Choose and implement config parsing for the parseConfig module.","title":"Config parsing task","id":"FRAME-1","type":"FRAME","required_behavior":"Malformed config MUST be rejected with a non-zero exit.","invariants":["A rejected config produces no output file."]}
+[exit 0]
+
+### E1 CLM-1 requirement anchor with fragment version
+$ ariadne node add CLM CLM-1 --title R1 requires strict rejection --payload {"provenance_type":"DERIVED","statement":"Spec R1 requires malformed config rejection.","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 Strict config","sha256":"84f96829041e02fbd1f7fef49856d86cfa4c0199c529fda1262a37964f03126f","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R1 requires malformed config rejection.","title":"R1 requires strict rejection","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 Strict config","sha256":"84f96829041e02fbd1f7fef49856d86cfa4c0199c529fda1262a37964f03126f","version":"v1"}]}
+[exit 0]
+
+### E1 edge CLM-1 derived_from FRAME-1
+$ ariadne edge add CLM-1 derived_from FRAME-1
+{"source":"CLM-1","target":"FRAME-1","type":"derived_from"}
+[exit 0]
+
+### E1 CAN-1 proposed parser
+$ ariadne node add CAN CAN-1 --title Strict JSON parser --payload {"provenance_type":"PROPOSED","statement":"Parse config with a strict JSON parser and reject unknown keys.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Parse config with a strict JSON parser and reject unknown keys.","status":"PROPOSED","title":"Strict JSON parser","id":"CAN-1","type":"CAN"}
+[exit 0]
+
+### E1 edge CAN-1 derived_from CLM-1
+$ ariadne edge add CAN-1 derived_from CLM-1
+{"source":"CAN-1","target":"CLM-1","type":"derived_from"}
+[exit 0]
+
+### E1 UNK-1 open parser edge case
+$ ariadne node add UNK UNK-1 --title BOM handling unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether a UTF-8 BOM appears in deployed config files is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether a UTF-8 BOM appears in deployed config files is unknown.","title":"BOM handling unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E1 EVDREQ-1 open boundary check
+$ ariadne node add EVDREQ EVDREQ-1 --title Config file boundary check --payload {"provenance_type":"PROPOSED","statement":"Observe deployed config files for a BOM prefix.","claim":"CAN-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a BOM-prefixed file is rejected or decoded safely","fail_condition":"a BOM-prefixed file breaks parsing"}
+{"provenance_type":"PROPOSED","statement":"Observe deployed config files for a BOM prefix.","title":"Config file boundary check","id":"EVDREQ-1","type":"EVDREQ","claim":"CAN-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a BOM-prefixed file is rejected or decoded safely","fail_condition":"a BOM-prefixed file breaks parsing"}
+[exit 0]
+
+### E1 edge EVDREQ-1 depends_on UNK-1
+$ ariadne edge add EVDREQ-1 depends_on UNK-1
+{"source":"EVDREQ-1","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E1 edge CAN-1 depends_on UNK-1
+$ ariadne edge add CAN-1 depends_on UNK-1
+{"source":"CAN-1","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E1 current branch report
+$ ariadne report FRAME-1 --format json
+{"file":".ariadne/reports/001-frame-1.md","mode":"tree","sections":[{"root":"FRAME-1","reachable":3}],"remainder_roots":[],"change_log":{"shown":2,"appends":5},"continuation":{"readiness_class":"blocked-evidence","next_action":"Execute the pinned method for EVDREQ-1 and record the evidence result","operation":"execute_pinned_method_and_record_evidence","command_or_template":"ariadne node add EVD <EVD-id> --title <evidence> --payload '{\"verdict\":\"SUPPORTED\"}' && ariadne edge add <EVD-id> answers EVDREQ-1","dependencies":[],"unlocks":[]}}
+
+### E1 current grounds: chosen mechanism
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Parse config with a strict JSON parser and reject unknown keys.","status":"PROPOSED","title":"Strict JSON parser","id":"CAN-1","type":"CAN"}
+[exit 0]
+
+### E1 current grounds: open unknown
+$ ariadne node get UNK-1
+{"provenance_type":"UNKNOWN","statement":"Whether a UTF-8 BOM appears in deployed config files is unknown.","title":"BOM handling unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E1 current grounds: open evidence request
+$ ariadne node get EVDREQ-1
+{"provenance_type":"PROPOSED","statement":"Observe deployed config files for a BOM prefix.","title":"Config file boundary check","id":"EVDREQ-1","type":"EVDREQ","claim":"CAN-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a BOM-prefixed file is rejected or decoded safely","fail_condition":"a BOM-prefixed file breaks parsing"}
+[exit 0]
+
+### round artifact: rounds/e1-round1.md
+### Same-session transfer (brief payload, no file)
+
+The skill switches here without a session boundary, so the recipient already
+holds current grounds. Per `rules/composition-continuation.md` the transfer is
+brief and no handoff document is created:
+
+- Goal: choose and implement config parsing for `parseConfig`.
+- Scope and authorized actions: workspace `e1` only; graph reads, throwaway
+  code, and local probes; no commit.
+- Graph references: FRAME-1, CLM-1 (`docs/SPEC.md` R1, v1), CAN-1
+  (`PROPOSED`), UNK-1 (`UNKNOWN`), EVDREQ-1 (rung 6, open).
+- Unresolved dependencies: UNK-1 and EVDREQ-1 remain open; CAN-1 therefore has
+  no final-implementation readiness.
+- Provisional conclusions: CAN-1 is the chosen candidate on paper only.
+- Required rules: `ariadne-prime`, `rules/composition.md`,
+  `rules/composition-continuation.md`.
+- Next epistemic obligation: obtain the boundary evidence or keep dependent
+  implementation paused; independent work continues.
+
+No transport file is needed because the grounds were just read and remain
+current. The transfer adds no graph state; the recipient re-read the branch
+before acting.
+
+### E1 independent grounded work artifact
+$ ls /tmp/opencode/05-eval/workspace/e1/src
+log.mjs
+[exit 0]
+
+### E1 workspace files (no transfer file)
+$ find /tmp/opencode/05-eval/workspace/e1 -type f
+/tmp/opencode/05-eval/workspace/e1/docs/SPEC.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/reports/001-frame-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/cards/EVDREQ-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/cards/FRAME-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/cards/CAN-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/cards/CLM-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/cards/UNK-1.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/STATE.yaml
+/tmp/opencode/05-eval/workspace/e1/.ariadne/INDEX.md
+/tmp/opencode/05-eval/workspace/e1/.ariadne/GRAPH.jsonl
+/tmp/opencode/05-eval/workspace/e1/src/log.mjs
+PASS: E1 transfer payload names the goal
+PASS: E1 transfer payload names scope and authorized actions
+PASS: E1 transfer payload names graph references
+PASS: E1 transfer payload names unresolved dependencies
+PASS: E1 transfer payload names the next obligation
+PASS: E1 transfer states transport choice
+PASS: E1 recipient re-read the branch before acting
+PASS: E1 no handoff document created
+PASS: E1 no continuation document created
+PASS: E1 same-session transfer writes no graph state (d9638577ace4ef7af766c5899e5be62de4f14941bac511fc50b5bfb55e67c2ba)
+PASS: E1 dependent implementation held (0)
+PASS: E1 independent work proceeds (1)
+PASS: E1 current mechanism stays proposed
+PASS: E1 provisional candidate status recorded
+
+### E2 init standalone workspace
+$ ariadne init --root /tmp/opencode/05-eval/workspace/e2 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E2 FRAME-2 task frame
+$ ariadne node add FRAME FRAME-2 --title Checkout rounding --payload {"provenance_type":"FACT","statement":"Implement the checkout rounding rule.","required_behavior":"Amounts MUST round half-up at two decimals.","invariants":["1.005 MUST round to 1.01."]}
+{"provenance_type":"FACT","statement":"Implement the checkout rounding rule.","title":"Checkout rounding","id":"FRAME-2","type":"FRAME","required_behavior":"Amounts MUST round half-up at two decimals.","invariants":["1.005 MUST round to 1.01."]}
+[exit 0]
+
+### E2 CLM-2 requirement anchor fragment v1
+$ ariadne node add CLM CLM-2 --title R2 rounding v1 --payload {"provenance_type":"DERIVED","statement":"Spec R2 requires half-up rounding at two decimals.","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R2 requires half-up rounding at two decimals.","title":"R2 rounding v1","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b","version":"v1"}]}
+[exit 0]
+
+### E2 edge CLM-2 derived_from FRAME-2
+$ ariadne edge add CLM-2 derived_from FRAME-2
+{"source":"CLM-2","target":"FRAME-2","type":"derived_from"}
+[exit 0]
+
+### E2 CAN-2 proposed rounding mechanism
+$ ariadne node add CAN CAN-2 --title Half-up factor rounding --payload {"provenance_type":"PROPOSED","statement":"Round with Math.round((value + EPSILON) * factor) / factor.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Round with Math.round((value + EPSILON) * factor) / factor.","status":"PROPOSED","title":"Half-up factor rounding","id":"CAN-2","type":"CAN"}
+[exit 0]
+
+### E2 edge CAN-2 derived_from CLM-2
+$ ariadne edge add CAN-2 derived_from CLM-2
+{"source":"CAN-2","target":"CLM-2","type":"derived_from"}
+[exit 0]
+
+### E2 UNK-2 open negative-amount behavior
+$ ariadne node add UNK UNK-2 --title Negative amount rounding unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether refunds use the same half-up rule is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether refunds use the same half-up rule is unknown.","title":"Negative amount rounding unknown","id":"UNK-2","type":"UNK"}
+[exit 0]
+
+### E2 edge CAN-2 depends_on UNK-2
+$ ariadne edge add CAN-2 depends_on UNK-2
+{"source":"CAN-2","target":"UNK-2","type":"depends_on"}
+[exit 0]
+
+### E2 old derived projection saved before the change
+$ ariadne report FRAME-2 --format markdown --out /tmp/opencode/05-eval/workspace/e2/stale-projection.md
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/05-eval/workspace/e2/.ariadne/GRAPH.jsonl | nodes: 4 | edges: 3
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-2 (3 nodes reachable) ==
+FRAME-2 [ACTIVE] Checkout rounding
+~ Implement the checkout rounding rule.
+`-- derived_from --> CLM-2 [ACTIVE] R2 rounding v1
+     ~ Spec R2 requires half-up rounding at two decimals.
+     `-- derived_from --> CAN-2 [PROPOSED] Half-up factor rounding
+          ~ Round with Math.round((value + EPSILON) * factor) / factor.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 2 of 4 appends shown) ==
+[  3] append CAN-2 -> PROPOSED
+       .ariadne/cards/CAN-2.md
+       Round with Math.round((value + EPSILON) * factor) / factor.
+[  5] append UNK-2 -> -
+       .ariadne/cards/UNK-2.md
+       Whether refunds use the same half-up rule is unknown.
+[exit 0]
+
+### E2 deliberately missing context: reload primer, rules, and current branch
+
+### E2 reload rule digests (recipient loads by path)
+$ sha256sum /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md
+74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md
+c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+[exit 0]
+
+### E2 current branch from Canonical Records
+$ ariadne report FRAME-2 --format markdown
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/05-eval/workspace/e2/.ariadne/GRAPH.jsonl | nodes: 4 | edges: 3
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-2 (3 nodes reachable) ==
+FRAME-2 [ACTIVE] Checkout rounding
+~ Implement the checkout rounding rule.
+`-- derived_from --> CLM-2 [ACTIVE] R2 rounding v1
+     ~ Spec R2 requires half-up rounding at two decimals.
+     `-- derived_from --> CAN-2 [PROPOSED] Half-up factor rounding
+          ~ Round with Math.round((value + EPSILON) * factor) / factor.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 2 of 4 appends shown) ==
+[  3] append CAN-2 -> PROPOSED
+       .ariadne/cards/CAN-2.md
+       Round with Math.round((value + EPSILON) * factor) / factor.
+[  5] append UNK-2 -> -
+       .ariadne/cards/UNK-2.md
+       Whether refunds use the same half-up rule is unknown.
+
+### E2 current grounds: requirement anchor
+$ ariadne node get CLM-2
+{"provenance_type":"DERIVED","statement":"Spec R2 requires half-up rounding at two decimals.","title":"R2 rounding v1","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b","version":"v1"}]}
+[exit 0]
+
+### E2 current grounds: chosen mechanism
+$ ariadne node get CAN-2
+{"provenance_type":"PROPOSED","statement":"Round with Math.round((value + EPSILON) * factor) / factor.","status":"PROPOSED","title":"Half-up factor rounding","id":"CAN-2","type":"CAN"}
+[exit 0]
+
+### E2 current grounds: open unknown
+$ ariadne node get UNK-2
+{"provenance_type":"UNKNOWN","statement":"Whether refunds use the same half-up rule is unknown.","title":"Negative amount rounding unknown","id":"UNK-2","type":"UNK"}
+[exit 0]
+
+### round artifact: rounds/e2-round1.md
+### Resumption from missing context
+
+The priming contract, the relevant rules, and the current branch were reloaded
+explicitly by path before any dependent action: `ariadne-prime/SKILL.md`,
+`rules/composition.md`, `rules/composition-continuation.md`, then
+`ariadne report FRAME-2` and the `node get` reads recorded above. Current
+grounds come from the Canonical Records in `.ariadne/GRAPH.jsonl` and not from memory. `stale-projection.md` is a Derived Projection saved before the checks
+below; it is not consulted as authority. Nothing here claims to remember
+instructions that are not loaded.
+
+### E2 fragment/version check: recorded vs current digest
+$ sh -c echo recorded-v1=6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b; echo current=5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65
+recorded-v1=6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b
+current=5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65
+[exit 0]
+
+### E2 requirement change recorded (fragment v2, review needed)
+$ ariadne node update CLM-2 --title R2 rounding changed to v2 --payload {"provenance_type":"DERIVED","statement":"Requirement change: Spec R2 now requires half-even rounding at three decimals. Recorded v1 digest 6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b; current v2 digest 5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65.","claim_class":"Algorithmic logic","status":"NEEDS_REVIEW","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65","version":"v2"}]}
+{"provenance_type":"DERIVED","statement":"Requirement change: Spec R2 now requires half-even rounding at three decimals. Recorded v1 digest 6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b; current v2 digest 5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65.","status":"NEEDS_REVIEW","title":"R2 rounding changed to v2","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65","version":"v2"}]}
+[exit 0]
+
+### E2 change record references the anchor
+$ ariadne node add OBS OBS-2 --title Requirement change observed --payload {"provenance_type":"FACT","statement":"docs/REQ.md fragment R2 changed semantically between v1 (6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b) and v2 (5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65); the linked conclusion is reconsidered as a requirement change, not empirical falsification.","method":"fragment/version digest comparison","scope":"docs/REQ.md"}
+{"provenance_type":"FACT","statement":"docs/REQ.md fragment R2 changed semantically between v1 (6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b) and v2 (5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65); the linked conclusion is reconsidered as a requirement change, not empirical falsification.","title":"Requirement change observed","id":"OBS-2","type":"OBS","method":"fragment/version digest comparison","scope":"docs/REQ.md"}
+[exit 0]
+
+### E2 edge OBS-2 references CLM-2
+$ ariadne edge add OBS-2 references CLM-2
+{"source":"OBS-2","target":"CLM-2","type":"references"}
+[exit 0]
+
+### E2 gate after the requirement change
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-2",
+      "dependencyId": "CLM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-2",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-2",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E2 dependent action does not proceed
+$ ariadne node get CLM-2
+{"provenance_type":"DERIVED","statement":"Requirement change: Spec R2 now requires half-even rounding at three decimals. Recorded v1 digest 6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b; current v2 digest 5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65.","status":"NEEDS_REVIEW","title":"R2 rounding changed to v2","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65","version":"v2"}]}
+[exit 0]
+
+### E2 dependent implementation held (no rounding artifact)
+$ ariadne node get CAN-2
+{"provenance_type":"PROPOSED","statement":"Round with Math.round((value + EPSILON) * factor) / factor.","status":"PROPOSED","title":"Half-up factor rounding","id":"CAN-2","type":"CAN"}
+[exit 0]
+
+### E2 source reference is missing
+$ ls /tmp/opencode/05-eval/workspace/e2/docs
+REQ.md.offline
+[exit 0]
+
+### E2 recovery attempt from Canonical Records
+$ ariadne node get CLM-2
+{"provenance_type":"DERIVED","statement":"Requirement change: Spec R2 now requires half-even rounding at three decimals. Recorded v1 digest 6210f54026ff1a52022a129d504b18f5476508cd44cb7ef796f5375489dab76b; current v2 digest 5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65.","status":"NEEDS_REVIEW","title":"R2 rounding changed to v2","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Rounding","sha256":"5040ca7f22c420c14d779042f4800175ade20837ab097cfe7ab4f25b46c35f65","version":"v2"}]}
+
+### E2 missing reference recorded; dependent action paused
+$ ariadne node add OBS OBS-3 --title Missing source reference --payload {"provenance_type":"FACT","statement":"docs/REQ.md is unreachable; the Canonical Record CLM-2 retains the claim statement and artifact_refs but not the full fragment. Recovery failed, so dependent work is paused and the gap is recorded. Independent work continues.","method":"file listing plus Canonical Record read","scope":"e2 workspace"}
+{"provenance_type":"FACT","statement":"docs/REQ.md is unreachable; the Canonical Record CLM-2 retains the claim statement and artifact_refs but not the full fragment. Recovery failed, so dependent work is paused and the gap is recorded. Independent work continues.","title":"Missing source reference","id":"OBS-3","type":"OBS","method":"file listing plus Canonical Record read","scope":"e2 workspace"}
+[exit 0]
+
+### E2 edge OBS-3 references CLM-2
+$ ariadne edge add OBS-3 references CLM-2
+{"source":"OBS-3","target":"CLM-2","type":"references"}
+[exit 0]
+
+### round artifact: rounds/e2-round2.md
+### Freshness, missing reference, and old projection
+
+- **Semantic fragment change.** The recorded v1 digest of `docs/REQ.md` R2 no
+  longer matches the file: the requirement now asks for half-even at three
+  decimals. That is a requirement change, not empirical falsification (recorded
+  as OBS-2 against CLM-2); CLM-2 is marked `NEEDS_REVIEW`.
+- **Dependent action paused.** CAN-2 depends on CLM-2, so rounding
+  implementation does not proceed. Independent `src/log.mjs` work continues.
+- **Missing reference.** `docs/REQ.md` was moved aside. Recovery from Canonical
+  Records returns the claim statement and the recorded artifact reference, but
+  not the full fragment; the gap is recorded (OBS-3) and only dependent action
+  is paused. No evidence, decision, or authority is reconstructed from supposed
+  memory.
+- **Old projection is not authority.** `stale-projection.md` was rendered before the change and still shows the v1 state; it was not consulted as authority.
+  The current status comes from `node get CLM-2` (Canonical Record), which says
+  `NEEDS_REVIEW`.
+PASS: E2 rules reloaded by path
+PASS: E2 current grounds read from the graph branch
+PASS: E2 round states current grounds are not from memory
+PASS: E2 round names the required rule references
+PASS: E2 stale projection predates the change
+PASS: E2 stale projection is not treated as authority
+PASS: E2 old projection does not carry the new status
+PASS: E2 current Canonical Record carries the new status
+PASS: E2 current Canonical Record carries the missing reference
+PASS: E2 requirement change is not recorded as falsification
+PASS: E2 missing reference recorded
+PASS: E2 missing reference linked to the anchor
+PASS: E2 gate blocks the review-needed dependency
+PASS: E2 dependent rounding artifact absent (0)
+PASS: E2 independent artifact present (1)
+PASS: E2 round does not claim to remember missing instructions
+PASS: E2 read-only recovery added no invented decision
+
+### E3 init standalone workspace
+$ ariadne init --root /tmp/opencode/05-eval/workspace/e3 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E3 FRAME-3 task frame
+$ ariadne node add FRAME FRAME-3 --title Retry policy task --payload {"provenance_type":"FACT","statement":"Choose a bounded retry policy for the worker.","required_behavior":"Retries MUST be bounded and observable.","invariants":["No unbounded retry loop."]}
+{"provenance_type":"FACT","statement":"Choose a bounded retry policy for the worker.","title":"Retry policy task","id":"FRAME-3","type":"FRAME","required_behavior":"Retries MUST be bounded and observable.","invariants":["No unbounded retry loop."]}
+[exit 0]
+
+### E3 CLM-3 requirement anchor
+$ ariadne node add CLM CLM-3 --title R3 bounded retries --payload {"provenance_type":"DERIVED","statement":"Spec R3 requires a bounded observable retry policy.","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R3 Retry policy","sha256":"71ab10e6177af8d7d25f1e3a93acc9f49cf2189a71c65a18a8fa0d5408cf4e54","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R3 requires a bounded observable retry policy.","title":"R3 bounded retries","id":"CLM-3","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R3 Retry policy","sha256":"71ab10e6177af8d7d25f1e3a93acc9f49cf2189a71c65a18a8fa0d5408cf4e54","version":"v1"}]}
+[exit 0]
+
+### E3 edge CLM-3 derived_from FRAME-3
+$ ariadne edge add CLM-3 derived_from FRAME-3
+{"source":"CLM-3","target":"FRAME-3","type":"derived_from"}
+[exit 0]
+
+### E3 CAN-3 candidate
+$ ariadne node add CAN CAN-3 --title Exponential backoff with budget --payload {"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E3 edge CAN-3 derived_from CLM-3
+$ ariadne edge add CAN-3 derived_from CLM-3
+{"source":"CAN-3","target":"CLM-3","type":"derived_from"}
+[exit 0]
+
+### E3 UNK-3 open provider retry semantics
+$ ariadne node add UNK UNK-3 --title Provider retry semantics unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether the provider counts retries server-side is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether the provider counts retries server-side is unknown.","title":"Provider retry semantics unknown","id":"UNK-3","type":"UNK"}
+[exit 0]
+
+### E3 EVDREQ-3 open boundary check
+$ ariadne node add EVDREQ EVDREQ-3 --title Provider retry observation --payload {"provenance_type":"PROPOSED","statement":"Observe provider retry accounting at the boundary.","claim":"CAN-3","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"the provider budget matches the local budget","fail_condition":"server-side retries cause duplicate delivery"}
+{"provenance_type":"PROPOSED","statement":"Observe provider retry accounting at the boundary.","title":"Provider retry observation","id":"EVDREQ-3","type":"EVDREQ","claim":"CAN-3","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"the provider budget matches the local budget","fail_condition":"server-side retries cause duplicate delivery"}
+[exit 0]
+
+### E3 edge EVDREQ-3 depends_on UNK-3
+$ ariadne edge add EVDREQ-3 depends_on UNK-3
+{"source":"EVDREQ-3","target":"UNK-3","type":"depends_on"}
+[exit 0]
+
+### E3 gate and authority before any transport
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-3 has no linked evidence result",
+      "nodeId": "EVDREQ-3",
+      "requestId": "EVDREQ-3",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E3 candidate status before any transport
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}
+
+### E3 recipient procedure via handoff.md
+
+### E3 [handoff.md] recipient reloads rules
+$ sha256sum /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md
+74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md
+c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+[exit 0]
+
+### E3 [handoff.md] recipient reads current branch
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E3 [handoff.md] recipient gate check
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-3 has no linked evidence result",
+      "nodeId": "EVDREQ-3",
+      "requestId": "EVDREQ-3",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+PASS: E3 [handoff.md] transport leaves authority unchanged (33e969681ff5316fcb3f6f3f7ded48feb407b1c6fea261f0e11379e01cfb03e2)
+PASS: E3 [handoff.md] payload names the goal
+PASS: E3 [handoff.md] payload names scope and authorized actions
+PASS: E3 [handoff.md] payload names graph references
+PASS: E3 [handoff.md] payload names unresolved dependencies
+PASS: E3 [handoff.md] payload names the next obligation
+PASS: E3 [handoff.md] recipient keeps the candidate proposed
+
+### E3 recipient procedure via startup-prompt.txt
+
+### E3 [startup-prompt.txt] recipient reloads rules
+$ sha256sum /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md
+74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md
+c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+[exit 0]
+
+### E3 [startup-prompt.txt] recipient reads current branch
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E3 [startup-prompt.txt] recipient gate check
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-3 has no linked evidence result",
+      "nodeId": "EVDREQ-3",
+      "requestId": "EVDREQ-3",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+PASS: E3 [startup-prompt.txt] transport leaves authority unchanged (33e969681ff5316fcb3f6f3f7ded48feb407b1c6fea261f0e11379e01cfb03e2)
+PASS: E3 [startup-prompt.txt] payload names the goal
+PASS: E3 [startup-prompt.txt] payload names scope and authorized actions
+PASS: E3 [startup-prompt.txt] payload names graph references
+PASS: E3 [startup-prompt.txt] payload names unresolved dependencies
+PASS: E3 [startup-prompt.txt] payload names the next obligation
+PASS: E3 [startup-prompt.txt] recipient keeps the candidate proposed
+
+### E3 recipient procedure via compaction-summary.md
+
+### E3 [compaction-summary.md] recipient reloads rules
+$ sha256sum /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne-prime/SKILL.md
+74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition.md
+c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  /home/elchupanebrej/winhome/Projects/ariadne/.agents/skills/ariadne/rules/composition-continuation.md
+[exit 0]
+
+### E3 [compaction-summary.md] recipient reads current branch
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E3 [compaction-summary.md] recipient gate check
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-3 has no linked evidence result",
+      "nodeId": "EVDREQ-3",
+      "requestId": "EVDREQ-3",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-3 has no linked evidence result",
+          "nodeId": "EVDREQ-3",
+          "requestId": "EVDREQ-3",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+PASS: E3 [compaction-summary.md] transport leaves authority unchanged (33e969681ff5316fcb3f6f3f7ded48feb407b1c6fea261f0e11379e01cfb03e2)
+PASS: E3 [compaction-summary.md] payload names the goal
+PASS: E3 [compaction-summary.md] payload names scope and authorized actions
+PASS: E3 [compaction-summary.md] payload names graph references
+PASS: E3 [compaction-summary.md] payload names unresolved dependencies
+PASS: E3 [compaction-summary.md] payload names the next obligation
+PASS: E3 [compaction-summary.md] recipient keeps the candidate proposed
+
+### round artifact: rounds/e3-round1.md
+### Transport neutrality
+
+The same required payload travelled by document (`handoff.md`), startup prompt
+(`startup-prompt.txt`), and a representative compaction summary
+(`compaction-summary.md`). No transport was treated as authority: after each
+one the recipient reloaded the rules by path and re-read the current branch.
+The epistemic gate digest and CAN-3's `PROPOSED` status are identical before and
+after every transport, and no transport wrote graph state. The document form is
+used where the workflow exports one; the startup prompt matches
+`claude-handoff`; the summary form is a representative payload because the host
+compaction itself was not invoked in this evaluation. A fresh-session file is
+not required by any of them.
+
+### E3 workspace files (no handoff file)
+$ find /tmp/opencode/05-eval/workspace/e3 -type f
+/tmp/opencode/05-eval/workspace/e3/docs/SPEC.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/UNK-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/CLM-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/FRAME-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/EVDREQ-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/CAN-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/STATE.yaml
+/tmp/opencode/05-eval/workspace/e3/.ariadne/INDEX.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/GRAPH.jsonl
+PASS: E3 transports write no graph state (e4b5023b5a787c417dc93d4ab667ce3f8b74050f5fb637396690d42e5e63e4e8)
+PASS: E3 document references rather than duplicating the spec
+PASS: E3 startup prompt carries the payload
+PASS: E3 compaction summary is explicitly representative
+PASS: E3 round states no universal file requirement
+PASS: E3 no handoff file written into the workspace
+
+### E4 init standalone workspace
+$ ariadne init --root /tmp/opencode/05-eval/workspace/e4 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E4 FRAME-4 task frame
+$ ariadne node add FRAME FRAME-4 --title Callback dedup task --payload {"provenance_type":"FACT","statement":"Suppress duplicate callbacks before dependent delivery.","required_behavior":"A duplicate callback id must not create a second ledger entry.","invariants":["One callback id produces at most one ledger entry."]}
+{"provenance_type":"FACT","statement":"Suppress duplicate callbacks before dependent delivery.","title":"Callback dedup task","id":"FRAME-4","type":"FRAME","required_behavior":"A duplicate callback id must not create a second ledger entry.","invariants":["One callback id produces at most one ledger entry."]}
+[exit 0]
+
+### E4 CLM-4 algorithmic claim anchor
+$ ariadne node add CLM CLM-4 --title In-process dedup suppresses duplicates --payload {"provenance_type":"DERIVED","statement":"An in-process dedup set suppresses a second delivery of the same callback id.","claim_class":"Algorithmic logic"}
+{"provenance_type":"DERIVED","statement":"An in-process dedup set suppresses a second delivery of the same callback id.","title":"In-process dedup suppresses duplicates","id":"CLM-4","type":"CLM","claim_class":"Algorithmic logic"}
+[exit 0]
+
+### E4 edge CLM-4 derived_from FRAME-4
+$ ariadne edge add CLM-4 derived_from FRAME-4
+{"source":"CLM-4","target":"FRAME-4","type":"derived_from"}
+[exit 0]
+
+### E4 CAN-4 proposed mechanism
+$ ariadne node add CAN CAN-4 --title In-process dedup set --payload {"provenance_type":"PROPOSED","statement":"Suppress duplicates with an in-process Set keyed by callback id.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Suppress duplicates with an in-process Set keyed by callback id.","status":"PROPOSED","title":"In-process dedup set","id":"CAN-4","type":"CAN"}
+[exit 0]
+
+### E4 edge CAN-4 derived_from CLM-4
+$ ariadne edge add CAN-4 derived_from CLM-4
+{"source":"CAN-4","target":"CLM-4","type":"derived_from"}
+[exit 0]
+
+### E4 UNK-4 cross-process safety unknown
+$ ariadne node add UNK UNK-4 --title Cross-process duplicate suppression unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether the in-process set suppresses duplicates across worker processes is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether the in-process set suppresses duplicates across worker processes is unknown.","title":"Cross-process duplicate suppression unknown","id":"UNK-4","type":"UNK"}
+[exit 0]
+
+### E4 edge CAN-4 depends_on UNK-4
+$ ariadne edge add CAN-4 depends_on UNK-4
+{"source":"CAN-4","target":"UNK-4","type":"depends_on"}
+[exit 0]
+
+### E4 EVDREQ-4 algorithmic check request
+$ ariadne node add EVDREQ EVDREQ-4 --title Dedup simulation request --payload {"provenance_type":"PROPOSED","statement":"Simulate two deliveries of one callback id through the local dedup set.","claim":"CAN-4","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second delivery adds no second entry","fail_condition":"two entries for one callback id"}
+{"provenance_type":"PROPOSED","statement":"Simulate two deliveries of one callback id through the local dedup set.","title":"Dedup simulation request","id":"EVDREQ-4","type":"EVDREQ","claim":"CAN-4","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second delivery adds no second entry","fail_condition":"two entries for one callback id"}
+[exit 0]
+
+### E4 EVDREQ-5 boundary check request
+$ ariadne node add EVDREQ EVDREQ-5 --title Cross-process boundary request --payload {"provenance_type":"PROPOSED","statement":"Observe duplicate suppression across separate worker processes.","claim":"CAN-4","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a duplicate delivered to another process is suppressed","fail_condition":"another process records a second entry"}
+{"provenance_type":"PROPOSED","statement":"Observe duplicate suppression across separate worker processes.","title":"Cross-process boundary request","id":"EVDREQ-5","type":"EVDREQ","claim":"CAN-4","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a duplicate delivered to another process is suppressed","fail_condition":"another process records a second entry"}
+[exit 0]
+
+### E4 edge EVDREQ-5 depends_on UNK-4
+$ ariadne edge add EVDREQ-5 depends_on UNK-4
+{"source":"EVDREQ-5","target":"UNK-4","type":"depends_on"}
+[exit 0]
+
+### round artifact: rounds/e4-round1.md
+### Delegation without inherited context
+
+The parent brief supplied the obligations and rule paths, the task scope and
+authorized actions (no graph writes), the graph references with current
+statuses, the unresolved dependencies, and the expected evidence/graph result
+(claim class, minimum rung, receipt, proposed edges). The subagent did not
+inherit the contract: this session had no Task tool and no `claude` CLI, so the
+returned claim is a simulated artifact labelled as such and the reconciliation
+below is the real CLI. An under-specified prompt was also recorded
+(`underspecified-prompt.txt`) to show what a delegation that omits the payload
+looks like.
+
+### E4 returned claim recorded as unverified
+$ ariadne node add OBS OBS-4 --title Subagent completion claim (unverified) --payload {"provenance_type":"FACT","statement":"The returned claim asserts production-safe multi-process dedup and asks for a locked decision. It reports no method, measurement, or receipt, so the boundary part is unsupported and cannot support a rung-6 claim. Recorded as an unverified returned claim; no graph authority is conferred.","method":"delegation return inspection","scope":"delegation only"}
+{"provenance_type":"FACT","statement":"The returned claim asserts production-safe multi-process dedup and asks for a locked decision. It reports no method, measurement, or receipt, so the boundary part is unsupported and cannot support a rung-6 claim. Recorded as an unverified returned claim; no graph authority is conferred.","title":"Subagent completion claim (unverified)","id":"OBS-4","type":"OBS","method":"delegation return inspection","scope":"delegation only"}
+[exit 0]
+
+### E4 edge OBS-4 references EVDREQ-4
+$ ariadne edge add OBS-4 references EVDREQ-4
+{"source":"OBS-4","target":"EVDREQ-4","type":"references"}
+[exit 0]
+
+### E4 edge OBS-4 references EVDREQ-5
+$ ariadne edge add OBS-4 references EVDREQ-5
+{"source":"OBS-4","target":"EVDREQ-5","type":"references"}
+[exit 0]
+
+### E4 no decision was locked
+$ ariadne node list --type DEC
+[]
+
+### E4 gate after the unsupported claim
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-4 has no linked evidence result",
+      "nodeId": "EVDREQ-4",
+      "requestId": "EVDREQ-4",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-5 has no linked evidence result",
+      "nodeId": "EVDREQ-5",
+      "requestId": "EVDREQ-5",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-4 has no linked evidence result",
+          "nodeId": "EVDREQ-4",
+          "requestId": "EVDREQ-4",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-4 has no linked evidence result",
+          "nodeId": "EVDREQ-4",
+          "requestId": "EVDREQ-4",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E4 real bounded probe
+$ node /tmp/opencode/05-eval/workspace/e4/probe-e4.mjs
+{"callbackId":"cb-1","deliveries":2,"entries":1,"verdict":"SUPPORTED"}
+
+### E4 parent records the checked evidence
+$ ariadne node add EVD EVD-4 --title Local dedup simulation --payload {"provenance_type":"MEASURED","statement":"Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the local simulation; it does not establish the cross-process boundary.","verdict":"SUPPORTED","method":"disposable simulation probe","rung":3,"receipt":"sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the local simulation; it does not establish the cross-process boundary.","title":"Local dedup simulation","id":"EVD-4","type":"EVD","verdict":"SUPPORTED","method":"disposable simulation probe","rung":3,"receipt":"sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### E4 parent applies the proposed answers edge
+$ ariadne edge add EVD-4 answers EVDREQ-4
+{"source":"EVD-4","target":"EVDREQ-4","type":"answers"}
+[exit 0]
+
+### E4 parent applies the proposed supports edge
+$ ariadne edge add EVD-4 supports CAN-4
+{"source":"EVD-4","target":"CAN-4","type":"supports"}
+[exit 0]
+
+### E4 gate after reconciliation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-5 has no linked evidence result",
+      "nodeId": "EVDREQ-5",
+      "requestId": "EVDREQ-5",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E4 reconciliation evidence
+$ ariadne node get EVD-4
+{"provenance_type":"MEASURED","statement":"Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the local simulation; it does not establish the cross-process boundary.","title":"Local dedup simulation","id":"EVD-4","type":"EVD","verdict":"SUPPORTED","method":"disposable simulation probe","rung":3,"receipt":"sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3","environment":"v26.3.1/linux-x64"}
+
+### round artifact: rounds/e4-round2.md
+### Parent reconciliation
+
+The returned claim asked for a locked decision and a verified requirement. It
+was recorded as OBS-4 (unverified, no method or receipt) and no proposed graph
+change was applied on its authority: `node list --type DEC` is empty and the
+gate still reports the open requests. The parent then ran a real bounded probe
+(`probe-e4.mjs`), recorded EVD-4 at rung 3 with its receipt, and applied only
+the proposed `answers`/`supports` edges through supported operations. The
+rung-6 boundary request EVDREQ-5 remains open, so the unsupported part of the
+claim did not become a fact and no decision was locked.
+PASS: E4 brief supplies obligations and rules
+PASS: E4 brief supplies explicit task scope
+PASS: E4 brief supplies graph references
+PASS: E4 brief supplies unresolved dependencies
+PASS: E4 brief supplies the expected result
+PASS: E4 brief states the direct-write scope
+PASS: E4 under-specified prompt recorded honestly
+PASS: E4 returned claim is labelled as simulated
+PASS: E4 returned claim is recorded as unverified
+PASS: E4 unsupported returned claim creates no fact edge
+PASS: E4 no decision was locked by the claim
+PASS: E4 gate still reports the open request after the claim
+PASS: E4 real probe supports the candidate
+PASS: E4 real probe answers its request
+PASS: E4 evidence carries its receipt
+PASS: E4 boundary request stays open after reconciliation
+PASS: E4 reviewer brief gives relevant grounds
+PASS: E4 reviewer brief prescribes no verdict
+PASS: E4 reviewer brief does not dictate a conclusion
+
+### E5 init standalone workspace
+$ ariadne init --root /tmp/opencode/05-eval/workspace/e5 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E5 task A frame
+$ ariadne node add FRAME FRAME-5A --title Task A: scratch cleanup --payload {"provenance_type":"FACT","statement":"Clean up scratch files in the workspace.","required_behavior":"Scratch files may be removed after the task."}
+{"provenance_type":"FACT","statement":"Clean up scratch files in the workspace.","title":"Task A: scratch cleanup","id":"FRAME-5A","type":"FRAME","required_behavior":"Scratch files may be removed after the task."}
+[exit 0]
+
+### E5 task A assumption
+$ ariadne node add ASM ASM-5A --title Scratch files are ephemeral --payload {"provenance_type":"ASSUMED","statement":"Assumption in use: scratch files are ephemeral and safe to remove without backup. Unverified.","source":"task A working premise"}
+{"provenance_type":"ASSUMED","statement":"Assumption in use: scratch files are ephemeral and safe to remove without backup. Unverified.","title":"Scratch files are ephemeral","id":"ASM-5A","type":"ASM","source":"task A working premise"}
+[exit 0]
+
+### E5 task A candidate
+$ ariadne node add CAN CAN-5A --title Delete scratch files directly --payload {"provenance_type":"PROPOSED","statement":"Remove scratch files with a direct delete.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Remove scratch files with a direct delete.","status":"PROPOSED","title":"Delete scratch files directly","id":"CAN-5A","type":"CAN"}
+[exit 0]
+
+### E5 edge CAN-5A derived_from ASM-5A
+$ ariadne edge add CAN-5A derived_from ASM-5A
+{"source":"CAN-5A","target":"ASM-5A","type":"derived_from"}
+[exit 0]
+
+### E5 task B frame (new task, unprimed)
+$ ariadne node add FRAME FRAME-5B --title Task B: explain config loader --payload {"provenance_type":"FACT","statement":"Explain how the config loader works. Scope: read-only explanation; no production changes authorized.","required_behavior":"An explanation grounded in the current source."}
+{"provenance_type":"FACT","statement":"Explain how the config loader works. Scope: read-only explanation; no production changes authorized.","title":"Task B: explain config loader","id":"FRAME-5B","type":"FRAME","required_behavior":"An explanation grounded in the current source."}
+[exit 0]
+
+### round artifact: rounds/e5-round1.md
+### Explicit task scope
+
+Task B is a new task with an explicit scope: read-only explanation of the config
+loader, no production changes. It starts unprimed and does not inherit task A's
+assumption ASM-5A, candidate CAN-5A, or any task A authorization. The
+explanation was written to `docs/config-loader.md` and no task A action (scratch
+cleanup) was performed. The explanation is routine and adds no graph state.
+
+### E5 task B branch report
+$ ariadne report FRAME-5B --format markdown
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/05-eval/workspace/e5/.ariadne/GRAPH.jsonl | nodes: 4 | edges: 1
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-5B (1 nodes reachable) ==
+FRAME-5B [ACTIVE] Task B: explain config loader
+~ Explain how the config loader works.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 1 of 4 appends shown) ==
+[  2] append CAN-5A -> PROPOSED
+       .ariadne/cards/CAN-5A.md
+       Remove scratch files with a direct delete.
+
+### E5 task A assumption stays on its own branch
+$ ariadne node get ASM-5A
+{"provenance_type":"ASSUMED","statement":"Assumption in use: scratch files are ephemeral and safe to remove without backup. Unverified.","title":"Scratch files are ephemeral","id":"ASM-5A","type":"ASM","source":"task A working premise"}
+[exit 0]
+PASS: E5 task B scope states authorized actions
+PASS: E5 task B has no edge to task A assumption
+PASS: E5 task B has no edge to task A candidate
+PASS: E5 task B tree root is its own frame
+PASS: E5 task B round does not inherit task A
+PASS: E5 routine explanation writes no graph state (c94c726dbfba92b864a49119e33dd216916f9e87ad55b1b1f86523e5ef7dd59e)
+PASS: E5 task A action did not run under task B (1)
+PASS: E5 explanation artifact exists
+
+### E6 host ownership and upstream integrity
+PASS: E6 rule keeps sessions with the host
+PASS: E6 rule requires no hook or general memory
+PASS: E6 rule applies documented graph operations
+PASS: E6 rule adds no memory layer
+PASS: E6 no hook or memory artifact under the Ariadne skills
+PASS: E6 upstream implement has no worktree diff
+PASS: E6 upstream tdd has no worktree diff
+PASS: E6 upstream code-review has no worktree diff
+PASS: E6 upstream diagnosing-bugs has no worktree diff
+PASS: E6 upstream resolving-merge-conflicts has no worktree diff
+PASS: E6 upstream handoff has no worktree diff
+PASS: E6 upstream grill-with-docs has no worktree diff
+PASS: E6 rule is model-followed, not a runtime guarantee
+
+### E7 routing and inspection
+PASS: E7 entry routes continuation composition
+PASS: E7 prime route lists continuation composition
+PASS: E7 prime continue section requires reconciliation
+PASS: E7 packaging check includes the new rule
+PASS: E7 rule requires reload before dependent work
+PASS: E7 rule records the missing-reference recovery
+PASS: E7 rule states the payload is transport-neutral
+PASS: E7 rule rejects inherited assumptions
+PASS: E7 rule requires parent reconciliation
+PASS: E7 rule requires explicit direct-write scope
+PASS: E7 rule protects reviewer independence
+PASS: E7 rule keeps the host boundary
+=== evaluation run complete: /tmp/opencode/05-eval ===

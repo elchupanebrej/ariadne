@@ -1,0 +1,9 @@
+/tmp/opencode/05-eval/workspace/e3/docs/SPEC.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/UNK-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/CLM-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/FRAME-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/EVDREQ-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/cards/CAN-3.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/STATE.yaml
+/tmp/opencode/05-eval/workspace/e3/.ariadne/INDEX.md
+/tmp/opencode/05-eval/workspace/e3/.ariadne/GRAPH.jsonl

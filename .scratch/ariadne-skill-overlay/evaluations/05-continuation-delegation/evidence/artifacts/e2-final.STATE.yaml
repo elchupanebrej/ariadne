@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CAN-2",
+    "CLM-2",
+    "FRAME-2",
+    "OBS-2",
+    "OBS-3",
+    "UNK-2"
+  ],
+  "open_unknowns": [
+    "UNK-2"
+  ]
+}

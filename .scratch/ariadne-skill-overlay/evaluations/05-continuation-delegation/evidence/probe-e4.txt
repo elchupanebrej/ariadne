@@ -1,0 +1,1 @@
+{"callbackId":"cb-1","deliveries":2,"entries":1,"verdict":"SUPPORTED"}

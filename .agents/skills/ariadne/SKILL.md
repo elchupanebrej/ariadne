@@ -27,7 +27,8 @@ contract for a whole task. When that contract governs a grilling interview,
 load `rules/composition-grilling.md` for the per-round grounding obligations.
 When it must evaluate a significant user answer or clarify an unsupported
 premise, load `rules/composition-answers.md`; for implementation steps, load
-`rules/composition-implementation.md`. Load value/validation only after
+`rules/composition-implementation.md`; for handoff, resumption, or delegation,
+`rules/composition-continuation.md`. Load value/validation only after
 discriminating evidence; otherwise use knowledge first.
 
 Artifact operations must embed the decision tree and change log produced by

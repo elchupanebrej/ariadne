@@ -1,0 +1,1 @@
+{"provenance_type":"PROPOSED","statement":"Retry with exponential backoff and a five-attempt budget.","status":"PROPOSED","title":"Exponential backoff with budget","id":"CAN-3","type":"CAN"}

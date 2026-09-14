@@ -1,0 +1,25 @@
+Full-suite runs in this WSL2 environment (npm test, pretest builds first)
+=======================================================================
+
+run 1 (test-suite.log)       2 failed / 1017 passed (92 files)
+  - tests/cli/status.test.ts "runs the built executable when a build is available"
+  - tests/pack/pack-smoke.test.ts (spawnSync ETIMEDOUT at 120s)
+run 2 (test-suite-rerun.log) 4 failed / 1015 passed
+  - tests/cli/subcommand-help.test.ts 'executes built cli with ["edge","--help"]'
+  - tests/scenarios/format-migration.test.ts (3 tests, Test timed out)
+  - tests/pack/pack-smoke.test.ts (spawnSync ETIMEDOUT at 120s)
+run 3 (test-suite-rerun2.log) 3 failed / 1016 passed
+  - tests/scenarios/format-migration.test.ts (3 tests, Test timed out)
+  - tests/pack/pack-smoke.test.ts (spawnSync ETIMEDOUT at 120s)
+
+Every failing file passes in isolation:
+  - tests/cli/status.test.ts            (status-isolated.log, 5/5)
+  - tests/cli/subcommand-help.test.ts   (isolated-tests.log, with --testTimeout 15000)
+  - tests/scenarios/format-migration.test.ts (isolated-tests.log, 62/62)
+  - npm run pack:smoke                  (pack-smoke.log, pack-smoke-2.log)
+
+Failure signatures are spawn/timeout under parallel load (built-executable
+spawn, 120s pack smoke, 5s/15s migration scenario timeouts), not assertion
+failures, and this ticket changes no CLI, packaging, or migration code. The
+isolated runs with the suite's own 15s timeout pass. Recorded as an observed
+environment flake, not omitted.

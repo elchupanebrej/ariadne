@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-5A",
+    "CAN-5A",
+    "FRAME-5A",
+    "FRAME-5B"
+  ],
+  "open_unknowns": []
+}

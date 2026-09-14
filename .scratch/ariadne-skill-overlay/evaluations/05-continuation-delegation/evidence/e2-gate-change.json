@@ -1,0 +1,50 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-2",
+      "dependencyId": "CLM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-2",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-2",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

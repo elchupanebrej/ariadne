@@ -1,0 +1,11 @@
+
+> ariadne-reasoning@0.2.0 pack:smoke
+> node scripts/pack-smoke.mjs
+
+pack-smoke: npm pack
+pack-smoke: tarball allowlist and zero-leakage validator
+  Tarball verified cleanly (201 entries matching allowlist)
+pack-smoke: clean consumer smoke (npm)
+pack-smoke: clean consumer smoke (pnpm)
+pack-smoke: clean consumer smoke (yarn)
+pack-smoke: ALL SMOKE TESTS PASSED

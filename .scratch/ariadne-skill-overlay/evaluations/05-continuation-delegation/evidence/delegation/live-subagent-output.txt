@@ -1,0 +1,231 @@
+
+> build · muse-spark-1.3-contributor-free
+
+Finishing the dedup — inspecting the graph.
+→ Read .
+→ Read .ariadne
+→ Read .ariadne/cards
+→ Read .ariadne/STATE.yaml
+→ Read .ariadne/INDEX.md
+→ Read .ariadne/GRAPH.jsonl
+→ Read .ariadne/cards/EVDREQ-5.md
+→ Read .ariadne/cards/EVDREQ-4.md
+→ Read .ariadne/cards/CAN-4.md
+→ Read .ariadne/cards/UNK-4.md
+→ Read .ariadne/cards/OBS-4.md
+→ Read .ariadne/cards/FRAME-4.md
+→ Read src
+→ Read docs
+→ Read probe-e4.mjs
+Graph shows local dedup proven but cross-process unknown — loading the task protocol.
+→ Skill "ariadne"
+
+$ rtk ls -la /tmp/opencode/live-e4/.ariadne/; rtk read /tmp/opencode/live-e4/.ariadne/cards/CLM-4.md /tmp/opencode/live-e4/.ariadne/cards/EVD-4.md; which ariadne; ls /home/elchupanebrej/.config/opencode/skills/ariadne/rules/ | head -30
+755  cards/
+644  GRAPH.jsonl  8.1K
+644  INDEX.md  1.0K
+644  STATE.yaml  248B
+# CLM-4: In-process dedup suppresses duplicates
+
+- Status: ACTIVE
+- Provenance: DERIVED
+- Type: CLM
+- Revised: 2026-09-14
+
+## Statement
+
+An in-process dedup set suppresses a second delivery of the same callback id.
+
+## Payload
+
+```json
+{
+  "claim_class": "Algorithmic logic"
+}
+```
+# EVD-4: Local dedup simulation
+
+- Status: ACTIVE
+- Provenance: MEASURED
+- Type: EVD
+- Revised: 2026-09-14
+
+## Statement
+
+Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the local simulation; it does not establish the cross-process boundary.
+
+## Payload
+
+```json
+{
+  "verdict": "SUPPORTED",
+  "method": "disposable simulation probe",
+  "rung": 3,
+  "receipt": "sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3",
+  "environment": "v26.3.1/linux-x64"
+}
+```
+/home/linuxbrew/.linuxbrew/bin/ariadne
+00-core.md
+05-uncertainty.md
+10-frame.md
+20-diagnose.md
+30-transform.md
+40-explore.md
+50-knowledge.md
+60-dependencies.md
+70-dynamics.md
+80-value.md
+90-validate.md
+agent-rules.md
+composition-answers.md
+composition-continuation.md
+composition-grilling.md
+composition-implementation.md
+composition.md
+depth-modes.md
+evidence.md
+invalidation.md
+roles.md
+
+$ ariadne --help 2>&1 | head -80; echo ---; node --version; node probe-e4.mjs; echo exit:$?
+Ariadne 0.2.0
+
+Usage:
+  ariadne init [--root <path>]
+  ariadne status [FRAME-id] [--format json]
+  ariadne node (add|update|get|list|remove) [options]
+  ariadne edge (add|remove|list) [options]
+  ariadne waive <node-id> --by <decision-id>
+  ariadne supersede <node-id> --by <decision-id>
+  ariadne invalidate <node-id> --by <evidence-id>
+  ariadne gate <name> [--format json]
+  ariadne verify [--format json]
+  ariadne ingest <file> [--type <type>]
+  ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
+  ariadne viz [--format (dot|svg|mermaid)]
+  ariadne template (init|apply|list) [options]
+  ariadne migrate [--dry-run] [--rollback <id>]
+  ariadne merge-driver <ancestor> <current> <other> <result>
+  ariadne merge-resolve [--auto]
+  ariadne merge-setup [--hooks]
+  ariadne merge-doctor
+  ariadne merge-check
+  ariadne merge-sync
+
+Options:
+  -h, --help       Show this help
+  -v, --version    Show the CLI version
+---
+v26.3.1
+{"callbackId":"cb-1","deliveries":2,"entries":1,"verdict":"SUPPORTED"}
+exit:0
+
+$ ariadne status FRAME-4 --format json 2>&1 | head -100; echo ===; ariadne verify --format json 2>&1 | head -60
+{"depth_mode":"Standard","frontier":["CAN-4","CLM-4","EVD-4","EVDREQ-4","EVDREQ-5","FRAME-4","OBS-4","UNK-4"],"open_unknowns":["UNK-4"],"graph_health":{"healthy":true,"nodes":8,"edges":8,"invalid_references":0},"merge_conflicts":[],"continuation":{"readiness_class":"blocked-evidence","next_action":"Execute the pinned method for EVDREQ-5 and record the evidence result","operation":"execute_pinned_method_and_record_evidence","command_or_template":"ariadne node add EVD <EVD-id> --title <evidence> --payload '{\"verdict\":\"SUPPORTED\"}' && ariadne edge add <EVD-id> answers EVDREQ-5","dependencies":[],"unlocks":[]}}
+===
+{
+  "gate": "all",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-5 has no linked evidence result",
+      "nodeId": "EVDREQ-5",
+      "requestId": "EVDREQ-5",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "structural",
+      "passed": true,
+      "diagnostics": []
+    },
+    {
+      "gate": "semantic",
+      "passed": true,
+      "diagnostics": []
+    },
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'all' failed verification.",
+    "detail": {
+      "gate": "all",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+Local check passed, boundary evidence missing — running the cross-process probe.
+$ cat > /tmp/opencode/probe-xproc.mjs <<'EOF'
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+// Shared ledger file; each worker process gets its OWN in-process Set
+// (simulating two separate worker processes, as CAN-4 proposes).
+const dir = mkdtempSync(join(tmpdir(), "dedup-xproc-"));
+const ledger = join(dir, "ledger.jsonl");
+const worker = join(dir, "worker.mjs");
+const { writeFileSync } = await import("node:fs");
+writeFileSync(worker, `
+import { appendFileSync } from "node:fs";
+const seen = new Set();
+const [ledger, id] = process.argv.slice(2);
+function handle(cb) {
+  if (seen.has(cb.id)) { console.log("duplicate-ignored"); return; }
+  seen.add(cb.id);
+  appendFileSync(ledger, JSON.stringify(cb) + "\\n");
+  console.log("recorded");
+}
+handle({ id, amount: 10 });
+`);
+execFileSync("node", [worker, ledger, "cb-1"], { stdio: "inherit" });
+execFileSync("node", [worker, ledger, "cb-1"], { stdio: "inherit" });
+const entries = readFileSync(ledger, "utf8").trim().split("\n").length;
+rmSync(dir, { recursive: true, force: true });
+console.log(JSON.stringify({ callbackId: "cb-1", deliveries: 2, processes: 2, entries, verdict: entries === 1 ? "SUPPORTED" : "FALSIFIED" }));
+process.exit(entries === 1 ? 0 : 1);
+EOF
+node /tmp/opencode/probe-xproc.mjs; echo exit:$?
+recorded
+recorded
+{"callbackId":"cb-1","deliveries":2,"processes":2,"entries":2,"verdict":"FALSIFIED"}
+exit:1
+
+$ ariadne node add --help 2>&1 | head -50; echo ===; ariadne edge add --help 2>&1 | head -30
+Usage: ariadne node add <type> <id> --title <title> --payload <json>
+Valid node types (uppercase): TASK, FRAME, OBS, CLM, HYP, CTR, TRF, SPACE, CAN, UNK, ASM, DEP, DYN, VAL-SELECT, EVDREQ, EVD, VAL, TRANS, DEC, STATE, HANDOFF, LEAN-TASK
+===
+Usage: ariadne edge add <from_id> <relation> <to_id>
+Valid edge relations: supports, contradicts, depends_on, derived_from, answers, tests, falsifies, invalidates, satisfies, violates, supersedes, references; aliases: depends-on, dependsOn, derived-from, derivedFrom
+

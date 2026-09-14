@@ -1,0 +1,55 @@
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+ ❯ tests/scenarios/format-migration.test.ts (10 tests | 3 failed) 44330ms
+       × migrates all 280 nodes, 413 edges, 1 notice, and 280 cards from v0 to v1 with 100% fidelity 5108ms
+       × rejects rollback on tampered or corrupted backup file with CORRUPT_PERSISTED_HISTORY 5060ms
+       × safely resumes migration when interrupted staging matches live source file digests 5039ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Frozen Legacy V0 Fixture Full Migration with Exact Entity Parity > migrates all 280 nodes, 413 edges, 1 notice, and 280 cards from v0 to v1 with 100% fidelity
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:48:5
+     46|
+     47|   describe("Frozen Legacy V0 Fixture Full Migration with Exact Entity …
+     48|     it("migrates all 280 nodes, 413 edges, 1 notice, and 280 cards fro…
+       |     ^
+     49|       // 1. Copy frozen fixture into isolated temporary workspace
+     50|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Backup Snapshot Verification & Verified Rollback > rejects rollback on tampered or corrupted backup file with CORRUPT_PERSISTED_HISTORY
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:243:5
+    241|     }, 30_000);
+    242|
+    243|     it("rejects rollback on tampered or corrupted backup file with COR…
+       |     ^
+    244|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+    245|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Crash Simulation at Staging & Checkpoints > safely resumes migration when interrupted staging matches live source file digests
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:267:5
+    265|
+    266|   describe("Crash Simulation at Staging & Checkpoints", () => {
+    267|     it("safely resumes migration when interrupted staging matches live…
+       |     ^
+    268|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 59 passed (62)
+   Start at  16:53:53
+   Duration  68.33s (transform 24.76s, setup 0ms, import 36.30s, tests 72.67s, environment 1ms)
+

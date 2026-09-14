@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CAN-4",
+    "CLM-4",
+    "EVD-4",
+    "EVDREQ-4",
+    "EVDREQ-5",
+    "FRAME-4",
+    "OBS-4",
+    "UNK-4"
+  ],
+  "open_unknowns": [
+    "UNK-4"
+  ]
+}

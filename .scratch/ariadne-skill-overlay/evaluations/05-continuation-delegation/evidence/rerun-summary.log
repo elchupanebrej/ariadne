@@ -1,0 +1,13 @@
+Independent rerun of the continuation-delegation evaluation
+============================================================
+
+command : bash .scratch/ariadne-skill-overlay/evaluations/05-continuation-delegation/run.sh /tmp/opencode/05-eval-rerun
+output  : fresh directory, all workspaces rebuilt from the real CLI
+exit    : 0
+checks  : 110 PASS / 0 FAIL (same check set as the primary run)
+
+primary run: 110 PASS / 0 FAIL (/tmp/opencode/05-eval)
+
+Both runs were executed against the same recorded revision and rule digests;
+the runner rebuilds every graph and workspace, so no state is carried between
+runs.

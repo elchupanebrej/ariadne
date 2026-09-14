@@ -1,0 +1,19 @@
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/05-eval/workspace/e2/.ariadne/GRAPH.jsonl | nodes: 4 | edges: 3
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-2 (3 nodes reachable) ==
+FRAME-2 [ACTIVE] Checkout rounding
+~ Implement the checkout rounding rule.
+`-- derived_from --> CLM-2 [ACTIVE] R2 rounding v1
+     ~ Spec R2 requires half-up rounding at two decimals.
+     `-- derived_from --> CAN-2 [PROPOSED] Half-up factor rounding
+          ~ Round with Math.round((value + EPSILON) * factor) / factor.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 2 of 4 appends shown) ==
+[  3] append CAN-2 -> PROPOSED
+       .ariadne/cards/CAN-2.md
+       Round with Math.round((value + EPSILON) * factor) / factor.
+[  5] append UNK-2 -> -
+       .ariadne/cards/UNK-2.md
+       Whether refunds use the same half-up rule is unknown.

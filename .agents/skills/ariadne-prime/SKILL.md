@@ -50,6 +50,7 @@ directory:
 - grilling questions and recommended answers: `rules/composition-grilling.md`
 - user answers and clarification branches: `rules/composition-answers.md`
 - implementation, review, and merge steps: `rules/composition-implementation.md`
+- handoff, resumption, or delegation: `rules/composition-continuation.md`
 - uncertainty or ambiguity: `rules/05-uncertainty.md`
 - requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
 - transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
@@ -68,7 +69,10 @@ provisional conclusions, required rule references, and the next epistemic
 obligation. Transport is the workflow's choice: a document, a startup prompt,
 or a supported compaction summary. No transport replaces Canonical Records or
 grants new authority, and the recipient rechecks current grounds before
-dependent use.
+dependent use. When delegating, supply the recipient's obligations, task scope,
+graph references, unresolved dependencies, and expected evidence or graph
+result; the parent reconciles returned claims before dependent use
+(`rules/composition-continuation.md`).
 
 ## Boundary
 

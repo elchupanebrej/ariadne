@@ -1,0 +1,9 @@
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+
+ Test Files  2 passed (2)
+      Tests  62 passed (62)
+   Start at  16:58:28
+   Duration  74.09s (transform 14.42s, setup 0ms, import 21.09s, tests 90.75s, environment 1ms)
+

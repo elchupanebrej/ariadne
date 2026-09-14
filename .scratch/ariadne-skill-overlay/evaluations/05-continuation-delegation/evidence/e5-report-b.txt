@@ -1,0 +1,12 @@
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/05-eval/workspace/e5/.ariadne/GRAPH.jsonl | nodes: 4 | edges: 1
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-5B (1 nodes reachable) ==
+FRAME-5B [ACTIVE] Task B: explain config loader
+~ Explain how the config loader works.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 1 of 4 appends shown) ==
+[  2] append CAN-5A -> PROPOSED
+       .ariadne/cards/CAN-5A.md
+       Remove scratch files with a direct delete.

@@ -41,6 +41,7 @@ const expectedRules = [
   "90-validate.md",
   "agent-rules.md",
   "composition-answers.md",
+  "composition-continuation.md",
   "composition-grilling.md",
   "composition-implementation.md",
   "composition.md",
