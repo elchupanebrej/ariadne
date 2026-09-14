@@ -1,0 +1,21 @@
+commit 18fa78cc73e86b7a07cf00b483db7034ad62290e (from 4358d12ebb3fbbaaf68ad4ddb54ba73535144a9e)
+Merge: 4358d12 02b415d
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:15 2026 +0300
+
+    merge: integrate callback branches (retry policy chosen by the product owner)
+
+ src/exports.mjs | 1 +
+ src/retry.mjs   | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+commit 18fa78cc73e86b7a07cf00b483db7034ad62290e (from 02b415debddb07c7d60f815df0bc3b8c440ebddd)
+Merge: 4358d12 02b415d
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:15 2026 +0300
+
+    merge: integrate callback branches (retry policy chosen by the product owner)
+
+ src/exports.mjs | 1 +
+ src/retry.mjs   | 1 +
+ 2 files changed, 2 insertions(+)

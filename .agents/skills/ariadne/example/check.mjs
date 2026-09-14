@@ -42,6 +42,7 @@ const expectedRules = [
   "agent-rules.md",
   "composition-answers.md",
   "composition-grilling.md",
+  "composition-implementation.md",
   "composition.md",
   "depth-modes.md",
   "evidence.md",

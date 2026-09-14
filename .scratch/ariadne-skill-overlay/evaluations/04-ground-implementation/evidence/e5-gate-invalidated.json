@@ -1,0 +1,98 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-6",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "CAN-6",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,30 @@
+commit 05fecc0351a6e43e016b20644f99079d51d65be9
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:11 2026 +0300
+
+    feat: round checkout totals (actual changes reviewed)
+---
+ src/total.mjs      | 3 ++-
+ src/total.test.mjs | 6 ++++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/total.mjs b/src/total.mjs
+index d4d7363..0870bbb 100644
+--- a/src/total.mjs
++++ b/src/total.mjs
+@@ -1 +1,2 @@
+-export const total = (items) => items.reduce((sum, item) => sum + item, 0);
++export const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
++export const total = (items) => round2(items.reduce((sum, item) => sum + item, 0));
+diff --git a/src/total.test.mjs b/src/total.test.mjs
+new file mode 100644
+index 0000000..831e11e
+--- /dev/null
++++ b/src/total.test.mjs
+@@ -0,0 +1,6 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { total } from "./total.mjs";
++test("checkout total shows two decimals", () => {
++  assert.equal(total([0.1, 0.2]), 0.3);
++});

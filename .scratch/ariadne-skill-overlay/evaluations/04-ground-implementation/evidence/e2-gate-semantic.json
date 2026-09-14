@@ -1,0 +1,13 @@
+{
+  "gate": "semantic",
+  "strict": false,
+  "passed": true,
+  "diagnostics": [],
+  "results": [
+    {
+      "gate": "semantic",
+      "passed": true,
+      "diagnostics": []
+    }
+  ]
+}

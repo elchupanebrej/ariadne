@@ -1,0 +1,3 @@
+total 8
+drwxr-xr-x 2 elchupanebrej elchupanebrej 4096 Sep 14 14:50 .
+drwxr-xr-x 6 elchupanebrej elchupanebrej 4096 Sep 14 14:49 ..

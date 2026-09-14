@@ -1,0 +1,98 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-1 has no linked evidence result",
+      "nodeId": "EVDREQ-1",
+      "requestId": "EVDREQ-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-2 has no linked evidence result",
+      "nodeId": "EVDREQ-2",
+      "requestId": "EVDREQ-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-3",
+      "dependencyId": "CLM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-2 has no linked evidence result",
+          "nodeId": "EVDREQ-2",
+          "requestId": "EVDREQ-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-2 has no linked evidence result",
+          "nodeId": "EVDREQ-2",
+          "requestId": "EVDREQ-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

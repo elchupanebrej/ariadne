@@ -1,0 +1,15 @@
+Independent rerun summary
+=========================
+
+run 1: /tmp/opencode/eval04-final
+rerun: /tmp/opencode/eval04-rerun (fresh output directory; all workspaces rebuilt by the runner)
+
+run 1 checks: 110 PASS / 0 FAIL
+rerun checks: 110 PASS / 0 FAIL
+
+check-label sets: identical (110 checks)
+
+First-pass observations excluded from these receipts (runner development only):
+- one early check failure in E5 (absence-check capture form) fixed before the runs above;
+- one flaky full-suite failure in tests/cli/status.test.ts (built-executable spawn)
+  that passed in isolation and in the full-suite rerun; see test-suite.log.

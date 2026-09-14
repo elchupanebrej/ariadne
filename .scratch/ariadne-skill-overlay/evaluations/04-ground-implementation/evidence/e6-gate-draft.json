@@ -1,0 +1,92 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+      "nodeId": "EVD-6",
+      "requestId": "EVDREQ-5",
+      "evidenceId": "EVD-6",
+      "claimClass": "Throughput & Latency",
+      "required": 7,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+      "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+      "nodeId": "EVD-6",
+      "requestId": "EVDREQ-5",
+      "evidenceId": "EVD-6",
+      "claimClass": "Throughput & Latency",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "required": 7,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+          "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "required": 7,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+          "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

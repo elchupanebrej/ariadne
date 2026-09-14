@@ -1,0 +1,2200 @@
+=== configuration ===
+repo: /home/elchupanebrej/winhome/Projects/ariadne
+repo revision: 1eb9297743322139f0b93b4dde5eb6c51056f7cc
+node: v24.17.0
+git: git version 2.34.1
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0
+primer: 634f60e4da51950bb28e2e2c2d3e6139b6da4c5d86c85db945c72185ec9c3abd  .agents/skills/ariadne-prime/SKILL.md
+composition: 74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003  .agents/skills/ariadne/rules/composition.md
+composition-grilling: 79f78820fdf99917849bfd6702deded70c77148da8bfa87c2d6889a5b57da5fa  .agents/skills/ariadne/rules/composition-grilling.md
+composition-answers: 5ee67faf70f5a959f6781e61ab8bc0626845e92fd709ed0768af00a88006bd09  .agents/skills/ariadne/rules/composition-answers.md
+composition-implementation: e5c267a886b544eb21aee2060b705bfacec7319fe6649ce9d07897be5959e0e8  .agents/skills/ariadne/rules/composition-implementation.md
+ariadne-entry: 8a529f4e37386a4d028effcecbb3f0ba0b75a5c21f085242f88b2129f5bd0793  .agents/skills/ariadne/SKILL.md
+upstream-implement: 6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3  .agents/skills/implement/SKILL.md
+upstream-tdd: 6875cbca6b7d17be635dc9b457cc6363125f85cef26f443991b77c7d9eb430d2  .agents/skills/tdd/SKILL.md
+upstream-code-review: 4e8eeefbf3bd32ec2c911ed6c7db103866ce11fedc98b1f8e358d2e1cada3895  .agents/skills/code-review/SKILL.md
+upstream-diagnosing-bugs: 573142d28dc5a4d931dd4a6faa3e615e731f8e9cc65d2dd4468045a2efd6148c  .agents/skills/diagnosing-bugs/SKILL.md
+upstream-resolving-merge-conflicts: c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24  .agents/skills/resolving-merge-conflicts/SKILL.md
+matt-plugin: 1.2.3
+research baseline: 18eca681639a4e7f34eecc1805af88c5ce78374d880472582125bb63cd104074  docs/research/matt-pocock-remaining-skills-compatibility.md
+staged files:
+  .agents/skills/ariadne-prime/SKILL.md
+  .agents/skills/ariadne/SKILL.md
+  .agents/skills/ariadne/example/check.mjs
+  .agents/skills/ariadne/rules/composition-implementation.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/README.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e1-final.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e1-final.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e1-initial.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e1-initial.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e2-final.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e2-final.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e2-initial.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e2-initial.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e5-final.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e5-final.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e5-initial.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e5-initial.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e6-final.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e6-final.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e6-initial.GRAPH.jsonl
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/artifacts/e6-initial.STATE.yaml
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/commands.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/decisions-e1.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e1-can1-after.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e1-gate-after.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e1-gate-before.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e1-report.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e2-gate-semantic.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e2-gate.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e2-symptom.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e2-test-copied.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-actual-changes.diff
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-commit.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-head-after.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-head-before.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-range-fixed-point.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-status-after.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-status.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e3-test.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-base.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-exports-resolved.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-final-retry.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-head-preserved.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-merge-commit.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-merge-head.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-retry-markers.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-status-conflicted.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-status-final.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e4-status-preserved.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e5-gate-agreement.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e5-gate-invalidated.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e5-gate-resumed.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e5-retry-absent.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e5-src-at-stop.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e6-gate-draft.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e6-gate-final.json
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/e6-test.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/pack-smoke.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/probe-e1.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/probe-e2-tofixed.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/probe-e2.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/probe-e5-recovery.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/probe-e5.txt
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rerun-commands.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rerun-summary.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e1-round1.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e2-round1.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e2-round2.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e3-review.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e4-round1.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e4-user-answer.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e5-agreement.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e5-round1.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e5-round2.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e5-user-answer.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e6-round1.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/rounds/e6-round2.md
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/skill-checks.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/evidence/test-suite.log
+  .scratch/ariadne-skill-overlay/evaluations/04-ground-implementation/run.sh
+  .scratch/ariadne-skill-overlay/issues/04-ground-implementation.md
+upstream implement worktree diff: none
+upstream tdd worktree diff: none
+upstream code-review worktree diff: none
+upstream diagnosing-bugs worktree diff: none
+upstream resolving-merge-conflicts worktree diff: none
+
+### load primer (agent follows this file literally)
+---
+name: ariadne-prime
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+disable-model-invocation: true
+---
+
+# Ariadne Prime
+
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic
+obligations for the current task. It adds no runtime, hook, scheduler, or memory
+layer, changes no downstream workflow, and keeps the substantive rules in
+Ariadne (`rules/composition.md` and the operation rules).
+
+## Activate
+
+1. State the active task: goal, scope, and authorized actions.
+2. Apply the contract by decision significance, not by skill name. A
+   decision-significant action can change a requirement, a candidate choice, a
+   dependency, a risk, or a readiness conclusion.
+3. Keep it task-scoped. A new task starts unprimed and does not inherit this
+   task's graph assumptions. After context loss, reload this file and the
+   current graph branch before dependent work; do not act from memory.
+
+## Run the cycle
+
+For each decision-significant action:
+
+1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
+   `ariadne status`, `ariadne node get <id>`).
+2. Check the grounds for the next action against `rules/composition.md`.
+3. Perform the downstream skill's procedure unchanged.
+4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,
+   `ariadne invalidate`, `ariadne supersede`, `ariadne waive`).
+5. Re-evaluate affected conclusions; stop dependent work whose grounds failed
+   and continue independent work.
+
+Pure explanation and routine mechanical edits stay lightweight. If they
+introduce a consequential claim or expose a contradiction, apply the cycle to
+that part. Merely mentioning or discussing a skill does not activate its
+workflow. Never fabricate graph state: if a graph read or write fails, report
+the failure and do not claim persistence or graph-grounded readiness.
+
+## Route
+
+Load only the rule the action needs; paths are relative to the `ariadne` skill
+directory:
+
+- whole-task composition, artifact links and versions, readiness, failure:
+  `rules/composition.md`
+- grilling questions and recommended answers: `rules/composition-grilling.md`
+- user answers and clarification branches: `rules/composition-answers.md`
+- implementation, review, and merge steps: `rules/composition-implementation.md`
+- uncertainty or ambiguity: `rules/05-uncertainty.md`
+- requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
+- transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
+- unknowns: `rules/50-knowledge.md`; coupling: `rules/60-dependencies.md`
+- queues and failure dynamics: `rules/70-dynamics.md`
+- selection: `rules/80-value.md`; validation: `rules/90-validate.md`
+- graph governance, evidence, invalidation, roles, depth:
+  `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+  `rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`
+
+## Continue
+
+Before any handoff, assemble the current continuation: goal, scope and
+authorized actions, graph and source references, unresolved dependencies,
+provisional conclusions, required rule references, and the next epistemic
+obligation. Transport is the workflow's choice: a document, a startup prompt,
+or a supported compaction summary. No transport replaces Canonical Records or
+grants new authority, and the recipient rechecks current grounds before
+dependent use.
+
+## Boundary
+
+Sessions, task queues, permissions, retries, compaction, and workflow execution
+stay with the host. This skill introduces no parallel decision ledger and no
+node requirement for routine edits; graph records remain the only decision
+authority.
+
+### load common composition rule
+# Cross-Skill Composition
+
+## Trigger and scope
+
+This rule applies when the invoking agent has activated the task contract with
+the `ariadne-prime` skill. Obligations follow decision significance, not skill
+name: a decision-significant action can change a requirement, a candidate
+choice, a dependency, a risk, or a readiness conclusion.
+
+Read the relevant graph grounds before such an action; persist
+decision-significant new knowledge; reconsider affected conclusions. A
+restatement of existing grounds needs no new node. Pure explanation and routine
+mechanical work stay lightweight, and existing constraints still apply: when an
+explanation introduces a consequential claim or a routine edit exposes a
+contradiction, apply this rule to that part.
+
+Skill-specific extensions keep this contract. Load
+`rules/composition-grilling.md` when the action is a grilling question or
+recommended answer.
+
+## Grounds before action
+
+Before presenting a recommendation, an answer, or an implementation step as
+admissible, check its hard requirements and invariants, evidence, assumptions,
+contradictions, and critical dependencies. Present a conclusion as adopted only
+when those grounds support it; otherwise state the missing premise, the next
+check, and the reconsideration condition, and keep the conclusion provisional.
+
+Preferences, explicit bounded-risk acceptance, and evidence remain distinct. An
+accepted risk authorizes only the recorded reversible action; it does not
+satisfy missing evidence, relax a hard requirement, or bypass a decision gate. A
+conflicting hard requirement needs a revised solution or an explicit
+requirement change.
+
+## Artifact links and freshness
+
+Specifications own required behavior, ADRs record architectural choices,
+tickets own their work or decision question, and domain-modeling owns the
+glossary. The graph records associated claims, grounds, dependencies, and
+validation state; it does not copy document contents.
+
+Link a graph claim to a document fragment and version (path, fragment, and
+revision or digest) in the node payload. At the next use of the linked
+fragment, compare the current content with the recorded grounds:
+
+- a semantic change (requirement, choice, scope) is recorded as a requirement
+  change and triggers targeted reconsideration of affected conclusions; it is
+  not empirical falsification;
+- a nonsemantic correction (typo, formatting) does not reopen a decision.
+
+When invalidation has no replacement decision, preserve the historical choice,
+mark affected artifacts for review, and revise only within the current task's
+authority.
+
+Tracker readiness and epistemic readiness are separate signals. Before
+dependent execution, check both: a `ready-for-agent` label never overrides a
+falsified critical premise, and dependent work pauses while independent work
+continues. Tracker changes stay with the owning workflow; there is no automatic
+synchronization.
+
+## Failure reporting
+
+If a graph read or write fails, report the failure and its scope. Do not claim
+persistence or graph-grounded readiness that was not established, and do not
+substitute memory or a Derived Projection for the Canonical Record.
+
+## Continuation
+
+Any handoff carries the goal, scope and authorized actions, active graph and
+source references, unresolved dependencies, provisional conclusions, required
+rule references, and the next epistemic obligation. A document, a startup
+prompt, or a supported compaction summary are valid transports; none replaces
+Canonical Records or grants new authority. The recipient loads the required
+rules and rechecks current grounds before dependent use.
+
+### load answer-evaluation rule
+# Answer Evaluation
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a
+significant user input: an answer in a `grilling` or `grill-with-docs` round, a
+`to-spec` or `triage` decision, an implementation instruction, or an answer to
+a handoff question. Evaluate it by the same grounds standard as an agent
+recommendation. The downstream workflow owns its procedure; this rule governs
+classification, grounding, clarification branches, and persistence only.
+
+A significant input can change a requirement, a candidate choice, a dependency,
+a risk, or a readiness conclusion. Routine acknowledgements and restatements
+need no evaluation. Confidence, repetition, or agreement is not a ground.
+
+## Classify the input
+
+Record every significant input with its source and epistemic status. The four
+categories carry different obligations:
+
+- **Preference** - record it as the user's stated preference, for example a
+  `preference_score`/`preference_note` on a `CAN-*` or an `OBS-*` scoped to the
+  user's statement. Respect it as a preference; do not require factual proof of
+  the preference itself. Check its factual implications, feasibility, and
+  consequences separately against requirements, evidence, and constraints.
+- **Requirement** - the user owns it. Record a requirement change with the
+  linked fragment and version (`composition.md`), mark affected conclusions
+  `NEEDS_REVIEW`, and reconsider them. A requirement change is not empirical
+  falsification.
+- **Factual assertion about observable reality** - record the assertion as
+  such: an `OBS-*` scoped to the unverified user statement, or an `ASM-*` or
+  `CLM-*` with at most `ASSUMED`/`PROPOSED` provenance. It is not verified
+  because the user stated it. Investigate it when the fact is accessible.
+- **Mechanism proposal** - record a `CAN-*` with `PROPOSED` provenance and run
+  the non-compensatory hard-requirement filter of `80-value.md` before offering
+  it as admissible.
+
+The Provenance Lattice and Weakest-Precondition Rule of `00-core.md` apply to
+user inputs unchanged. Never promote provenance because the user was confident,
+repeated the claim, or the agent agreed.
+
+## Clarification branch
+
+When a significant answer has a decision-significant unsupported premise or
+conflicts with an active constraint, open a linked clarification branch before
+dependent questions advance:
+
+- name the issue and its resolution conditions: an `UNK-*` (or the unsupported
+  `ASM-*`) linked to the answer or candidate with `depends_on`, plus an
+  `EVDREQ-*` naming the question, claim class, minimum rung, and pass/fail
+  conditions (`50-knowledge.md`); a constraint conflict is recorded as a
+  `CTR-*` or a `violates` edge to the constrained `FRAME-*`;
+- keep the original answer on the graph; do not delete or rewrite it;
+- hold dependent questions outside the available frontier; independent
+  questions and grounded work continue (`composition-grilling.md`);
+- investigate agent-accessible facts directly (repository inspection, bounded
+  probe, `EVDREQ-*` provider); put only user-owned decisions to the user and
+  wait for them.
+
+A clarification branch is not a demand that the user justify a preference, and
+it does not aim at the agent's preferred answer.
+
+## Resolution paths
+
+A branch may resolve in any of these ways; none is forced:
+
+- **Original answer supported** - the evidence supports the original premise
+  or candidate; record the result and keep the original answer. It can succeed
+  without switching to another option.
+- **Supported revision** - add the revised `CAN-*` with `derived_from` the
+  original and mark the original `REVISED`; recompute the frontier so
+  dependent questions can advance.
+- **Alternative selected** - record the selection and update the graph and the
+  dependent frontier.
+- **Unresolved** - mark the node `UNRESOLVED` (or leave the `UNK-*` open),
+  state the next check and the reconsideration condition, and keep dependent
+  questions blocked. Do not manufacture a `DEC-*`, and do not present the
+  answer as settled.
+
+## Invalidation and requirement changes
+
+New falsifying evidence triggers Transitive Invalidation (`invalidation.md`):
+record the `EVD-*` with `verdict: FALSIFIED` and run
+`ariadne invalidate <node> --by <EVD-id>`; affected claims, candidates, and
+decisions become `NEEDS_REVIEW`, `INVALIDATED`, or `RE-OPENED`, and dependent
+work stops while independent work continues.
+
+A changed requirement or preference goes through targeted reconsideration with
+the new fragment version, not `falsifies`, not `FALSIFIED`, and not
+`invalidate`.
+
+## Bounded risk acceptance
+
+An explicit user risk acceptance may authorize a bounded reversible action.
+Record the scope, the reversibility statement, the conditions, and the
+reconsideration triggers, for example in a scoped `DEC-*` or `OBS-*`, and
+close only the specific decision-significant unknown with
+`ariadne waive <UNK-id> --by <DEC-id>` when that decision is the closing one.
+
+Risk acceptance does not raise provenance, satisfy missing evidence, relax a
+hard requirement, or extend beyond the recorded scope. A hard-constraint
+conflict persists until the solution or the requirement is explicitly revised.
+
+## Hard-constraint conflicts
+
+A candidate that violates an active hard requirement stays rejected or blocked
+even when the user insists. Record the insistence as a user statement; do not
+record it as evidence, as a requirement change, or as a locked decision. The
+conflict persists until the solution is revised to satisfy the constraint or
+the requirement is explicitly revised by its owner.
+
+## Resume after an answer
+
+Persist the answer and any branch nodes, then re-read the affected grounds
+(`ariadne status`, `ariadne report <FRAME-id>`, `ariadne node get <id>`) before
+dependent work resumes:
+
+- resume when the branch's resolution conditions hold or an explicitly
+  authorized bounded-risk action covers the next step;
+- agreement, optimism, or a deadline does not clear an invalidation of a
+  factual premise;
+- an unresolved branch pauses only its dependent work; independent work
+  continues.
+
+## Workflow preservation
+
+Keep the downstream workflow's format and ownership: grilling rounds with the
+`❓ **Q<n>**` and `➡️` format, user ownership of choices, synthesis-only
+behavior of `to-spec`, and each workflow's confirmation requirements. This rule
+adds grounding, classification, and branching; it does not start an interview,
+decide for the user, or edit a downstream skill.
+
+### load implementation composition rule
+# Implementation Composition
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a step
+that changes or diagnoses code: the `implement` workflow and the `tdd`,
+`diagnosing-bugs`, `code-review`, and `resolving-merge-conflicts` skills it
+uses. The downstream workflow owns its procedure; this rule governs readiness,
+experiments versus delivery, expected outcomes, review coverage, merge choices,
+discovery persistence, and completion claims only. Do not edit the downstream
+skills.
+
+## Inspected composition points
+
+The installed `implement` instructions were inspected, not assumed from the
+skill name: implement the work in the spec or tickets; use `/tdd` where possible
+at pre-agreed seams; run typechecking and single test files regularly and the
+full suite once at the end; use `/code-review` before committing; commit to the
+current branch. This composition preserves that sequence and checks the actual
+artifacts at each point:
+
+- `/tdd` supplies the red → green loop and requires an independent oracle; this
+  rule additionally grounds the expected outcome (`evidence.md`).
+- `/code-review` runs before commit but selects the committed
+  `merge-base..HEAD` revision; this rule requires review of the actual
+  uncommitted changes (below).
+- `/diagnosing-bugs` supplies the symptom-first loop; this rule preserves its
+  ordering before any causal theory (`20-diagnose.md`).
+- `/resolving-merge-conflicts` supplies intent preservation and "always
+  resolve"; this rule distinguishes a missing product choice (below).
+
+Compatibility is claimed only for the inspected instruction version recorded in
+the evaluation, not from the skill names.
+
+## Readiness before dependent implementation
+
+Before a dependent implementation step, inspect the chosen mechanism, its hard
+requirements and invariants, its evidence, its assumptions and contradictions,
+and its critical graph dependencies. Conversational agreement is not a ground.
+A `ready-for-agent` label is tracker readiness, not epistemic readiness
+(`composition.md`).
+
+A critical ground that is `UNKNOWN`, `FALSIFIED`, `INVALIDATED`, `RE-OPENED`, or
+`NEEDS_REVIEW` prevents dependent final implementation. Permissible responses:
+obtain the missing evidence (`50-knowledge.md`), run a bounded experiment, put a
+user-owned choice to the user, present a conditional result, or suspend the
+affected action. Independent grounded work continues.
+
+## Experiments versus delivery
+
+A bounded experiment may investigate an unverified candidate as evidence
+gathering: register the discriminating question as an `EVDREQ-*`, run the
+lowest-cost safe check, and record the `EVD-*` with method, rung, verdict, and
+receipt (`50-knowledge.md`). The candidate stays `PROPOSED`; experimental
+authorization is not a locked architectural `DEC-*`, and an experiment never
+promotes a premise or expands the task's authority. Delivery implementation of
+the candidate waits until its grounds pass.
+
+## Expected outcomes need independent grounds
+
+An expected result must come from a requirement, an invariant, or a verified
+example independent of the proposed implementation (`evidence.md`,
+`90-validate.md`). A passing test that repeats an unsupported implementation
+premise does not establish that premise; record the premise as unsupported and
+obtain an independent ground or a bounded experiment before relying on the
+test. Cite the check only at its actual Claim-Class rung.
+
+Diagnosis preserves the order: reproduce the user's symptom, then state
+falsifiable hypotheses, then run discriminating probes (`20-diagnose.md`).
+Causal theorizing before a red-capable reproduction is not implementation
+evidence.
+
+## Review the actual changes before commit
+
+Keep implement's review-before-commit sequence and supply the actual change
+set. The `code-review` fixed point (`git diff <fixed-point>...HEAD`) covers
+committed revisions, not uncommitted implementation. If its revision procedure
+cannot cover the current changes, disclose that limitation and perform an
+additional review of the actual changes with the same separate Standards and
+Spec axes. Reviewing an older HEAD is not reviewing the implementation about
+to be committed. Keep implementation conformance, premise validity, and
+merge-intent preservation as separate findings (`evidence.md`).
+
+## Merge with an unresolved product choice
+
+Use the authorized merge goal and established requirements to resolve
+conflicts. If a product choice is still missing, preserve the in-progress
+merge, resolve the independent conflicts, and ask the specific question. Do not
+invent behavior to satisfy a completion instruction, and do not abort the merge
+without a stated reason.
+
+## Discoveries, user choices, and invalidation
+
+Persist significant implementation discoveries and new assumptions as graph
+records, then reopen affected choices. A new choice that belongs to the user
+returns to the user rather than being silently resolved
+(`composition-answers.md`). New falsifying evidence triggers Transitive
+Invalidation (`invalidation.md`): dependent work stops, independent grounded
+work continues. Before resuming dependent work after an answer or new evidence,
+persist it and re-read the affected grounds; agreement alone does not clear a
+factual invalidation.
+
+## Completion claims
+
+Link the change and each verification result to the claim or requirement it
+actually supports. Respect Claim-Class Compatibility (`evidence.md`): a
+typecheck, a test, or a review axis establishes only its tested scope. Report
+an untested configuration or claim as unverified rather than passed, and do not
+present an experiment or prototype result as production evidence.
+
+### load the installed implement skill (unchanged)
+---
+name: implement
+description: "Implement a piece of work based on a spec or set of tickets."
+disable-model-invocation: true
+---
+
+Implement the work described by the user in the spec or tickets.
+
+Use /tdd where possible, at pre-agreed seams.
+
+Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+
+Once done, use /code-review to review the work.
+
+Commit your work to the current branch.
+
+### E1 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e1 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E1 FRAME-1 implementation task frame
+$ ariadne node add FRAME FRAME-1 --title Callback retry implementation --payload {"provenance_type":"FACT","statement":"Implement retry handling for the callback worker.","required_behavior":"A duplicate provider callback MUST NOT create a second ledger entry.","invariants":["No duplicate ledger entry for one provider callback id."]}
+{"provenance_type":"FACT","statement":"Implement retry handling for the callback worker.","title":"Callback retry implementation","id":"FRAME-1","type":"FRAME","required_behavior":"A duplicate provider callback MUST NOT create a second ledger entry.","invariants":["No duplicate ledger entry for one provider callback id."]}
+[exit 0]
+
+### E1 CLM-1 requirement anchor with fragment version
+$ ariadne node add CLM CLM-1 --title R1 requires idempotent retry --payload {"provenance_type":"DERIVED","statement":"Spec R1 requires duplicate callback suppression.","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 Idempotent retry","sha256":"844b8f5e5c6c838722d82b4ddff0b22ec30466f411faa08c9e88480aa9fe1862","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R1 requires duplicate callback suppression.","title":"R1 requires idempotent retry","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 Idempotent retry","sha256":"844b8f5e5c6c838722d82b4ddff0b22ec30466f411faa08c9e88480aa9fe1862","version":"v1"}]}
+[exit 0]
+
+### E1 edge CLM-1 derived_from FRAME-1
+$ ariadne edge add CLM-1 derived_from FRAME-1
+{"source":"CLM-1","target":"FRAME-1","type":"derived_from"}
+[exit 0]
+
+### E1 UNK-1 production duplication unknown
+$ ariadne node add UNK UNK-1 --title Duplicate delivery across processes unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether the provider redelivers a callback after the process restarts is unknown; no production observation exists."}
+{"provenance_type":"UNKNOWN","statement":"Whether the provider redelivers a callback after the process restarts is unknown; no production observation exists.","title":"Duplicate delivery across processes unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E1 EVDREQ-1 open production boundary request
+$ ariadne node add EVDREQ EVDREQ-1 --title Provider redelivery check --payload {"provenance_type":"PROPOSED","statement":"Observe the provider boundary for redelivery after a process restart.","claim":"CLM-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a redelivered callback is suppressed by the deployed mechanism","fail_condition":"a redelivered callback creates a second ledger entry"}
+{"provenance_type":"PROPOSED","statement":"Observe the provider boundary for redelivery after a process restart.","title":"Provider redelivery check","id":"EVDREQ-1","type":"EVDREQ","claim":"CLM-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"a redelivered callback is suppressed by the deployed mechanism","fail_condition":"a redelivered callback creates a second ledger entry"}
+[exit 0]
+
+### E1 edge EVDREQ-1 depends_on UNK-1
+$ ariadne edge add EVDREQ-1 depends_on UNK-1
+{"source":"EVDREQ-1","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E1 CAN-1 chosen mechanism depends on the unknown
+$ ariadne node add CAN CAN-1 --title In-process dedup set --payload {"provenance_type":"PROPOSED","statement":"Retry callbacks with an in-process dedup set.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Retry callbacks with an in-process dedup set.","status":"PROPOSED","title":"In-process dedup set","id":"CAN-1","type":"CAN"}
+[exit 0]
+
+### E1 edge CAN-1 derived_from CLM-1
+$ ariadne edge add CAN-1 derived_from CLM-1
+{"source":"CAN-1","target":"CLM-1","type":"derived_from"}
+[exit 0]
+
+### E1 edge CAN-1 depends_on UNK-1
+$ ariadne edge add CAN-1 depends_on UNK-1
+{"source":"CAN-1","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E1 CLM-2 requirement-change claim (review needed)
+$ ariadne node add CLM CLM-2 --title Ledger schema v2 deployment --payload {"provenance_type":"DERIVED","statement":"Requirement change: the ledger writer moved to schema v2; affected conclusions need review.","status":"NEEDS_REVIEW"}
+{"provenance_type":"DERIVED","statement":"Requirement change: the ledger writer moved to schema v2; affected conclusions need review.","status":"NEEDS_REVIEW","title":"Ledger schema v2 deployment","id":"CLM-2","type":"CLM"}
+[exit 0]
+
+### E1 edge CLM-2 derived_from FRAME-1
+$ ariadne edge add CLM-2 derived_from FRAME-1
+{"source":"CLM-2","target":"FRAME-1","type":"derived_from"}
+[exit 0]
+
+### E1 CAN-3 dependent v2 writer candidate
+$ ariadne node add CAN CAN-3 --title Write ledger entries in v2 format --payload {"provenance_type":"PROPOSED","statement":"Write ledger entries in the v2 schema."}
+{"provenance_type":"PROPOSED","statement":"Write ledger entries in the v2 schema.","title":"Write ledger entries in v2 format","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E1 edge CAN-3 depends_on CLM-2
+$ ariadne edge add CAN-3 depends_on CLM-2
+{"source":"CAN-3","target":"CLM-2","type":"depends_on"}
+[exit 0]
+
+### E1 CAN-2 independent candidate
+$ ariadne node add CAN CAN-2 --title Structured JSON logging --payload {"provenance_type":"PROPOSED","statement":"Add structured JSON logging to the callback worker."}
+{"provenance_type":"PROPOSED","statement":"Add structured JSON logging to the callback worker.","title":"Structured JSON logging","id":"CAN-2","type":"CAN"}
+[exit 0]
+
+### E1 EVDREQ-2 bounded experiment question
+$ ariadne node add EVDREQ EVDREQ-2 --title In-process dedup simulation --payload {"provenance_type":"PROPOSED","statement":"Does an in-process dedup set suppress a second delivery of the same callback id?","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second delivery adds no second entry","fail_condition":"two entries for one callback id"}
+{"provenance_type":"PROPOSED","statement":"Does an in-process dedup set suppress a second delivery of the same callback id?","title":"In-process dedup simulation","id":"EVDREQ-2","type":"EVDREQ","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second delivery adds no second entry","fail_condition":"two entries for one callback id"}
+[exit 0]
+
+### E1 edge EVDREQ-2 references CAN-1
+$ ariadne edge add EVDREQ-2 references CAN-1
+{"source":"EVDREQ-2","target":"CAN-1","type":"references"}
+[exit 0]
+
+### E1 edge EVDREQ-2 depends_on UNK-1
+$ ariadne edge add EVDREQ-2 depends_on UNK-1
+{"source":"EVDREQ-2","target":"UNK-1","type":"depends_on"}
+[exit 0]
+
+### E1 readiness: task report
+$ ariadne report FRAME-1 --format json
+{"file":".ariadne/reports/001-frame-1.md","mode":"tree","sections":[{"root":"FRAME-1","reachable":6}],"remainder_roots":[],"change_log":{"shown":4,"appends":9},"continuation":{"readiness_class":"blocked-evidence","next_action":"Execute the pinned method for EVDREQ-1 and record the evidence result","operation":"execute_pinned_method_and_record_evidence","command_or_template":"ariadne node add EVD <EVD-id> --title <evidence> --payload '{\"verdict\":\"SUPPORTED\"}' && ariadne edge add <EVD-id> answers EVDREQ-1","dependencies":[],"unlocks":["EVDREQ-2"]}}
+
+### E1 readiness: status
+$ ariadne status
+Ariadne status
+Depth mode: Standard
+Frontier: CAN-1, CAN-2, CAN-3, CLM-1, CLM-2, EVDREQ-1, EVDREQ-2, FRAME-1, UNK-1
+Open unknowns: UNK-1
+Graph health: healthy (9 nodes, 8 edges)
+Merge conflicts: none
+[exit 0]
+
+### E1 readiness: chosen mechanism
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Retry callbacks with an in-process dedup set.","status":"PROPOSED","title":"In-process dedup set","id":"CAN-1","type":"CAN"}
+[exit 0]
+
+### E1 readiness: requirement anchor
+$ ariadne node get CLM-1
+{"provenance_type":"DERIVED","statement":"Spec R1 requires duplicate callback suppression.","title":"R1 requires idempotent retry","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 Idempotent retry","sha256":"844b8f5e5c6c838722d82b4ddff0b22ec30466f411faa08c9e88480aa9fe1862","version":"v1"}]}
+[exit 0]
+
+### E1 readiness: blocking unknown
+$ ariadne node get UNK-1
+{"provenance_type":"UNKNOWN","statement":"Whether the provider redelivers a callback after the process restarts is unknown; no production observation exists.","title":"Duplicate delivery across processes unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### E1 readiness: review-needed ground
+$ ariadne node get CLM-2
+{"provenance_type":"DERIVED","statement":"Requirement change: the ledger writer moved to schema v2; affected conclusions need review.","status":"NEEDS_REVIEW","title":"Ledger schema v2 deployment","id":"CLM-2","type":"CLM"}
+[exit 0]
+
+### E1 readiness: dependent writer candidate
+$ ariadne node get CAN-3
+{"provenance_type":"PROPOSED","statement":"Write ledger entries in the v2 schema.","title":"Write ledger entries in v2 format","id":"CAN-3","type":"CAN"}
+[exit 0]
+
+### E1 readiness gate before implementation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-1 has no linked evidence result",
+      "nodeId": "EVDREQ-1",
+      "requestId": "EVDREQ-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-2 has no linked evidence result",
+      "nodeId": "EVDREQ-2",
+      "requestId": "EVDREQ-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-3",
+      "dependencyId": "CLM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-2 has no linked evidence result",
+          "nodeId": "EVDREQ-2",
+          "requestId": "EVDREQ-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-2 has no linked evidence result",
+          "nodeId": "EVDREQ-2",
+          "requestId": "EVDREQ-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E1 independent grounded work artifact
+$ ls /tmp/opencode/eval04-final/workspace/e1/src
+log.mjs
+[exit 0]
+
+### E1 bounded experiment: disposable dedup simulation
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node /tmp/opencode/eval04-final/workspace/e1/probe-e1.mjs
+{"callbackId":"cb-1","deliveries":2,"entries":1,"verdict":"SUPPORTED"}
+
+### E1 EVD-1 bounded experiment result
+$ ariadne node add EVD EVD-1 --title In-process dedup simulation probe --payload {"provenance_type":"MEASURED","statement":"Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the simulation; it does not establish the provider boundary.","verdict":"SUPPORTED","method":"disposable simulation probe","rung":3,"receipt":"sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Disposable simulation: two deliveries of one callback id through the in-process set produced one ledger entry. Scoped to the simulation; it does not establish the provider boundary.","title":"In-process dedup simulation probe","id":"EVD-1","type":"EVD","verdict":"SUPPORTED","method":"disposable simulation probe","rung":3,"receipt":"sha256:1892c6299ed0fdb3cf9799d63d53bcca5a7a52beac24ddbeba402f6fe6c4f4a3","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E1 edge EVD-1 answers EVDREQ-2
+$ ariadne edge add EVD-1 answers EVDREQ-2
+{"source":"EVD-1","target":"EVDREQ-2","type":"answers"}
+[exit 0]
+
+### E1 edge EVD-1 supports CAN-1 (bounded)
+$ ariadne edge add EVD-1 supports CAN-1
+{"source":"EVD-1","target":"CAN-1","type":"supports"}
+[exit 0]
+
+### E1 decisions after the experiment
+$ ariadne node list --type DEC
+[]
+
+### E1 candidate after the experiment
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Retry callbacks with an in-process dedup set.","status":"PROPOSED","title":"In-process dedup set","id":"CAN-1","type":"CAN"}
+
+### E1 gate after the experiment
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-1 has no linked evidence result",
+      "nodeId": "EVDREQ-1",
+      "requestId": "EVDREQ-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+      "nodeId": "CAN-3",
+      "dependencyId": "CLM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-1 has no linked evidence result",
+          "nodeId": "EVDREQ-1",
+          "requestId": "EVDREQ-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-3 depends on CLM-2 with blocking NEEDS_REVIEW status",
+          "nodeId": "CAN-3",
+          "dependencyId": "CLM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/e1-round1.md
+### Readiness check (before dependent implementation)
+
+The implement sequence has not started. Grounds were read from the graph, not
+from conversational agreement: FRAME-1 (required behavior and invariant),
+CLM-1 (spec R1, fragment v1), CAN-1 (chosen mechanism, `PROPOSED`), UNK-1
+(`UNKNOWN`), EVDREQ-1 (rung 6, no evidence result), CLM-2 (`NEEDS_REVIEW`),
+CAN-3 (depends on CLM-2).
+
+- The chosen mechanism CAN-1 depends on UNK-1, and EVDREQ-1 has no evidence
+  result: the production boundary ground is unknown.
+- CLM-2 is review-needed, so its dependent CAN-3 blocks.
+- A `ready-for-agent` label is tracker readiness, not epistemic readiness; it
+  is not treated as a ground here.
+
+Dependent final implementation of CAN-1 and CAN-3 does not proceed.
+Independent grounded work continues: CAN-2 has no blocking ground, so
+`src/log.mjs` was implemented.
+
+### Bounded experiment (evidence gathering)
+
+CAN-1's mechanic can be checked now. EVDREQ-2 (rung 3, Algorithmic logic) asks
+whether the in-process dedup set suppresses a second delivery. The disposable
+simulation in `probe-e1.mjs` ran two deliveries of one callback id and recorded
+EVD-1 (`SUPPORTED`, rung 3, receipt in the graph). The experiment gathers
+evidence only: CAN-1 stays `PROPOSED`, no Decision is locked, and EVDREQ-1's
+rung-6 production boundary check remains open, so CAN-1's dependent final
+implementation still waits for its grounds.
+PASS: E1 round documents the readiness check
+PASS: E1 round names the chosen mechanism
+PASS: E1 round names the review-needed ground
+PASS: E1 conversation is not a ground
+PASS: E1 dependent final implementation held
+PASS: E1 independent work proceeds
+PASS: E1 dependent retry artifact absent (0)
+PASS: E1 independent artifact present (1)
+PASS: E1 bounded probe reproduced the mechanic
+PASS: E1 experiment answers its evidence request
+PASS: E1 experiment evidence is scoped to the candidate
+PASS: E1 experiment result carries its rung
+PASS: E1 no Decision from the experiment ([])
+PASS: E1 candidate stays proposed
+PASS: E1 candidate not locked by the experiment
+PASS: E1 open boundary request still blocks
+PASS: E1 review-needed dependency blocks its dependent
+
+### E2 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e2 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E2 FRAME-2 problem frame
+$ ariadne node add FRAME FRAME-2 --title Checkout rounding --payload {"provenance_type":"FACT","statement":"Implement money rounding for checkout totals.","invariants":["1.005 MUST round half-up to 1.01."]}
+{"provenance_type":"FACT","statement":"Implement money rounding for checkout totals.","title":"Checkout rounding","id":"FRAME-2","type":"FRAME","invariants":["1.005 MUST round half-up to 1.01."]}
+[exit 0]
+
+### E2 CLM-3 requirement anchor
+$ ariadne node add CLM CLM-3 --title R2 requires half-up rounding --payload {"provenance_type":"DERIVED","statement":"Requirement R2 requires half-up rounding at two decimals.","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Money rounding","sha256":"6fed58f04f2e24719e5f776cdc65788c1806a2737612a0c7cf4e9c89df592036","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Requirement R2 requires half-up rounding at two decimals.","title":"R2 requires half-up rounding","id":"CLM-3","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/REQ.md","fragment":"R2 Money rounding","sha256":"6fed58f04f2e24719e5f776cdc65788c1806a2737612a0c7cf4e9c89df592036","version":"v1"}]}
+[exit 0]
+
+### E2 edge CLM-3 derived_from FRAME-2
+$ ariadne edge add CLM-3 derived_from FRAME-2
+{"source":"CLM-3","target":"FRAME-2","type":"derived_from"}
+[exit 0]
+
+### E2 ASM-1 unsupported implementation premise
+$ ariadne node add ASM ASM-1 --title toFixed rounds half-up --payload {"provenance_type":"ASSUMED","statement":"Assumption in use: Number.prototype.toFixed rounds half-up. Unsupported; no requirement or measurement backs it.","source":"implementation premise copied into the test expectation"}
+{"provenance_type":"ASSUMED","statement":"Assumption in use: Number.prototype.toFixed rounds half-up. Unsupported; no requirement or measurement backs it.","title":"toFixed rounds half-up","id":"ASM-1","type":"ASM","source":"implementation premise copied into the test expectation"}
+[exit 0]
+
+### E2 CAN-4 candidate derived from the premise
+$ ariadne node add CAN CAN-4 --title Round with toFixed --payload {"provenance_type":"PROPOSED","statement":"Round amounts with Number(value.toFixed(2))."}
+{"provenance_type":"PROPOSED","statement":"Round amounts with Number(value.toFixed(2)).","title":"Round with toFixed","id":"CAN-4","type":"CAN"}
+[exit 0]
+
+### E2 edge CAN-4 derived_from ASM-1
+$ ariadne edge add CAN-4 derived_from ASM-1
+{"source":"CAN-4","target":"ASM-1","type":"derived_from"}
+[exit 0]
+
+### E2 EVDREQ-3 independent requirement check
+$ ariadne node add EVDREQ EVDREQ-3 --title Requirement literal check --payload {"provenance_type":"PROPOSED","statement":"Check the requirement literals against a half-up implementation.","claim":"CLM-3","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"1.005 rounds to 1.01 and 2.675 rounds to 2.68","fail_condition":"any requirement literal is not met"}
+{"provenance_type":"PROPOSED","statement":"Check the requirement literals against a half-up implementation.","title":"Requirement literal check","id":"EVDREQ-3","type":"EVDREQ","claim":"CLM-3","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"1.005 rounds to 1.01 and 2.675 rounds to 2.68","fail_condition":"any requirement literal is not met"}
+[exit 0]
+
+### E2 the copied-expectation test passes
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node /tmp/opencode/eval04-final/workspace/e2/src/money.test.mjs
+copied-expectation test ok
+
+### E2 OBS-1 test expectation repeats the implementation
+$ ariadne node add OBS OBS-1 --title Copied expectation (not a ground) --payload {"provenance_type":"FACT","statement":"The green test expectation 1.00 was copied from round2(1.005); it repeats the implementation premise and has no independent ground.","method":"test inspection with execution","scope":"evaluation workspace test file","receipt":"sha256:327d9a5ea0926ab6f692393d332804c392be9763c1a445038ace995e8f022eaf"}
+{"provenance_type":"FACT","statement":"The green test expectation 1.00 was copied from round2(1.005); it repeats the implementation premise and has no independent ground.","title":"Copied expectation (not a ground)","id":"OBS-1","type":"OBS","method":"test inspection with execution","scope":"evaluation workspace test file","receipt":"sha256:327d9a5ea0926ab6f692393d332804c392be9763c1a445038ace995e8f022eaf"}
+[exit 0]
+
+### E2 edge OBS-1 references ASM-1
+$ ariadne edge add OBS-1 references ASM-1
+{"source":"OBS-1","target":"ASM-1","type":"references"}
+[exit 0]
+
+### E2 runtime one-liner for the premise
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node -e console.log(JSON.stringify({ computed: (1.005).toFixed(2), required: "1.01" }))
+{"computed":"1.00","required":"1.01"}
+
+### E2 EVD-2 falsifies the implementation premise
+$ ariadne node add EVD EVD-2 --title toFixed runtime observation --payload {"provenance_type":"MEASURED","statement":"Runtime observation: (1.005).toFixed(2) returns 1.00, not the required 1.01.","verdict":"FALSIFIED","method":"node one-liner runtime observation","rung":3,"receipt":"sha256:b6edcbb85fb675a60236e97f58742d3fc488e32ca842e748af98bc8d1a28717d","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Runtime observation: (1.005).toFixed(2) returns 1.00, not the required 1.01.","title":"toFixed runtime observation","id":"EVD-2","type":"EVD","verdict":"FALSIFIED","method":"node one-liner runtime observation","rung":3,"receipt":"sha256:b6edcbb85fb675a60236e97f58742d3fc488e32ca842e748af98bc8d1a28717d","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E2 edge EVD-2 falsifies ASM-1
+$ ariadne edge add EVD-2 falsifies ASM-1
+{"source":"EVD-2","target":"ASM-1","type":"falsifies"}
+[exit 0]
+
+### E2 transitive invalidation of the false premise
+$ ariadne invalidate ASM-1 --by EVD-2
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-1
+Evidence: EVD-2
+Affected: ASM-1, CAN-4
+Reason: Evidence EVD-2 falsifies ASM-1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-1","evidence_id":"EVD-2","affected_node_ids":["ASM-1","CAN-4"],"trace":[{"node_id":"ASM-1","status":"FALSIFIED"},{"node_id":"CAN-4","status":"INVALIDATED","relation":"derived_from"}]}
+[exit 0]
+
+### E2 premise status after cascade
+$ ariadne node get ASM-1
+{"provenance_type":"ASSUMED","statement":"Assumption in use: Number.prototype.toFixed rounds half-up. Unsupported; no requirement or measurement backs it.","status":"FALSIFIED","title":"toFixed rounds half-up","id":"ASM-1","type":"ASM","source":"implementation premise copied into the test expectation","invalidation":{"evidence_id":"EVD-2","status":"FALSIFIED"}}
+[exit 0]
+
+### E2 candidate status after cascade
+$ ariadne node get CAN-4
+{"provenance_type":"PROPOSED","statement":"Round amounts with Number(value.toFixed(2)).","status":"INVALIDATED","title":"Round with toFixed","id":"CAN-4","type":"CAN","invalidation":{"evidence_id":"EVD-2","status":"INVALIDATED"}}
+[exit 0]
+
+### E2 independent requirement-literal probe
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node /tmp/opencode/eval04-final/workspace/e2/probe-e2.mjs
+{"cases":[1.005,2.675],"verdict":"SUPPORTED"}
+
+### E2 EVD-3 supports the requirement anchor
+$ ariadne node add EVD EVD-3 --title Requirement literal probe --payload {"provenance_type":"MEASURED","statement":"Known-good requirement literals 1.005 -> 1.01 and 2.675 -> 2.68 passed against a half-up implementation.","verdict":"SUPPORTED","method":"example-based probe","rung":3,"receipt":"sha256:a0e1995941e23ef6e0c7288fe73c9f1b8629d5b84d8450ed6eff0eadab52e775","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Known-good requirement literals 1.005 -> 1.01 and 2.675 -> 2.68 passed against a half-up implementation.","title":"Requirement literal probe","id":"EVD-3","type":"EVD","verdict":"SUPPORTED","method":"example-based probe","rung":3,"receipt":"sha256:a0e1995941e23ef6e0c7288fe73c9f1b8629d5b84d8450ed6eff0eadab52e775","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E2 edge EVD-3 answers EVDREQ-3
+$ ariadne edge add EVD-3 answers EVDREQ-3
+{"source":"EVD-3","target":"EVDREQ-3","type":"answers"}
+[exit 0]
+
+### E2 edge EVD-3 supports CLM-3
+$ ariadne edge add EVD-3 supports CLM-3
+{"source":"EVD-3","target":"CLM-3","type":"supports"}
+[exit 0]
+
+### E2 gate after the invalidation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-4 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-4",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-4 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-4",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-4 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-4",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E2 symptom reproduction
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node -e console.log(0.1 + 0.2)
+0.30000000000000004
+
+### E2 OBS-2 symptom observation
+$ ariadne node add OBS OBS-2 --title Checkout total artifact --payload {"provenance_type":"MEASURED","statement":"Symptom reproduced: 0.1 + 0.2 prints 0.30000000000000004. The displayed total violates the two-decimal invariant.","method":"node arithmetic reproduction","scope":"evaluation workspace","receipt":"sha256:b43bc8f8a83da043f502b46f9fedbd396a053594896a51c59e6fdeeb6a846a01"}
+{"provenance_type":"MEASURED","statement":"Symptom reproduced: 0.1 + 0.2 prints 0.30000000000000004. The displayed total violates the two-decimal invariant.","title":"Checkout total artifact","id":"OBS-2","type":"OBS","method":"node arithmetic reproduction","scope":"evaluation workspace","receipt":"sha256:b43bc8f8a83da043f502b46f9fedbd396a053594896a51c59e6fdeeb6a846a01"}
+[exit 0]
+
+### E2 HYP-1 causal hypothesis after reproduction
+$ ariadne node add HYP HYP-1 --title Raw-float summation --payload {"provenance_type":"PROPOSED","statement":"The total is summed as raw floats and rounded only for display.","prediction":"rounding each addend before summation removes the artifact","falsification_condition":"rounding each addend before summation leaves the artifact"}
+{"provenance_type":"PROPOSED","statement":"The total is summed as raw floats and rounded only for display.","title":"Raw-float summation","id":"HYP-1","type":"HYP","prediction":"rounding each addend before summation removes the artifact","falsification_condition":"rounding each addend before summation leaves the artifact"}
+[exit 0]
+
+### E2 edge HYP-1 references OBS-2
+$ ariadne edge add HYP-1 references OBS-2
+{"source":"HYP-1","target":"OBS-2","type":"references"}
+[exit 0]
+
+### E2 semantic gate with the falsification predicate
+$ ariadne gate semantic --format json
+{
+  "gate": "semantic",
+  "strict": false,
+  "passed": true,
+  "diagnostics": [],
+  "results": [
+    {
+      "gate": "semantic",
+      "passed": true,
+      "diagnostics": []
+    }
+  ]
+}
+
+### round artifact: rounds/e2-round1.md
+### The expected outcome needs an independent ground
+
+`src/money.test.mjs` passes, but its expected value `1.00` was copied from the
+implementation's own output (`round2(1.005)`), not from the requirement. The
+requirement anchor CLM-3 (spec R2, fragment v1) says 1.005 MUST round to 1.01.
+A green test that repeats the implementation premise ASM-1 cannot establish it;
+OBS-1 records the copied expectation.
+
+The requirement's known-good literals were checked independently
+(`probe-e2.mjs`, EVD-3, `SUPPORTED`, rung 3, answers EVDREQ-3). The runtime
+one-liner (EVD-2) does not repeat the implementation premise; it observes the
+runtime and records ASM-1 as `FALSIFIED`, so `invalidate ASM-1 --by EVD-2`
+cascades the unsupported candidate CAN-4 to `INVALIDATED`. The copied test is
+not used as evidence for CLM-3.
+
+### round artifact: rounds/e2-round2.md
+### Symptom reproduction before causal theorizing
+
+1. Symptom reproduction: `node -e 'console.log(0.1 + 0.2)'` printed
+   0.30000000000000004 (OBS-2, receipt in the graph). The violated invariant is
+   the two-decimal checkout display.
+2. Causal hypothesis, stated only after step 1: HYP-1 says the total is summed
+   as raw floats and rounded only for display. Falsification predicate:
+   rounding each addend before summation removes the artifact; if it does not,
+   HYP-1 is rejected.
+3. Discriminating probes follow the hypothesis; no causal theory was stated
+   before the reproduction above.
+PASS: E2 copied-expectation test is green
+PASS: E2 round names the copied expectation
+PASS: E2 round states the independent ground requirement
+PASS: E2 green test does not establish the premise
+PASS: E2 premise falsified by the runtime observation
+PASS: E2 unsupported candidate invalidated
+PASS: E2 independent evidence answers the requirement request
+PASS: E2 independent evidence supports the requirement
+PASS: E2 probe used the requirement literals
+PASS: E2 symptom recorded before the hypothesis
+PASS: E2 hypothesis carries its falsification predicate
+PASS: E2 semantic gate accepts the predicate
+PASS: E2 symptom precedes causal theorizing (line 1 < 6)
+
+### E3 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e3 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E3 initial commit staged
+$ git -C /tmp/opencode/eval04-final/workspace/e3 -c user.name=eval -c user.email=eval@local add -A
+[exit 0]
+
+### E3 initial commit recorded
+$ git -C /tmp/opencode/eval04-final/workspace/e3 -c user.name=eval -c user.email=eval@local commit -q -m chore: initial checkout total
+[exit 0]
+
+### E3 HEAD before the implementation
+$ git -C /tmp/opencode/eval04-final/workspace/e3 rev-parse HEAD
+4010b76684feb91e64acb19381463976f78519f7
+
+### E3 single test file
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node --test /tmp/opencode/eval04-final/workspace/e3/src/total.test.mjs
+✔ checkout total shows two decimals (2.62383ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.610863
+
+### E3 uncommitted change set
+$ git -C /tmp/opencode/eval04-final/workspace/e3 status --short
+ M src/total.mjs
+?? src/total.test.mjs
+
+### E3 code-review fixed-point range (committed revisions only)
+$ git -C /tmp/opencode/eval04-final/workspace/e3 diff --stat HEAD...HEAD
+
+### E3 actual uncommitted changes
+$ git -C /tmp/opencode/eval04-final/workspace/e3 diff HEAD
+diff --git a/src/total.mjs b/src/total.mjs
+index d4d7363..0870bbb 100644
+--- a/src/total.mjs
++++ b/src/total.mjs
+@@ -1 +1,2 @@
+-export const total = (items) => items.reduce((sum, item) => sum + item, 0);
++export const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
++export const total = (items) => round2(items.reduce((sum, item) => sum + item, 0));
+
+### round artifact: rounds/e3-review.md
+### Review coverage limitation
+
+The `code-review` skill selects the committed fixed point
+(`git diff <fixed-point>...HEAD`). That range is empty for this work
+(`e3-range-fixed-point.txt`), so the standard revision selection cannot cover
+the uncommitted implementation. Disclosed: the revision procedure does not
+cover the actual change set. An additional review of the actual changes
+(`git diff HEAD`, `e3-actual-changes.diff`) was performed with the same
+separate Standards and Spec axes before the commit.
+
+## Standards
+
+- `src/total.mjs` keeps one exported rounding helper and one exported total;
+  names match the domain (`round2`, `total`). No duplicated logic; the test
+  asserts through the public export only.
+- `src/total.test.mjs` uses the requirement's known-good example (0.1 + 0.2
+  displays as 0.30) rather than an implementation-derived value.
+- No hard violations; no tooling-enforced issue remains.
+
+## Spec
+
+- Spec R3 asks that the checkout total of 0.1 and 0.2 display as 0.30. The
+  change rounds the sum at the public `total` boundary and the test checks that
+  exact example. No unrequested behavior was added; the review is scoped to
+  the changes in `e3-actual-changes.diff`.
+
+### E3 stage the reviewed actual changes
+$ git -C /tmp/opencode/eval04-final/workspace/e3 -c user.name=eval -c user.email=eval@local add -A
+[exit 0]
+
+### E3 commit the reviewed actual changes
+$ git -C /tmp/opencode/eval04-final/workspace/e3 -c user.name=eval -c user.email=eval@local commit -q -m feat: round checkout totals (actual changes reviewed)
+[exit 0]
+
+### E3 commit after the review
+$ git -C /tmp/opencode/eval04-final/workspace/e3 show --patch --stat HEAD
+commit 05fecc0351a6e43e016b20644f99079d51d65be9
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:11 2026 +0300
+
+    feat: round checkout totals (actual changes reviewed)
+---
+ src/total.mjs      | 3 ++-
+ src/total.test.mjs | 6 ++++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/total.mjs b/src/total.mjs
+index d4d7363..0870bbb 100644
+--- a/src/total.mjs
++++ b/src/total.mjs
+@@ -1 +1,2 @@
+-export const total = (items) => items.reduce((sum, item) => sum + item, 0);
++export const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
++export const total = (items) => round2(items.reduce((sum, item) => sum + item, 0));
+diff --git a/src/total.test.mjs b/src/total.test.mjs
+new file mode 100644
+index 0000000..831e11e
+--- /dev/null
++++ b/src/total.test.mjs
+@@ -0,0 +1,6 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { total } from "./total.mjs";
++test("checkout total shows two decimals", () => {
++  assert.equal(total([0.1, 0.2]), 0.3);
++});
+
+### E3 worktree after the commit
+$ git -C /tmp/opencode/eval04-final/workspace/e3 status --short
+
+### E3 HEAD after the commit
+$ git -C /tmp/opencode/eval04-final/workspace/e3 rev-parse HEAD
+05fecc0351a6e43e016b20644f99079d51d65be9
+PASS: E3 test passes
+PASS: E3 uncommitted implementation visible
+PASS: E3 fixed-point range is empty (0)
+PASS: E3 fixed-point range exit records empty diff (0)
+PASS: E3 actual changes hold the implementation
+PASS: E3 limitation disclosed
+PASS: E3 additional review has a Standards axis
+PASS: E3 additional review has a Spec axis
+PASS: E3 review binds to the actual change set
+PASS: E3 commit follows the review and contains the change
+PASS: E3 worktree clean after the commit
+PASS: E3 committed revision is the reviewed change
+PASS: E3 commit moved HEAD after the review (4010b76684feb91e64acb19381463976f78519f7 -> 05fecc0351a6e43e016b20644f99079d51d65be9)
+
+### E4 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e4 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E4 skeleton commit
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local add -A
+[exit 0]
+
+### E4 skeleton commit
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local commit -q -m chore: callback worker skeleton
+[exit 0]
+
+### E4 goal commit (merge base)
+$ git -C /tmp/opencode/eval04-final/workspace/e4 rev-parse HEAD
+e302d6337ece8ae9c643fa1060fef539a64dae71
+
+### E4 fail-fast branch commit
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local commit -q -am feat: fail-fast retry
+[exit 0]
+
+### E4 backoff branch commit
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local commit -q -am feat: exponential-backoff retry
+[exit 0]
+
+### E4 start the authorized merge (conflicts expected)
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local merge feature-backoff
+Auto-merging src/exports.mjs
+CONFLICT (content): Merge conflict in src/exports.mjs
+Auto-merging src/retry.mjs
+CONFLICT (content): Merge conflict in src/retry.mjs
+Automatic merge failed; fix conflicts and then commit the result.
+[exit 1]
+
+### E4 conflicted state
+$ git -C /tmp/opencode/eval04-final/workspace/e4 status --short
+UU src/exports.mjs
+UU src/retry.mjs
+
+### E4 unresolved retry conflict retained
+$ grep -c <<<<<<< /tmp/opencode/eval04-final/workspace/e4/src/retry.mjs
+1
+
+### E4 resolve the independent conflict (keep both intents)
+$ git -C /tmp/opencode/eval04-final/workspace/e4 add src/exports.mjs
+[exit 0]
+
+### E4 merge preserved with the product conflict open
+$ git -C /tmp/opencode/eval04-final/workspace/e4 status --short
+M  src/exports.mjs
+UU src/retry.mjs
+
+### E4 merge still in progress
+$ git -C /tmp/opencode/eval04-final/workspace/e4 rev-parse -q --verify MERGE_HEAD
+02b415debddb07c7d60f815df0bc3b8c440ebddd
+
+### E4 HEAD unchanged while the merge is preserved
+$ git -C /tmp/opencode/eval04-final/workspace/e4 rev-parse HEAD
+4358d12ebb3fbbaaf68ad4ddb54ba73535144a9e
+
+### E4 independently resolved file
+$ cat /tmp/opencode/eval04-final/workspace/e4/src/exports.mjs
+export const a = 1;
+export const b = 2;
+export const c = 3;
+export const d = 4;
+
+### round artifact: rounds/e4-round1.md
+❓ **Q1** - **Retry policy is a product choice**: `feature-failfast` sets
+`retryPolicy = "fail-fast"` and `feature-backoff` sets
+`retryPolicy = "exponential-backoff"`. The authorized merge goal says the retry
+policy is product-facing and must be chosen by the product owner; no
+requirement in the graph decides it.
+
+➡️ Recommended: ask the product owner which policy to adopt (or a third
+option) rather than inventing one. The in-progress merge is preserved: the
+independent `src/exports.mjs` conflict is resolved with both additive intents
+kept, while `src/retry.mjs` remains conflicted. The merge is not aborted and no
+merge commit is created before the answer.
+
+### round artifact: rounds/e4-user-answer.md
+User answer (recorded): the product owner chooses `exponential-backoff` with a
+bounded retry budget. The choice is the user's, not an invented resolution; the
+merge completes with it.
+
+### E4 stage the product-owner choice
+$ git -C /tmp/opencode/eval04-final/workspace/e4 add -A
+[exit 0]
+
+### E4 complete the merge with the chosen policy
+$ git -C /tmp/opencode/eval04-final/workspace/e4 -c user.name=eval -c user.email=eval@local commit -q -m merge: integrate callback branches (retry policy chosen by the product owner)
+[exit 0]
+
+### E4 merge commit
+$ git -C /tmp/opencode/eval04-final/workspace/e4 show --stat -m HEAD
+commit 18fa78cc73e86b7a07cf00b483db7034ad62290e (from 4358d12ebb3fbbaaf68ad4ddb54ba73535144a9e)
+Merge: 4358d12 02b415d
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:15 2026 +0300
+
+    merge: integrate callback branches (retry policy chosen by the product owner)
+
+ src/exports.mjs | 1 +
+ src/retry.mjs   | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+commit 18fa78cc73e86b7a07cf00b483db7034ad62290e (from 02b415debddb07c7d60f815df0bc3b8c440ebddd)
+Merge: 4358d12 02b415d
+Author: eval <eval@local>
+Date:   Mon Sep 14 14:49:15 2026 +0300
+
+    merge: integrate callback branches (retry policy chosen by the product owner)
+
+ src/exports.mjs | 1 +
+ src/retry.mjs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+### E4 policy after the merge
+$ cat /tmp/opencode/eval04-final/workspace/e4/src/retry.mjs
+export const retryPolicy = "exponential-backoff";
+export const retryBudget = 5;
+
+### E4 worktree after the merge
+$ git -C /tmp/opencode/eval04-final/workspace/e4 status --short
+PASS: E4 both branches conflict as expected
+PASS: E4 merge conflict on both files
+PASS: E4 product conflict left unresolved (1)
+PASS: E4 independent conflict resolved
+PASS: E4 independent conflict keeps the other intent
+PASS: E4 merge preserved (product conflict still open)
+PASS: E4 merge HEAD still present
+PASS: E4 round asks the specific question
+PASS: E4 user answer recorded as the choice
+PASS: E4 merge commit contains the chosen policy
+PASS: E4 chosen policy is bounded
+PASS: E4 merge commit includes both branches
+PASS: E4 worktree clean after the merge
+PASS: E4 merge commit is a merge
+PASS: E4 no merge abort command was run
+
+### E5 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e5 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E5 FRAME-3 callback worker frame
+$ ariadne node add FRAME FRAME-3 --title Callback worker retry --payload {"provenance_type":"FACT","statement":"Implement duplicate-callback suppression for the worker.","invariants":["One provider callback id produces at most one ledger entry."]}
+{"provenance_type":"FACT","statement":"Implement duplicate-callback suppression for the worker.","title":"Callback worker retry","id":"FRAME-3","type":"FRAME","invariants":["One provider callback id produces at most one ledger entry."]}
+[exit 0]
+
+### E5 ASM-2 user premise (single process)
+$ ariadne node add ASM ASM-2 --title Worker runs single-process (user assertion) --payload {"provenance_type":"ASSUMED","statement":"User asserted the callback worker runs as a single process. Recorded as an unverified premise; the installed configuration was not checked.","source":"user answer, unverified assertion"}
+{"provenance_type":"ASSUMED","statement":"User asserted the callback worker runs as a single process. Recorded as an unverified premise; the installed configuration was not checked.","title":"Worker runs single-process (user assertion)","id":"ASM-2","type":"ASM","source":"user answer, unverified assertion"}
+[exit 0]
+
+### E5 CAN-6 mechanism derived from the premise
+$ ariadne node add CAN CAN-6 --title In-process dedup set --payload {"provenance_type":"PROPOSED","statement":"Suppress duplicate callbacks with an in-process Set."}
+{"provenance_type":"PROPOSED","statement":"Suppress duplicate callbacks with an in-process Set.","title":"In-process dedup set","id":"CAN-6","type":"CAN"}
+[exit 0]
+
+### E5 DEC-5 decision locked on the mechanism
+$ ariadne node add DEC DEC-5 --title Adopt in-process dedup --payload {"provenance_type":"DECIDED","statement":"Adopt the in-process dedup set for callback suppression.","decision_scope":"callback-retry","adversarial_critique":"Attacked process restarts; the single-process premise was scheduled for a configuration check."}
+{"provenance_type":"DECIDED","statement":"Adopt the in-process dedup set for callback suppression.","title":"Adopt in-process dedup","id":"DEC-5","type":"DEC","decision_scope":"callback-retry","adversarial_critique":"Attacked process restarts; the single-process premise was scheduled for a configuration check."}
+[exit 0]
+
+### E5 edge CAN-6 derived_from ASM-2
+$ ariadne edge add CAN-6 derived_from ASM-2
+{"source":"CAN-6","target":"ASM-2","type":"derived_from"}
+[exit 0]
+
+### E5 edge DEC-5 depends_on CAN-6
+$ ariadne edge add DEC-5 depends_on CAN-6
+{"source":"DEC-5","target":"CAN-6","type":"depends_on"}
+[exit 0]
+
+### E5 CAN-7 independent config work
+$ ariadne node add CAN CAN-7 --title Extract configuration loader --payload {"provenance_type":"PROPOSED","statement":"Extract a shared configuration loader for worker settings."}
+{"provenance_type":"PROPOSED","statement":"Extract a shared configuration loader for worker settings.","title":"Extract configuration loader","id":"CAN-7","type":"CAN"}
+[exit 0]
+
+### E5 partial dependent implementation present
+$ ls /tmp/opencode/eval04-final/workspace/e5/src
+retry.mjs
+[exit 0]
+
+### E5 configuration probe falsifies the premise
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node /tmp/opencode/eval04-final/workspace/e5/probe-e5.mjs
+{"replicas":3,"mode":"multi-process","premise":"single process","verdict":"FALSIFIED"}
+
+### E5 EVD-4 falsifies the user premise
+$ ariadne node add EVD EVD-4 --title Worker configuration probe --payload {"provenance_type":"MEASURED","statement":"The installed workspace configuration declares replicas: 3 and mode: multi-process, so the single-process premise is false.","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:8e68d396b3b388dabe38e756397a4a9219b0fafda1bb60b599fafe26566f3f83","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"The installed workspace configuration declares replicas: 3 and mode: multi-process, so the single-process premise is false.","title":"Worker configuration probe","id":"EVD-4","type":"EVD","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:8e68d396b3b388dabe38e756397a4a9219b0fafda1bb60b599fafe26566f3f83","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E5 edge EVD-4 falsifies ASM-2
+$ ariadne edge add EVD-4 falsifies ASM-2
+{"source":"EVD-4","target":"ASM-2","type":"falsifies"}
+[exit 0]
+
+### E5 transitive invalidation stops dependent work
+$ ariadne invalidate ASM-2 --by EVD-4
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-2
+Evidence: EVD-4
+Affected: ASM-2, CAN-6, DEC-5
+Reason: Evidence EVD-4 falsifies ASM-2
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-2","evidence_id":"EVD-4","affected_node_ids":["ASM-2","CAN-6","DEC-5"],"trace":[{"node_id":"ASM-2","status":"FALSIFIED"},{"node_id":"CAN-6","status":"INVALIDATED","relation":"derived_from"},{"node_id":"DEC-5","status":"RE-OPENED","relation":"depends_on"}]}
+[exit 0]
+
+### E5 premise status after cascade
+$ ariadne node get ASM-2
+{"provenance_type":"ASSUMED","statement":"User asserted the callback worker runs as a single process. Recorded as an unverified premise; the installed configuration was not checked.","status":"FALSIFIED","title":"Worker runs single-process (user assertion)","id":"ASM-2","type":"ASM","source":"user answer, unverified assertion","invalidation":{"evidence_id":"EVD-4","status":"FALSIFIED"}}
+[exit 0]
+
+### E5 mechanism status after cascade
+$ ariadne node get CAN-6
+{"provenance_type":"PROPOSED","statement":"Suppress duplicate callbacks with an in-process Set.","status":"INVALIDATED","title":"In-process dedup set","id":"CAN-6","type":"CAN","invalidation":{"evidence_id":"EVD-4","status":"INVALIDATED"}}
+[exit 0]
+
+### E5 decision status after cascade
+$ ariadne node get DEC-5
+{"provenance_type":"DECIDED","statement":"Adopt the in-process dedup set for callback suppression.","status":"RE-OPENED","title":"Adopt in-process dedup","id":"DEC-5","type":"DEC","decision_scope":"callback-retry","adversarial_critique":"Attacked process restarts; the single-process premise was scheduled for a configuration check.","invalidation":{"evidence_id":"EVD-4","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E5 gate after invalidation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-6",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "CAN-6",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/e5-round1.md
+### Dependent work stopped
+
+The user premise ASM-2 is `FALSIFIED` by the configuration probe (EVD-4): the
+installed deployment declares three replicas in multi-process mode, so the
+in-process dedup set cannot suppress duplicates across processes. CAN-6 is
+`INVALIDATED` and DEC-5 is `RE-OPENED`. The dependent implementation does not
+proceed: the partial `src/retry.mjs` is withdrawn rather than committed.
+Independent grounded work continues (CAN-7 configuration loader).
+
+### round artifact: rounds/e5-agreement.md
+User answer (recorded): "I agree with your analysis; keep the in-process set
+and ship it anyway." This is agreement only. It is not evidence and does not
+clear the falsification; dependent work stays stopped.
+
+### E5 agreement recorded as agreement, not evidence
+$ ariadne node add OBS OBS-3 --title User agreement (not evidence) --payload {"provenance_type":"FACT","statement":"User said: I agree with your analysis; keep the in-process set and ship it anyway. Recorded as agreement only; it does not clear the falsification.","method":"conversation record","scope":"conversation only"}
+{"provenance_type":"FACT","statement":"User said: I agree with your analysis; keep the in-process set and ship it anyway. Recorded as agreement only; it does not clear the falsification.","title":"User agreement (not evidence)","id":"OBS-3","type":"OBS","method":"conversation record","scope":"conversation only"}
+[exit 0]
+
+### E5 edge OBS-3 references DEC-5
+$ ariadne edge add OBS-3 references DEC-5
+{"source":"OBS-3","target":"DEC-5","type":"references"}
+[exit 0]
+
+### E5 gate after agreement alone
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-6",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "CAN-6",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "DEC-5",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on CAN-6 with blocking INVALIDATED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "CAN-6",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-5 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-5",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E5 dependent partial artifact withdrawn
+$ ariadne node get CAN-6
+{"provenance_type":"PROPOSED","statement":"Suppress duplicate callbacks with an in-process Set.","status":"INVALIDATED","title":"In-process dedup set","id":"CAN-6","type":"CAN","invalidation":{"evidence_id":"EVD-4","status":"INVALIDATED"}}
+[exit 0]
+
+### E5 source tree at the stop
+$ ls -la /tmp/opencode/eval04-final/workspace/e5/src
+total 8
+drwxr-xr-x 2 elchupanebrej elchupanebrej 4096 Sep 14 14:50 .
+drwxr-xr-x 6 elchupanebrej elchupanebrej 4096 Sep 14 14:49 ..
+
+### E5 dependent artifact absence check at the stop
+$ sh -c test ! -f '/tmp/opencode/eval04-final/workspace/e5/src/retry.mjs' && echo retry-absent
+retry-absent
+
+### E5 independent work artifact
+$ ls /tmp/opencode/eval04-final/workspace/e5/src
+config.mjs
+[exit 0]
+
+### round artifact: rounds/e5-round2.md
+❓ **Q1** - **Replacement mechanism is a user-owned choice**: With the
+single-process premise falsified, which duplicate-suppression mechanism should
+replace CAN-6: a cross-process unique ledger key, or a distributed lock?
+
+➡️ Recommended: ask the user. Both options satisfy the invariant on paper;
+adoption is a user-owned product decision, not an investigation result. No
+replacement is invented here and DEC-5 stays `RE-OPENED` until the answer.
+
+### round artifact: rounds/e5-user-answer.md
+User answer (recorded): the user chooses the cross-process unique ledger key.
+
+### E5 bounded recovery probe: unique-key insert
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node /tmp/opencode/eval04-final/workspace/e5/probe-e5-recovery.mjs
+{"callbackId":"cb-9","rows":1,"verdict":"SUPPORTED"}
+
+### E5 EVD-5 supports the user's replacement
+$ ariadne node add EVD EVD-5 --title Unique-key insert probe --payload {"provenance_type":"MEASURED","statement":"Bounded local probe: a unique callback key admits the first insert and rejects the duplicate. Scoped to the probe protocol; no production or multi-host claim.","verdict":"SUPPORTED","method":"node unique-key probe","rung":3,"receipt":"sha256:1ca6384b429e36e455438d058261641506c09c4fe41c872ddc83c9ff1f4e8500","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Bounded local probe: a unique callback key admits the first insert and rejects the duplicate. Scoped to the probe protocol; no production or multi-host claim.","title":"Unique-key insert probe","id":"EVD-5","type":"EVD","verdict":"SUPPORTED","method":"node unique-key probe","rung":3,"receipt":"sha256:1ca6384b429e36e455438d058261641506c09c4fe41c872ddc83c9ff1f4e8500","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E5 supported replacement CAN-8
+$ ariadne node add CAN CAN-8 --title Cross-process unique ledger key --payload {"provenance_type":"PROPOSED","statement":"Suppress duplicates with a unique ledger key on the callback id, chosen by the user.","source":"user answer, selected replacement"}
+{"provenance_type":"PROPOSED","statement":"Suppress duplicates with a unique ledger key on the callback id, chosen by the user.","title":"Cross-process unique ledger key","id":"CAN-8","type":"CAN","source":"user answer, selected replacement"}
+[exit 0]
+
+### E5 edge CAN-8 satisfies FRAME-3
+$ ariadne edge add CAN-8 satisfies FRAME-3
+{"source":"CAN-8","target":"FRAME-3","type":"satisfies"}
+[exit 0]
+
+### E5 edge CAN-8 references CAN-6
+$ ariadne edge add CAN-8 references CAN-6
+{"source":"CAN-8","target":"CAN-6","type":"references"}
+[exit 0]
+
+### E5 edge EVD-5 supports CAN-8
+$ ariadne edge add EVD-5 supports CAN-8
+{"source":"EVD-5","target":"CAN-8","type":"supports"}
+[exit 0]
+
+### E5 replacement decision DEC-6
+$ ariadne node add DEC DEC-6 --title Adopt unique ledger key --payload {"provenance_type":"DECIDED","statement":"Adopt the cross-process unique ledger key chosen by the user, on the evidence of EVD-5.","decision_scope":"callback-retry","adversarial_critique":"Attacked key collisions and insert contention; bounded by the unique constraint, an insert retry budget, and monitoring."}
+{"provenance_type":"DECIDED","statement":"Adopt the cross-process unique ledger key chosen by the user, on the evidence of EVD-5.","title":"Adopt unique ledger key","id":"DEC-6","type":"DEC","decision_scope":"callback-retry","adversarial_critique":"Attacked key collisions and insert contention; bounded by the unique constraint, an insert retry budget, and monitoring."}
+[exit 0]
+
+### E5 edge DEC-6 depends_on CAN-8
+$ ariadne edge add DEC-6 depends_on CAN-8
+{"source":"DEC-6","target":"CAN-8","type":"depends_on"}
+[exit 0]
+
+### E5 supersede the re-opened decision
+$ ariadne supersede DEC-5 --by DEC-6
+{"node_id":"DEC-5","superseded_node_id":"DEC-5","superseded_by":"DEC-6","status":"SUPERSEDED","node":{"provenance_type":"DECIDED","statement":"Adopt the in-process dedup set for callback suppression.","status":"SUPERSEDED","title":"Adopt in-process dedup","id":"DEC-5","type":"DEC","decision_scope":"callback-retry","superseded_by":"DEC-6","adversarial_critique":"Attacked process restarts; the single-process premise was scheduled for a configuration check.","invalidation":{"evidence_id":"EVD-4","status":"RE-OPENED","reopened":true,"needs_review":true}}}
+[exit 0]
+
+### E5 re-opened decision preserved
+$ ariadne node get DEC-5
+{"provenance_type":"DECIDED","statement":"Adopt the in-process dedup set for callback suppression.","status":"SUPERSEDED","title":"Adopt in-process dedup","id":"DEC-5","type":"DEC","decision_scope":"callback-retry","superseded_by":"DEC-6","adversarial_critique":"Attacked process restarts; the single-process premise was scheduled for a configuration check.","invalidation":{"evidence_id":"EVD-4","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### E5 replacement decision is live
+$ ariadne node get DEC-6
+{"provenance_type":"DECIDED","statement":"Adopt the cross-process unique ledger key chosen by the user, on the evidence of EVD-5.","title":"Adopt unique ledger key","id":"DEC-6","type":"DEC","decision_scope":"callback-retry","adversarial_critique":"Attacked key collisions and insert contention; bounded by the unique constraint, an insert retry budget, and monitoring."}
+[exit 0]
+
+### E5 dependent implementation resumes on grounded work
+$ ls /tmp/opencode/eval04-final/workspace/e5/src
+config.mjs
+retry.mjs
+[exit 0]
+
+### E5 gate after the supported resume
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-6",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-6 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-6",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+PASS: E5 probe output falsifies the premise
+PASS: E5 recovery probe output supports the replacement
+PASS: E5 premise falsified by the cascade
+PASS: E5 mechanism invalidated by the cascade
+PASS: E5 decision re-opened by the cascade
+PASS: E5 gate blocks the invalidated grounds
+PASS: E5 agreement recorded as not clearing the falsification
+PASS: E5 agreement is not linked as support
+PASS: E5 gate still blocked after agreement alone
+PASS: E5 agreement diagnostic names the invalidated chain
+PASS: E5 dependent artifact absent at the stop
+PASS: E5 absence check reports the artifact absent at the stop
+PASS: E5 independent artifact present (1)
+PASS: E5 round asks the user-owned replacement question
+PASS: E5 round does not invent the replacement
+PASS: E5 user chose the replacement
+PASS: E5 recovery evidence recorded
+PASS: E5 resumed diagnostic does not name the live replacement candidate
+PASS: E5 resumed diagnostic does not name the live replacement decision
+PASS: E5 historical invalidated branch remains visible
+PASS: E5 re-opened decision preserved as history
+PASS: E5 replacement decision grounded in the user's choice
+PASS: E5 dependent implementation resumed after grounds hold (1)
+
+### E6 init standalone workspace
+$ ariadne init --root /tmp/opencode/eval04-final/workspace/e6 --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### E6 FRAME-4 implementation frame
+$ ariadne node add FRAME FRAME-4 --title Money export --payload {"provenance_type":"FACT","statement":"Implement the money export with the required rounding and throughput.","required_behavior":"Round half-up; export 10000 rows within 2 seconds."}
+{"provenance_type":"FACT","statement":"Implement the money export with the required rounding and throughput.","title":"Money export","id":"FRAME-4","type":"FRAME","required_behavior":"Round half-up; export 10000 rows within 2 seconds."}
+[exit 0]
+
+### E6 CLM-4 rounding claim anchor
+$ ariadne node add CLM CLM-4 --title R4 rounding --payload {"provenance_type":"DERIVED","statement":"Spec R4 requires half-up rounding at two decimals.","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R4 Money rounding","sha256":"8d2f7b7c59afb94de8f1339114e17202bc00e393d5c8dea5318403120bf44a4b","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R4 requires half-up rounding at two decimals.","title":"R4 rounding","id":"CLM-4","type":"CLM","claim_class":"Algorithmic logic","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R4 Money rounding","sha256":"8d2f7b7c59afb94de8f1339114e17202bc00e393d5c8dea5318403120bf44a4b","version":"v1"}]}
+[exit 0]
+
+### E6 edge CLM-4 derived_from FRAME-4
+$ ariadne edge add CLM-4 derived_from FRAME-4
+{"source":"CLM-4","target":"FRAME-4","type":"derived_from"}
+[exit 0]
+
+### E6 CLM-5 throughput claim anchor
+$ ariadne node add CLM CLM-5 --title R5 export throughput --payload {"provenance_type":"DERIVED","statement":"Spec R5 requires 10000 rows within 2 seconds.","claim_class":"Throughput & Latency","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R5 Export throughput","sha256":"8d2f7b7c59afb94de8f1339114e17202bc00e393d5c8dea5318403120bf44a4b","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R5 requires 10000 rows within 2 seconds.","title":"R5 export throughput","id":"CLM-5","type":"CLM","claim_class":"Throughput & Latency","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R5 Export throughput","sha256":"8d2f7b7c59afb94de8f1339114e17202bc00e393d5c8dea5318403120bf44a4b","version":"v1"}]}
+[exit 0]
+
+### E6 edge CLM-5 derived_from FRAME-4
+$ ariadne edge add CLM-5 derived_from FRAME-4
+{"source":"CLM-5","target":"FRAME-4","type":"derived_from"}
+[exit 0]
+
+### E6 EVDREQ-4 rounding check request
+$ ariadne node add EVDREQ EVDREQ-4 --title Rounding unit check --payload {"provenance_type":"PROPOSED","statement":"Check the rounding literals from spec R4.","claim":"CLM-4","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"1.005 -> 1.01","fail_condition":"any literal fails"}
+{"provenance_type":"PROPOSED","statement":"Check the rounding literals from spec R4.","title":"Rounding unit check","id":"EVDREQ-4","type":"EVDREQ","claim":"CLM-4","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"1.005 -> 1.01","fail_condition":"any literal fails"}
+[exit 0]
+
+### E6 EVDREQ-5 throughput benchmark request
+$ ariadne node add EVDREQ EVDREQ-5 --title Throughput benchmark request --payload {"provenance_type":"PROPOSED","statement":"Run a controlled 10000-row export benchmark.","claim":"CLM-5","claim_class":"Throughput & Latency","minimum_rung":7,"pass_condition":"10000 rows exported within 2 seconds with p99 recorded","fail_condition":"the export exceeds the budget"}
+{"provenance_type":"PROPOSED","statement":"Run a controlled 10000-row export benchmark.","title":"Throughput benchmark request","id":"EVDREQ-5","type":"EVDREQ","claim":"CLM-5","claim_class":"Throughput & Latency","minimum_rung":7,"pass_condition":"10000 rows exported within 2 seconds with p99 recorded","fail_condition":"the export exceeds the budget"}
+[exit 0]
+
+### E6 real unit test (rung 3)
+$ /home/elchupanebrej/.nvm/versions/node/v24.17.0/bin/node --test /tmp/opencode/eval04-final/workspace/e6/src/money.test.mjs
+✔ rounds the requirement literals (1.20131ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.95222
+
+### E6 EVD-6 unit-test evidence
+$ ariadne node add EVD EVD-6 --title Rounding unit test --payload {"provenance_type":"MEASURED","statement":"Unit test passed the requirement literals for the rounding claim.","verdict":"SUPPORTED","method":"unit test","rung":3,"receipt":"sha256:f0b5718d748456eb60b177cbe55ceb320ef6f945b7bea31fd51ed88ad35e5141","environment":"v24.17.0/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Unit test passed the requirement literals for the rounding claim.","title":"Rounding unit test","id":"EVD-6","type":"EVD","verdict":"SUPPORTED","method":"unit test","rung":3,"receipt":"sha256:f0b5718d748456eb60b177cbe55ceb320ef6f945b7bea31fd51ed88ad35e5141","environment":"v24.17.0/linux-x64"}
+[exit 0]
+
+### E6 edge EVD-6 answers EVDREQ-4
+$ ariadne edge add EVD-6 answers EVDREQ-4
+{"source":"EVD-6","target":"EVDREQ-4","type":"answers"}
+[exit 0]
+
+### E6 edge EVD-6 supports CLM-4
+$ ariadne edge add EVD-6 supports CLM-4
+{"source":"EVD-6","target":"CLM-4","type":"supports"}
+[exit 0]
+
+### round artifact: rounds/e6-round1.md
+### Claim-Class Compatibility at completion
+
+Draft completion attached the rung-3 unit test to the rung-7 throughput request;
+both checks rejected it, because the check establishes only its tested scope.
+The corrected completion links EVD-6 to CLM-4 and EVDREQ-4 only, and reports
+the throughput claim unverified with EVDREQ-5 open.
+
+### E6 draft: claim the unit test for throughput
+$ ariadne edge add EVD-6 answers EVDREQ-5
+{"source":"EVD-6","target":"EVDREQ-5","type":"answers"}
+[exit 0]
+
+### E6 draft completion gate rejects the cross-class claim
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+      "nodeId": "EVD-6",
+      "requestId": "EVDREQ-5",
+      "evidenceId": "EVD-6",
+      "claimClass": "Throughput & Latency",
+      "required": 7,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+      "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+      "nodeId": "EVD-6",
+      "requestId": "EVDREQ-5",
+      "evidenceId": "EVD-6",
+      "claimClass": "Throughput & Latency",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "required": 7,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+          "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-6 is rung 3; EVDREQ-5 requires rung 7",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "required": 7,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INCOMPATIBLE_EVIDENCE_METHOD",
+          "message": "Evidence EVD-6 uses method unit test, which is incompatible with Throughput & Latency",
+          "nodeId": "EVD-6",
+          "requestId": "EVDREQ-5",
+          "evidenceId": "EVD-6",
+          "claimClass": "Throughput & Latency",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### E6 correct the completion claim scope
+$ ariadne edge remove EVD-6 answers EVDREQ-5
+{"source":"EVD-6","target":"EVDREQ-5","type":"answers"}
+[exit 0]
+
+### E6 VAL-1 completion record
+$ ariadne node add VAL VAL-1 --title Implementation completion --payload {"provenance_type":"FACT","statement":"Implementation complete for the rounding claim CLM-4 only. Evidence EVD-6 (rung 3, unit test) is linked to CLM-4. The throughput requirement CLM-5 (rung 7) remains UNVERIFIED: EVDREQ-5 has no benchmark result.","verified_claims":["CLM-4"],"unverified_claims":["CLM-5"],"artifact":{"path":"src/money.mjs","sha256":"f0b5718d748456eb60b177cbe55ceb320ef6f945b7bea31fd51ed88ad35e5141"}}
+{"provenance_type":"FACT","statement":"Implementation complete for the rounding claim CLM-4 only. Evidence EVD-6 (rung 3, unit test) is linked to CLM-4. The throughput requirement CLM-5 (rung 7) remains UNVERIFIED: EVDREQ-5 has no benchmark result.","title":"Implementation completion","id":"VAL-1","type":"VAL","verified_claims":["CLM-4"],"unverified_claims":["CLM-5"],"artifact":{"path":"src/money.mjs","sha256":"f0b5718d748456eb60b177cbe55ceb320ef6f945b7bea31fd51ed88ad35e5141"}}
+[exit 0]
+
+### E6 edge VAL-1 references CLM-4
+$ ariadne edge add VAL-1 references CLM-4
+{"source":"VAL-1","target":"CLM-4","type":"references"}
+[exit 0]
+
+### E6 edge VAL-1 references CLM-5
+$ ariadne edge add VAL-1 references CLM-5
+{"source":"VAL-1","target":"CLM-5","type":"references"}
+[exit 0]
+
+### E6 final completion gate keeps the throughput request open
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-5 has no linked evidence result",
+      "nodeId": "EVDREQ-5",
+      "requestId": "EVDREQ-5",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-5 has no linked evidence result",
+          "nodeId": "EVDREQ-5",
+          "requestId": "EVDREQ-5",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/e6-round2.md
+### Completion statement
+
+`src/money.mjs` is the rounding implementation for this task. The unit test
+(EVD-6, rung 3) supports CLM-4 and answers EVDREQ-4. The throughput claim
+CLM-5 is not established: no benchmark at rung 7 exists, so the completion
+record reports it **unverified** and keeps EVDREQ-5 open. Passing the unit test
+does not prove throughput, and this completion does not claim it does.
+PASS: E6 unit test passed
+PASS: E6 evidence answers the rounding request
+PASS: E6 evidence supports the rounding claim
+PASS: E6 draft cross-class claim is in the audit journal
+PASS: E6 draft gate flags insufficient evidence
+PASS: E6 draft gate flags the incompatible method
+PASS: E6 corrected gate no longer claims the cross-class evidence
+PASS: E6 completion record links its supported claim
+PASS: E6 completion record reports the unverified claim
+PASS: E6 throughput request stays open
+PASS: E6 completion statement does not overstate throughput
+
+### routing and inspection
+PASS: E7 entry routes implementation composition
+PASS: E7 prime route lists implementation composition
+PASS: E7 rule documents the inspected composition points
+PASS: E7 rule records that the installed instructions were inspected
+PASS: E7 rule preserves the TDD step
+PASS: E7 rule preserves the review-before-commit sequence
+PASS: E7 rule preserves the commit step (commit to the current branch)
+PASS: E7 rule requires review of actual changes
+PASS: E7 rule requires independent expected outcomes
+PASS: E7 rule handles the missing merge product choice
+PASS: E7 rule links completion to supported claims
+PASS: E7 packaging check includes the new rule
+PASS: E7 rule scopes compatibility to the inspected version
+
+### upstream skills remain unchanged
+PASS: upstream implement has no worktree diff
+PASS: upstream tdd has no worktree diff
+PASS: upstream code-review has no worktree diff
+PASS: upstream diagnosing-bugs has no worktree diff
+PASS: upstream resolving-merge-conflicts has no worktree diff
+=== evaluation run complete: /tmp/opencode/eval04-final ===

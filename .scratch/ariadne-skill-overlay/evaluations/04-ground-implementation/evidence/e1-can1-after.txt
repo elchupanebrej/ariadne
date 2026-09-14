@@ -1,0 +1,1 @@
+{"provenance_type":"PROPOSED","statement":"Retry callbacks with an in-process dedup set.","status":"PROPOSED","title":"In-process dedup set","id":"CAN-1","type":"CAN"}

@@ -1,0 +1,1 @@
+{"replicas":3,"mode":"multi-process","premise":"single process","verdict":"FALSIFIED"}
