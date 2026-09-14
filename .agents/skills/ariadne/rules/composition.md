@@ -58,6 +58,20 @@ falsified critical premise, and dependent work pauses while independent work
 continues. Tracker changes stay with the owning workflow; there is no automatic
 synchronization.
 
+## Nested and non-code workflows
+
+A nested skill receives the current task scope only and cannot widen it. A
+prototype invoked inside planning ends with its artifact, observations, and the
+resulting decision; its own procedure does not independently authorize
+production implementation, which still passes the readiness check above.
+
+Apply the contract by action to teaching, authoring, setup, and migration work.
+Rhetorical framing or an introduced concept is not factual verification; a
+learning record or a correct answer is not proof of retention; a static wizard
+check or script lint is not completed provisioning; a typecheck or lint proves
+only its tested scope. Preserve raw authoring material, learning-document
+ownership, and human-operated procedures.
+
 ## Failure reporting
 
 If a graph read or write fails, report the failure and its scope. Do not claim

@@ -1,0 +1,162 @@
+
+> ariadne-reasoning@0.2.0 pretest
+> npm run build
+
+
+> ariadne-reasoning@0.2.0 build
+> tsc -p tsconfig.build.json
+
+
+> ariadne-reasoning@0.2.0 test
+> vitest run --testTimeout 15000
+
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-007
+Evidence: EVD-044
+Affected: CAN-002
+Reason: Measured evidence falsified the assumption.
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+ ❯ tests/cli/subcommand-help.test.ts (52 tests | 1 failed) 35237ms
+       × executes built cli with ["edge","--help"] 10399ms
+ ❯ tests/cli/merge-integration.test.ts (16 tests | 1 failed) 37370ms
+     × doctor passes only after the repository attributes are committed 15034ms
+ ❯ tests/pack/pack-smoke.test.ts (4 tests | 1 failed) 120140ms
+     × runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn 120093ms
+ ❯ tests/scenarios/format-migration.test.ts (10 tests | 3 failed) 105757ms
+       × migrates all 280 nodes, 413 edges, 1 notice, and 280 cards from v0 to v1 with 100% fidelity 15151ms
+       × rejects rollback on tampered or corrupted backup file with CORRUPT_PERSISTED_HISTORY 15109ms
+       × safely resumes migration when interrupted staging matches live source file digests 15125ms
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: HYP-004
+Evidence: EVD-045
+Affected: CAN-009
+Reason: Evidence EVD-045 falsifies HYP-004
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-001
+Evidence: EVD-001
+Affected: CAN-001
+Reason: Evidence EVD-001 falsifies ASM-001
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-002
+Falsified: HYP-002
+Evidence: EVD-002
+Affected: CAN-002
+Reason: Evidence EVD-002 falsifies HYP-002
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-003
+Falsified: ASM-003
+Evidence: EVD-003
+Affected: CAN-003
+Reason: Evidence EVD-003 falsifies ASM-003
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cli/merge-integration.test.ts > Ariadne Git merge integration > doctor passes only after the repository attributes are committed
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/cli/merge-integration.test.ts:192:3
+    190|   });
+    191|
+    192|   it("doctor passes only after the repository attributes are committed…
+       |   ^
+    193|     const repo = await repository();
+    194|     try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/cli/subcommand-help.test.ts > subcommand and option help > built executable subcommand help > executes built cli with ["edge","--help"]
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/cli/subcommand-help.test.ts:196:27
+    194|       );
+    195|
+    196|       expect(result.code).toBe(0);
+       |                           ^
+    197|       expect(result.stdout.trim()).toBe(expectedUsage);
+    198|       expect(result.stderr).toBe("");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/pack/pack-smoke.test.ts > Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12) > runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn
+Error: spawnSync /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node ETIMEDOUT
+ ❯ tests/pack/pack-smoke.test.ts:87:20
+     85|
+     86|   it("runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, an…
+     87|     const stdout = execFileSync(process.execPath, [packSmokeScript], {
+       |                    ^
+     88|       cwd: repoRoot,
+     89|       encoding: "utf-8",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Frozen Legacy V0 Fixture Full Migration with Exact Entity Parity > migrates all 280 nodes, 413 edges, 1 notice, and 280 cards from v0 to v1 with 100% fidelity
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:48:5
+     46|
+     47|   describe("Frozen Legacy V0 Fixture Full Migration with Exact Entity …
+     48|     it("migrates all 280 nodes, 413 edges, 1 notice, and 280 cards fro…
+       |     ^
+     49|       // 1. Copy frozen fixture into isolated temporary workspace
+     50|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Backup Snapshot Verification & Verified Rollback > rejects rollback on tampered or corrupted backup file with CORRUPT_PERSISTED_HISTORY
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:243:5
+    241|     }, 30_000);
+    242|
+    243|     it("rejects rollback on tampered or corrupted backup file with COR…
+       |     ^
+    244|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+    245|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/scenarios/format-migration.test.ts > Scenario Suite 2: Persisted-Format Migration > Crash Simulation at Staging & Checkpoints > safely resumes migration when interrupted staging matches live source file digests
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/scenarios/format-migration.test.ts:267:5
+    265|
+    266|   describe("Crash Simulation at Staging & Checkpoints", () => {
+    267|     it("safely resumes migration when interrupted staging matches live…
+       |     ^
+    268|       fs.cpSync(FIXTURE_ARIADNE, tempAriadne, { recursive: true });
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 88 passed (92)
+      Tests  6 failed | 1013 passed (1019)
+   Start at  20:34:29
+   Duration  212.23s (transform 133.57s, setup 0ms, import 609.97s, tests 699.05s, environment 100ms)
+

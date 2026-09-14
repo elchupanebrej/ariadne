@@ -1,0 +1,27 @@
+
+ RUN  v4.1.6 /mnt/c/Users/bulky/Projects/ariadne
+
+ ❯ tests/cli/merge-integration.test.ts (16 tests | 1 failed) 38653ms
+     × fails closed with an actionable diagnosis in a fresh clone 15052ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cli/merge-integration.test.ts > Ariadne Git merge integration > fails closed with an actionable diagnosis in a fresh clone
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/cli/merge-integration.test.ts:235:3
+    233|   });
+    234|
+    235|   it("fails closed with an actionable diagnosis in a fresh clone", asy…
+       |   ^
+    236|     const source = await repository();
+    237|     const clone = await mkdtemp(join(tmpdir(), "ariadne-merge-clone-")…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 81 passed (82)
+   Start at  20:40:00
+   Duration  112.95s (transform 21.54s, setup 0ms, import 32.20s, tests 258.11s, environment 2ms)
+

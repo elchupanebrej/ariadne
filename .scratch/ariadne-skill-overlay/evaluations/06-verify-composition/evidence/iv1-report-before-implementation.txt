@@ -1,0 +1,46 @@
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/iv06-a/workspace/e2e/.ariadne/GRAPH.jsonl | nodes: 13 | edges: 11
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-1 (7 nodes reachable) ==
+FRAME-1 [ACTIVE] Implement callback ledger dedup
+~ Choose and implement at-most-once ledger dedup for callback ledger dedup.
+`-- derived_from --> CLM-1 [ACTIVE] R1 requires at-most-once
+     ~ Spec R1 requires at-most-once ledger entries under concurrent workers.
+     |-- derived_from --> CAN-1 [REVISED] in-process Set
+     |    ~ Original in-memory candidate.
+     |    `-- derived_from --> CAN-2 [ACTIVE] cross-process lock
+     |         ~ Use a cross-process lock so duplicate suppression holds across the declared worker…
+     |         |-- depends_on --> DEC-1 [ACTIVE] Adopt cross-process lock
+     |         |    ~ Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 …
+     |         |-- supports --> EVD-2 [ACTIVE] Exclusive claim protocol probe
+     |         |    ~ verdict: SUPPORTED
+     |         `-- references --> OBS-2 [ACTIVE] User accepted a supported revision
+     |              ~ After the clarification branch presented the falsifying configuration evidenc…
+     `-- satisfies --> CAN-2 (rendered above)
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 8 of 16 appends shown) ==
+[  3] append CAN-1 -> -
+       .ariadne/cards/CAN-1.md
+       Suppress duplicates with a in-process Set keyed by delivery id.
+[  7] append UNK-1 -> -
+       .ariadne/cards/UNK-1.md
+       Whether the deployment runs the ledger writer in a single process or shared lock namespace i…
+[ 10] append EVD-1 -> -
+       .ariadne/cards/EVD-1.md
+       The installed deployment configuration declares 3 workers across 2 nodes with placement spre…
+[ 14] append CAN-1 -> INVALIDATED
+       .ariadne/cards/CAN-1.md
+       Suppress duplicates with a in-process Set keyed by delivery id.
+[ 16] append CAN-1 -> REVISED
+       .ariadne/cards/CAN-1.md
+       Original in-memory candidate. Superseded by the supported revision after the topology premis…
+[ 17] append CAN-2 -> -
+       .ariadne/cards/CAN-2.md
+       Use a cross-process lock so duplicate suppression holds across the declared worker topology.
+[ 22] append EVD-2 -> -
+       .ariadne/cards/EVD-2.md
+       Bounded probe: while one writer holds the exclusive claim file, a second writer is blocked. …
+[ 25] append DEC-1 -> -
+       .ariadne/cards/DEC-1.md
+       Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged…

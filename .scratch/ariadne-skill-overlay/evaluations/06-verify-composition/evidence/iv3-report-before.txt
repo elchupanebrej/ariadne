@@ -1,0 +1,15 @@
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/iv06-a/workspace/planning-prototype/.ariadne/GRAPH.jsonl | nodes: 5 | edges: 3
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-20 (1 nodes reachable) ==
+FRAME-20 [ACTIVE] Planning: choose a rounding display
+~ Planning only: decide how amounts should be displayed in the invoice summary.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 2 of 5 appends shown) ==
+[  2] append CAN-20 -> -
+       .ariadne/cards/CAN-20.md
+       Display amounts with half-up rounding at two decimals.
+[  4] append UNK-20 -> -
+       .ariadne/cards/UNK-20.md
+       Whether a one-cent display drift is acceptable to the finance owner is unknown.

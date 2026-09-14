@@ -1,0 +1,206 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "CAN-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

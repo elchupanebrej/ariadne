@@ -1,0 +1,1 @@
+{"protocol":"exclusive claim file","second":"blocked","verdict":"SUPPORTED"}

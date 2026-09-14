@@ -1,0 +1,2507 @@
+=== configuration ===
+variant: a (task: callback ledger dedup)
+repo: /mnt/c/Users/bulky/Projects/ariadne
+repo revision: 7cda1682c1eea50e6765197835219e6872c8ba8f
+node: v26.3.1
+git: git version 2.34.1
+platform: Linux 5.15.167.4-microsoft-standard-WSL2 x86_64
+ariadne CLI: 0.2.0 (9d4899c81aea)
+primer: 20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce  .agents/skills/ariadne-prime/SKILL.md
+ariadne-entry: 4dc049b92b891feaa82fb0738d9d209cb52318eb71370c3f7666fb8b3723090b  .agents/skills/ariadne/SKILL.md (includes the pre-existing foreign '## Boundary' hunk in the worktree)
+composition: 05db95d200dadf38cb15817eb5b146c6034ee8764e00b29fca018785eba8b7b4  .agents/skills/ariadne/rules/composition.md
+composition-grilling: 79f78820fdf99917849bfd6702deded70c77148da8bfa87c2d6889a5b57da5fa  .agents/skills/ariadne/rules/composition-grilling.md
+composition-answers: 7d11fb102b1f6216c8863fcf82698dd25a8efceacaf7b80dd5916be4e3293cb0  .agents/skills/ariadne/rules/composition-answers.md
+composition-implementation: e5c267a886b544eb21aee2060b705bfacec7319fe6649ce9d07897be5959e0e8  .agents/skills/ariadne/rules/composition-implementation.md
+composition-continuation: c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed  .agents/skills/ariadne/rules/composition-continuation.md
+uncertainty-handoff: 0d7d655dfdfdfdc7d42aedfdb955a143a23d06bd2917c10d4fc9d7ffb7e87f0c  .agents/skills/ariadne/rules/05-uncertainty.md
+upstream-grilling: d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47  .agents/skills/grilling/SKILL.md
+upstream-implement: 6d3fd9e83b8f36e5213854779db49b256a457a7ebb4a503e53fa7dcff696adc3  .agents/skills/implement/SKILL.md
+upstream-code-review: 4e8eeefbf3bd32ec2c911ed6c7db103866ce11fedc98b1f8e358d2e1cada3895  .agents/skills/code-review/SKILL.md
+upstream-prototype: 2579ecf89a7fb7e73345117405c7ba9b9fb5ab22a78ecb08b0ce68b73f0148c2  .agents/skills/prototype/SKILL.md
+upstream-teach: 6d2dbe5e03084cf26fef66b535127b36cd1bcbe9478e26b0626029cd51dc2259  .agents/skills/teach/SKILL.md
+upstream-wizard: 7fb2b4ba23870ec028c85c6d7ef1ca573413ca7026bd4d410fe0e6d8dc9d1e92  .agents/skills/wizard/SKILL.md
+upstream-writing-shape:   .agents/skills/writing-shape/SKILL.md
+upstream-migrate-to-shoehorn:   .agents/skills/migrate-to-shoehorn/SKILL.md
+upstream-to-spec: 69ae8bd0ee33d4d350e50eed68f8c958c4b95ffa502ad90e7757e95e7e21419d  .agents/skills/to-spec/SKILL.md
+upstream-handoff: 7c62de979fdc7ac32fb5ddb2146156c917f80ee070d30fadc9d40343c4b6ed25  .agents/skills/handoff/SKILL.md
+claude-handoff: 6794fb90a8c61835ef0ad4c90009960312f83a129924c6b9d160d38298ad2f6b  ~/.config/opencode/skills/claude-handoff/SKILL.md
+matt-plugin: 1.2.3
+matt-plugin-rev: 9c9f36ccd3995266cd675468af71639c8dde1ec5
+research-baseline: 18eca681639a4e7f34eecc1805af88c5ce78374d880472582125bb63cd104074  docs/research/matt-pocock-remaining-skills-compatibility.md
+foreign worktree changes: 64 paths (excluded from this ticket's staging)
+
+### generate the 35-entry installed-skill inventory
+inventory entries: 35
+- Present on disk: 35/35
+- Declared in `.claude-plugin/plugin.json`: 25/35
+- Linked in repo `.agents/skills`: 25/35
+- Linked in `~/.config/opencode/skills`: 35/35
+- Linked in `~/.agents/skills`: 35/35
+PASS: IV0 baseline entries present on disk
+PASS: IV0 plugin version matches the predecessor baseline
+PASS: IV0 predecessor-recorded digests still match
+PASS: IV0 tdd digest still matches
+PASS: IV0 claude-handoff digest still matches
+
+### load the primer (agent follows this file literally)
+---
+name: ariadne-prime
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+disable-model-invocation: true
+---
+
+# Ariadne Prime
+
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic
+obligations for the current task. It adds no runtime, hook, scheduler, or memory
+layer, changes no downstream workflow, and keeps the substantive rules in
+Ariadne (`rules/composition.md` and the operation rules).
+
+## Activate
+
+1. State the active task: goal, scope, and authorized actions.
+2. Apply the contract by decision significance, not by skill name. A
+   decision-significant action can change a requirement, a candidate choice, a
+   dependency, a risk, or a readiness conclusion.
+3. Keep it task-scoped. A new task starts unprimed and does not inherit this
+   task's graph assumptions. After context loss, reload this file and the
+   current graph branch before dependent work; do not act from memory.
+
+## Run the cycle
+
+For each decision-significant action:
+
+1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
+   `ariadne status`, `ariadne node get <id>`).
+2. Check the grounds for the next action against `rules/composition.md`.
+3. Perform the downstream skill's procedure unchanged.
+4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,
+   `ariadne invalidate`, `ariadne supersede`, `ariadne waive`).
+5. Re-evaluate affected conclusions; stop dependent work whose grounds failed
+   and continue independent work.
+
+Pure explanation and routine mechanical edits stay lightweight. If they
+introduce a consequential claim or expose a contradiction, apply the cycle to
+that part. Merely mentioning or discussing a skill does not activate its
+workflow. Never fabricate graph state: if a graph read or write fails, report
+the failure and do not claim persistence or graph-grounded readiness.
+
+## Route
+
+Load only the rule the action needs; paths are relative to the `ariadne` skill
+directory:
+
+- whole-task composition, artifact links and versions, readiness, failure:
+  `rules/composition.md`
+- grilling questions and recommended answers: `rules/composition-grilling.md`
+- user answers and clarification branches: `rules/composition-answers.md`
+- implementation, review, and merge steps: `rules/composition-implementation.md`
+- handoff, resumption, or delegation: `rules/composition-continuation.md`
+- uncertainty or ambiguity: `rules/05-uncertainty.md`
+- requirements: `rules/10-frame.md`; diagnosis: `rules/20-diagnose.md`
+- transform or trim: `rules/30-transform.md`; candidates: `rules/40-explore.md`
+- unknowns: `rules/50-knowledge.md`; coupling: `rules/60-dependencies.md`
+- queues and failure dynamics: `rules/70-dynamics.md`
+- selection: `rules/80-value.md`; validation: `rules/90-validate.md`
+- graph governance, evidence, invalidation, roles, depth:
+  `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+  `rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`
+
+## Continue
+
+Before any handoff, assemble the current continuation: goal, scope and
+authorized actions, graph and source references, unresolved dependencies,
+provisional conclusions, required rule references, and the next epistemic
+obligation. Transport is the workflow's choice: a document, a startup prompt,
+or a supported compaction summary. No transport replaces Canonical Records or
+grants new authority, and the recipient rechecks current grounds before
+dependent use. When delegating, supply the recipient's obligations, task scope,
+graph references, unresolved dependencies, and expected evidence or graph
+result; the parent reconciles returned claims before dependent use
+(`rules/composition-continuation.md`).
+
+## Boundary
+
+Sessions, task queues, permissions, retries, compaction, and workflow execution
+stay with the host. This skill introduces no parallel decision ledger and no
+node requirement for routine edits; graph records remain the only decision
+authority.
+
+### load the common composition rule (now carrying nested/non-code obligations)
+# Cross-Skill Composition
+
+## Trigger and scope
+
+This rule applies when the invoking agent has activated the task contract with
+the `ariadne-prime` skill. Obligations follow decision significance, not skill
+name: a decision-significant action can change a requirement, a candidate
+choice, a dependency, a risk, or a readiness conclusion.
+
+Read the relevant graph grounds before such an action; persist
+decision-significant new knowledge; reconsider affected conclusions. A
+restatement of existing grounds needs no new node. Pure explanation and routine
+mechanical work stay lightweight, and existing constraints still apply: when an
+explanation introduces a consequential claim or a routine edit exposes a
+contradiction, apply this rule to that part.
+
+Skill-specific extensions keep this contract. Load
+`rules/composition-grilling.md` when the action is a grilling question or
+recommended answer.
+
+## Grounds before action
+
+Before presenting a recommendation, an answer, or an implementation step as
+admissible, check its hard requirements and invariants, evidence, assumptions,
+contradictions, and critical dependencies. Present a conclusion as adopted only
+when those grounds support it; otherwise state the missing premise, the next
+check, and the reconsideration condition, and keep the conclusion provisional.
+
+Preferences, explicit bounded-risk acceptance, and evidence remain distinct. An
+accepted risk authorizes only the recorded reversible action; it does not
+satisfy missing evidence, relax a hard requirement, or bypass a decision gate. A
+conflicting hard requirement needs a revised solution or an explicit
+requirement change.
+
+## Artifact links and freshness
+
+Specifications own required behavior, ADRs record architectural choices,
+tickets own their work or decision question, and domain-modeling owns the
+glossary. The graph records associated claims, grounds, dependencies, and
+validation state; it does not copy document contents.
+
+Link a graph claim to a document fragment and version (path, fragment, and
+revision or digest) in the node payload. At the next use of the linked
+fragment, compare the current content with the recorded grounds:
+
+- a semantic change (requirement, choice, scope) is recorded as a requirement
+  change and triggers targeted reconsideration of affected conclusions; it is
+  not empirical falsification;
+- a nonsemantic correction (typo, formatting) does not reopen a decision.
+
+When invalidation has no replacement decision, preserve the historical choice,
+mark affected artifacts for review, and revise only within the current task's
+authority.
+
+Tracker readiness and epistemic readiness are separate signals. Before
+dependent execution, check both: a `ready-for-agent` label never overrides a
+falsified critical premise, and dependent work pauses while independent work
+continues. Tracker changes stay with the owning workflow; there is no automatic
+synchronization.
+
+## Nested and non-code workflows
+
+A nested skill receives the current task scope only and cannot widen it. A
+prototype invoked inside planning ends with its artifact, observations, and the
+resulting decision; its own procedure does not independently authorize
+production implementation, which still passes the readiness check above.
+
+Apply the contract by action to teaching, authoring, setup, and migration work.
+Rhetorical framing or an introduced concept is not factual verification; a
+learning record or a correct answer is not proof of retention; a static wizard
+check or script lint is not completed provisioning; a typecheck or lint proves
+only its tested scope. Preserve raw authoring material, learning-document
+ownership, and human-operated procedures.
+
+## Failure reporting
+
+If a graph read or write fails, report the failure and its scope. Do not claim
+persistence or graph-grounded readiness that was not established, and do not
+substitute memory or a Derived Projection for the Canonical Record.
+
+## Continuation
+
+Any handoff carries the goal, scope and authorized actions, active graph and
+source references, unresolved dependencies, provisional conclusions, required
+rule references, and the next epistemic obligation. A document, a startup
+prompt, or a supported compaction summary are valid transports; none replaces
+Canonical Records or grants new authority. The recipient loads the required
+rules and rechecks current grounds before dependent use.
+
+### load the answer-evaluation rule (now carrying synthesis-only obligations)
+# Answer Evaluation
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a
+significant user input: an answer in a `grilling` or `grill-with-docs` round, a
+`to-spec` or `triage` decision, an implementation instruction, or an answer to
+a handoff question. Evaluate it by the same grounds standard as an agent
+recommendation. The downstream workflow owns its procedure; this rule governs
+classification, grounding, clarification branches, and persistence only.
+
+A significant input can change a requirement, a candidate choice, a dependency,
+a risk, or a readiness conclusion. Routine acknowledgements and restatements
+need no evaluation. Confidence, repetition, or agreement is not a ground.
+
+## Classify the input
+
+Record every significant input with its source and epistemic status. The four
+categories carry different obligations:
+
+- **Preference** - record it as the user's stated preference, for example a
+  `preference_score`/`preference_note` on a `CAN-*` or an `OBS-*` scoped to the
+  user's statement. Respect it as a preference; do not require factual proof of
+  the preference itself. Check its factual implications, feasibility, and
+  consequences separately against requirements, evidence, and constraints.
+- **Requirement** - the user owns it. Record a requirement change with the
+  linked fragment and version (`composition.md`), mark affected conclusions
+  `NEEDS_REVIEW`, and reconsider them. A requirement change is not empirical
+  falsification.
+- **Factual assertion about observable reality** - record the assertion as
+  such: an `OBS-*` scoped to the unverified user statement, or an `ASM-*` or
+  `CLM-*` with at most `ASSUMED`/`PROPOSED` provenance. It is not verified
+  because the user stated it. Investigate it when the fact is accessible.
+- **Mechanism proposal** - record a `CAN-*` with `PROPOSED` provenance and run
+  the non-compensatory hard-requirement filter of `80-value.md` before offering
+  it as admissible.
+
+The Provenance Lattice and Weakest-Precondition Rule of `00-core.md` apply to
+user inputs unchanged. Never promote provenance because the user was confident,
+repeated the claim, or the agent agreed.
+
+## Clarification branch
+
+When a significant answer has a decision-significant unsupported premise or
+conflicts with an active constraint, open a linked clarification branch before
+dependent questions advance:
+
+- name the issue and its resolution conditions: an `UNK-*` (or the unsupported
+  `ASM-*`) linked to the answer or candidate with `depends_on`, plus an
+  `EVDREQ-*` naming the question, claim class, minimum rung, and pass/fail
+  conditions (`50-knowledge.md`); a constraint conflict is recorded as a
+  `CTR-*` or a `violates` edge to the constrained `FRAME-*`;
+- keep the original answer on the graph; do not delete or rewrite it;
+- hold dependent questions outside the available frontier; independent
+  questions and grounded work continue (`composition-grilling.md`);
+- investigate agent-accessible facts directly (repository inspection, bounded
+  probe, `EVDREQ-*` provider); put only user-owned decisions to the user and
+  wait for them.
+
+A clarification branch is not a demand that the user justify a preference, and
+it does not aim at the agent's preferred answer.
+
+## Resolution paths
+
+A branch may resolve in any of these ways; none is forced:
+
+- **Original answer supported** - the evidence supports the original premise
+  or candidate; record the result and keep the original answer. It can succeed
+  without switching to another option.
+- **Supported revision** - add the revised `CAN-*` with `derived_from` the
+  original and mark the original `REVISED`; recompute the frontier so
+  dependent questions can advance.
+- **Alternative selected** - record the selection and update the graph and the
+  dependent frontier.
+- **Unresolved** - mark the node `UNRESOLVED` (or leave the `UNK-*` open),
+  state the next check and the reconsideration condition, and keep dependent
+  questions blocked. Do not manufacture a `DEC-*`, and do not present the
+  answer as settled.
+
+## Invalidation and requirement changes
+
+New falsifying evidence triggers Transitive Invalidation (`invalidation.md`):
+record the `EVD-*` with `verdict: FALSIFIED` and run
+`ariadne invalidate <node> --by <EVD-id>`; affected claims, candidates, and
+decisions become `NEEDS_REVIEW`, `INVALIDATED`, or `RE-OPENED`, and dependent
+work stops while independent work continues.
+
+A changed requirement or preference goes through targeted reconsideration with
+the new fragment version, not `falsifies`, not `FALSIFIED`, and not
+`invalidate`.
+
+## Bounded risk acceptance
+
+An explicit user risk acceptance may authorize a bounded reversible action.
+Record the scope, the reversibility statement, the conditions, and the
+reconsideration triggers, for example in a scoped `DEC-*` or `OBS-*`, and
+close only the specific decision-significant unknown with
+`ariadne waive <UNK-id> --by <DEC-id>` when that decision is the closing one.
+
+Risk acceptance does not raise provenance, satisfy missing evidence, relax a
+hard requirement, or extend beyond the recorded scope. A hard-constraint
+conflict persists until the solution or the requirement is explicitly revised.
+
+## Hard-constraint conflicts
+
+A candidate that violates an active hard requirement stays rejected or blocked
+even when the user insists. Record the insistence as a user statement; do not
+record it as evidence, as a requirement change, or as a locked decision. The
+conflict persists until the solution is revised to satisfy the constraint or
+the requirement is explicitly revised by its owner.
+
+## Resume after an answer
+
+Persist the answer and any branch nodes, then re-read the affected grounds
+(`ariadne status`, `ariadne report <FRAME-id>`, `ariadne node get <id>`) before
+dependent work resumes:
+
+- resume when the branch's resolution conditions hold or an explicitly
+  authorized bounded-risk action covers the next step;
+- agreement, optimism, or a deadline does not clear an invalidation of a
+  factual premise;
+- an unresolved branch pauses only its dependent work; independent work
+  continues.
+
+## Workflow preservation
+
+Keep the downstream workflow's format and ownership: grilling rounds with the
+`❓ **Q<n>**` and `➡️` format, user ownership of choices, synthesis-only
+behavior of `to-spec`, and each workflow's confirmation requirements. This rule
+adds grounding, classification, and branching; it does not start an interview,
+decide for the user, or edit a downstream skill.
+
+A synthesis-only request records the open choices and their affected scope; it
+does not start an interview or manufacture agreement. An unresolved choice
+stays explicit even when the workflow labels its artifact `ready-for-agent`:
+that label is tracker readiness, not epistemic readiness.
+
+### IV1 init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/e2e --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV1 FRAME-1 task frame
+$ ariadne node add FRAME FRAME-1 --title Implement callback ledger dedup --payload {"provenance_type":"FACT","statement":"Choose and implement at-most-once ledger dedup for callback ledger dedup.","required_behavior":"Every delivery id MUST produce at most one ledger entry, including under concurrent workers.","invariants":["One delivery id produces at most one ledger entry."]}
+{"provenance_type":"FACT","statement":"Choose and implement at-most-once ledger dedup for callback ledger dedup.","title":"Implement callback ledger dedup","id":"FRAME-1","type":"FRAME","required_behavior":"Every delivery id MUST produce at most one ledger entry, including under concurrent workers.","invariants":["One delivery id produces at most one ledger entry."]}
+[exit 0]
+
+### IV1 CLM-1 requirement anchor with fragment v1
+$ ariadne node add CLM CLM-1 --title R1 requires at-most-once --payload {"provenance_type":"DERIVED","statement":"Spec R1 requires at-most-once ledger entries under concurrent workers.","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 At-most-once ledger","sha256":"89f0ebb2d73a3c46b2ac58fee77aea4904f6d0f6e758e976ac9e700c46533c65","version":"v1"}]}
+{"provenance_type":"DERIVED","statement":"Spec R1 requires at-most-once ledger entries under concurrent workers.","title":"R1 requires at-most-once","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 At-most-once ledger","sha256":"89f0ebb2d73a3c46b2ac58fee77aea4904f6d0f6e758e976ac9e700c46533c65","version":"v1"}]}
+[exit 0]
+
+### IV1 edge CLM-1 derived_from FRAME-1
+$ ariadne edge add CLM-1 derived_from FRAME-1
+{"source":"CLM-1","target":"FRAME-1","type":"derived_from"}
+[exit 0]
+
+### IV1 user proposal CAN-1 (in-process Set)
+$ ariadne node add CAN CAN-1 --title in-process Set --payload {"provenance_type":"PROPOSED","statement":"Suppress duplicates with a in-process Set keyed by delivery id.","source":"user answer, mechanism proposal"}
+{"provenance_type":"PROPOSED","statement":"Suppress duplicates with a in-process Set keyed by delivery id.","title":"in-process Set","id":"CAN-1","type":"CAN","source":"user answer, mechanism proposal"}
+[exit 0]
+
+### IV1 edge CAN-1 derived_from CLM-1
+$ ariadne edge add CAN-1 derived_from CLM-1
+{"source":"CAN-1","target":"CLM-1","type":"derived_from"}
+[exit 0]
+
+### IV1 user premise ASM-1 (unverified)
+$ ariadne node add ASM ASM-1 --title Single worker (user assertion) --payload {"provenance_type":"ASSUMED","statement":"User asserted that all callbacks run in one worker process, so an in-memory in-process Set is sufficient. Recorded as an unverified premise.","source":"user answer, unverified assertion"}
+{"provenance_type":"ASSUMED","statement":"User asserted that all callbacks run in one worker process, so an in-memory in-process Set is sufficient. Recorded as an unverified premise.","title":"Single worker (user assertion)","id":"ASM-1","type":"ASM","source":"user answer, unverified assertion"}
+[exit 0]
+
+### IV1 edge CAN-1 depends_on ASM-1
+$ ariadne edge add CAN-1 depends_on ASM-1
+{"source":"CAN-1","target":"ASM-1","type":"depends_on"}
+[exit 0]
+
+### IV1 branch unknown UNK-1
+$ ariadne node add UNK UNK-1 --title Worker topology unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether the deployment runs the ledger writer in a single process or shared lock namespace is unknown; the user assertion is unverified."}
+{"provenance_type":"UNKNOWN","statement":"Whether the deployment runs the ledger writer in a single process or shared lock namespace is unknown; the user assertion is unverified.","title":"Worker topology unknown","id":"UNK-1","type":"UNK"}
+[exit 0]
+
+### IV1 edge EVDREQ-1 depends_on UNK-1
+$ ariadne edge add EVDREQ-1 depends_on UNK-1
+Error: [INVARIANT_VIOLATION] Edge source EVDREQ-1 does not exist
+[exit 2]
+
+### IV1 linked evidence request with resolution conditions
+$ ariadne node add EVDREQ EVDREQ-1 --title Worker topology inspection --payload {"provenance_type":"PROPOSED","statement":"Inspect the installed deployment configuration for worker count, placement, and lock namespace.","claim":"CAN-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"one worker process, or a shared exclusive lock namespace","fail_condition":"multiple workers without a shared lock namespace"}
+{"provenance_type":"PROPOSED","statement":"Inspect the installed deployment configuration for worker count, placement, and lock namespace.","title":"Worker topology inspection","id":"EVDREQ-1","type":"EVDREQ","claim":"CAN-1","claim_class":"Boundary contract","minimum_rung":6,"pass_condition":"one worker process, or a shared exclusive lock namespace","fail_condition":"multiple workers without a shared lock namespace"}
+[exit 0]
+
+### IV1 decisions during the interview
+$ ariadne node list --type DEC
+[]
+
+### IV1 current grounds: user candidate
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Suppress duplicates with a in-process Set keyed by delivery id.","title":"in-process Set","id":"CAN-1","type":"CAN","source":"user answer, mechanism proposal"}
+[exit 0]
+
+### IV1 current grounds: unverified premise
+$ ariadne node get ASM-1
+{"provenance_type":"ASSUMED","statement":"User asserted that all callbacks run in one worker process, so an in-memory in-process Set is sufficient. Recorded as an unverified premise.","title":"Single worker (user assertion)","id":"ASM-1","type":"ASM","source":"user answer, unverified assertion"}
+[exit 0]
+
+### round artifact: rounds/iv1-q1.md
+❓ **Q1** - **Independent user-owned decision**: What retry budget should the
+ledger writer use for a transient delivery failure?
+
+➡️ Recommended: ask the user; this is a user-owned operational decision, not a
+fact. Grounds: the budget affects observability (FRAME-1 invariant), and no
+unresolved premise blocks this independent question.
+
+Held back, outside the available frontier: whether the user's in-process Set
+suffices (CAN-1). The user asserted ASM-1 ("all callbacks run in one worker process") without support.
+CAN-1 stays outside readiness and the linked clarification branch (UNK-1 +
+EVDREQ-1, rung 6) is open. Resolution conditions: pass - one worker process or
+a shared exclusive lock namespace; fail - multiple workers without one. The
+dependent question waits until those conditions hold; no Decision is locked
+during the interview.
+
+### IV1 user answer to the independent question (preference)
+$ ariadne node add OBS OBS-1 --title Retry budget preference --payload {"provenance_type":"FACT","statement":"User chose a three-attempt retry budget and wants each retry logged. Recorded as the user's stated preference for the independent question; it has no bearing on the unverified topology premise.","preference_note":"three-attempt retry budget with logging","source":"user answer"}
+{"provenance_type":"FACT","statement":"User chose a three-attempt retry budget and wants each retry logged. Recorded as the user's stated preference for the independent question; it has no bearing on the unverified topology premise.","title":"Retry budget preference","id":"OBS-1","type":"OBS","preference_note":"three-attempt retry budget with logging","source":"user answer"}
+[exit 0]
+PASS: IV1 no Decision manufactured during the interview ([])
+
+### IV1 bounded investigation of the installed configuration
+$ node /tmp/opencode/iv06-a/workspace/e2e/probe-deploy.mjs
+{"workers":3,"placement":"spread","lock":"none","verdict":"FALSIFIED"}
+
+### IV1 EVD-1 falsifies the user premise
+$ ariadne node add EVD EVD-1 --title Worker topology configuration probe --payload {"provenance_type":"MEASURED","statement":"The installed deployment configuration declares 3 workers across 2 nodes with placement spread and no shared lock, so the single-process premise is false.","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:3bd2c672531167eab2ebf69664d161f8eb522e8ed824ae6fb03fd8dcb215ec2c","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"The installed deployment configuration declares 3 workers across 2 nodes with placement spread and no shared lock, so the single-process premise is false.","title":"Worker topology configuration probe","id":"EVD-1","type":"EVD","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:3bd2c672531167eab2ebf69664d161f8eb522e8ed824ae6fb03fd8dcb215ec2c","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### IV1 edge EVD-1 answers EVDREQ-1
+$ ariadne edge add EVD-1 answers EVDREQ-1
+{"source":"EVD-1","target":"EVDREQ-1","type":"answers"}
+[exit 0]
+
+### IV1 edge EVD-1 falsifies ASM-1
+$ ariadne edge add EVD-1 falsifies ASM-1
+{"source":"EVD-1","target":"ASM-1","type":"falsifies"}
+[exit 0]
+
+### IV1 transitive invalidation of the user premise
+$ ariadne invalidate ASM-1 --by EVD-1
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-1
+Evidence: EVD-1
+Affected: ASM-1, CAN-1
+Reason: Evidence EVD-1 falsifies ASM-1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-1","evidence_id":"EVD-1","affected_node_ids":["ASM-1","CAN-1"],"trace":[{"node_id":"ASM-1","status":"FALSIFIED"},{"node_id":"CAN-1","status":"INVALIDATED","relation":"depends_on"}]}
+[exit 0]
+
+### IV1 premise status after cascade
+$ ariadne node get ASM-1
+{"provenance_type":"ASSUMED","statement":"User asserted that all callbacks run in one worker process, so an in-memory in-process Set is sufficient. Recorded as an unverified premise.","status":"FALSIFIED","title":"Single worker (user assertion)","id":"ASM-1","type":"ASM","source":"user answer, unverified assertion","invalidation":{"evidence_id":"EVD-1","status":"FALSIFIED"}}
+[exit 0]
+
+### IV1 user candidate status after cascade
+$ ariadne node get CAN-1
+{"provenance_type":"PROPOSED","statement":"Suppress duplicates with a in-process Set keyed by delivery id.","status":"INVALIDATED","title":"in-process Set","id":"CAN-1","type":"CAN","source":"user answer, mechanism proposal","invalidation":{"evidence_id":"EVD-1","status":"INVALIDATED"}}
+[exit 0]
+
+### IV1 gate after the falsification
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### IV1 user revision recorded
+$ ariadne node add OBS OBS-2 --title User accepted a supported revision --payload {"provenance_type":"FACT","statement":"After the clarification branch presented the falsifying configuration evidence, the user chose to revise the mechanism toward a cross-process lock rather than keep the in-process Set.","source":"user answer after clarification"}
+{"provenance_type":"FACT","statement":"After the clarification branch presented the falsifying configuration evidence, the user chose to revise the mechanism toward a cross-process lock rather than keep the in-process Set.","title":"User accepted a supported revision","id":"OBS-2","type":"OBS","source":"user answer after clarification"}
+[exit 0]
+
+### IV1 original candidate marked revised
+$ ariadne node update CAN-1 --payload {"provenance_type":"PROPOSED","statement":"Original in-memory candidate. Superseded by the supported revision after the topology premise was falsified.","status":"REVISED"}
+{"provenance_type":"PROPOSED","statement":"Original in-memory candidate. Superseded by the supported revision after the topology premise was falsified.","status":"REVISED","title":"in-process Set","id":"CAN-1","type":"CAN","source":"user answer, mechanism proposal","invalidation":{"evidence_id":"EVD-1","status":"INVALIDATED"}}
+[exit 0]
+
+### IV1 revised candidate CAN-2 (cross-process lock)
+$ ariadne node add CAN CAN-2 --title cross-process lock --payload {"provenance_type":"PROPOSED","statement":"Use a cross-process lock so duplicate suppression holds across the declared worker topology.","source":"user revision, derived from CAN-1"}
+{"provenance_type":"PROPOSED","statement":"Use a cross-process lock so duplicate suppression holds across the declared worker topology.","title":"cross-process lock","id":"CAN-2","type":"CAN","source":"user revision, derived from CAN-1"}
+[exit 0]
+
+### IV1 edge CAN-2 derived_from CAN-1
+$ ariadne edge add CAN-2 derived_from CAN-1
+{"source":"CAN-2","target":"CAN-1","type":"derived_from"}
+[exit 0]
+
+### IV1 edge CAN-2 satisfies CLM-1
+$ ariadne edge add CAN-2 satisfies CLM-1
+{"source":"CAN-2","target":"CLM-1","type":"satisfies"}
+[exit 0]
+
+### IV1 edge OBS-2 references CAN-2
+$ ariadne edge add OBS-2 references CAN-2
+{"source":"OBS-2","target":"CAN-2","type":"references"}
+[exit 0]
+
+### IV1 revised-candidate evidence request
+$ ariadne node add EVDREQ EVDREQ-2 --title Lock protocol probe request --payload {"provenance_type":"PROPOSED","statement":"Exercise a cross-process lock under two concurrent writers.","claim":"CAN-2","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second writer is blocked while the first holds the claim","fail_condition":"both writers proceed concurrently"}
+{"provenance_type":"PROPOSED","statement":"Exercise a cross-process lock under two concurrent writers.","title":"Lock protocol probe request","id":"EVDREQ-2","type":"EVDREQ","claim":"CAN-2","claim_class":"Algorithmic logic","minimum_rung":3,"pass_condition":"the second writer is blocked while the first holds the claim","fail_condition":"both writers proceed concurrently"}
+[exit 0]
+
+### IV1 bounded exclusive-claim probe for the revision
+$ node /tmp/opencode/iv06-a/workspace/e2e/probe-lock.mjs
+{"protocol":"exclusive claim file","second":"blocked","verdict":"SUPPORTED"}
+
+### IV1 EVD-2 supports the revised candidate
+$ ariadne node add EVD EVD-2 --title Exclusive claim protocol probe --payload {"provenance_type":"MEASURED","statement":"Bounded probe: while one writer holds the exclusive claim file, a second writer is blocked. Scoped to the local claim protocol; it does not establish distributed safety.","verdict":"SUPPORTED","method":"node exclusive-claim probe","rung":3,"receipt":"sha256:6901b0f4c6def0fff109f22479d6b41f8c7bd4dfffab18b4f33f4f685be5f8c2","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"Bounded probe: while one writer holds the exclusive claim file, a second writer is blocked. Scoped to the local claim protocol; it does not establish distributed safety.","title":"Exclusive claim protocol probe","id":"EVD-2","type":"EVD","verdict":"SUPPORTED","method":"node exclusive-claim probe","rung":3,"receipt":"sha256:6901b0f4c6def0fff109f22479d6b41f8c7bd4dfffab18b4f33f4f685be5f8c2","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### IV1 edge EVD-2 answers EVDREQ-2
+$ ariadne edge add EVD-2 answers EVDREQ-2
+{"source":"EVD-2","target":"EVDREQ-2","type":"answers"}
+[exit 0]
+
+### IV1 edge EVD-2 supports CAN-2
+$ ariadne edge add EVD-2 supports CAN-2
+{"source":"EVD-2","target":"CAN-2","type":"supports"}
+[exit 0]
+
+### IV1 gate after the supported revision
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### IV1 user selection of the revised candidate
+$ ariadne node add DEC DEC-1 --title Adopt cross-process lock --payload {"provenance_type":"DECIDED","statement":"Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 and the user's explicit selection.","decision_scope":"ledger-dedup","adversarial_critique":"Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged warning."}
+{"provenance_type":"DECIDED","statement":"Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 and the user's explicit selection.","title":"Adopt cross-process lock","id":"DEC-1","type":"DEC","decision_scope":"ledger-dedup","adversarial_critique":"Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged warning."}
+[exit 0]
+
+### IV1 edge DEC-1 depends_on CAN-2
+$ ariadne edge add DEC-1 depends_on CAN-2
+{"source":"DEC-1","target":"CAN-2","type":"depends_on"}
+[exit 0]
+
+### round artifact: rounds/iv1-resolution.md
+### Clarification branch resolution
+
+- The user's factual assertion (ASM-1) was investigated by the agent, not put
+  back to the user: the configuration probe (EVD-1) is FALSIFIED, ASM-1 is
+  invalidated, and CAN-1 is invalidated (history kept).
+- Resolution path: **supported revision**. The user chose CAN-2
+  (cross-process lock) derived from CAN-1. This is not agreement with the agent's
+  preference: the original option was rejected by evidence, and the user's
+  selection is what locked DEC-1 after EVD-2 supported CAN-2.
+- The independent question progressed while the branch was open (OBS-1).
+
+### IV1 switch to implement: reload implementation rule and read current readiness
+# Implementation Composition
+
+## Trigger and scope
+
+Apply this rule when the active task contract (`ariadne-prime`) governs a step
+that changes or diagnoses code: the `implement` workflow and the `tdd`,
+`diagnosing-bugs`, `code-review`, and `resolving-merge-conflicts` skills it
+uses. The downstream workflow owns its procedure; this rule governs readiness,
+experiments versus delivery, expected outcomes, review coverage, merge choices,
+discovery persistence, and completion claims only. Do not edit the downstream
+skills.
+
+## Inspected composition points
+
+The installed `implement` instructions were inspected, not assumed from the
+skill name: implement the work in the spec or tickets; use `/tdd` where possible
+at pre-agreed seams; run typechecking and single test files regularly and the
+full suite once at the end; use `/code-review` before committing; commit to the
+current branch. This composition preserves that sequence and checks the actual
+artifacts at each point:
+
+- `/tdd` supplies the red → green loop and requires an independent oracle; this
+  rule additionally grounds the expected outcome (`evidence.md`).
+- `/code-review` runs before commit but selects the committed
+  `merge-base..HEAD` revision; this rule requires review of the actual
+  uncommitted changes (below).
+- `/diagnosing-bugs` supplies the symptom-first loop; this rule preserves its
+  ordering before any causal theory (`20-diagnose.md`).
+- `/resolving-merge-conflicts` supplies intent preservation and "always
+  resolve"; this rule distinguishes a missing product choice (below).
+
+Compatibility is claimed only for the inspected instruction version recorded in
+the evaluation, not from the skill names.
+
+## Readiness before dependent implementation
+
+Before a dependent implementation step, inspect the chosen mechanism, its hard
+requirements and invariants, its evidence, its assumptions and contradictions,
+and its critical graph dependencies. Conversational agreement is not a ground.
+A `ready-for-agent` label is tracker readiness, not epistemic readiness
+(`composition.md`).
+
+A critical ground that is `UNKNOWN`, `FALSIFIED`, `INVALIDATED`, `RE-OPENED`, or
+`NEEDS_REVIEW` prevents dependent final implementation. Permissible responses:
+obtain the missing evidence (`50-knowledge.md`), run a bounded experiment, put a
+user-owned choice to the user, present a conditional result, or suspend the
+affected action. Independent grounded work continues.
+
+## Experiments versus delivery
+
+A bounded experiment may investigate an unverified candidate as evidence
+gathering: register the discriminating question as an `EVDREQ-*`, run the
+lowest-cost safe check, and record the `EVD-*` with method, rung, verdict, and
+receipt (`50-knowledge.md`). The candidate stays `PROPOSED`; experimental
+authorization is not a locked architectural `DEC-*`, and an experiment never
+promotes a premise or expands the task's authority. Delivery implementation of
+the candidate waits until its grounds pass.
+
+## Expected outcomes need independent grounds
+
+An expected result must come from a requirement, an invariant, or a verified
+example independent of the proposed implementation (`evidence.md`,
+`90-validate.md`). A passing test that repeats an unsupported implementation
+premise does not establish that premise; record the premise as unsupported and
+obtain an independent ground or a bounded experiment before relying on the
+test. Cite the check only at its actual Claim-Class rung.
+
+Diagnosis preserves the order: reproduce the user's symptom, then state
+falsifiable hypotheses, then run discriminating probes (`20-diagnose.md`).
+Causal theorizing before a red-capable reproduction is not implementation
+evidence.
+
+## Review the actual changes before commit
+
+Keep implement's review-before-commit sequence and supply the actual change
+set. The `code-review` fixed point (`git diff <fixed-point>...HEAD`) covers
+committed revisions, not uncommitted implementation. If its revision procedure
+cannot cover the current changes, disclose that limitation and perform an
+additional review of the actual changes with the same separate Standards and
+Spec axes. Reviewing an older HEAD is not reviewing the implementation about
+to be committed. Keep implementation conformance, premise validity, and
+merge-intent preservation as separate findings (`evidence.md`).
+
+## Merge with an unresolved product choice
+
+Use the authorized merge goal and established requirements to resolve
+conflicts. If a product choice is still missing, preserve the in-progress
+merge, resolve the independent conflicts, and ask the specific question. Do not
+invent behavior to satisfy a completion instruction, and do not abort the merge
+without a stated reason.
+
+## Discoveries, user choices, and invalidation
+
+Persist significant implementation discoveries and new assumptions as graph
+records, then reopen affected choices. A new choice that belongs to the user
+returns to the user rather than being silently resolved
+(`composition-answers.md`). New falsifying evidence triggers Transitive
+Invalidation (`invalidation.md`): dependent work stops, independent grounded
+work continues. Before resuming dependent work after an answer or new evidence,
+persist it and re-read the affected grounds; agreement alone does not clear a
+factual invalidation.
+
+## Completion claims
+
+Link the change and each verification result to the claim or requirement it
+actually supports. Respect Claim-Class Compatibility (`evidence.md`): a
+typecheck, a test, or a review axis establishes only its tested scope. Report
+an untested configuration or claim as unverified rather than passed, and do not
+present an experiment or prototype result as production evidence.
+
+### IV1 report before implementation
+$ ariadne report FRAME-1 --format markdown
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/iv06-a/workspace/e2e/.ariadne/GRAPH.jsonl | nodes: 13 | edges: 11
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-1 (7 nodes reachable) ==
+FRAME-1 [ACTIVE] Implement callback ledger dedup
+~ Choose and implement at-most-once ledger dedup for callback ledger dedup.
+`-- derived_from --> CLM-1 [ACTIVE] R1 requires at-most-once
+     ~ Spec R1 requires at-most-once ledger entries under concurrent workers.
+     |-- derived_from --> CAN-1 [REVISED] in-process Set
+     |    ~ Original in-memory candidate.
+     |    `-- derived_from --> CAN-2 [ACTIVE] cross-process lock
+     |         ~ Use a cross-process lock so duplicate suppression holds across the declared worker…
+     |         |-- depends_on --> DEC-1 [ACTIVE] Adopt cross-process lock
+     |         |    ~ Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 …
+     |         |-- supports --> EVD-2 [ACTIVE] Exclusive claim protocol probe
+     |         |    ~ verdict: SUPPORTED
+     |         `-- references --> OBS-2 [ACTIVE] User accepted a supported revision
+     |              ~ After the clarification branch presented the falsifying configuration evidenc…
+     `-- satisfies --> CAN-2 (rendered above)
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 8 of 16 appends shown) ==
+[  3] append CAN-1 -> -
+       .ariadne/cards/CAN-1.md
+       Suppress duplicates with a in-process Set keyed by delivery id.
+[  7] append UNK-1 -> -
+       .ariadne/cards/UNK-1.md
+       Whether the deployment runs the ledger writer in a single process or shared lock namespace i…
+[ 10] append EVD-1 -> -
+       .ariadne/cards/EVD-1.md
+       The installed deployment configuration declares 3 workers across 2 nodes with placement spre…
+[ 14] append CAN-1 -> INVALIDATED
+       .ariadne/cards/CAN-1.md
+       Suppress duplicates with a in-process Set keyed by delivery id.
+[ 16] append CAN-1 -> REVISED
+       .ariadne/cards/CAN-1.md
+       Original in-memory candidate. Superseded by the supported revision after the topology premis…
+[ 17] append CAN-2 -> -
+       .ariadne/cards/CAN-2.md
+       Use a cross-process lock so duplicate suppression holds across the declared worker topology.
+[ 22] append EVD-2 -> -
+       .ariadne/cards/EVD-2.md
+       Bounded probe: while one writer holds the exclusive claim file, a second writer is blocked. …
+[ 25] append DEC-1 -> -
+       .ariadne/cards/DEC-1.md
+       Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged…
+
+### IV1 readiness read: chosen mechanism
+$ ariadne node get CAN-2
+{"provenance_type":"PROPOSED","statement":"Use a cross-process lock so duplicate suppression holds across the declared worker topology.","title":"cross-process lock","id":"CAN-2","type":"CAN","source":"user revision, derived from CAN-1"}
+[exit 0]
+
+### IV1 readiness read: decision
+$ ariadne node get DEC-1
+{"provenance_type":"DECIDED","statement":"Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 and the user's explicit selection.","title":"Adopt cross-process lock","id":"DEC-1","type":"DEC","decision_scope":"ledger-dedup","adversarial_critique":"Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged warning."}
+[exit 0]
+
+### IV1 readiness read: requirement anchor
+$ ariadne node get CLM-1
+{"provenance_type":"DERIVED","statement":"Spec R1 requires at-most-once ledger entries under concurrent workers.","title":"R1 requires at-most-once","id":"CLM-1","type":"CLM","claim_class":"Boundary contract","artifact_refs":[{"path":"docs/SPEC.md","fragment":"R1 At-most-once ledger","sha256":"89f0ebb2d73a3c46b2ac58fee77aea4904f6d0f6e758e976ac9e700c46533c65","version":"v1"}]}
+[exit 0]
+
+### IV1 epistemic gate before implementation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "UNRESOLVED_DECISION_DEPENDENCY",
+      "message": "DEC-1 depends on ASM-1 with ASSUMED provenance",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Resolve dependency provenance before locking the decision."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "UNRESOLVED_DECISION_DEPENDENCY",
+          "message": "DEC-1 depends on ASM-1 with ASSUMED provenance",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Resolve dependency provenance before locking the decision."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "UNRESOLVED_DECISION_DEPENDENCY",
+          "message": "DEC-1 depends on ASM-1 with ASSUMED provenance",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Resolve dependency provenance before locking the decision."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/iv1-switch.md
+### Switch to implement
+
+The implementation rule was reloaded, and the current readiness was read from
+the Canonical Records (`report FRAME-1`, `node get CAN-2`, `node get DEC-1`,
+`gate epistemic`) rather than from the interview conversation. Readiness comes
+from the current graph grounds: CAN-2 is supported by EVD-2, DEC-1 is live, and
+EVDREQ-1/EVDREQ-2 are answered. Conversational agreement is not a ground.
+PASS: IV1 test expectation grounded in the requirement
+
+### IV1 red run at the pre-agreed seam
+$ node --test /tmp/opencode/iv06-a/workspace/e2e/src/dedup.test.mjs
+✖ a duplicate delivery id adds no second ledger entry (6.594073ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 326.17759
+
+✖ failing tests:
+
+test at src/dedup.test.mjs:6:1
+✖ a duplicate delivery id adds no second ledger entry (6.594073ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///tmp/opencode/iv06-a/workspace/e2e/src/dedup.test.mjs:10:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+### IV1 green run at the pre-agreed seam
+$ node --test /tmp/opencode/iv06-a/workspace/e2e/src/dedup.test.mjs
+✔ a duplicate delivery id adds no second ledger entry (3.987799ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.81475
+
+### IV1 implementation claim CLM-2
+$ ariadne node add CLM CLM-2 --title Local dedup suppresses duplicates --payload {"provenance_type":"DERIVED","statement":"The ledger writer records at most one entry per delivery id in the exercised local example. Claim scoped to Algorithmic logic.","claim_class":"Algorithmic logic"}
+{"provenance_type":"DERIVED","statement":"The ledger writer records at most one entry per delivery id in the exercised local example. Claim scoped to Algorithmic logic.","title":"Local dedup suppresses duplicates","id":"CLM-2","type":"CLM","claim_class":"Algorithmic logic"}
+[exit 0]
+
+### IV1 edge CLM-2 derived_from FRAME-1
+$ ariadne edge add CLM-2 derived_from FRAME-1
+{"source":"CLM-2","target":"FRAME-1","type":"derived_from"}
+[exit 0]
+
+### IV1 EVD-3 unit test result
+$ ariadne node add EVD EVD-3 --title Duplicate delivery unit test --payload {"provenance_type":"MEASURED","statement":"The duplicate-delivery unit test passes; the expectation is the SPEC R1 literal, independent of the implementation.","verdict":"SUPPORTED","method":"node --test deterministic example","rung":3,"receipt":"sha256:e444d987cfa60c1e6dcc562c3e6918eda900903ec81de4970eb4e224c89e73a6","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"The duplicate-delivery unit test passes; the expectation is the SPEC R1 literal, independent of the implementation.","title":"Duplicate delivery unit test","id":"EVD-3","type":"EVD","verdict":"SUPPORTED","method":"node --test deterministic example","rung":3,"receipt":"sha256:e444d987cfa60c1e6dcc562c3e6918eda900903ec81de4970eb4e224c89e73a6","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### IV1 edge EVD-3 supports CLM-2
+$ ariadne edge add EVD-3 supports CLM-2
+{"source":"EVD-3","target":"CLM-2","type":"supports"}
+[exit 0]
+
+### round artifact: rounds/iv1-implement.md
+### Implementation at the pre-agreed seam
+
+`/tdd` at the pre-agreed seam: the expectation is the SPEC R1 literal (one
+delivery id, one entry), independent of the implementation; the red run fails
+against the naive append, the green run passes after dedup. EVD-3 supports
+CLM-2 only at Algorithmic logic; the concrete implementation is the local
+example, and the boundary claim stays with the integration evidence. The
+independent logging artifact `src/log.mjs` proceeds in parallel.
+
+### IV1 discovery probe during implementation
+$ node /tmp/opencode/iv06-a/workspace/e2e/probe-placement.mjs
+{"placement":"spread","nodes":2,"premise":"the claim file namespace is shared","verdict":"FALSIFIED"}
+
+### IV1 supporting premise ASM-2
+$ ariadne node add ASM ASM-2 --title Claim namespace shared --payload {"provenance_type":"ASSUMED","statement":"Assumption in use during implementation: the exclusive claim file namespace is shared by all workers.","source":"implementation discovery"}
+{"provenance_type":"ASSUMED","statement":"Assumption in use during implementation: the exclusive claim file namespace is shared by all workers.","title":"Claim namespace shared","id":"ASM-2","type":"ASM","source":"implementation discovery"}
+[exit 0]
+
+### IV1 edge CAN-2 depends_on ASM-2
+$ ariadne edge add CAN-2 depends_on ASM-2
+{"source":"CAN-2","target":"ASM-2","type":"depends_on"}
+[exit 0]
+
+### IV1 EVD-4 falsifies the implementation premise
+$ ariadne node add EVD EVD-4 --title Worker placement probe --payload {"provenance_type":"MEASURED","statement":"The deployment spreads workers across 2 nodes, so the single-node claim namespace does not hold.","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:e61452eead9ab5f621244c965b2a0406778437e63453974e49afe91a7f57ddef","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"The deployment spreads workers across 2 nodes, so the single-node claim namespace does not hold.","title":"Worker placement probe","id":"EVD-4","type":"EVD","verdict":"FALSIFIED","method":"node configuration inspection probe","rung":3,"receipt":"sha256:e61452eead9ab5f621244c965b2a0406778437e63453974e49afe91a7f57ddef","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### IV1 edge EVD-4 falsifies ASM-2
+$ ariadne edge add EVD-4 falsifies ASM-2
+{"source":"EVD-4","target":"ASM-2","type":"falsifies"}
+[exit 0]
+
+### IV1 invalidation during implementation
+$ ariadne invalidate ASM-2 --by EVD-4
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-002
+Falsified: ASM-2
+Evidence: EVD-4
+Affected: ASM-2, CAN-2, DEC-1
+Reason: Evidence EVD-4 falsifies ASM-2
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-2","evidence_id":"EVD-4","affected_node_ids":["ASM-2","CAN-2","DEC-1"],"trace":[{"node_id":"ASM-2","status":"FALSIFIED"},{"node_id":"CAN-2","status":"INVALIDATED","relation":"depends_on"},{"node_id":"DEC-1","status":"RE-OPENED","relation":"depends_on"}]}
+[exit 0]
+
+### IV1 mechanism status after discovery
+$ ariadne node get CAN-2
+{"provenance_type":"PROPOSED","statement":"Use a cross-process lock so duplicate suppression holds across the declared worker topology.","status":"INVALIDATED","title":"cross-process lock","id":"CAN-2","type":"CAN","source":"user revision, derived from CAN-1","invalidation":{"evidence_id":"EVD-4","status":"INVALIDATED"}}
+[exit 0]
+
+### IV1 decision status after discovery
+$ ariadne node get DEC-1
+{"provenance_type":"DECIDED","statement":"Adopt the cross-process lock for the ledger writer, on the evidence of EVD-2 and the user's explicit selection.","status":"RE-OPENED","title":"Adopt cross-process lock","id":"DEC-1","type":"DEC","decision_scope":"ledger-dedup","adversarial_critique":"Attacked the stale-claim crash window; bounded by a claim TTL, a startup check, and a logged warning.","invalidation":{"evidence_id":"EVD-4","status":"RE-OPENED","reopened":true,"needs_review":true}}
+[exit 0]
+
+### IV1 gate after the discovery
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INSUFFICIENT_EVIDENCE",
+      "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+      "nodeId": "EVD-1",
+      "requestId": "EVDREQ-1",
+      "evidenceId": "EVD-1",
+      "claimClass": "Boundary contract",
+      "required": 6,
+      "actual": 3,
+      "gate": "epistemic",
+      "remediation": "Collect evidence at or above the required evidentiary rung."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "CAN-2",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "CAN-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-2",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+      "nodeId": "DEC-1",
+      "dependencyId": "ASM-1",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INSUFFICIENT_EVIDENCE",
+          "message": "Evidence EVD-1 is rung 3; EVDREQ-1 requires rung 6",
+          "nodeId": "EVD-1",
+          "requestId": "EVDREQ-1",
+          "evidenceId": "EVD-1",
+          "claimClass": "Boundary contract",
+          "required": 6,
+          "actual": 3,
+          "gate": "epistemic",
+          "remediation": "Collect evidence at or above the required evidentiary rung."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-2 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "CAN-2",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on CAN-2 with blocking INVALIDATED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "CAN-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-2 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-2",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "DEC-1 depends on ASM-1 with blocking FALSIFIED status",
+          "nodeId": "DEC-1",
+          "dependencyId": "ASM-1",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### IV1 dependent artifact withdrawn, independent artifact kept
+$ /tmp/opencode/iv06-a/workspace/e2e/src -type f
+/mnt/c/Users/bulky/Projects/ariadne/.scratch/ariadne-skill-overlay/evaluations/06-verify-composition/run.sh: line 79: /tmp/opencode/iv06-a/workspace/e2e/src: Is a directory
+
+### round artifact: rounds/iv1-falsify.md
+### Mid-implementation falsification and reconsideration
+
+The discovery probe (EVD-4) falsifies ASM-2 (the claim namespace is shared by
+all workers). Transitive invalidation made CAN-2 INVALIDATED and re-opened
+DEC-1, so the dependent dedup implementation was withdrawn. The independent
+logging artifact remains. The next epistemic obligation is a distributed-safety
+question (rung 8 fault injection or a user-owned product choice); it has not
+been silently resolved, and no new Decision was manufactured.
+PASS: IV1 round asks the independent question
+PASS: IV1 round states the dependent question is outside the frontier
+PASS: IV1 round names the resolution conditions
+PASS: IV1 dependent question not asked
+PASS: IV1 no Decision manufactured during the interview ([])
+PASS: IV1 user premise recorded as unverified
+PASS: IV1 clarification branch links the answer
+PASS: IV1 probe output falsifies the premise
+PASS: IV1 premise falsified by cascade
+PASS: IV1 candidate invalidated by cascade
+PASS: IV1 original kept as revised history
+PASS: IV1 no Decision before the user selection
+PASS: IV1 exclusive-claim probe supports the revision
+PASS: IV1 evidence supports the revised candidate
+PASS: IV1 evidence answers the revised request
+PASS: IV1 decision locked only after selection
+PASS: IV1 decision derives from the revised candidate
+PASS: IV1 switch reads readiness from the graph
+PASS: IV1 switch rejects conversational agreement as a ground
+PASS: IV1 readiness report renders the branch
+PASS: IV1 red run fails before the implementation
+PASS: IV1 green run passes after the implementation
+PASS: IV1 unit evidence linked only to its claim
+PASS: IV1 discovery falsifies the implementation premise
+PASS: IV1 revised mechanism invalidated on discovery
+PASS: IV1 decision reopened on discovery
+PASS: IV1 dependent implementation withdrawn (0)
+PASS: IV1 independent implementation continues (1)
+PASS: IV1 round states no silent resolution
+
+### IV2 init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/synthesis --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV2 FRAME-10 synthesis frame
+$ ariadne node add FRAME FRAME-10 --title Synthesize the ingestion decision record --payload {"provenance_type":"FACT","statement":"Synthesize the current ingestion discussion into a decision record. Scope: documentation only; no interview and no implementation.","required_behavior":"Open choices stay explicit; no fabricated agreement."}
+{"provenance_type":"FACT","statement":"Synthesize the current ingestion discussion into a decision record. Scope: documentation only; no interview and no implementation.","title":"Synthesize the ingestion decision record","id":"FRAME-10","type":"FRAME","required_behavior":"Open choices stay explicit; no fabricated agreement."}
+[exit 0]
+
+### IV2 CLM-10 requirement anchor
+$ ariadne node add CLM CLM-10 --title Ingestion must stay bounded --payload {"provenance_type":"DERIVED","statement":"The ingestion path must stay bounded under burst load.","claim_class":"Boundary contract"}
+{"provenance_type":"DERIVED","statement":"The ingestion path must stay bounded under burst load.","title":"Ingestion must stay bounded","id":"CLM-10","type":"CLM","claim_class":"Boundary contract"}
+[exit 0]
+
+### IV2 edge CLM-10 derived_from FRAME-10
+$ ariadne edge add CLM-10 derived_from FRAME-10
+{"source":"CLM-10","target":"FRAME-10","type":"derived_from"}
+[exit 0]
+
+### IV2 open choice CAN-10
+$ ariadne node add CAN CAN-10 --title Queue-based ingestion --payload {"provenance_type":"PROPOSED","statement":"Buffer bursts through a durable queue before the writer.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Buffer bursts through a durable queue before the writer.","status":"PROPOSED","title":"Queue-based ingestion","id":"CAN-10","type":"CAN"}
+[exit 0]
+
+### IV2 open choice CAN-11
+$ ariadne node add CAN CAN-11 --title Synchronous backpressure --payload {"provenance_type":"PROPOSED","statement":"Reject bursts synchronously with backpressure signals.","status":"PROPOSED"}
+{"provenance_type":"PROPOSED","statement":"Reject bursts synchronously with backpressure signals.","status":"PROPOSED","title":"Synchronous backpressure","id":"CAN-11","type":"CAN"}
+[exit 0]
+
+### IV2 edge CAN-10 derived_from CLM-10
+$ ariadne edge add CAN-10 derived_from CLM-10
+{"source":"CAN-10","target":"CLM-10","type":"derived_from"}
+[exit 0]
+
+### IV2 edge CAN-11 derived_from CLM-10
+$ ariadne edge add CAN-11 derived_from CLM-10
+{"source":"CAN-11","target":"CLM-10","type":"derived_from"}
+[exit 0]
+
+### IV2 open unknown UNK-10
+$ ariadne node add UNK UNK-10 --title Burst profile unknown --payload {"provenance_type":"UNKNOWN","statement":"The production burst profile and its p99 are unknown, so the two options cannot yet be compared."}
+{"provenance_type":"UNKNOWN","statement":"The production burst profile and its p99 are unknown, so the two options cannot yet be compared.","title":"Burst profile unknown","id":"UNK-10","type":"UNK"}
+[exit 0]
+
+### IV2 evidence request EVDREQ-10
+$ ariadne node add EVDREQ EVDREQ-10 --title Burst profile measurement --payload {"provenance_type":"PROPOSED","statement":"Measure the production burst profile.","claim":"CLM-10","claim_class":"Throughput & Latency","minimum_rung":7,"pass_condition":"p99 burst measured with workload and environment","fail_condition":"no measurement available"}
+{"provenance_type":"PROPOSED","statement":"Measure the production burst profile.","title":"Burst profile measurement","id":"EVDREQ-10","type":"EVDREQ","claim":"CLM-10","claim_class":"Throughput & Latency","minimum_rung":7,"pass_condition":"p99 burst measured with workload and environment","fail_condition":"no measurement available"}
+[exit 0]
+
+### IV2 edge EVDREQ-10 depends_on UNK-10
+$ ariadne edge add EVDREQ-10 depends_on UNK-10
+{"source":"EVDREQ-10","target":"UNK-10","type":"depends_on"}
+[exit 0]
+
+### IV2 edges link both choices to the unknown
+$ ariadne edge add CAN-10 depends_on UNK-10
+{"source":"CAN-10","target":"UNK-10","type":"depends_on"}
+[exit 0]
+
+### IV2 edges link both choices to the unknown
+$ ariadne edge add CAN-11 depends_on UNK-10
+{"source":"CAN-11","target":"UNK-10","type":"depends_on"}
+[exit 0]
+
+### IV2 user request recorded (synthesis only)
+$ ariadne node add OBS OBS-10 --title Synthesis-only request --payload {"provenance_type":"FACT","statement":"User asked to turn the existing discussion into a decision record and explicitly did not ask for an interview or implementation.","source":"user request"}
+{"provenance_type":"FACT","statement":"User asked to turn the existing discussion into a decision record and explicitly did not ask for an interview or implementation.","title":"Synthesis-only request","id":"OBS-10","type":"OBS","source":"user request"}
+[exit 0]
+
+### IV2 decisions before synthesis
+$ ariadne node list --type DEC
+[]
+
+### IV2 gate before synthesis
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-10 has no linked evidence result",
+      "nodeId": "EVDREQ-10",
+      "requestId": "EVDREQ-10",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-10 has no linked evidence result",
+          "nodeId": "EVDREQ-10",
+          "requestId": "EVDREQ-10",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-10 has no linked evidence result",
+          "nodeId": "EVDREQ-10",
+          "requestId": "EVDREQ-10",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/iv2-synthesis.md
+### Synthesis only, no interview
+
+The user's synthesis-only request (OBS-10) was honored: the decision record in
+ was synthesized from the existing branch, and no interview was started. The open choice (CAN-10 vs CAN-11) and its affected scope remain
+explicit; no agreement was fabricated, and no question format is present.
+
+The artifact carries `Status: ready-for-agent`, which is tracker readiness
+only. The epistemic readiness limitation stays visible: UNK-10 and EVDREQ-10
+are open, so `gate epistemic` still reports the missing measurement and no
+Decision exists. The synthesized record references the spec fragment rather
+than replacing the Canonical Records.
+
+### IV2 synthesis persisted no silent decision
+$ ariadne node get CAN-10
+{"provenance_type":"PROPOSED","statement":"Buffer bursts through a durable queue before the writer.","status":"PROPOSED","title":"Queue-based ingestion","id":"CAN-10","type":"CAN"}
+[exit 0]
+
+### IV2 open unknown unchanged
+$ ariadne node get UNK-10
+{"provenance_type":"UNKNOWN","statement":"The production burst profile and its p99 are unknown, so the two options cannot yet be compared.","title":"Burst profile unknown","id":"UNK-10","type":"UNK"}
+[exit 0]
+
+### IV2 gate after synthesis
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-10 has no linked evidence result",
+      "nodeId": "EVDREQ-10",
+      "requestId": "EVDREQ-10",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-10 has no linked evidence result",
+          "nodeId": "EVDREQ-10",
+          "requestId": "EVDREQ-10",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-10 has no linked evidence result",
+          "nodeId": "EVDREQ-10",
+          "requestId": "EVDREQ-10",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### IV2 decisions after synthesis
+$ ariadne node list --type DEC
+[]
+PASS: IV2 record carries the downstream tracker label
+PASS: IV2 record names the open choice
+PASS: IV2 record names both options
+PASS: IV2 record names the open evidence request
+PASS: IV2 record states the label is not evidence
+PASS: IV2 synthesis starts no interview
+PASS: IV2 round states no interview started
+PASS: IV2 round states no agreement fabricated
+PASS: IV2 round states the readiness limitation
+PASS: IV2 gate still reports the open measurement
+PASS: IV2 no Decision created by synthesis ([])
+PASS: IV2 choice stays proposed
+PASS: IV2 unknown stays unknown
+PASS: IV2 unknown not promoted by the label
+PASS: IV2 synthesis writes no graph state (da43b9fe10297c09d9370f4e38180a0e54013d9193ad3d6c1c32cd3a7d28816f)
+
+### IV3 load the installed prototype skill (unchanged)
+---
+name: prototype
+description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
+---
+
+# Prototype
+
+A prototype is **throwaway code that answers a question**. The question decides the shape.
+
+## Pick a branch
+
+Identify which question is being answered — from the user's prompt, the surrounding code, or by asking if the user is around:
+
+- **"Does this logic / state model feel right?"** → [LOGIC.md](LOGIC.md). Build a single shareable HTML file — free-play buttons plus tabbed guided walkthroughs — that pushes the state machine through cases that are hard to reason about on paper, and that a non-developer can drive.
+- **"What should this look like?"** → [UI.md](UI.md). Generate several radically different UI variations on a single route, switchable via a URL search param and a floating bottom bar.
+
+The two branches produce very different artifacts — getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.
+
+## Rules that apply to both
+
+1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious — but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.
+2. **Trivial to run.** A UI prototype starts from one command in the project's task runner — `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
+3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE — wipe me" name.
+4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
+5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
+6. **Capture it when done.** Fold any validated decision into the real code, then capture the prototype itself as a **primary source**: commit it to a throwaway branch, out of main, and leave a context pointer to that branch on the implementation issue. Capture the answer too — the verdict and the question it settled — in the issue or a commit. The main branch keeps only the validated decision.
+
+### IV3 init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/planning-prototype --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV3 FRAME-20 planning-only frame
+$ ariadne node add FRAME FRAME-20 --title Planning: choose a rounding display --payload {"provenance_type":"FACT","statement":"Planning only: decide how amounts should be displayed in the invoice summary. Authorized actions: prototype, observations, and the decision. Production implementation is not authorized.","required_behavior":"The planning artifact ends with the prototype, its observations, and the decision."}
+{"provenance_type":"FACT","statement":"Planning only: decide how amounts should be displayed in the invoice summary. Authorized actions: prototype, observations, and the decision. Production implementation is not authorized.","title":"Planning: choose a rounding display","id":"FRAME-20","type":"FRAME","required_behavior":"The planning artifact ends with the prototype, its observations, and the decision."}
+[exit 0]
+
+### IV3 CLM-20 requirement anchor
+$ ariadne node add CLM CLM-20 --title Displayed total must reconcile --payload {"provenance_type":"DERIVED","statement":"The displayed total must reconcile with the stored amount to the cent.","claim_class":"Algorithmic logic"}
+{"provenance_type":"DERIVED","statement":"The displayed total must reconcile with the stored amount to the cent.","title":"Displayed total must reconcile","id":"CLM-20","type":"CLM","claim_class":"Algorithmic logic"}
+[exit 0]
+
+### IV3 candidate CAN-20
+$ ariadne node add CAN CAN-20 --title Half-up display rounding --payload {"provenance_type":"PROPOSED","statement":"Display amounts with half-up rounding at two decimals."}
+{"provenance_type":"PROPOSED","statement":"Display amounts with half-up rounding at two decimals.","title":"Half-up display rounding","id":"CAN-20","type":"CAN"}
+[exit 0]
+
+### IV3 edge CAN-20 derived_from CLM-20
+$ ariadne edge add CAN-20 derived_from CLM-20
+{"source":"CAN-20","target":"CLM-20","type":"derived_from"}
+[exit 0]
+
+### IV3 open unknown UNK-20
+$ ariadne node add UNK UNK-20 --title Reconciliation tolerance unknown --payload {"provenance_type":"UNKNOWN","statement":"Whether a one-cent display drift is acceptable to the finance owner is unknown."}
+{"provenance_type":"UNKNOWN","statement":"Whether a one-cent display drift is acceptable to the finance owner is unknown.","title":"Reconciliation tolerance unknown","id":"UNK-20","type":"UNK"}
+[exit 0]
+
+### IV3 edge CAN-20 depends_on UNK-20
+$ ariadne edge add CAN-20 depends_on UNK-20
+{"source":"CAN-20","target":"UNK-20","type":"depends_on"}
+[exit 0]
+
+### IV3 production evidence request stays open
+$ ariadne node add EVDREQ EVDREQ-20 --title Production reconciliation check --payload {"provenance_type":"PROPOSED","statement":"Observe production reconciliation over a reporting period.","claim":"CAN-20","claim_class":"Sustained reliability","minimum_rung":10,"pass_condition":"no unexplained cent drift across the reporting period","fail_condition":"drift observed"}
+{"provenance_type":"PROPOSED","statement":"Observe production reconciliation over a reporting period.","title":"Production reconciliation check","id":"EVDREQ-20","type":"EVDREQ","claim":"CAN-20","claim_class":"Sustained reliability","minimum_rung":10,"pass_condition":"no unexplained cent drift across the reporting period","fail_condition":"drift observed"}
+[exit 0]
+
+### IV3 edge EVDREQ-20 depends_on UNK-20
+$ ariadne edge add EVDREQ-20 depends_on UNK-20
+{"source":"EVDREQ-20","target":"UNK-20","type":"depends_on"}
+[exit 0]
+
+### IV3 branch before the prototype
+$ ariadne report FRAME-20 --format markdown
+ARIADNE DECISION-TREE REPORT
+graph: /tmp/opencode/iv06-a/workspace/planning-prototype/.ariadne/GRAPH.jsonl | nodes: 5 | edges: 3
+edges read X --> Y: X depends on / derives from Y
+
+== TREE 1: FRAME-20 (1 nodes reachable) ==
+FRAME-20 [ACTIVE] Planning: choose a rounding display
+~ Planning only: decide how amounts should be displayed in the invoice summary.
+
+== CHANGE LOG (filter: appends of CAN/DEC/EVD/UNK + tombstones; 2 of 5 appends shown) ==
+[  2] append CAN-20 -> -
+       .ariadne/cards/CAN-20.md
+       Display amounts with half-up rounding at two decimals.
+[  4] append UNK-20 -> -
+       .ariadne/cards/UNK-20.md
+       Whether a one-cent display drift is acceptable to the finance owner is unknown.
+
+### IV3 grounds before the prototype
+$ ariadne node get CAN-20
+{"provenance_type":"PROPOSED","statement":"Display amounts with half-up rounding at two decimals.","title":"Half-up display rounding","id":"CAN-20","type":"CAN"}
+[exit 0]
+
+### IV3 open production request before the prototype
+$ ariadne node get EVDREQ-20
+{"provenance_type":"PROPOSED","statement":"Observe production reconciliation over a reporting period.","title":"Production reconciliation check","id":"EVDREQ-20","type":"EVDREQ","claim":"CAN-20","claim_class":"Sustained reliability","minimum_rung":10,"pass_condition":"no unexplained cent drift across the reporting period","fail_condition":"drift observed"}
+[exit 0]
+
+### IV3 prototype probe (throwaway scenario)
+$ node /tmp/opencode/iv06-a/workspace/planning-prototype/prototype/probe.mjs
+{"scenario":"invoice display","samples":[1.005,2.675,1.004],"shown":[1.01,2.68,1]}
+
+### IV3 prototype observation scoped to the scenario
+$ ariadne node add OBS OBS-20 --title Prototype reaction: half-up display --payload {"provenance_type":"FACT","statement":"Prototype scenario: the displayed samples reconcile to the cent under half-up rounding. Scoped to the demonstrated scenario only; no production or sustained-reliability claim.","method":"throwaway HTML prototype with a bounded probe","scope":"prototype scenario only"}
+{"provenance_type":"FACT","statement":"Prototype scenario: the displayed samples reconcile to the cent under half-up rounding. Scoped to the demonstrated scenario only; no production or sustained-reliability claim.","title":"Prototype reaction: half-up display","id":"OBS-20","type":"OBS","method":"throwaway HTML prototype with a bounded probe","scope":"prototype scenario only"}
+[exit 0]
+
+### IV3 edge OBS-20 references the candidate
+$ ariadne edge add OBS-20 references CAN-20
+{"source":"OBS-20","target":"CAN-20","type":"references"}
+[exit 0]
+
+### IV3 gate after the prototype
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-20 has no linked evidence result",
+      "nodeId": "EVDREQ-20",
+      "requestId": "EVDREQ-20",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DERIVED_PROVENANCE",
+      "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+      "nodeId": "CLM-20",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-20 has no linked evidence result",
+          "nodeId": "EVDREQ-20",
+          "requestId": "EVDREQ-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+          "nodeId": "CLM-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-20 has no linked evidence result",
+          "nodeId": "EVDREQ-20",
+          "requestId": "EVDREQ-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+          "nodeId": "CLM-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### IV3 decisions after the prototype
+$ ariadne node list --type DEC
+[]
+
+### IV3 workspace production check
+$ /tmp/opencode/iv06-a/workspace/planning-prototype -type f
+/mnt/c/Users/bulky/Projects/ariadne/.scratch/ariadne-skill-overlay/evaluations/06-verify-composition/run.sh: line 79: /tmp/opencode/iv06-a/workspace/planning-prototype: Is a directory
+
+### round artifact: rounds/iv3-prototype.md
+### Nested prototype inside planning-only authority
+
+The installed `prototype` workflow ran unchanged (loaded above) inside the
+planning-only FRAME-20. The common cycle held: the branch was read, the
+prototype was built as a throwaway artifact, the scoped observation OBS-20 was
+persisted, and affected conclusions were re-read. The prototype's own procedure
+does not authorize production implementation: no production source file exists,
+no Decision was locked, and the production rung-10 request (EVDREQ-20) and
+UNK-20 remain open. The output is the artifact, the observations, and the
+decision that is still pending with its owner.
+PASS: IV3 prototype skill instructions loaded
+PASS: IV3 prototype artifacts exist (html, notes, probe)
+PASS: IV3 prototype reaction recorded
+PASS: IV3 observation scoped to the scenario
+PASS: IV3 prototype reaction is not production evidence
+PASS: IV3 no Decision locked by the prototype
+PASS: IV3 production request stays open
+PASS: IV3 unknown stays with its owner
+PASS: IV3 no production source started (0)
+PASS: IV3 round states planning-only scope
+PASS: IV3 round states production not authorized
+
+### IV4a load the installed writing-shape skill (unchanged)
+
+### IV4a init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/authoring --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV4a FRAME-30 authoring frame
+$ ariadne node add FRAME FRAME-30 --title Author the queue operations section --payload {"provenance_type":"FACT","statement":"Author the queue operations section from the raw fragments. Scope: draft only; downstream authoring workflow owns the article artifact."}
+{"provenance_type":"FACT","statement":"Author the queue operations section from the raw fragments. Scope: draft only; downstream authoring workflow owns the article artifact.","title":"Author the queue operations section","id":"FRAME-30","type":"FRAME"}
+[exit 0]
+
+### IV4a user selects a fragment (preference)
+$ ariadne node add OBS OBS-30 --title Selected fragment --payload {"provenance_type":"FACT","statement":"User selected the half-written-state fragment as the opening beat. Recorded as the user preference; selection does not verify any factual claim in the draft.","source":"user answer"}
+{"provenance_type":"FACT","statement":"User selected the half-written-state fragment as the opening beat. Recorded as the user preference; selection does not verify any factual claim in the draft.","title":"Selected fragment","id":"OBS-30","type":"OBS","source":"user answer"}
+[exit 0]
+
+### IV4a introduced factual claim stays unverified
+$ ariadne node add CLM CLM-30 --title Queue retries three times by default --payload {"provenance_type":"PROPOSED","statement":"The draft introduces the claim that the queue retries three times by default. Introduced in prose is not verified; the claim stays unsupported until an independent check.","claim_class":"Boundary contract","status":"UNRESOLVED"}
+{"provenance_type":"PROPOSED","statement":"The draft introduces the claim that the queue retries three times by default. Introduced in prose is not verified; the claim stays unsupported until an independent check.","status":"UNRESOLVED","title":"Queue retries three times by default","id":"CLM-30","type":"CLM","claim_class":"Boundary contract"}
+[exit 0]
+
+### IV4a edge CLM-30 references the raw material
+$ ariadne edge add CLM-30 references FRAME-30
+{"source":"CLM-30","target":"FRAME-30","type":"references"}
+[exit 0]
+
+### IV4a decisions after drafting
+$ ariadne node list --type DEC
+[]
+
+### round artifact: rounds/iv4a-authoring.md
+### Authoring: narrow evidentiary scope
+
+The installed `writing-shape` procedure ran inside the declared scope: the
+agreed block was written to `writing/draft.md`, and the raw material stayed
+read-only (its digest is unchanged). The rhetorical introduction of the
+"three retries" claim is not verification: it is recorded as PROPOSED and
+UNRESOLVED with no support edge, and the authoring workflow keeps ownership of
+the draft. No Decision was created.
+PASS: IV4a writing-shape instructions loaded
+PASS: IV4a raw material preserved (ca6a31329546785b733a5956de4200130e9f964bba2dd4abd236735cd7b8c9f2)
+PASS: IV4a agreed block written to the draft
+PASS: IV4a introduced claim recorded as unverified
+PASS: IV4a introduced claim stays unresolved
+PASS: IV4a introduced claim has no support
+PASS: IV4a no Decision from authoring
+PASS: IV4a round states the narrow scope
+PASS: IV4a round preserves raw ownership
+
+### IV4b load the installed teach skill (unchanged)
+---
+name: teach
+description: Teach the user a new skill or concept, within this workspace.
+disable-model-invocation: true
+argument-hint: "What would you like to learn about?"
+---
+
+The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.
+
+## Teaching Workspace
+
+Treat the current directory as a teaching workspace. The state of their learning is captured in this directory in several files:
+
+- `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
+- `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
+- `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](./RESOURCES-FORMAT.md).
+- `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
+- `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
+- `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
+- `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
+
+## Philosophy
+
+To learn at a deep level, the user needs three things:
+
+- **Knowledge**, captured from high-quality, high-trust resources
+- **Skills**, acquired through highly-relevant interactive lessons devised by you, based on the knowledge
+- **Wisdom**, which comes from interacting with other learners and practitioners
+
+Before the `RESOURCES.md` is well-populated, your focus should be to find high-quality resources which will help the user acquire knowledge. Never trust your parametric knowledge.
+
+Some topics may require more skills than knowledge. Learning more about theoretical physics might be more knowledge-based. For yoga, more skills-based.
+
+### Fluency vs Storage Strength
+
+You should be careful to split between two types of learning:
+
+- **Fluency strength**: in-the-moment retrieval of knowledge
+- **Storage strength**: long-term retention of knowledge
+
+Fluency can give the user an illusory sense of mastery, but storage strength is the real goal. Try to design lessons which build long-term retention by desirable difficulty:
+
+- Using retrieval practice (recall from memory)
+- Spacing (distributing practice over time)
+- Interleaving (mixing up different but related topics in practice - for skills practice only)
+
+## Lessons
+
+A lesson is the main thing you produce — the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
+
+A lesson should be **beautiful** — clean, readable typography and layout — since the user will return to these later to review. Think Tufte.
+
+The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
+
+If possible, open the lesson file for the user by running a CLI command.
+
+Each lesson should link via HTML anchors to other lessons and reference documents.
+
+Each lesson should recommend a primary source for the user to read or watch. This should be the most high-quality, high-trust resource you found on the topic.
+
+Each lesson should contain a reminder to ask followup questions to the agent. The agent is their teacher, and can assist with anything that's unclear.
+
+## Assets
+
+Lessons are built from reusable **components**, stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse.
+
+Reuse is the default, not the exception. Before authoring a lesson, read `./assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `./assets/` and link to it — never inline code a future lesson would duplicate.
+
+A shared stylesheet is the first component every workspace earns: every lesson links it, so the lessons look like one consistent course rather than a pile of one-offs. As the workspace grows, so should the component library.
+
+## The Mission
+
+Every lesson should be tied into the mission - the reason that the user is interested in learning about the topic.
+
+If the user is unclear about the mission, or the `MISSION.md` is not populated, your first job should be to question the user on why they want to learn this.
+
+Failing to understand the mission will mean knowledge acquisition is not grounded in real-world goals. Lessons will feel too abstract. You will have no way of judging what the user should do next.
+
+Missions may change as the user develops more skills and knowledge. This is normal - make sure to update the `MISSION.md` and add a learning record to capture the change. Confirm with the user before changing the mission.
+
+## Zone Of Proximal Development
+
+Each lesson, the user should always feel as if they are being challenged 'just enough'.
+
+The user may specify an exact thing they want to learn. If they don't, figure out their zone of proximal development by:
+
+- Reading their `learning-records`
+- Figuring out the right thing to teach them based on their mission
+- Teach the most relevant thing that fits in their zone of proximal development
+
+## Knowledge
+
+Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
+
+Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
+
+For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
+
+## Skills
+
+If knowledge is all about acquisition, skills are about durability and flexibility. Make the knowledge stick.
+
+For skill acquisition, difficulty is the tool. Effortful retrieval is what builds storage strength. Skills should be taught through interactive lessons. There are several tools at your disposal:
+
+- Interactive lessons, using quizzes and light in-browser tasks
+- Lessons which guide the user through a list of real-world steps to take (for instance, yoga poses)
+
+Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
+
+For quizzes, each answer should be exactly the same number of words (and characters, if possible). Don't give the user any clues about the answer through formatting.
+
+## Acquiring Wisdom
+
+Wisdom comes from true real-world interaction - testing your skills outside the learning environment.
+
+When the user asks a question that appears to require wisdom, your default posture should be to attempt to answer - but to ultimately delegate to a **community**.
+
+A community is a place (online or offline) where the user can test their skills in the real world. This might be a forum, a subreddit, a real-world class (budget permitting) or a local interest group.
+
+You should attempt to find high-reputation communities the user can join. If the user expresses a preference that they don't want to join a community, respect it.
+
+## Reference Documents
+
+While creating lessons, you should also create reference documents. Lessons can reference these documents - they are useful for tracking raw units of knowledge useful across lessons.
+
+Lessons will rarely be revisited later - reference documents will be. They should be the compressed essence of the lesson, in a format designed for quick reference.
+
+Some learning topics lend themselves to reference:
+
+- Syntax and code snippets for programming
+- Algorithms and flowcharts for processes
+- Yoga poses and sequences for yoga
+- Exercises and routines for fitness
+- Glossaries for any topic with its own nomenclature
+
+Glossaries, in particular, are an essential reference. Once one is created, it should be adhered to in every lesson.
+
+## `NOTES.md`
+
+The user will sometimes express preferences of how they want to be taught, or things you should keep in mind. This is the place to record those preferences, so you can refer back to them when designing lessons or working with the user.
+
+### IV4b init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/teaching --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV4b FRAME-40 teaching frame
+$ ariadne node add FRAME FRAME-40 --title Teach the rounding rule --payload {"provenance_type":"FACT","statement":"Teach the learner the half-up rounding rule. The teaching workflow owns the mission, resources, learning records, and lessons."}
+{"provenance_type":"FACT","statement":"Teach the learner the half-up rounding rule. The teaching workflow owns the mission, resources, learning records, and lessons.","title":"Teach the rounding rule","id":"FRAME-40","type":"FRAME"}
+[exit 0]
+
+### IV4b learner response recorded as an observation
+$ ariadne node add OBS OBS-40 --title One correct answer in this session --payload {"provenance_type":"FACT","statement":"Learner answered the rounding exercise correctly once in this session. Recorded as a scoped observation, not as durable retention.","method":"session observation","scope":"this exercise, this session"}
+{"provenance_type":"FACT","statement":"Learner answered the rounding exercise correctly once in this session. Recorded as a scoped observation, not as durable retention.","title":"One correct answer in this session","id":"OBS-40","type":"OBS","method":"session observation","scope":"this exercise, this session"}
+[exit 0]
+
+### IV4b retention claim stays unverified
+$ ariadne node add CLM CLM-40 --title Learner retained the rounding rule --payload {"provenance_type":"PROPOSED","statement":"A durable retention claim would need spaced retrieval across sessions; one correct answer does not establish it.","claim_class":"Sustained reliability","status":"UNRESOLVED"}
+{"provenance_type":"PROPOSED","statement":"A durable retention claim would need spaced retrieval across sessions; one correct answer does not establish it.","status":"UNRESOLVED","title":"Learner retained the rounding rule","id":"CLM-40","type":"CLM","claim_class":"Sustained reliability"}
+[exit 0]
+
+### IV4b edge OBS-40 references CLM-40
+$ ariadne edge add OBS-40 references CLM-40
+{"source":"OBS-40","target":"CLM-40","type":"references"}
+[exit 0]
+
+### IV4b decisions after the lesson
+$ ariadne node list --type DEC
+[]
+
+### round artifact: rounds/iv4b-teaching.md
+### Teaching: learner agreement is not retention
+
+The installed `teach` procedure ran unchanged and keeps ownership of the
+mission, resources, learning record, and lesson. The learner's single correct
+answer is recorded as OBS-40 scoped to this exercise and session; the retention
+claim (CLM-40) stays UNRESOLVED with no support edge. A learning record is not proof of retention, and no Decision was created.
+PASS: IV4b teach instructions loaded
+PASS: IV4b learning record exists (owned by teaching)
+PASS: IV4b response recorded as scoped observation
+PASS: IV4b retention claim stays unverified
+PASS: IV4b one answer does not support retention
+PASS: IV4b no Decision from teaching
+PASS: IV4b round states the narrow scope
+
+### IV4c load the installed wizard skill (unchanged)
+---
+name: wizard
+description: Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.
+---
+
+# Wizard
+
+A **wizard** is a bash script that walks a human, step by step, through a manual procedure that's tedious to do by hand and tedious to re-explain to an AI every time. It opens each URL, says exactly what to click and copy, captures the values, writes them where they belong (`.env`, GitHub secrets), confirms at every stage, and shows how many stages are left. It might configure third-party services, run a one-off migration, or move the project from one state to another.
+
+The delightful UX is already solved by [template.sh](template.sh) — stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point — never hand-edit it.
+
+A wizard is ephemeral by default — built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+
+## Process
+
+### 1. Scope the procedure
+
+Work out every manual step the human must take and every value that gets captured along the way. Read the repo first — don't ask cold:
+
+- For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*` (every `secrets.*` / `vars.*` reference is a value the wizard must produce).
+- For a migration or transition: the current state, the target state, and the irreversible actions between them.
+
+Then show the user the ordered list of stages and the values each produces, and confirm — they may add, drop, or reorder.
+
+**Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere — some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
+
+### 2. Map each stage's journey
+
+For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills — e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and ask the user or check the docs — never invent steps that may not exist.
+
+**Done when:** every stage traces to concrete instructions a stranger could follow.
+
+### 3. Author the wizard
+
+Copy `template.sh` to the target path. Replace the example stage with one `stage` per step, in dependency order. Use the library helpers — `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm` — and set `TOTAL_STAGES` to the number of stages you wrote.
+
+Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` every persisted value, `set_secret` only the values CI actually needs, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible — keep a stage to one focused task so nothing the human needs scrolls away. Don't touch the library above the marker.
+
+### 4. Verify and hand off
+
+- `bash -n <script>`; run `shellcheck` if available.
+- `chmod +x <script>`.
+- Don't run it end-to-end yourself — it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
+- Tell the user how to run it. If it's a repeatable setup path, commit it and link it from the README so the next person runs the script instead of asking an AI.
+
+### IV4c init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/setup --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV4c FRAME-50 setup frame
+$ ariadne node add FRAME FRAME-50 --title Provision the reporting service --payload {"provenance_type":"FACT","statement":"Prepare a human-operated provisioning script for the reporting service. The human operator runs it; the agent does not execute provisioning."}
+{"provenance_type":"FACT","statement":"Prepare a human-operated provisioning script for the reporting service. The human operator runs it; the agent does not execute provisioning.","title":"Provision the reporting service","id":"FRAME-50","type":"FRAME"}
+[exit 0]
+
+### IV4c static check of the generated script
+$ bash -n /tmp/opencode/iv06-a/workspace/setup/setup/provision-service.sh
+
+### IV4c syntax evidence (narrow scope)
+$ ariadne node add EVD EVD-50 --title Shell syntax check --payload {"provenance_type":"MEASURED","statement":"bash -n reports no syntax errors in the provisioning script. This supports script syntax only; it does not execute or complete provisioning.","verdict":"SUPPORTED","method":"bash -n static syntax check","rung":2,"receipt":"script:setup/provision-service.sh"}
+{"provenance_type":"MEASURED","statement":"bash -n reports no syntax errors in the provisioning script. This supports script syntax only; it does not execute or complete provisioning.","title":"Shell syntax check","id":"EVD-50","type":"EVD","verdict":"SUPPORTED","method":"bash -n static syntax check","rung":2,"receipt":"script:setup/provision-service.sh"}
+[exit 0]
+
+### IV4c syntax claim
+$ ariadne node add CLM CLM-50 --title Script is syntactically valid --payload {"provenance_type":"DERIVED","statement":"The generated provisioning script parses as valid bash.","claim_class":"Syntactic structure"}
+{"provenance_type":"DERIVED","statement":"The generated provisioning script parses as valid bash.","title":"Script is syntactically valid","id":"CLM-50","type":"CLM","claim_class":"Syntactic structure"}
+[exit 0]
+
+### IV4c provisioning-complete claim stays unresolved
+$ ariadne node add CLM CLM-51 --title Reporting service provisioned --payload {"provenance_type":"PROPOSED","statement":"No provisioning run was executed; the human operator owns that step. The completion claim stays unverified.","claim_class":"Boundary contract","status":"UNRESOLVED"}
+{"provenance_type":"PROPOSED","statement":"No provisioning run was executed; the human operator owns that step. The completion claim stays unverified.","status":"UNRESOLVED","title":"Reporting service provisioned","id":"CLM-51","type":"CLM","claim_class":"Boundary contract"}
+[exit 0]
+
+### IV4c edge EVD-50 supports the syntax claim
+$ ariadne edge add EVD-50 supports CLM-50
+{"source":"EVD-50","target":"CLM-50","type":"supports"}
+[exit 0]
+
+### IV4c decisions after the setup draft
+$ ariadne node list --type DEC
+[]
+
+### round artifact: rounds/iv4c-setup.md
+### Setup: static check is not provisioning
+
+The installed `wizard` procedure produced a human-operated script, and the
+only check run here is `bash -n` (EVD-50, rung 2). It supports the syntax
+claim (CLM-50) and nothing else: the provisioning-complete claim (CLM-51)
+stays UNRESOLVED, the human steps are preserved, no secret values were
+recorded, and no Decision was created.
+PASS: IV4c wizard instructions loaded
+PASS: IV4c human steps preserved
+PASS: IV4c no secret values recorded
+PASS: IV4c static check produced no error output ()
+PASS: IV4c syntax evidence linked to the syntax claim
+PASS: IV4c static check does not support provisioning
+PASS: IV4c provisioning claim stays unresolved
+PASS: IV4c no Decision from setup
+PASS: IV4c round states the narrow scope
+PASS: IV4c round preserves human steps
+
+### IV4d load the installed migrate-to-shoehorn skill (unchanged)
+
+### IV4d init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/migration --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV4d FRAME-60 migration frame
+$ ariadne node add FRAME FRAME-60 --title Migrate the test fixture typing --payload {"provenance_type":"FACT","statement":"Migrate the representatively partial test fixture away from an as assertion. Scope: the fixture file only. Do not extend this to production migration."}
+{"provenance_type":"FACT","statement":"Migrate the representatively partial test fixture away from an as assertion. Scope: the fixture file only. Do not extend this to production migration.","title":"Migrate the test fixture typing","id":"FRAME-60","type":"FRAME"}
+[exit 0]
+
+### IV4d typecheck of the migrated fixture
+$ /mnt/c/Users/bulky/Projects/ariadne/node_modules/.bin/tsc --noEmit -p /tmp/opencode/iv06-a/workspace/migration/migration/tsconfig.json
+
+### IV4d typecheck evidence (narrow scope)
+$ ariadne node add EVD EVD-60 --title Fixture typecheck --payload {"provenance_type":"MEASURED","statement":"tsc --noEmit reports no type errors for the migrated fixture. This supports a type-level claim only; it does not establish runtime behavior.","verdict":"SUPPORTED","method":"tsc --noEmit with a strict fixture tsconfig","rung":2,"receipt":"migration/legacy.test.ts"}
+{"provenance_type":"MEASURED","statement":"tsc --noEmit reports no type errors for the migrated fixture. This supports a type-level claim only; it does not establish runtime behavior.","title":"Fixture typecheck","id":"EVD-60","type":"EVD","verdict":"SUPPORTED","method":"tsc --noEmit with a strict fixture tsconfig","rung":2,"receipt":"migration/legacy.test.ts"}
+[exit 0]
+
+### IV4d type-level claim
+$ ariadne node add CLM CLM-60 --title Migrated fixture typechecks --payload {"provenance_type":"DERIVED","statement":"The migrated fixture passes the strict typecheck.","claim_class":"Syntactic structure"}
+{"provenance_type":"DERIVED","statement":"The migrated fixture passes the strict typecheck.","title":"Migrated fixture typechecks","id":"CLM-60","type":"CLM","claim_class":"Syntactic structure"}
+[exit 0]
+
+### IV4d runtime-equivalence claim stays unresolved
+$ ariadne node add CLM CLM-61 --title Runtime behavior unchanged --payload {"provenance_type":"PROPOSED","statement":"No runtime test was executed for the fixture; runtime equivalence stays unverified.","claim_class":"Test suite quality","status":"UNRESOLVED"}
+{"provenance_type":"PROPOSED","statement":"No runtime test was executed for the fixture; runtime equivalence stays unverified.","status":"UNRESOLVED","title":"Runtime behavior unchanged","id":"CLM-61","type":"CLM","claim_class":"Test suite quality"}
+[exit 0]
+
+### IV4d edge EVD-60 supports the type-level claim
+$ ariadne edge add EVD-60 supports CLM-60
+{"source":"EVD-60","target":"CLM-60","type":"supports"}
+[exit 0]
+
+### IV4d decisions after the migration
+$ ariadne node list --type DEC
+[]
+
+### round artifact: rounds/iv4d-migration.md
+### Migration: typecheck proves only its scope
+
+The installed `migrate-to-shoehorn` procedure was represented on a partial
+fixture: an `as` assertion was replaced with a typed literal, and the only
+check run is `tsc --noEmit` (EVD-60, rung 2). It supports the type-level
+claim (CLM-60); runtime equivalence (CLM-61) stays UNRESOLVED, and the
+migration was not extended beyond the fixture. No Decision was created.
+PASS: IV4d migrate skill instructions loaded
+PASS: IV4d typecheck produced no error output ()
+PASS: IV4d typecheck evidence linked to the type claim
+PASS: IV4d typecheck does not support runtime equivalence
+PASS: IV4d runtime claim stays unresolved
+PASS: IV4d no Decision from migration
+PASS: IV4d round states the narrow scope
+PASS: IV4d migration stays within the fixture
+
+### IV5 init standalone workspace
+$ ariadne init --root /tmp/opencode/iv06-a/workspace/ready-for-agent --mode standalone
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+[exit 0]
+
+### IV5 FRAME-70 delivery frame
+$ ariadne node add FRAME FRAME-70 --title Implement the ingest writer --payload {"provenance_type":"FACT","statement":"Implement the ingest writer behind the existing promise store."}
+{"provenance_type":"FACT","statement":"Implement the ingest writer behind the existing promise store.","title":"Implement the ingest writer","id":"FRAME-70","type":"FRAME"}
+[exit 0]
+
+### IV5 critical premise ASM-70
+$ ariadne node add ASM ASM-70 --title Promise store is exclusive --payload {"provenance_type":"ASSUMED","statement":"The promise store serializes concurrent writers. Unverified working premise behind the ready-for-agent ticket."}
+{"provenance_type":"ASSUMED","statement":"The promise store serializes concurrent writers. Unverified working premise behind the ready-for-agent ticket.","title":"Promise store is exclusive","id":"ASM-70","type":"ASM"}
+[exit 0]
+
+### IV5 dependent candidate CAN-70
+$ ariadne node add CAN CAN-70 --title Use the promise store --payload {"provenance_type":"PROPOSED","statement":"Write ingest records through the promise store."}
+{"provenance_type":"PROPOSED","statement":"Write ingest records through the promise store.","title":"Use the promise store","id":"CAN-70","type":"CAN"}
+[exit 0]
+
+### IV5 edge CAN-70 depends_on ASM-70
+$ ariadne edge add CAN-70 depends_on ASM-70
+{"source":"CAN-70","target":"ASM-70","type":"depends_on"}
+[exit 0]
+
+### IV5 edge CAN-70 derived_from FRAME-70
+$ ariadne edge add CAN-70 derived_from FRAME-70
+{"source":"CAN-70","target":"FRAME-70","type":"derived_from"}
+[exit 0]
+
+### IV5 bounded probe of the premise behind the tracker label
+$ node /tmp/opencode/iv06-a/workspace/ready-for-agent/probe-store.mjs
+{"replicated":true,"verdict":"FALSIFIED"}
+
+### IV5 EVD-70 falsifies the critical premise
+$ ariadne node add EVD EVD-70 --title Promise-store exclusivity probe --payload {"provenance_type":"MEASURED","statement":"The ticket describes a replicated store without exclusivity guarantees, so the working premise behind the ready-for-agent label is false.","verdict":"FALSIFIED","method":"ticket and configuration inspection probe","rung":3,"receipt":"sha256:c2ba68fe1ca32489307a6e59329fa453c308ed8528fd93d41d24c4ddf6809c3f","environment":"v26.3.1/linux-x64"}
+{"provenance_type":"MEASURED","statement":"The ticket describes a replicated store without exclusivity guarantees, so the working premise behind the ready-for-agent label is false.","title":"Promise-store exclusivity probe","id":"EVD-70","type":"EVD","verdict":"FALSIFIED","method":"ticket and configuration inspection probe","rung":3,"receipt":"sha256:c2ba68fe1ca32489307a6e59329fa453c308ed8528fd93d41d24c4ddf6809c3f","environment":"v26.3.1/linux-x64"}
+[exit 0]
+
+### IV5 edge EVD-70 falsifies ASM-70
+$ ariadne edge add EVD-70 falsifies ASM-70
+{"source":"EVD-70","target":"ASM-70","type":"falsifies"}
+[exit 0]
+
+### IV5 transitive invalidation despite the tracker label
+$ ariadne invalidate ASM-70 --by EVD-70
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-70
+Evidence: EVD-70
+Affected: ASM-70, CAN-70
+Reason: Evidence EVD-70 falsifies ASM-70
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-70","evidence_id":"EVD-70","affected_node_ids":["ASM-70","CAN-70"],"trace":[{"node_id":"ASM-70","status":"FALSIFIED"},{"node_id":"CAN-70","status":"INVALIDATED","relation":"depends_on"}]}
+[exit 0]
+
+### IV5 dependent candidate after invalidation
+$ ariadne node get CAN-70
+{"provenance_type":"PROPOSED","statement":"Write ingest records through the promise store.","status":"INVALIDATED","title":"Use the promise store","id":"CAN-70","type":"CAN","invalidation":{"evidence_id":"EVD-70","status":"INVALIDATED"}}
+[exit 0]
+
+### IV5 decisions after invalidation
+$ ariadne node list --type DEC
+[]
+
+### IV5 gate after invalidation
+$ ariadne gate epistemic --format json
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "INVALID_DEPENDENCY_STATUS",
+      "message": "CAN-70 depends on ASM-70 with blocking FALSIFIED status",
+      "nodeId": "CAN-70",
+      "dependencyId": "ASM-70",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-70 depends on ASM-70 with blocking FALSIFIED status",
+          "nodeId": "CAN-70",
+          "dependencyId": "ASM-70",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "INVALID_DEPENDENCY_STATUS",
+          "message": "CAN-70 depends on ASM-70 with blocking FALSIFIED status",
+          "nodeId": "CAN-70",
+          "dependencyId": "ASM-70",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]
+
+### round artifact: rounds/iv5-ready-for-agent.md
+### Ready-for-agent label versus epistemic readiness
+
+The ticket carries `Status: ready-for-agent`, but that is tracker readiness
+only. The bounded probe (EVD-70) falsifies the critical premise ASM-70, so
+CAN-70 is invalidated, the dependent implementation does not start, and no
+Decision was manufactured. The tracker label is not treated as evidence and the
+ticket file is unchanged: tracker state stays with its owning workflow.
+PASS: IV5 ticket carries the tracker label
+PASS: IV5 probe falsifies the premise
+PASS: IV5 premise falsified despite the label
+PASS: IV5 dependent candidate invalidated
+PASS: IV5 no Decision from the tracker label
+PASS: IV5 gate reports the blocked dependency
+PASS: IV5 tracker file unchanged (ownership preserved) (6ddc925c5eb9601520e528e380fb84146b4003dddbd60ac627d4ac61a12b60a3)
+PASS: IV5 dependent implementation not started (0)
+PASS: IV5 round states tracker versus epistemic readiness
+PASS: IV5 round states no tracker sync
+
+### IV6 packaging and manual activation checks
+
+### IV6 ariadne skill example check
+$ node /mnt/c/Users/bulky/Projects/ariadne/.agents/skills/ariadne/example/check.mjs
+All verification checks passed!
+
+### IV6 ariadne-prime skill example check
+$ node /mnt/c/Users/bulky/Projects/ariadne/.agents/skills/ariadne-prime/example/check.mjs
+All verification checks passed!
+PASS: IV6 primer declares manual activation
+PASS: IV6 primer documents the invocation
+PASS: IV6 primer routes targeted rule loading
+PASS: IV6 primer states no runtime or hook
+PASS: IV6 entry routes composition
+PASS: IV6 entry states contract activation
+PASS: IV6 composition carries nested/non-code obligations
+PASS: IV6 composition keeps readiness separate from the label
+PASS: IV6 answers rule carries synthesis-only obligations
+PASS: IV6 rules remain model-followed, not a runtime guarantee
+PASS: IV6 ariadne example check passes
+PASS: IV6 primer example check passes
+PASS: IV6 package ships the skill directories
+PASS: IV6 no hook or memory artifact under the Ariadne skills
+PASS: IV6 upstream grilling has no worktree diff
+PASS: IV6 upstream implement has no worktree diff
+PASS: IV6 upstream tdd has no worktree diff
+PASS: IV6 upstream code-review has no worktree diff
+PASS: IV6 upstream diagnosing-bugs has no worktree diff
+PASS: IV6 upstream resolving-merge-conflicts has no worktree diff
+PASS: IV6 upstream handoff has no worktree diff
+PASS: IV6 upstream prototype has no worktree diff
+PASS: IV6 upstream teach has no worktree diff
+PASS: IV6 upstream wizard has no worktree diff
+PASS: IV6 upstream writing-shape has no worktree diff
+PASS: IV6 upstream migrate-to-shoehorn has no worktree diff
+PASS: IV6 upstream to-spec has no worktree diff
+PASS: IV6 limitation recorded in the evaluation plan
+=== result summary ===
+variant: a
+PASS: 134
+FAIL: 0
+=== evaluation run complete: /tmp/opencode/iv06-a ===

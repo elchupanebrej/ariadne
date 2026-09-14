@@ -1,0 +1,1 @@
+{"scenario":"invoice display","samples":[1.005,2.675,1.004],"shown":[1.01,2.68,1]}

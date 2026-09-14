@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-60",
+    "CLM-61",
+    "EVD-60",
+    "FRAME-60"
+  ],
+  "open_unknowns": []
+}

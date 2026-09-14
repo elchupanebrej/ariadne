@@ -129,3 +129,8 @@ Keep the downstream workflow's format and ownership: grilling rounds with the
 behavior of `to-spec`, and each workflow's confirmation requirements. This rule
 adds grounding, classification, and branching; it does not start an interview,
 decide for the user, or edit a downstream skill.
+
+A synthesis-only request records the open choices and their affected scope; it
+does not start an interview or manufacture agreement. An unresolved choice
+stays explicit even when the workflow labels its artifact `ready-for-agent`:
+that label is tracker readiness, not epistemic readiness.

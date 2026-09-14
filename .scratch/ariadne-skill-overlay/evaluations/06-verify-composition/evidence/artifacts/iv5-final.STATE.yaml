@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-70",
+    "EVD-70",
+    "FRAME-70"
+  ],
+  "open_unknowns": [],
+  "last_invalidation": {
+    "node_id": "ASM-70",
+    "evidence_id": "EVD-70",
+    "affected_node_ids": [
+      "ASM-70",
+      "CAN-70"
+    ]
+  },
+  "active_notices": [
+    "NOT-001"
+  ]
+}

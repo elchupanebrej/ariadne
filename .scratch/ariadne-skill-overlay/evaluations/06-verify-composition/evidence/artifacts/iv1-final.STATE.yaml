@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-1",
+    "ASM-2",
+    "CAN-1",
+    "CLM-1",
+    "CLM-2",
+    "DEC-1",
+    "EVD-1",
+    "EVD-2",
+    "EVD-3",
+    "EVD-4",
+    "EVDREQ-1",
+    "EVDREQ-2",
+    "FRAME-1",
+    "OBS-1",
+    "OBS-2",
+    "UNK-1"
+  ],
+  "open_unknowns": [
+    "UNK-1"
+  ],
+  "last_invalidation": {
+    "node_id": "ASM-2",
+    "evidence_id": "EVD-4",
+    "affected_node_ids": [
+      "ASM-2",
+      "CAN-2",
+      "DEC-1"
+    ]
+  },
+  "active_notices": [
+    "NOT-001",
+    "NOT-002"
+  ]
+}

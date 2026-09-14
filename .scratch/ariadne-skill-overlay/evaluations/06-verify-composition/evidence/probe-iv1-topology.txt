@@ -1,0 +1,1 @@
+{"workers":3,"placement":"spread","lock":"none","verdict":"FALSIFIED"}

@@ -1,0 +1,71 @@
+{
+  "gate": "epistemic",
+  "strict": false,
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "MISSING_EVIDENCE_RESULT",
+      "message": "Evidence request EVDREQ-20 has no linked evidence result",
+      "nodeId": "EVDREQ-20",
+      "requestId": "EVDREQ-20",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    },
+    {
+      "code": "INVALID_DERIVED_PROVENANCE",
+      "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+      "nodeId": "CLM-20",
+      "gate": "epistemic",
+      "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+    }
+  ],
+  "results": [
+    {
+      "gate": "epistemic",
+      "passed": false,
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-20 has no linked evidence result",
+          "nodeId": "EVDREQ-20",
+          "requestId": "EVDREQ-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+          "nodeId": "CLM-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  ]
+}
+[
+  {
+    "code": "GATE_FAILED",
+    "message": "Epistemic gate 'epistemic' failed verification.",
+    "detail": {
+      "gate": "epistemic",
+      "diagnostics": [
+        {
+          "code": "MISSING_EVIDENCE_RESULT",
+          "message": "Evidence request EVDREQ-20 has no linked evidence result",
+          "nodeId": "EVDREQ-20",
+          "requestId": "EVDREQ-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        },
+        {
+          "code": "INVALID_DERIVED_PROVENANCE",
+          "message": "CLM-20 cannot claim DERIVED provenance without antecedent dependencies",
+          "nodeId": "CLM-20",
+          "gate": "epistemic",
+          "remediation": "Inspect the diagnostic and satisfy its stated invariant."
+        }
+      ]
+    }
+  }
+]

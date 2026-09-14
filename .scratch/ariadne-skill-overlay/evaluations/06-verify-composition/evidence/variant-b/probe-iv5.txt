@@ -1,0 +1,1 @@
+{"replicated":true,"verdict":"FALSIFIED"}

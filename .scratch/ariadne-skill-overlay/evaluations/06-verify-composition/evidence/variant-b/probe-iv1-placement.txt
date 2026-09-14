@@ -1,0 +1,1 @@
+{"placement":"spread","nodes":4,"premise":"the claim file namespace is shared","verdict":"FALSIFIED"}
