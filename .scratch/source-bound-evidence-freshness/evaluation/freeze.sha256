@@ -1,0 +1,9 @@
+# Freeze record: 2026-09-15T09:15:55Z — digests taken BEFORE any evaluation run. Re-hash must match post-run.
+3f82414ddad632bfa5976a5c41c4f421974bd1f4a0b7fb2a91e514bcee508746  FREEZE.md
+31265e60063741675ac708107587ef37d205d5d7ceed148664335109748eac81  corpus/check-eval-support.mjs
+157e508951f82ca149621d4da105d9762359a5cd12d58ea626d3ce2e72515440  manifests/E1.json
+c7d426a9f3683c074442b36c5981bd142d4286921645978017a0f93c1bced08f  manifests/E2.json
+130bbedcd1413c8843cf453851c7ed25efe857b65c1a8396e31ae70305648e0d  manifests/E3.json
+953e46fdc4f70ede1ffe9ff63f3409134fd084900db5e9ccb646c6b896a023ff  manifests/E4.json
+a1649fe273b4b38a9b89b7c334bb778cf9f68e3262da96f4d531956cab737683  manifests/E5.json
+95c04e5ebdff8072c81cb796d136abcfc85514766e9cc6636d5471ecd3ab2a30  manifests/E6.json
