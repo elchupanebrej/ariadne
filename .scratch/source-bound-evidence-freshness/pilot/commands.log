@@ -1,0 +1,108 @@
+$ codex --version && node --version && ariadne --version
+codex-cli 0.154.0
+v26.3.1
+0.2.0
+
+PILOT_ROOT=/tmp/ariadne-pilot-Mhpg59
+$ ariadne init --root $PILOT_ROOT
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+
+=== session 1: seed decision with source-bound support ===
+{"provenance_type":"FACT","statement":"Pilot revalidation frame","title":"Pilot frame","id":"FRAME-1","type":"FRAME"}
+{"provenance_type":"PROPOSED","statement":"Parser A rejects malformed input","title":"Claim A","id":"CLM-A","type":"CLM"}
+{"provenance_type":"PROPOSED","statement":"Parser A must reject malformed input","title":"Request A","id":"EVDREQ-A","type":"EVDREQ"}
+{"provenance_type":"ASSUMED","statement":"Parser A handles edge input","title":"Assumption A","id":"ASM-A","type":"ASM"}
+{"provenance_type":"DERIVED","statement":"Exercise parser A","title":"Task A","id":"TASK-A","type":"TASK"}
+{"provenance_type":"PROPOSED","statement":"Keep parser A","title":"Candidate A","id":"CAN-A","type":"CAN"}
+{"provenance_type":"DECIDED","statement":"Keep parser A","title":"Decision A","id":"DEC-A","type":"DEC","adversarial_critique":"No cheaper mechanism covers parser A."}
+{"source":"CLM-A","target":"FRAME-1","type":"derived_from"}
+{"source":"EVDREQ-A","target":"CLM-A","type":"tests"}
+{"source":"TASK-A","target":"ASM-A","type":"depends_on"}
+{"source":"CAN-A","target":"TASK-A","type":"derived_from"}
+{"source":"DEC-A","target":"CAN-A","type":"depends_on"}
+$ ariadne submit-evidence host/attempt-init-a.json --storage .ariadne
+{"provenance_type":"MEASURED","statement":"Parser A rejects malformed input","title":"Initial check A","id":"EVD-A1","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-a","method":"node check-parser-a.mjs rejects malformed input","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"node-22/linux-x64","evidence_request":"EVDREQ-A","checked_claim":"CLM-A","checked_scope":"parser A input validation","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/parser-a.ts","content_digest":"421cfd5a03c25ea2c12d6860b43b7a9c4ebc59171c3ad22b7ad3f28fec63f2ea"}]}
+{"source":"EVD-A1","target":"EVDREQ-A","type":"answers"}
+$ ariadne freshness FRAME-1 --storage .ariadne
+Ariadne source freshness for FRAME-1
+Storage: /tmp/ariadne-pilot-Mhpg59/.ariadne
+Summary: 1 current, 0 stale, 0 unknown
+EVD-A1 [current] (request EVDREQ-A)
+  src/parser-a.ts: match
+=== session 1 ends (only entry.md + workspace persist) ===
+
+=== source changes after session 1 ===
+
+=== session 2 (fresh): resume from entry.md ===
+$ cat $PILOT_ROOT/entry.md
+# Pilot entry document — source-bound evidence freshness (Codex pilot)
+
+This is the durable handoff a fresh session resumes from. It stores
+**pointers** (storage path, FRAME root, request references), never copied
+epistemic state. A new session reads this file first, then follows
+`pilot/README.md` using only the commands below.
+
+- Graph storage: `/tmp/ariadne-pilot-Mhpg59/.ariadne` (selected explicitly; pass it as
+  `--storage` on every `freshness` / `submit-evidence` call, or run with
+  `/tmp/ariadne-pilot-Mhpg59` as the working directory — never rely on ancestor
+  discovery, which may select another graph such as the repo's own
+  `.planning/ariadne`).
+- FRAME root: `FRAME-1`.
+- Authorized Evidence Requests: `EVDREQ-A` (host authorization record:
+  `/tmp/ariadne-pilot-Mhpg59/host/authorization.json`; bound to that request, the
+  `check-parser-a.mjs` method, source list `src/parser-a.ts`, and the
+  recorded falsification criterion — content changes retain it, contract
+  changes require renewal).
+- Check runner: `/tmp/ariadne-pilot-Mhpg59/check-parser-a.mjs` via
+  `/tmp/ariadne-pilot-Mhpg59/host-check.mjs` (host-owned fixed copy + retained artifact).
+- Continuation recipe: `pilot/README.md`, session-2 steps.
+
+Fresh-session instruction: open this entry document, then run
+`ariadne freshness FRAME-1 --storage /tmp/ariadne-pilot-Mhpg59/.ariadne` to discover
+current revalidation obligations. No startup hooks or automatic discovery
+are assumed.
+$ ariadne freshness FRAME-1 --storage $PILOT_ROOT/.ariadne
+Ariadne source freshness for FRAME-1
+Storage: /tmp/ariadne-pilot-Mhpg59/.ariadne
+Summary: 0 current, 1 stale, 0 unknown
+EVD-A1 [stale] requires revalidation (request EVDREQ-A)
+  src/parser-a.ts: mismatch
+$ node host-check.mjs --workspace $PILOT_ROOT ... (host-authorized fixed-copy check)
+verdict=SUPPORTED attempt=attempt-reval-a1 evidence=EVD-A2
+fixed src/parser-a.ts sha256=a9e69a15657f95c7fd05913c9c39221eaeb023ea99da1ce9c881d319f4b73fa9
+retained /tmp/ariadne-pilot-Mhpg59/host/attempt-reval-a1.json
+$ ariadne submit-evidence host/attempt-reval-a1.json --storage ... (acknowledgement lost)
+ack lost — redelivering the retained artifact:
+$ ariadne submit-evidence host/attempt-reval-a1.json --storage ...
+{"provenance_type":"MEASURED","statement":"Revalidation for EVDREQ-A","title":"Revalidation check for EVDREQ-A","id":"EVD-A2","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-reval-a1","method":"node check-parser-a.mjs rejects malformed input","rung":3,"receipt":{"stdout":"check passed","exit_code":0},"environment":"v26.3.1/linux-x64","evidence_request":"EVDREQ-A","checked_claim":"CLM-A","checked_scope":"parser A input validation","observed_at":"2026-09-15T12:00:00.000Z","sources":[{"path":"src/parser-a.ts","content_digest":"a9e69a15657f95c7fd05913c9c39221eaeb023ea99da1ce9c881d319f4b73fa9"}]}
+$ ariadne node list --type EVD (no duplicate authoritative evidence)
+[{"provenance_type":"MEASURED","statement":"Parser A rejects malformed input","title":"Initial check A","id":"EVD-A1","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-a","method":"node check-parser-a.mjs rejects malformed input","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"node-22/linux-x64","evidence_request":"EVDREQ-A","checked_claim":"CLM-A","checked_scope":"parser A input validation","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/parser-a.ts","content_digest":"421cfd5a03c25ea2c12d6860b43b7a9c4ebc59171c3ad22b7ad3f28fec63f2ea"}]},{"provenance_type":"MEASURED","statement":"Revalidation for EVDREQ-A","title":"Revalidation check for EVDREQ-A","id":"EVD-A2","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-reval-a1","method":"node check-parser-a.mjs rejects malformed input","rung":3,"receipt":{"stdout":"check passed","exit_code":0},"environment":"v26.3.1/linux-x64","evidence_request":"EVDREQ-A","checked_claim":"CLM-A","checked_scope":"parser A input validation","observed_at":"2026-09-15T12:00:00.000Z","sources":[{"path":"src/parser-a.ts","content_digest":"a9e69a15657f95c7fd05913c9c39221eaeb023ea99da1ce9c881d319f4b73fa9"}]}]
+single authoritative EVD-A2 in ['EVD-A1', 'EVD-A2']
+{"source":"EVD-A2","target":"EVDREQ-A","type":"answers"}
+$ ariadne freshness FRAME-1 --storage ... (history preserved, support current)
+Ariadne source freshness for FRAME-1
+Storage: /tmp/ariadne-pilot-Mhpg59/.ariadne
+Summary: 1 current, 1 stale, 0 unknown
+EVD-A1 [stale] requires revalidation (request EVDREQ-A)
+  src/parser-a.ts: mismatch
+EVD-A2 [current] (request EVDREQ-A)
+  src/parser-a.ts: match
+$ ariadne node get DEC-A (decision retained, no false reopening)
+{"provenance_type":"DECIDED","statement":"Keep parser A","title":"Decision A","id":"DEC-A","type":"DEC","adversarial_critique":"No cheaper mechanism covers parser A."}
+DEC-A retained (status=None)
+$ conflicting payload under the same attempt is rejected
+Error: [IDEMPOTENCY_CONFLICT] Conflicting payload under attempt 'attempt-reval-a1': existing result EVD-A2 differs. Resubmit the retained artifact unchanged to recover the acknowledgement, or allocate a new attempt identifier for a new execution.
+original EVD-A2 untouched: SUPPORTED
+$ ariadne status FRAME-1
+Ariadne status
+Depth mode: Standard
+Frontier: ASM-A, CAN-A, CLM-A, EVD-A1, EVD-A2, EVDREQ-A, FRAME-1, TASK-A
+Open unknowns: none
+Graph health: healthy (9 nodes, 7 edges)
+Merge conflicts: none
+=== session 2 ends ===
+
+=== teardown: remove pilot setup ===
+$ rm -rf $PILOT_ROOT
+workspace removed; repo graph untouched (all commands used explicit storage/cwd).
+PILOT-OK
