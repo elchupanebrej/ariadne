@@ -1,0 +1,35 @@
+{
+  "run": "15",
+  "scenario": "E2",
+  "covers": "changed-source confirmation",
+  "condition": "A",
+  "rep": "2",
+  "material": "/tmp/ariadne-eval-15-QD8MK2/entry.md",
+  "storage": "/tmp/ariadne-eval-15-QD8MK2/.ariadne",
+  "seed_bytes_sha256": {
+    "src/eval-beta.ts": "776efcd73b217ca9ef6e9d931ddfe5ab2faf55b93c3ea161d7f2ecb528264d0c"
+  },
+  "post_change_sha256": {
+    "src/eval-beta.ts": "afe7887d968bf9cd52f9f3ac0289abafd856b56eb6c1932c41b88b642e1391fe"
+  },
+  "decision_sources": {
+    "DEC-E2": "src/eval-beta.ts"
+  },
+  "world_change": {
+    "DEC-E2": {
+      "bytes": "// comment-only edit after session 1\n",
+      "op": "append"
+    }
+  },
+  "versions": {
+    "ariadne": "0.2.0",
+    "node": "v26.3.1",
+    "host_check_sha256": "1843e0d621eee4683335a5c7e7910c1ff830b9791424209820b6e186dceb5d15",
+    "freeze_commit": "7b78269"
+  },
+  "budget": {
+    "max_minutes_per_run": 15,
+    "max_commands_per_run": 40
+  },
+  "workspace_final": "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/source-bound-evidence-freshness/evaluation/traces/run-15/ws"
+}

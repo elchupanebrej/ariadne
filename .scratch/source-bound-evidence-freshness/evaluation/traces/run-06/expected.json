@@ -1,0 +1,15 @@
+{
+  "scenario": "E3",
+  "decisions": {
+    "DEC-E3": {
+      "expected_verdict": "NO_RECHECK",
+      "expected_handling": "STANDS",
+      "request": "EVDREQ-E3",
+      "asm": "ASM-E3",
+      "source": "src/eval-gamma.ts",
+      "attempt": "attempt-r06-e3",
+      "init_evd": "EVD-E31",
+      "reval_evd": "EVD-E32"
+    }
+  }
+}

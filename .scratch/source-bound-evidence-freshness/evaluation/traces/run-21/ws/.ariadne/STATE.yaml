@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-E5",
+    "CAN-E5",
+    "CLM-E5",
+    "EVD-E51",
+    "EVDREQ-E5",
+    "FRAME-E",
+    "TASK-E5"
+  ],
+  "open_unknowns": []
+}

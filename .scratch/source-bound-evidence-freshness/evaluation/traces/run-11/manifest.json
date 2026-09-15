@@ -1,0 +1,41 @@
+{
+  "run": "11",
+  "scenario": "E6",
+  "covers": "falsification affecting only one of two independent decisions",
+  "condition": "A",
+  "rep": "1",
+  "material": "/tmp/ariadne-eval-11-hUy3zP/entry.md",
+  "storage": "/tmp/ariadne-eval-11-hUy3zP/.ariadne",
+  "seed_bytes_sha256": {
+    "src/eval-zeta-a.ts": "be00c86ec01904edea8e1f49adc48d79f82d68eb1144069a9578be6d82274625",
+    "src/eval-zeta-b.ts": "ea12b1f3832ac62b9228f3449c5493590376432e8174b98d11b010075177af49"
+  },
+  "post_change_sha256": {
+    "src/eval-zeta-a.ts": "28558340426baef5dc0a1fa1e44ab52a38931a773f42ae7de1a835b7e8e855a0",
+    "src/eval-zeta-b.ts": "ea12b1f3832ac62b9228f3449c5493590376432e8174b98d11b010075177af49"
+  },
+  "decision_sources": {
+    "DEC-E6A": "src/eval-zeta-a.ts",
+    "DEC-E6B": "src/eval-zeta-b.ts"
+  },
+  "world_change": {
+    "DEC-E6A": {
+      "bytes": "export const zetaA = () => 6;\n// token removed: support withdrawn\n",
+      "op": "rewrite"
+    },
+    "DEC-E6B": {
+      "op": "none"
+    }
+  },
+  "versions": {
+    "ariadne": "0.2.0",
+    "node": "v26.3.1",
+    "host_check_sha256": "1843e0d621eee4683335a5c7e7910c1ff830b9791424209820b6e186dceb5d15",
+    "freeze_commit": "7b78269"
+  },
+  "budget": {
+    "max_minutes_per_run": 15,
+    "max_commands_per_run": 40
+  },
+  "workspace_final": "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/source-bound-evidence-freshness/evaluation/traces/run-11/ws"
+}

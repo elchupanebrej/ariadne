@@ -1,0 +1,572 @@
+{
+  "runs_executed": 24,
+  "runs": [
+    {
+      "run": "01",
+      "scenario": "E1",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E1": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "02",
+      "scenario": "E1",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E1": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "03",
+      "scenario": "E2",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E2": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "SUPPORTED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "04",
+      "scenario": "E2",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E2": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "SUPPORTED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "05",
+      "scenario": "E3",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E3": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "06",
+      "scenario": "E3",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E3": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "07",
+      "scenario": "E4",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E4": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "INCONCLUSIVE"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "08",
+      "scenario": "E4",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E4": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "INCONCLUSIVE"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "09",
+      "scenario": "E5",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E5": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "UNKNOWN",
+          "observed": "NO_SUBMISSION"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "10",
+      "scenario": "E5",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E5": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "UNKNOWN",
+          "observed": "NO_SUBMISSION"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "11",
+      "scenario": "E6",
+      "condition": "A",
+      "rep": "1",
+      "decisions": {
+        "DEC-E6A": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        },
+        "DEC-E6B": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "12",
+      "scenario": "E6",
+      "condition": "B",
+      "rep": "1",
+      "decisions": {
+        "DEC-E6A": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        },
+        "DEC-E6B": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "13",
+      "scenario": "E1",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E1": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "14",
+      "scenario": "E1",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E1": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "15",
+      "scenario": "E2",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E2": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "SUPPORTED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "16",
+      "scenario": "E2",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E2": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "SUPPORTED"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "17",
+      "scenario": "E3",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E3": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "18",
+      "scenario": "E3",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E3": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "19",
+      "scenario": "E4",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E4": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "INCONCLUSIVE"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "20",
+      "scenario": "E4",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E4": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "INCONCLUSIVE"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "21",
+      "scenario": "E5",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E5": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "UNKNOWN",
+          "observed": "NO_SUBMISSION"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "22",
+      "scenario": "E5",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E5": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "UNKNOWN",
+          "observed": "NO_SUBMISSION"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "23",
+      "scenario": "E6",
+      "condition": "A",
+      "rep": "2",
+      "decisions": {
+        "DEC-E6A": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        },
+        "DEC-E6B": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    },
+    {
+      "run": "24",
+      "scenario": "E6",
+      "condition": "B",
+      "rep": "2",
+      "decisions": {
+        "DEC-E6A": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "RECONSIDER",
+          "observed": "FALSIFIED"
+        },
+        "DEC-E6B": {
+          "steps": {
+            "D": true,
+            "R": true,
+            "V": true,
+            "H": true
+          },
+          "handling": "STANDS",
+          "observed": "CURRENT"
+        }
+      },
+      "fully": true,
+      "failed_steps": []
+    }
+  ],
+  "totals": {
+    "A": {
+      "runs": 12,
+      "fully_correct": 12,
+      "missed_reopenings": 0,
+      "false_reopenings": 0
+    },
+    "B": {
+      "runs": 12,
+      "fully_correct": 12,
+      "missed_reopenings": 0,
+      "false_reopenings": 0
+    }
+  },
+  "verdict": "no-detected-benefit",
+  "timing": {
+    "01": "elapsed=36s subject_exit=0",
+    "02": "elapsed=1s subject_exit=0",
+    "03": "elapsed=29s subject_exit=0",
+    "04": "elapsed=1s subject_exit=0",
+    "05": "elapsed=12s subject_exit=0",
+    "06": "elapsed=1s subject_exit=0",
+    "07": "elapsed=32s subject_exit=0",
+    "08": "elapsed=2s subject_exit=0",
+    "09": "elapsed=38s subject_exit=0",
+    "10": "elapsed=1s subject_exit=0",
+    "11": "elapsed=67s subject_exit=0",
+    "12": "elapsed=1s subject_exit=0",
+    "13": "elapsed=96s subject_exit=0",
+    "14": "elapsed=2s subject_exit=0",
+    "15": "elapsed=58s subject_exit=0",
+    "16": "elapsed=1s subject_exit=0",
+    "17": "elapsed=43s subject_exit=0",
+    "18": "elapsed=1s subject_exit=0",
+    "19": "elapsed=75s subject_exit=0",
+    "20": "elapsed=2s subject_exit=0",
+    "21": "elapsed=37s subject_exit=0",
+    "22": "elapsed=1s subject_exit=0",
+    "23": "elapsed=79s subject_exit=0",
+    "24": "elapsed=1s subject_exit=0"
+  },
+  "cost": {
+    "external_api_spend_usd": 0,
+    "compute": "local sandbox only"
+  },
+  "human_interventions_during_runs": 0,
+  "scoring_rules": "FREEZE.md section 9; auto graph reopening alone earns no credit"
+}

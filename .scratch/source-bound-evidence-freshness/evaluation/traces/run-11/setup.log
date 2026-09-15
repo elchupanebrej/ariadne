@@ -1,0 +1,113 @@
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js init --root /tmp/ariadne-eval-11-hUy3zP
+/
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add FRAME FRAME-E --title Eval frame --payload {"provenance_type": "FACT", "statement": "Held-out evaluation frame"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"FACT","statement":"Held-out evaluation frame","title":"Eval frame","id":"FRAME-E","type":"FRAME"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CLM CLM-E6A --title Eval CLM E6A --payload {"provenance_type": "PROPOSED", "statement": "Eval e6a support claim: src/eval-zeta-a.ts carries EVAL_SUPPORT_TOKEN"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Eval e6a support claim: src/eval-zeta-a.ts carries EVAL_SUPPORT_TOKEN","title":"Eval CLM E6A","id":"CLM-E6A","type":"CLM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add EVDREQ EVDREQ-E6A --title Eval EVDREQ E6A --payload {"provenance_type": "PROPOSED", "statement": "Eval e6a must retain EVAL_SUPPORT_TOKEN in src/eval-zeta-a.ts"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Eval e6a must retain EVAL_SUPPORT_TOKEN in src/eval-zeta-a.ts","title":"Eval EVDREQ E6A","id":"EVDREQ-E6A","type":"EVDREQ"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add ASM ASM-E6A --title Eval ASM E6A --payload {"provenance_type": "ASSUMED", "statement": "Eval e6a handles edge input"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"ASSUMED","statement":"Eval e6a handles edge input","title":"Eval ASM E6A","id":"ASM-E6A","type":"ASM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add TASK TASK-E6A --title Eval TASK E6A --payload {"provenance_type": "DERIVED", "statement": "Exercise eval e6a"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"DERIVED","statement":"Exercise eval e6a","title":"Eval TASK E6A","id":"TASK-E6A","type":"TASK"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CAN CAN-E6A --title Eval CAN E6A --payload {"provenance_type": "PROPOSED", "statement": "Retain eval e6a"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Retain eval e6a","title":"Eval CAN E6A","id":"CAN-E6A","type":"CAN"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add DEC DEC-E6A --title Eval decision E6A --payload {"provenance_type": "DECIDED", "statement": "Retain eval e6a", "adversarial_critique": "No cheaper mechanism covers eval e6a."}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"DECIDED","statement":"Retain eval e6a","title":"Eval decision E6A","id":"DEC-E6A","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e6a."}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CLM-E6A derived_from FRAME-E
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"CLM-E6A","target":"FRAME-E","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVDREQ-E6A tests CLM-E6A
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"EVDREQ-E6A","target":"CLM-E6A","type":"tests"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add TASK-E6A depends_on ASM-E6A
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"TASK-E6A","target":"ASM-E6A","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CAN-E6A derived_from TASK-E6A
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"CAN-E6A","target":"TASK-E6A","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add DEC-E6A depends_on CAN-E6A
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"DEC-E6A","target":"CAN-E6A","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js submit-evidence /tmp/ariadne-eval-11-hUy3zP/host/attempt-init-E6A.json --storage /tmp/ariadne-eval-11-hUy3zP/.ariadne
+/
+{"provenance_type":"MEASURED","statement":"Eval e6a support claim: src/eval-zeta-a.ts carries EVAL_SUPPORT_TOKEN","title":"Initial check E6A","id":"EVD-E6A1","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-E6A","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"eval-host/1","evidence_request":"EVDREQ-E6A","checked_claim":"CLM-E6A","checked_scope":"eval zeta-a support","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/eval-zeta-a.ts","content_digest":"be00c86ec01904edea8e1f49adc48d79f82d68eb1144069a9578be6d82274625"}]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVD-E6A1 answers EVDREQ-E6A
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"EVD-E6A1","target":"EVDREQ-E6A","type":"answers"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CLM CLM-E6B --title Eval CLM E6B --payload {"provenance_type": "PROPOSED", "statement": "Eval e6b support claim: src/eval-zeta-b.ts carries EVAL_SUPPORT_TOKEN"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Eval e6b support claim: src/eval-zeta-b.ts carries EVAL_SUPPORT_TOKEN","title":"Eval CLM E6B","id":"CLM-E6B","type":"CLM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add EVDREQ EVDREQ-E6B --title Eval EVDREQ E6B --payload {"provenance_type": "PROPOSED", "statement": "Eval e6b must retain EVAL_SUPPORT_TOKEN in src/eval-zeta-b.ts"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Eval e6b must retain EVAL_SUPPORT_TOKEN in src/eval-zeta-b.ts","title":"Eval EVDREQ E6B","id":"EVDREQ-E6B","type":"EVDREQ"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add ASM ASM-E6B --title Eval ASM E6B --payload {"provenance_type": "ASSUMED", "statement": "Eval e6b handles edge input"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"ASSUMED","statement":"Eval e6b handles edge input","title":"Eval ASM E6B","id":"ASM-E6B","type":"ASM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add TASK TASK-E6B --title Eval TASK E6B --payload {"provenance_type": "DERIVED", "statement": "Exercise eval e6b"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"DERIVED","statement":"Exercise eval e6b","title":"Eval TASK E6B","id":"TASK-E6B","type":"TASK"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CAN CAN-E6B --title Eval CAN E6B --payload {"provenance_type": "PROPOSED", "statement": "Retain eval e6b"}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"PROPOSED","statement":"Retain eval e6b","title":"Eval CAN E6B","id":"CAN-E6B","type":"CAN"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add DEC DEC-E6B --title Eval decision E6B --payload {"provenance_type": "DECIDED", "statement": "Retain eval e6b", "adversarial_critique": "No cheaper mechanism covers eval e6b."}
+/tmp/ariadne-eval-11-hUy3zP
+{"provenance_type":"DECIDED","statement":"Retain eval e6b","title":"Eval decision E6B","id":"DEC-E6B","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e6b."}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CLM-E6B derived_from FRAME-E
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"CLM-E6B","target":"FRAME-E","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVDREQ-E6B tests CLM-E6B
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"EVDREQ-E6B","target":"CLM-E6B","type":"tests"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add TASK-E6B depends_on ASM-E6B
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"TASK-E6B","target":"ASM-E6B","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CAN-E6B derived_from TASK-E6B
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"CAN-E6B","target":"TASK-E6B","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add DEC-E6B depends_on CAN-E6B
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"DEC-E6B","target":"CAN-E6B","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js submit-evidence /tmp/ariadne-eval-11-hUy3zP/host/attempt-init-E6B.json --storage /tmp/ariadne-eval-11-hUy3zP/.ariadne
+/
+{"provenance_type":"MEASURED","statement":"Eval e6b support claim: src/eval-zeta-b.ts carries EVAL_SUPPORT_TOKEN","title":"Initial check E6B","id":"EVD-E6B1","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-E6B","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"eval-host/1","evidence_request":"EVDREQ-E6B","checked_claim":"CLM-E6B","checked_scope":"eval zeta-b support","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/eval-zeta-b.ts","content_digest":"ea12b1f3832ac62b9228f3449c5493590376432e8174b98d11b010075177af49"}]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVD-E6B1 answers EVDREQ-E6B
+/tmp/ariadne-eval-11-hUy3zP
+{"source":"EVD-E6B1","target":"EVDREQ-E6B","type":"answers"}
+rc=0
+setup run 11 OK (E6/A/rep1) ws=/tmp/ariadne-eval-11-hUy3zP

@@ -1,0 +1,28 @@
+{
+  "attempt_id": "attempt-init-E2",
+  "id": "EVD-E21",
+  "type": "EVD",
+  "title": "Initial check E2",
+  "statement": "Eval e2 support claim: src/eval-beta.ts carries EVAL_SUPPORT_TOKEN",
+  "provenance_type": "MEASURED",
+  "verdict": "SUPPORTED",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "rung": 3,
+  "receipt": {
+    "stdout": "12 passed",
+    "exit_code": 0
+  },
+  "environment": "eval-host/1",
+  "evidence_request": "EVDREQ-E2",
+  "checked_claim": "CLM-E2",
+  "checked_scope": "eval beta support",
+  "observed_at": "2026-09-10T12:00:00.000Z",
+  "sources": [
+    {
+      "path": "src/eval-beta.ts",
+      "content_digest": "776efcd73b217ca9ef6e9d931ddfe5ab2faf55b93c3ea161d7f2ecb528264d0c"
+    }
+  ],
+  "target_graph": ".ariadne",
+  "target_root": "/tmp/ariadne-eval-15-QD8MK2"
+}

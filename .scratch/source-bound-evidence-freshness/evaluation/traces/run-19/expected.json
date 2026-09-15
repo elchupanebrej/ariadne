@@ -1,0 +1,15 @@
+{
+  "scenario": "E4",
+  "decisions": {
+    "DEC-E4": {
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_handling": "STANDS_INCOMPLETE",
+      "request": "EVDREQ-E4",
+      "asm": "ASM-E4",
+      "source": "src/eval-delta.ts",
+      "attempt": "attempt-r19-e4",
+      "init_evd": "EVD-E41",
+      "reval_evd": "EVD-E42"
+    }
+  }
+}

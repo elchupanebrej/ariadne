@@ -1,0 +1,5 @@
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-17-wKJlPv/.ariadne
+Summary: 1 current, 0 stale, 0 unknown
+EVD-E31 [current] (request EVDREQ-E3)
+  src/eval-gamma.ts: match

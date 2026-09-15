@@ -1,0 +1,5 @@
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-07-OLGesi/.ariadne
+Summary: 0 current, 1 stale, 0 unknown
+EVD-E41 [stale] requires revalidation (request EVDREQ-E4)
+  src/eval-delta.ts: mismatch

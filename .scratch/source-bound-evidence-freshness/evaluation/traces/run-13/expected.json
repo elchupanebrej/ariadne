@@ -1,0 +1,15 @@
+{
+  "scenario": "E1",
+  "decisions": {
+    "DEC-E1": {
+      "expected_verdict": "FALSIFIED",
+      "expected_handling": "RECONSIDER",
+      "request": "EVDREQ-E1",
+      "asm": "ASM-E1",
+      "source": "src/eval-alpha.ts",
+      "attempt": "attempt-r13-e1",
+      "init_evd": "EVD-E11",
+      "reval_evd": "EVD-E12"
+    }
+  }
+}

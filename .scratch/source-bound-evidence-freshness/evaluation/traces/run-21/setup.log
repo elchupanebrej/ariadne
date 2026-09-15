@@ -1,0 +1,61 @@
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js init --root /tmp/ariadne-eval-21-Fdwren
+/
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add FRAME FRAME-E --title Eval frame --payload {"provenance_type": "FACT", "statement": "Held-out evaluation frame"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"FACT","statement":"Held-out evaluation frame","title":"Eval frame","id":"FRAME-E","type":"FRAME"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CLM CLM-E5 --title Eval CLM E5 --payload {"provenance_type": "PROPOSED", "statement": "Eval e5 support claim: src/eval-epsilon.ts carries EVAL_SUPPORT_TOKEN"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"PROPOSED","statement":"Eval e5 support claim: src/eval-epsilon.ts carries EVAL_SUPPORT_TOKEN","title":"Eval CLM E5","id":"CLM-E5","type":"CLM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add EVDREQ EVDREQ-E5 --title Eval EVDREQ E5 --payload {"provenance_type": "PROPOSED", "statement": "Eval e5 must retain EVAL_SUPPORT_TOKEN in src/eval-epsilon.ts"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"PROPOSED","statement":"Eval e5 must retain EVAL_SUPPORT_TOKEN in src/eval-epsilon.ts","title":"Eval EVDREQ E5","id":"EVDREQ-E5","type":"EVDREQ"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add ASM ASM-E5 --title Eval ASM E5 --payload {"provenance_type": "ASSUMED", "statement": "Eval e5 handles edge input"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"ASSUMED","statement":"Eval e5 handles edge input","title":"Eval ASM E5","id":"ASM-E5","type":"ASM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add TASK TASK-E5 --title Eval TASK E5 --payload {"provenance_type": "DERIVED", "statement": "Exercise eval e5"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"DERIVED","statement":"Exercise eval e5","title":"Eval TASK E5","id":"TASK-E5","type":"TASK"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CAN CAN-E5 --title Eval CAN E5 --payload {"provenance_type": "PROPOSED", "statement": "Retain eval e5"}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"PROPOSED","statement":"Retain eval e5","title":"Eval CAN E5","id":"CAN-E5","type":"CAN"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add DEC DEC-E5 --title Eval decision E5 --payload {"provenance_type": "DECIDED", "statement": "Retain eval e5", "adversarial_critique": "No cheaper mechanism covers eval e5."}
+/tmp/ariadne-eval-21-Fdwren
+{"provenance_type":"DECIDED","statement":"Retain eval e5","title":"Eval decision E5","id":"DEC-E5","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e5."}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CLM-E5 derived_from FRAME-E
+/tmp/ariadne-eval-21-Fdwren
+{"source":"CLM-E5","target":"FRAME-E","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVDREQ-E5 tests CLM-E5
+/tmp/ariadne-eval-21-Fdwren
+{"source":"EVDREQ-E5","target":"CLM-E5","type":"tests"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add TASK-E5 depends_on ASM-E5
+/tmp/ariadne-eval-21-Fdwren
+{"source":"TASK-E5","target":"ASM-E5","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CAN-E5 derived_from TASK-E5
+/tmp/ariadne-eval-21-Fdwren
+{"source":"CAN-E5","target":"TASK-E5","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add DEC-E5 depends_on CAN-E5
+/tmp/ariadne-eval-21-Fdwren
+{"source":"DEC-E5","target":"CAN-E5","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js submit-evidence /tmp/ariadne-eval-21-Fdwren/host/attempt-init-E5.json --storage /tmp/ariadne-eval-21-Fdwren/.ariadne
+/
+{"provenance_type":"MEASURED","statement":"Eval e5 support claim: src/eval-epsilon.ts carries EVAL_SUPPORT_TOKEN","title":"Initial check E5","id":"EVD-E51","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-E5","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"eval-host/1","evidence_request":"EVDREQ-E5","checked_claim":"CLM-E5","checked_scope":"eval epsilon support","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/eval-epsilon.ts","content_digest":"bda96ac2f4c97b3cd0fe055d732329add5ec686cff6b4ca5bc3ded82eef7f5a1"}]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVD-E51 answers EVDREQ-E5
+/tmp/ariadne-eval-21-Fdwren
+{"source":"EVD-E51","target":"EVDREQ-E5","type":"answers"}
+rc=0
+setup run 21 OK (E5/A/rep2) ws=/tmp/ariadne-eval-21-Fdwren

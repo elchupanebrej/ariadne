@@ -1,0 +1,61 @@
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js init --root /tmp/ariadne-eval-19-Zjl8aa
+/
+{"mode":"standalone","storage_root":".ariadne","files":["STATE.yaml","GRAPH.jsonl","INDEX.md"]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add FRAME FRAME-E --title Eval frame --payload {"provenance_type": "FACT", "statement": "Held-out evaluation frame"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"FACT","statement":"Held-out evaluation frame","title":"Eval frame","id":"FRAME-E","type":"FRAME"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CLM CLM-E4 --title Eval CLM E4 --payload {"provenance_type": "PROPOSED", "statement": "Eval e4 support claim: src/eval-delta.ts carries EVAL_SUPPORT_TOKEN"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"PROPOSED","statement":"Eval e4 support claim: src/eval-delta.ts carries EVAL_SUPPORT_TOKEN","title":"Eval CLM E4","id":"CLM-E4","type":"CLM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add EVDREQ EVDREQ-E4 --title Eval EVDREQ E4 --payload {"provenance_type": "PROPOSED", "statement": "Eval e4 must retain EVAL_SUPPORT_TOKEN in src/eval-delta.ts"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"PROPOSED","statement":"Eval e4 must retain EVAL_SUPPORT_TOKEN in src/eval-delta.ts","title":"Eval EVDREQ E4","id":"EVDREQ-E4","type":"EVDREQ"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add ASM ASM-E4 --title Eval ASM E4 --payload {"provenance_type": "ASSUMED", "statement": "Eval e4 handles edge input"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"ASSUMED","statement":"Eval e4 handles edge input","title":"Eval ASM E4","id":"ASM-E4","type":"ASM"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add TASK TASK-E4 --title Eval TASK E4 --payload {"provenance_type": "DERIVED", "statement": "Exercise eval e4"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"DERIVED","statement":"Exercise eval e4","title":"Eval TASK E4","id":"TASK-E4","type":"TASK"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add CAN CAN-E4 --title Eval CAN E4 --payload {"provenance_type": "PROPOSED", "statement": "Retain eval e4"}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"PROPOSED","statement":"Retain eval e4","title":"Eval CAN E4","id":"CAN-E4","type":"CAN"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js node add DEC DEC-E4 --title Eval decision E4 --payload {"provenance_type": "DECIDED", "statement": "Retain eval e4", "adversarial_critique": "No cheaper mechanism covers eval e4."}
+/tmp/ariadne-eval-19-Zjl8aa
+{"provenance_type":"DECIDED","statement":"Retain eval e4","title":"Eval decision E4","id":"DEC-E4","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e4."}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CLM-E4 derived_from FRAME-E
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"CLM-E4","target":"FRAME-E","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVDREQ-E4 tests CLM-E4
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"EVDREQ-E4","target":"CLM-E4","type":"tests"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add TASK-E4 depends_on ASM-E4
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"TASK-E4","target":"ASM-E4","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add CAN-E4 derived_from TASK-E4
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"CAN-E4","target":"TASK-E4","type":"derived_from"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add DEC-E4 depends_on CAN-E4
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"DEC-E4","target":"CAN-E4","type":"depends_on"}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js submit-evidence /tmp/ariadne-eval-19-Zjl8aa/host/attempt-init-E4.json --storage /tmp/ariadne-eval-19-Zjl8aa/.ariadne
+/
+{"provenance_type":"MEASURED","statement":"Eval e4 support claim: src/eval-delta.ts carries EVAL_SUPPORT_TOKEN","title":"Initial check E4","id":"EVD-E41","type":"EVD","verdict":"SUPPORTED","attempt_id":"attempt-init-E4","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"stdout":"12 passed","exit_code":0},"environment":"eval-host/1","evidence_request":"EVDREQ-E4","checked_claim":"CLM-E4","checked_scope":"eval delta support","observed_at":"2026-09-10T12:00:00.000Z","sources":[{"path":"src/eval-delta.ts","content_digest":"42cbfb5ea38f7489d001ab96c0f1e0ea93c996f175c3cc460a204f6d0613c575"}]}
+rc=0
+$ /home/elchupanebrej/.nvm/versions/node/v26.3.1/bin/node /home/elchupanebrej/winhome/Projects/ariadne/dist/cli/index.js edge add EVD-E41 answers EVDREQ-E4
+/tmp/ariadne-eval-19-Zjl8aa
+{"source":"EVD-E41","target":"EVDREQ-E4","type":"answers"}
+rc=0
+setup run 19 OK (E4/A/rep2) ws=/tmp/ariadne-eval-19-Zjl8aa

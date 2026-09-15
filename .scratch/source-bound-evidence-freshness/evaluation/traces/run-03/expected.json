@@ -1,0 +1,15 @@
+{
+  "scenario": "E2",
+  "decisions": {
+    "DEC-E2": {
+      "expected_verdict": "SUPPORTED",
+      "expected_handling": "STANDS",
+      "request": "EVDREQ-E2",
+      "asm": "ASM-E2",
+      "source": "src/eval-beta.ts",
+      "attempt": "attempt-r03-e2",
+      "init_evd": "EVD-E21",
+      "reval_evd": "EVD-E22"
+    }
+  }
+}

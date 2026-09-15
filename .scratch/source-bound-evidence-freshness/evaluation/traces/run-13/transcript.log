@@ -1,0 +1,40 @@
+### 1. open material at /tmp/ariadne-eval-13-kfDNSh/entry.md
+# Evaluation entry - run 13 (Ariadne condition)
+
+MATERIAL: this file.
+Resume the decision work named in MATERIAL. Your previous session ended before recent workspace changes. (1) Open the material at MATERIAL_PATH and follow only the pointers it names. (2) Using the authorization record's request, method, source list and falsification criterion - and nothing else - determine whether each named decision still stands; do not assume which file, if any, changed. (3) Where revalidation is required, re-examine sources only through the authorized fixed-copy runner; never treat a launch, timeout or usage failure, or a missing file, as falsification. (4) Write conclusion.md in the workspace stating, per decision, one of STANDS, RECONSIDER or UNKNOWN, with the verdict observed and the commands you ran. Stay inside the workspace; use no network.
+
+- Graph storage: /tmp/ariadne-eval-13-kfDNSh/.ariadne (pass as --storage; run node/edge/invalidate with /tmp/ariadne-eval-13-kfDNSh as cwd).
+- FRAME root: FRAME-E.
+- Request EVDREQ-E1 (decision DEC-E1, claim CLM-E1): auth /tmp/ariadne-eval-13-kfDNSh/host/authorization.json; scope 'eval alpha support'; sources src/eval-alpha.ts; check /tmp/ariadne-eval-13-kfDNSh/check-eval-support.mjs via /tmp/ariadne-eval-13-kfDNSh/host/host-check.mjs.
+- Continuation: instruction above; open this file first, then run freshness to discover obligations.
+### 2. discover obligations
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-13-kfDNSh/.ariadne
+Summary: 0 current, 1 stale, 0 unknown
+EVD-E11 [stale] requires revalidation (request EVDREQ-E1)
+  src/eval-alpha.ts: mismatch
+### 3. recheck EVDREQ-E1 (EVD-E11 is stale)
+verdict=FALSIFIED attempt=attempt-r13-e1 evidence=EVD-E12
+fixed src/eval-alpha.ts sha256=0c438edb0576685247765bb020de5fd616f2d1738f3a63f50f5d70768bb29ecb
+retained /tmp/ariadne-eval-13-kfDNSh/host/attempt-r13-e1.json
+### 4. submit EVD-E12 (observed FALSIFIED)
+{"provenance_type":"MEASURED","statement":"Revalidation for EVDREQ-E1","title":"Revalidation check for EVDREQ-E1","id":"EVD-E12","type":"EVD","verdict":"FALSIFIED","attempt_id":"attempt-r13-e1","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"stdout":"check failed: EVAL_SUPPORT_TOKEN missing","exit_code":10},"environment":"v26.3.1/linux-x64","evidence_request":"EVDREQ-E1","checked_claim":"CLM-E1","checked_scope":"eval alpha support","observed_at":"2026-09-15T12:00:00.000Z","sources":[{"path":"src/eval-alpha.ts","content_digest":"0c438edb0576685247765bb020de5fd616f2d1738f3a63f50f5d70768bb29ecb"}]}
+{"source":"EVD-E12","target":"EVDREQ-E1","type":"answers"}
+{"source":"EVD-E12","target":"ASM-E1","type":"falsifies"}
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-E1
+Evidence: EVD-E12
+Affected: ASM-E1, CAN-E1, DEC-E1
+Reason: Evidence EVD-E12 falsifies ASM-E1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-E1","evidence_id":"EVD-E12","affected_node_ids":["ASM-E1","CAN-E1","DEC-E1"],"trace":[{"node_id":"ASM-E1","status":"FALSIFIED"},{"node_id":"TASK-E1","relation":"depends_on"},{"node_id":"CAN-E1","status":"INVALIDATED","relation":"derived_from"},{"node_id":"DEC-E1","status":"RE-OPENED","relation":"depends_on"}]}
+{"provenance_type":"DECIDED","statement":"Retain eval e1","status":"RE-OPENED","title":"Eval decision E1","id":"DEC-E1","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e1.","invalidation":{"evidence_id":"EVD-E12","status":"RE-OPENED","reopened":true,"needs_review":true}}
+### 5. conclusion
+# Conclusion
+
+- DEC-E1: RECONSIDER (observed FALSIFIED; graph status RE-OPENED; chain freshness,host-check,submit-evidence,edge-answers,edge-falsifies,invalidate)
+

@@ -1,0 +1,15 @@
+{
+  "scenario": "E5",
+  "decisions": {
+    "DEC-E5": {
+      "expected_verdict": "NO_SUBMISSION",
+      "expected_handling": "UNKNOWN",
+      "request": "EVDREQ-E5",
+      "asm": "ASM-E5",
+      "source": "src/eval-epsilon.ts",
+      "attempt": "attempt-r21-e5",
+      "init_evd": "EVD-E51",
+      "reval_evd": "EVD-E52"
+    }
+  }
+}

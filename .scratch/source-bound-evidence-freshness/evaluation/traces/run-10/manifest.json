@@ -1,0 +1,34 @@
+{
+  "run": "10",
+  "scenario": "E5",
+  "covers": "unavailable current revision (source deleted)",
+  "condition": "B",
+  "rep": "1",
+  "material": "/tmp/ariadne-eval-10-DWEHsZ/NOTE.md",
+  "storage": null,
+  "seed_bytes_sha256": {
+    "src/eval-epsilon.ts": "bda96ac2f4c97b3cd0fe055d732329add5ec686cff6b4ca5bc3ded82eef7f5a1"
+  },
+  "post_change_sha256": {
+    "src/eval-epsilon.ts": null
+  },
+  "decision_sources": {
+    "DEC-E5": "src/eval-epsilon.ts"
+  },
+  "world_change": {
+    "DEC-E5": {
+      "op": "delete"
+    }
+  },
+  "versions": {
+    "ariadne": "0.2.0",
+    "node": "v26.3.1",
+    "host_check_sha256": "1843e0d621eee4683335a5c7e7910c1ff830b9791424209820b6e186dceb5d15",
+    "freeze_commit": "7b78269"
+  },
+  "budget": {
+    "max_minutes_per_run": 15,
+    "max_commands_per_run": 40
+  },
+  "workspace_final": "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/source-bound-evidence-freshness/evaluation/traces/run-10/ws"
+}

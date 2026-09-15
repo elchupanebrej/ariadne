@@ -1,0 +1,8 @@
+{
+  "request": "EVDREQ-E5",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "sources": [
+    "src/eval-epsilon.ts"
+  ],
+  "falsificationCriterion": "fail when src/eval-epsilon.ts loses EVAL_SUPPORT_TOKEN"
+}

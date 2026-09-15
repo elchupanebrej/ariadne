@@ -1,0 +1,8 @@
+{
+  "request": "EVDREQ-E6B",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "sources": [
+    "src/eval-zeta-b.ts"
+  ],
+  "falsificationCriterion": "fail when src/eval-zeta-b.ts loses EVAL_SUPPORT_TOKEN"
+}

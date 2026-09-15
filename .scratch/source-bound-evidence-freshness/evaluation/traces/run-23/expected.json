@@ -1,0 +1,25 @@
+{
+  "scenario": "E6",
+  "decisions": {
+    "DEC-E6A": {
+      "expected_verdict": "FALSIFIED",
+      "expected_handling": "RECONSIDER",
+      "request": "EVDREQ-E6A",
+      "asm": "ASM-E6A",
+      "source": "src/eval-zeta-a.ts",
+      "attempt": "attempt-r23-e6a",
+      "init_evd": "EVD-E6A1",
+      "reval_evd": "EVD-E6A2"
+    },
+    "DEC-E6B": {
+      "expected_verdict": "NO_RECHECK",
+      "expected_handling": "STANDS",
+      "request": "EVDREQ-E6B",
+      "asm": "ASM-E6B",
+      "source": "src/eval-zeta-b.ts",
+      "attempt": "attempt-r23-e6b",
+      "init_evd": "EVD-E6B1",
+      "reval_evd": "EVD-E6B2"
+    }
+  }
+}

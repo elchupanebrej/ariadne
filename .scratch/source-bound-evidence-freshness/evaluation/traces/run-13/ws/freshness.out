@@ -1,0 +1,5 @@
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-13-kfDNSh/.ariadne
+Summary: 0 current, 1 stale, 0 unknown
+EVD-E11 [stale] requires revalidation (request EVDREQ-E1)
+  src/eval-alpha.ts: mismatch

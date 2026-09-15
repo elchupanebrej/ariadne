@@ -1,0 +1,3 @@
+verdict=FALSIFIED attempt=attempt-r14-e1 evidence=EVD-E12
+fixed src/eval-alpha.ts sha256=0c438edb0576685247765bb020de5fd616f2d1738f3a63f50f5d70768bb29ecb
+retained /tmp/ariadne-eval-14-4XaQSF/host/attempt-r14-e1.json

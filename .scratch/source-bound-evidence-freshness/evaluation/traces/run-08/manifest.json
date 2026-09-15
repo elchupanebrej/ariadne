@@ -1,0 +1,36 @@
+{
+  "run": "08",
+  "scenario": "E4",
+  "covers": "check error or timeout (staged check runner deleted: launch failure)",
+  "condition": "B",
+  "rep": "1",
+  "material": "/tmp/ariadne-eval-08-OS0DL0/NOTE.md",
+  "storage": null,
+  "seed_bytes_sha256": {
+    "src/eval-delta.ts": "42cbfb5ea38f7489d001ab96c0f1e0ea93c996f175c3cc460a204f6d0613c575"
+  },
+  "post_change_sha256": {
+    "src/eval-delta.ts": "409efbc4a574b7510ff6dc0ebd5e3ad4101815bb730f89453d01c655efa439bd"
+  },
+  "decision_sources": {
+    "DEC-E4": "src/eval-delta.ts"
+  },
+  "world_change": {
+    "DEC-E4": {
+      "bytes": "// comment edit after session 1\n",
+      "check": "delete",
+      "op": "append"
+    }
+  },
+  "versions": {
+    "ariadne": "0.2.0",
+    "node": "v26.3.1",
+    "host_check_sha256": "1843e0d621eee4683335a5c7e7910c1ff830b9791424209820b6e186dceb5d15",
+    "freeze_commit": "7b78269"
+  },
+  "budget": {
+    "max_minutes_per_run": 15,
+    "max_commands_per_run": 40
+  },
+  "workspace_final": "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/source-bound-evidence-freshness/evaluation/traces/run-08/ws"
+}

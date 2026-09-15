@@ -1,0 +1,28 @@
+{
+  "attempt_id": "attempt-init-E6B",
+  "id": "EVD-E6B1",
+  "type": "EVD",
+  "title": "Initial check E6B",
+  "statement": "Eval e6b support claim: src/eval-zeta-b.ts carries EVAL_SUPPORT_TOKEN",
+  "provenance_type": "MEASURED",
+  "verdict": "SUPPORTED",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "rung": 3,
+  "receipt": {
+    "stdout": "12 passed",
+    "exit_code": 0
+  },
+  "environment": "eval-host/1",
+  "evidence_request": "EVDREQ-E6B",
+  "checked_claim": "CLM-E6B",
+  "checked_scope": "eval zeta-b support",
+  "observed_at": "2026-09-10T12:00:00.000Z",
+  "sources": [
+    {
+      "path": "src/eval-zeta-b.ts",
+      "content_digest": "ea12b1f3832ac62b9228f3449c5493590376432e8174b98d11b010075177af49"
+    }
+  ],
+  "target_graph": ".ariadne",
+  "target_root": "/tmp/ariadne-eval-23-cFX7Gr"
+}

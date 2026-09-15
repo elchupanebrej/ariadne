@@ -1,0 +1,8 @@
+{
+  "request": "EVDREQ-E4",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "sources": [
+    "src/eval-delta.ts"
+  ],
+  "falsificationCriterion": "fail when src/eval-delta.ts loses EVAL_SUPPORT_TOKEN"
+}

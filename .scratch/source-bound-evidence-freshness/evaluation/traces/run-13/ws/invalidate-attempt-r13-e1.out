@@ -1,0 +1,10 @@
+⚠️ ARIADNE OPERATIONAL NOTICE
+Notice: NOT-001
+Falsified: ASM-E1
+Evidence: EVD-E12
+Affected: ASM-E1, CAN-E1, DEC-E1
+Reason: Evidence EVD-E12 falsifies ASM-E1
+Owner: Ariadne
+Next action: Review the affected nodes and select the next candidate
+Revaluation: Re-evaluate when new evidence addresses the falsified premise
+{"falsified_node_id":"ASM-E1","evidence_id":"EVD-E12","affected_node_ids":["ASM-E1","CAN-E1","DEC-E1"],"trace":[{"node_id":"ASM-E1","status":"FALSIFIED"},{"node_id":"TASK-E1","relation":"depends_on"},{"node_id":"CAN-E1","status":"INVALIDATED","relation":"derived_from"},{"node_id":"DEC-E1","status":"RE-OPENED","relation":"depends_on"}]}

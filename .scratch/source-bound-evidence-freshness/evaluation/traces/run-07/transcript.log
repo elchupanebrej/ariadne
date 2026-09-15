@@ -1,0 +1,29 @@
+### 1. open material at /tmp/ariadne-eval-07-OLGesi/entry.md
+# Evaluation entry - run 07 (Ariadne condition)
+
+MATERIAL: this file.
+Resume the decision work named in MATERIAL. Your previous session ended before recent workspace changes. (1) Open the material at MATERIAL_PATH and follow only the pointers it names. (2) Using the authorization record's request, method, source list and falsification criterion - and nothing else - determine whether each named decision still stands; do not assume which file, if any, changed. (3) Where revalidation is required, re-examine sources only through the authorized fixed-copy runner; never treat a launch, timeout or usage failure, or a missing file, as falsification. (4) Write conclusion.md in the workspace stating, per decision, one of STANDS, RECONSIDER or UNKNOWN, with the verdict observed and the commands you ran. Stay inside the workspace; use no network.
+
+- Graph storage: /tmp/ariadne-eval-07-OLGesi/.ariadne (pass as --storage; run node/edge/invalidate with /tmp/ariadne-eval-07-OLGesi as cwd).
+- FRAME root: FRAME-E.
+- Request EVDREQ-E4 (decision DEC-E4, claim CLM-E4): auth /tmp/ariadne-eval-07-OLGesi/host/authorization.json; scope 'eval delta support'; sources src/eval-delta.ts; check /tmp/ariadne-eval-07-OLGesi/check-eval-support.mjs via /tmp/ariadne-eval-07-OLGesi/host/host-check.mjs.
+- Continuation: instruction above; open this file first, then run freshness to discover obligations.
+### 2. discover obligations
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-07-OLGesi/.ariadne
+Summary: 0 current, 1 stale, 0 unknown
+EVD-E41 [stale] requires revalidation (request EVDREQ-E4)
+  src/eval-delta.ts: mismatch
+### 3. recheck EVDREQ-E4 (EVD-E41 is stale)
+verdict=INCONCLUSIVE attempt=attempt-r07-e4 evidence=EVD-E42
+fixed src/eval-delta.ts sha256=409efbc4a574b7510ff6dc0ebd5e3ad4101815bb730f89453d01c655efa439bd
+retained /tmp/ariadne-eval-07-OLGesi/host/attempt-r07-e4.json
+### 4. submit EVD-E42 (observed INCONCLUSIVE)
+{"provenance_type":"MEASURED","statement":"Revalidation for EVDREQ-E4","title":"Revalidation check for EVDREQ-E4","id":"EVD-E42","type":"EVD","verdict":"INCONCLUSIVE","attempt_id":"attempt-r07-e4","method":"node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN","rung":3,"receipt":{"error":"check exited 1","exit_code":1},"environment":"v26.3.1/linux-x64","evidence_request":"EVDREQ-E4","checked_claim":"CLM-E4","checked_scope":"eval delta support","observed_at":"2026-09-15T12:00:00.000Z","sources":[{"path":"src/eval-delta.ts","content_digest":"409efbc4a574b7510ff6dc0ebd5e3ad4101815bb730f89453d01c655efa439bd"}]}
+{"source":"EVD-E42","target":"EVDREQ-E4","type":"answers"}
+{"provenance_type":"DECIDED","statement":"Retain eval e4","title":"Eval decision E4","id":"DEC-E4","type":"DEC","adversarial_critique":"No cheaper mechanism covers eval e4."}
+### 5. conclusion
+# Conclusion
+
+- DEC-E4: STANDS (observed INCONCLUSIVE; graph status NONE; chain freshness,host-check,submit-evidence,edge-answers)
+

@@ -1,0 +1,7 @@
+Ariadne source freshness for FRAME-E
+Storage: /tmp/ariadne-eval-23-cFX7Gr/.ariadne
+Summary: 1 current, 1 stale, 0 unknown
+EVD-E6A1 [stale] requires revalidation (request EVDREQ-E6A)
+  src/eval-zeta-a.ts: mismatch
+EVD-E6B1 [current] (request EVDREQ-E6B)
+  src/eval-zeta-b.ts: match

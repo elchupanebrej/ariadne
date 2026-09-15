@@ -1,0 +1,3 @@
+verdict=SUPPORTED attempt=attempt-r15-e2 evidence=EVD-E22
+fixed src/eval-beta.ts sha256=afe7887d968bf9cd52f9f3ac0289abafd856b56eb6c1932c41b88b642e1391fe
+retained /tmp/ariadne-eval-15-QD8MK2/host/attempt-r15-e2.json

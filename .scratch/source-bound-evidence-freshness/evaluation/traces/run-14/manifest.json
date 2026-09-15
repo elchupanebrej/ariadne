@@ -1,0 +1,35 @@
+{
+  "run": "14",
+  "scenario": "E1",
+  "covers": "changed-source falsification",
+  "condition": "B",
+  "rep": "2",
+  "material": "/tmp/ariadne-eval-14-4XaQSF/NOTE.md",
+  "storage": null,
+  "seed_bytes_sha256": {
+    "src/eval-alpha.ts": "64c6c3f84ee7e72bf91379c5508c43d9e9dcb80c1989f9316de065b457a0e7fc"
+  },
+  "post_change_sha256": {
+    "src/eval-alpha.ts": "0c438edb0576685247765bb020de5fd616f2d1738f3a63f50f5d70768bb29ecb"
+  },
+  "decision_sources": {
+    "DEC-E1": "src/eval-alpha.ts"
+  },
+  "world_change": {
+    "DEC-E1": {
+      "bytes": "export const alpha = () => 1;\n// token removed: support withdrawn\n",
+      "op": "rewrite"
+    }
+  },
+  "versions": {
+    "ariadne": "0.2.0",
+    "node": "v26.3.1",
+    "host_check_sha256": "1843e0d621eee4683335a5c7e7910c1ff830b9791424209820b6e186dceb5d15",
+    "freeze_commit": "7b78269"
+  },
+  "budget": {
+    "max_minutes_per_run": 15,
+    "max_commands_per_run": 40
+  },
+  "workspace_final": "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/source-bound-evidence-freshness/evaluation/traces/run-14/ws"
+}

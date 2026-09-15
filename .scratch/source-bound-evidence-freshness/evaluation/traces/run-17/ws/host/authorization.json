@@ -1,0 +1,8 @@
+{
+  "request": "EVDREQ-E3",
+  "method": "node check-eval-support.mjs requires EVAL_SUPPORT_TOKEN",
+  "sources": [
+    "src/eval-gamma.ts"
+  ],
+  "falsificationCriterion": "fail when src/eval-gamma.ts loses EVAL_SUPPORT_TOKEN"
+}
