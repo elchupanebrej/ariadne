@@ -141,6 +141,14 @@ export const EvidenceRequestNodeSchema = createNodeSchema("EVDREQ").extend({
 });
 export const EvidenceNodeSchema = createNodeSchema("EVD").extend({
   verdict: z.enum(["SUPPORTED", "FALSIFIED", "INCONCLUSIVE"]).optional(),
+  /**
+   * Host-assigned attempt identifier for durable delivery. The host allocates
+   * it before execution; Ariadne records it on the canonical Evidence Result
+   * where attempt uniqueness lives. Optional so historical results parse.
+   */
+  attempt_id: z.string().min(1).refine((value) => value.trim() !== "", {
+    message: "attempt_id must be a non-empty host-assigned identifier",
+  }).optional(),
   method: z.string().min(1).optional(),
   methodology: z.string().min(1).optional(),
   rung: RungSchema.optional(),

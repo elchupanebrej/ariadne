@@ -8,6 +8,7 @@ import { runInvalidation } from "./commands/invalidate.js";
 import { runWaive } from "./commands/waive.js";
 import { runSupersede } from "./commands/supersede.js";
 import { runIngest } from "./commands/ingest.js";
+import { runSubmitEvidence } from "./commands/submit-evidence.js";
 import { runInit } from "./commands/init.js";
 import { runNode } from "./commands/node.js";
 import { runFreshness } from "./commands/freshness.js";
@@ -68,6 +69,7 @@ export async function runCli(
       return await runGate(["all", ...args.slice(1)], io);
     }
     if (command === "ingest") return await runIngest(args.slice(1), io);
+    if (command === "submit-evidence") return await runSubmitEvidence(args.slice(1), io);
     if (command === "freshness") return await runFreshness(args.slice(1), io);
     if (command === "report") return await runReport(args.slice(1), io);
     if (command === "viz") return await runViz(args.slice(1), io);

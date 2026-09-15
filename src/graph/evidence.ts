@@ -20,6 +20,22 @@
  * malformed observation throws and records nothing. The returned node id is
  * the canonical Evidence Result reference.
  *
+ * Durable delivery (user stories 18-21): the host allocates `attempt_id`
+ * before execution and durably retains the complete artifact (attempt
+ * identifier, target graph/root, observation fields, supporting output or
+ * its durable reference) before delivery. Host artifacts are delivery
+ * material; only the graph's accepted Evidence Result is authoritative
+ * epistemic evidence. The same attempt with the exact same payload returns
+ * the existing canonical reference (resubmission recovers a lost
+ * acknowledgement); a different payload under the same attempt is rejected
+ * with IDEMPOTENCY_CONFLICT without changing the original. A new execution
+ * allocates a new attempt identifier and records a distinct observation even
+ * when statement and outcome match. Attempt identity is recorded on the
+ * canonical EVD node, so uniqueness survives reopen; there is no
+ * host-attempt lifecycle ledger and Ariadne never infers whether the host
+ * should rerun a check. Concurrent duplicate deliveries serialize on the
+ * graph append inside `batch`, so they collapse to one authoritative result.
+ *
  * Persisted-format compatibility: this extension is additive and optional, so
  * no Persisted-Format Version change was needed. The journal envelope stays
  * at schemaVersion 1, historical records without bindings still parse, old
@@ -33,6 +49,7 @@
  */
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { AriadneError } from "../core/errors.js";
 import {
   EvidenceNodeSchema,
   type EvidenceNode,
@@ -97,18 +114,86 @@ export const EvidenceObservationSchema = EvidenceNodeSchema.extend({
 export type EvidenceObservation = z.infer<typeof EvidenceObservationSchema>;
 
 /**
+ * A durable submission artifact: the retained observation plus the
+ * host-assigned attempt identifier allocated before execution.
+ */
+export const EvidenceSubmissionArtifactSchema = EvidenceObservationSchema.refine(
+  (value) => typeof value.attempt_id === "string" && value.attempt_id.trim() !== "",
+  {
+    message: "attempt_id must be a non-empty host-assigned identifier",
+    path: ["attempt_id"],
+  },
+);
+
+export type EvidenceSubmissionArtifact = z.infer<typeof EvidenceSubmissionArtifactSchema>;
+
+const stableStringify = (value: unknown): string => {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, child]) => child !== undefined)
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([key, child]) => `${JSON.stringify(key)}:${stableStringify(child)}`);
+  return `{${entries.join(",")}}`;
+};
+
+const samePayload = (left: unknown, right: unknown): boolean =>
+  stableStringify(left) === stableStringify(right);
+
+/**
  * Validate `input` as a source-bound Evidence Result and append it through
  * the public graph boundary. Malformed input throws before any graph access,
  * and the append itself is atomic, so failures record nothing.
+ *
+ * Without `attempt_id` this is the single-attempt path (ticket 01). With
+ * `attempt_id` it is the durable path: the check-and-append runs inside one
+ * `batch` lock hold, so concurrent duplicate deliveries serialize on the
+ * graph append. Identical resubmission returns the existing node; a
+ * differing payload under the same attempt throws IDEMPOTENCY_CONFLICT and
+ * records nothing.
  */
 export const submitEvidenceResult = async (
   graph: EpistemicGraph,
   input: unknown,
 ): Promise<EvidenceNode> => {
-  const observation = EvidenceObservationSchema.parse(input);
-  const node = await graph.addNode("EVD", observation.id, observation.title ?? observation.statement, {
-    ...observation,
-    provenance_type: observation.provenance_type ?? "MEASURED",
-  });
-  return node as EvidenceNode;
+  const raw = input as { attempt_id?: unknown } | null;
+  if (raw === null || typeof raw !== "object" || raw.attempt_id === undefined) {
+    const observation = EvidenceObservationSchema.parse(input);
+    const node = await graph.addNode("EVD", observation.id, observation.title ?? observation.statement, {
+      ...observation,
+      provenance_type: observation.provenance_type ?? "MEASURED",
+    });
+    return node as EvidenceNode;
+  }
+
+  const artifact = EvidenceSubmissionArtifactSchema.parse(input);
+  const candidate = EvidenceNodeSchema.parse({
+    ...artifact,
+    type: "EVD",
+    id: artifact.id,
+    title: artifact.title ?? artifact.statement,
+    statement: artifact.statement,
+    provenance_type: artifact.provenance_type ?? "MEASURED",
+  }) as EvidenceNode;
+
+  return (await graph.batch(async (batch) => {
+    const existing = batch.graph.nodes.find(
+      (node) =>
+        node.type === "EVD" &&
+        (node as { attempt_id?: unknown }).attempt_id === artifact.attempt_id,
+    ) as EvidenceNode | undefined;
+    if (existing !== undefined) {
+      if (samePayload(existing, candidate)) return existing;
+      throw new AriadneError({
+        code: "IDEMPOTENCY_CONFLICT",
+        message: `Conflicting payload under attempt '${artifact.attempt_id}': existing result ${existing.id} differs. Resubmit the retained artifact unchanged to recover the acknowledgement, or allocate a new attempt identifier for a new execution.`,
+        detail: { attempt_id: artifact.attempt_id, evidence_id: existing.id },
+      });
+    }
+    if (batch.graph.nodes.some((node) => node.id === candidate.id)) {
+      throw new Error(`Node ${candidate.id} already exists`);
+    }
+    batch.appendEvents([{ kind: "node", node: candidate }]);
+    return candidate;
+  })) as EvidenceNode;
 };
