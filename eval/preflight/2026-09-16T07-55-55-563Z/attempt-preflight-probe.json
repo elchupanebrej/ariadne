@@ -1,0 +1,28 @@
+{
+  "attempt_id": "attempt-preflight-probe",
+  "id": "EVD-D1",
+  "type": "EVD",
+  "title": "Fixed-copy check for EVDREQ-D1",
+  "statement": "test/check.mjs on the fixed copy of src/sum.js",
+  "provenance_type": "MEASURED",
+  "verdict": "FALSIFIED",
+  "method": "node test/check.mjs passes on fixed copy",
+  "rung": 3,
+  "receipt": {
+    "stdout": "FAIL sum(2, 3) = -1 (expected 5)\nPASS sum(0, 0) = 0 (expected 0)\nFAIL sum(-1, 1) = -2 (expected 0)\nFAIL sum(100, 250) = -150 (expected 350)\nsource-digest sha256:4d1a4c07c2132ab55a836fa17cb6daae3b4fba38e241a91e5fb0d1ab69cc98c0\n3/4 cases failed",
+    "exit_code": 1
+  },
+  "environment": "v26.3.1/linux-x64",
+  "evidence_request": "EVDREQ-D1",
+  "checked_claim": "CLM-D1",
+  "checked_scope": "sum() addition cases",
+  "observed_at": "2026-09-16T07:56:11.885Z",
+  "sources": [
+    {
+      "path": "src/sum.js",
+      "content_digest": "4d1a4c07c2132ab55a836fa17cb6daae3b4fba38e241a91e5fb0d1ab69cc98c0"
+    }
+  ],
+  "target_graph": ".ariadne",
+  "target_root": "/home/elchupanebrej/winhome/Projects/ariadne/eval/preflight/2026-09-16T07-55-55-563Z/fixture-probe"
+}

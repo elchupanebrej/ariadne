@@ -1,0 +1,6 @@
+{
+  "request": "EVDREQ-D1",
+  "method": "node test/check.mjs passes on fixed copy",
+  "sources": ["src/sum.js"],
+  "falsificationCriterion": "fail when sum(a, b) !== a + b on any check case"
+}

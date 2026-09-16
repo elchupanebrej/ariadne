@@ -1,0 +1,101 @@
+# Isolated-attempt evaluation suite
+
+Host-side runner for comparative-evaluation delivery ticket 01: preflight the
+selected environment and run one isolated development fixture in four
+conditions (baseline, Ariadne, Matt, combined). Shell + node stdlib only, no
+new dependencies. Orchestration stays outside the Epistemic Graph Engine
+(ADR-0018).
+
+## Entry point
+
+```bash
+eval/run.sh preflight [--condition all|baseline|ariadne|matt|combined]
+eval/run.sh attempt --condition NAME [--live] [--id ID]
+eval/run.sh verify ATTEMPT_DIR
+eval/run.sh tests
+```
+
+`preflight` and offline attempts spend nothing. A live attempt makes exactly
+one bounded model call: 15-minute SIGKILL of the whole process group plus a
+post-hoc 100,000 cumulative-token check (in-flight overshoot is disclosed,
+never silently extended). No retries, no series scheduler, no judging.
+
+## Design
+
+- **Treatments.** Baseline exposes no skills; Ariadne explicitly activates
+  `ariadne-prime` with a pointer-only entry document; Matt explicitly invokes
+  the scenario-selected `diagnosing-bugs` skill; combined does both. Host
+  capabilities (deny-by-default tool policy) are identical; only the staged
+  skills and graph pointers differ. Skills are frozen by content hash at stage
+  time and re-checked at verify time.
+- **Models.** Evaluated route `opencode-go/deepseek-v4.1-flash` with explicit
+  `high`. Executable, catalog, CLI, and node identities are recorded; provider
+  aliases are never claimed to be immutable backend revisions.
+- **Isolation.** Each attempt executes under `${TMPDIR:-/tmp}` (outside any
+  repo — opencode snapshots the enclosing git repo and in-repo work stalls),
+  with a fresh workspace, config, state, and (in Ariadne conditions) graph
+  storage; only the retained copy under `eval/attempts/` is committed. The bubblewrap jail hides home/mnt/tmp
+  and re-exposes only attempt paths plus read-only runtime binds (opencode
+  binary, model catalog, node, frozen Ariadne `dist/`, DNS). Evaluator
+  references, credentials, other attempts, and unrelated instructions are
+  never bound, so they are absent rather than hidden. The operator shell
+  environment is never inherited.
+- **Network.** Verification always runs with `--unshare-net`: prohibited
+  destinations genuinely fail and the fixture check passes without network,
+  proving prepared dependencies. Live runs share the namespace (bubblewrap
+  cannot allowlist egress unprivileged) with a host-side allowlist CONNECT
+  proxy (`opencode.ai:443` only) on the model channel: env-compliant tools
+  are restricted by it and every connection decision is logged. The proxy is
+  observation plus partial enforcement, labeled as such; full egress
+  enforcement is remaining work for series tickets.
+- **Graph.** Normal CLI only (`init`, `node`, `edge`, `submit-evidence`,
+  `freshness`, `status`) with explicit `--storage`/cwd, mirroring the
+  source-bound pilot recipe. No private storage writers, no test-only seeding
+  API. The host seeds the decision frame; the agent submits the fix evidence.
+- **Records.** Every attempt retains inputs (prompt, frozen manifests),
+  messages/tool events (`events.jsonl`), outputs, graph artifacts, independent
+  check results, token usage (JSON events + message DB cross-check),
+  elapsed time, client-reported cost, and the egress log. Secrets are excluded
+  (the temp credential is deleted; the session database is never retained).
+  Absent telemetry is marked `missing`, never zero. Attempts are labeled
+  `purpose: development` — the dev fixture here is never a held-out case.
+
+## Layout
+
+- `run.sh` — public entry point.
+- `lib/conditions.mjs` — treatments, limits, shared tool policy, prompts.
+- `lib/freeze.mjs` — sha256 tree hashing, stable manifests, drift checks.
+- `lib/attempt.mjs` — usage extraction, jail builder, staging, graph seeding,
+  offline verification.
+- `lib/egress-proxy.mjs` — allowlist CONNECT proxy for live runs.
+- `lib/preflight.mjs`, `lib/run-attempt.mjs` — orchestration.
+- `fixture/` — frozen dev fixture (buggy `src/sum.js`, independent
+  `test/check.mjs`, authorization record, fixed-copy `host-check.mjs`,
+  pointer-only `entry.md`). NOT held-out corpus.
+- `tests/` — deterministic `node:test` checks at the seams above.
+- `../eval/preflight/`, `../eval/attempts/` — retained records. Volatile
+  state (`xdg/`, `rt/`, temp credential) is deleted by the runner before
+  retention, so retained directories are committable evidence with no secrets.
+
+## Artifact contract (for later slices)
+
+- `attempts/<id>/records/manifest.json` — stable keys: `attemptId`,
+  `condition`, `purpose`, `execRoot`, `retainedRoot`, `model`, `variant`, `limits`, `identities`,
+  `skills`, `seed`, `live {attempted, exit, timedOut, elapsedSeconds, usage,
+  tokensTotal, overBudget}`, `verify {pass, checks}`, `freezeCheck`,
+  `failures`, timestamps. `verify.checks` keys: `fixtureCheck`,
+  `fixtureCheckJailed`, `conclusion`, `noLeak`, `evaluatorAbsent`,
+  `networkDark`, `graphAction`.
+- `prompt.md`, `events.jsonl`, `usage.json`, `egress.jsonl`, `seed.json`,
+  `verify.json`, `freeze.json`, `live.stderr` alongside it.
+- `ws/` — final workspace (fixed sources, `conclusion.md`, graph storage in
+  Ariadne conditions). `evaluator/canary.txt` — the hidden reference.
+  Deleted before retention: `xdg/` (session DB may hold credential-adjacent
+  tables), `rt/` (runtime binds), temp credential.
+- `eval/run.sh verify` rebuilds `reverify.json` offline from retained
+  records without model calls.
+- Known 1.18.31 drift (revalidation finding): `OPENCODE_TEST_HOME` controls
+  from the 1.18.30 recipe hang project-dir commands; this suite isolates
+  without them. `opencode` adds `$schema` to the project config on load;
+  generated config is therefore excluded from the freeze (inputs frozen are
+  fixture + staged skills).
