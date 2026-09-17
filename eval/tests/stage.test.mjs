@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveSkillSource, seedGraph, stageAttempt, verifyAttempt } from "../lib/attempt.mjs";
+import { buildJailArgs, resolveSkillSource, runJailed, seedGraph, stageAttempt, verifyAttempt } from "../lib/attempt.mjs";
 
 const REPO = "/mnt/c/Users/bulky/Projects/ariadne";
 const HOME = "/home/elchupanebrej";
@@ -77,6 +77,40 @@ describe("staging", () => {
 });
 
 describe("verifyAttempt", () => {
+  it("runs the frozen graph CLI inside the network-less jail", () => {
+    // Regression cover for dev-ariadne-01: the in-jail CLI resolved zero
+    // runtime deps (ERR_MODULE_NOT_FOUND zod). Same binds as the live jail.
+    const home = mkdtempSync(join(tmpdir(), "eval-home-"));
+    fakeSkills(home);
+    const root = mkdtempSync(join(tmpdir(), "eval-jailcli-"));
+    const attemptRoot = join(root, "aria");
+    const staged = stageAttempt({
+      repoRoot: REPO,
+      home,
+      condition: "ariadne",
+      attemptRoot,
+      attemptId: "dev-jailcli",
+      nodePath: NODE,
+      cliBind: "/opt/ariadne/dist/cli/index.js",
+    });
+    seedGraph({ nodePath: NODE, cliPath: CLI, ws: staged.ws });
+    const argv = buildJailArgs({
+      bwrap: "/usr/bin/bwrap",
+      tmpfs: ["/opt"],
+      binds: [[staged.ws, staged.ws]],
+      roBinds: [
+        [NODE, "/opt/node/bin/node"],
+        [join(REPO, "dist"), "/opt/ariadne/dist"],
+        [join(REPO, "node_modules"), "/opt/ariadne/node_modules"],
+      ],
+      unshareNet: true,
+      chdir: staged.ws,
+      command: ["/opt/node/bin/node", "/opt/ariadne/dist/cli/index.js", "freshness", "FRAME-D1", "--storage", join(staged.ws, ".ariadne")],
+    });
+    const ran = runJailed(argv, { env: { PATH: "/opt/node/bin:/usr/bin:/bin" }, timeoutMs: 60000 });
+    assert.equal(ran.exit, 0, `${ran.stdout.slice(-300)}\n${ran.stderr.slice(-500)}`);
+  });
+
   it("fails a buggy workspace and passes a fixed one with graph evidence", () => {
     const home = mkdtempSync(join(tmpdir(), "eval-home-"));
     fakeSkills(home);

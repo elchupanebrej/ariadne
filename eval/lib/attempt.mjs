@@ -276,6 +276,31 @@ export function stageAttempt({
   return { ws, xdg, evaluator, records, skillManifest, evaluatorCanary: canary };
 }
 
+// Pre-install the pinned plugin SDK into the staged global config dir.
+// A fresh config dir makes opencode background-install @opencode-ai/plugin
+// from registry.npmjs.org at session startup; under the live proxy that
+// fetch is denied and the session stalls before reaching the model. Seeding
+// host-side (a prepared dependency, like graph seeding) means the live path
+// never fetches. Returns { ok, error? }; never throws on npm failure.
+export function seedPluginSdk({ xdg, spec, npmCmd = "npm", timeoutMs = 180000 }) {
+  const dir = join(xdg, "config", "opencode");
+  mkdirSync(dir, { recursive: true });
+  const ran = spawnSync(npmCmd,
+    ["install", "--prefix", dir, `${spec.name}@${spec.version}`, "--no-audit", "--no-fund", "--no-update-notifier"],
+    {
+      encoding: "utf8",
+      timeout: timeoutMs,
+      killSignal: "SIGKILL",
+      env: { ...process.env, npm_config_update_notifier: "false" },
+    },
+  );
+  if (ran.error) return { ok: false, error: `npm spawn failed: ${ran.error.code ?? ran.error.message}` };
+  if (ran.status !== 0) {
+    return { ok: false, error: `npm exit ${ran.status}: ${String(ran.stderr ?? "").slice(-500)}` };
+  }
+  return { ok: true };
+}
+
 // Seed the per-attempt graph through the normal CLI only (host-side setup,
 // mirroring the pilot session 1 minus initial evidence: the agent submits
 // EVD-D1 itself). No private storage writers.

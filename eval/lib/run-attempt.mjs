@@ -4,6 +4,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -11,16 +12,17 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   parseUsageEvents,
   readUsageDb,
   seedGraph,
+  seedPluginSdk,
   stageAttempt,
   summarizeUsage,
   verifyAttempt,
 } from "./attempt.mjs";
-import { CONDITIONS, LIMITS, MODEL, buildPrompt, isAriadneCondition } from "./conditions.mjs";
+import { CONDITIONS, LIMITS, MODEL, PLUGIN_SDK, buildPrompt, isAriadneCondition } from "./conditions.mjs";
 import { startProxy } from "./egress-proxy.mjs";
 import { hashFile, hashTree, readManifest, stableStringify, writeManifest } from "./freeze.mjs";
 
@@ -47,6 +49,8 @@ const NODE = process.execPath;
 const CLI = join(repoRoot, "dist/cli/index.js");
 const NODE_BIND = "/opt/node/bin/node";
 const CLI_BIND = "/opt/ariadne/dist/cli/index.js";
+const NM = join(repoRoot, "node_modules");
+const NM_BIND = "/opt/ariadne/node_modules";
 
 function fail(attemptRoot, records, manifest, message) {
   manifest.failures.push(message);
@@ -58,12 +62,18 @@ function fail(attemptRoot, records, manifest, message) {
 
 async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
   const { port, close } = await startProxy({ allow: ["opencode.ai:443"], logPath: join(records, "egress.jsonl") });
-  const authPath = join(xdg, "data/opencode/auth.json");
-  mkdirSync(join(xdg, "data/opencode"), { recursive: true });
+  // Pre-create the log so a clean run retains an (empty) egress record
+  // instead of an absent file: empty means no proxied connection happened.
+  writeFileSync(join(records, "egress.jsonl"), "");
+  // Provider credential via environment, never written to attempt storage:
+  // with a fresh session database the auth.json credential is not picked up
+  // for provider registration (model resolution fails with a misleading
+  // ModelNotFound), while OPENCODE_API_KEY works (2026-09-17).
+  let apiKey;
   try {
     const auth = JSON.parse(readFileSync(AUTH, "utf8"));
-    if (!auth["opencode-go"]) throw new Error("opencode-go credential absent");
-    writeFileSync(authPath, JSON.stringify({ "opencode-go": auth["opencode-go"] }), { mode: 0o600 });
+    apiKey = auth["opencode-go"]?.key;
+    if (!apiKey) throw new Error("opencode-go credential absent");
   } catch (error) {
     await close();
     throw error;
@@ -71,6 +81,7 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
   const env = {
     PATH: "/opt/node/bin:/usr/bin:/bin",
     HOME: join(xdg, "home"),
+    OPENCODE_API_KEY: apiKey,
     XDG_CONFIG_HOME: join(xdg, "config"),
     XDG_DATA_HOME: join(xdg, "data"),
     XDG_CACHE_HOME: join(xdg, "cache"),
@@ -85,12 +96,21 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
     OPENCODE_DISABLE_SHARE: "1",
     HTTPS_PROXY: `http://127.0.0.1:${port}`,
     HTTP_PROXY: `http://127.0.0.1:${port}`,
-    NO_PROXY: "localhost,127.0.0.1",
+    // The model client stalls when its channel to opencode.ai is forced
+    // through the CONNECT proxy (2026-09-16: streams start, zero bytes,
+    // empty egress, hang to SIGKILL), so it bypasses the proxy and connects
+    // direct to the single allowlisted model host. Env-compliant tools
+    // (curl, bun fetch) still use the proxy and are filtered + logged.
+    NO_PROXY: "localhost,127.0.0.1,opencode.ai",
   };
   let resolvTarget = "/etc/resolv.conf";
   try {
     resolvTarget = realpathSync("/etc/resolv.conf");
   } catch { /* keep default */ }
+  if (!existsSync(NM)) {
+    await close();
+    throw new Error(`ariadne node_modules absent (in-jail graph CLI would fail): ${NM}`);
+  }
   const jail = [
     BWRAP, "--die-with-parent", "--unshare-user", "--unshare-pid",
     "--ro-bind", "/", "/",
@@ -108,13 +128,21 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
     "--ro-bind", MODELS, join(rt, "models.json"),
     "--ro-bind", NODE, NODE_BIND,
     "--ro-bind", join(repoRoot, "dist"), "/opt/ariadne/dist",
+    // The frozen CLI resolves its runtime deps (zod) from its own
+    // node_modules; without this bind every in-jail graph call fails with
+    // ERR_MODULE_NOT_FOUND (2026-09-17, dev-ariadne-01).
+    "--ro-bind", NM, NM_BIND,
     "--chdir", ws, "--",
     join(rt, "opencode"), "run", "--pure",
     "--model", MODEL.route, "--variant", MODEL.variant,
     "--format", "json", prompt,
   ];
   const started = Date.now();
-  const child = spawn(jail[0], jail.slice(1), { env, detached: true });
+  // stdin is /dev/null: with a piped (open, empty) stdin the opencode run
+  // startup wedges before session creation (2026-09-17: 0 sessions, idle
+  // past init, while stdio-ignore runs proceed). The prompt travels as an
+  // argument; nothing reads stdin. stdout/stderr stay piped for records.
+  const child = spawn(jail[0], jail.slice(1), { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let stdout = "";
   let stderr = "";
   child.stdout.on("data", (chunk) => {
@@ -145,9 +173,6 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
   });
   const elapsedSeconds = Math.round((Date.now() - started) / 1000);
   await close();
-  try {
-    rmSync(authPath, { force: true });
-  } catch { /* already gone */ }
   writeFileSync(join(records, "events.jsonl"), stdout);
   writeFileSync(join(records, "live.stderr"), stderr.slice(-20000));
   const eventMessages = parseUsageEvents(stdout);
@@ -179,7 +204,9 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
 
 async function main() {
   if (args.get("--verify")) {
-    const attemptRoot = args.get("--verify");
+    // Resolve to absolute: the jail cannot create bind parents for relative
+    // paths under its read-only root.
+    const attemptRoot = resolve(args.get("--verify"));
     const prior = readManifest(join(attemptRoot, "records/manifest.json"));
     const reverify = verifyAttempt({ attemptRoot, condition: prior.condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
     writeManifest(join(attemptRoot, "records/reverify.json"), { at: new Date().toISOString(), ...reverify });
@@ -214,6 +241,7 @@ async function main() {
       opencode: { path: OPENCODE, sha256: hashFile(OPENCODE) },
       catalogSha256: hashFile(MODELS),
       cli: { path: CLI, sha256: hashFile(CLI) },
+      cliDeps: { path: NM, root: existsSync(NM) ? hashTree(NM).root : "missing" },
       node: process.version,
       repoHead,
     },
@@ -241,6 +269,12 @@ async function main() {
     if (!seed.ok) fail(attemptRoot, records, manifest, "graph seeding failed");
   }
   if (live) {
+    // Prepared dependency: without it the session background-installs the
+    // plugin SDK from the registry at startup, which the live proxy denies
+    // and the session then stalls. Fail before any model call on seed error.
+    const sdk = seedPluginSdk({ xdg: staged.xdg, spec: PLUGIN_SDK });
+    manifest.sdk = { name: PLUGIN_SDK.name, version: PLUGIN_SDK.version, ok: sdk.ok, error: sdk.error ?? null };
+    if (!sdk.ok) fail(attemptRoot, records, manifest, `plugin SDK seed failed: ${sdk.error}`);
     try {
       await runLive({ ws: staged.ws, xdg: staged.xdg, rt: join(attemptRoot, "rt"), prompt: prompt.text, records, manifest });
     } catch (error) {

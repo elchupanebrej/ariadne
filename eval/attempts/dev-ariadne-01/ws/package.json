@@ -1,0 +1,7 @@
+{
+  "name": "eval-dev-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Development-only fixture for the isolated-attempt slice. Not a held-out evaluation case."
+}

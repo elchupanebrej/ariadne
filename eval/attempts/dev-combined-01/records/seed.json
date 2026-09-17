@@ -1,0 +1,177 @@
+[
+  {
+    "args": [
+      "init",
+      "--root",
+      "/tmp/eval-attempt-dev-combined-01/ws"
+    ],
+    "exit": 0,
+    "stdout": "{\"mode\":\"standalone\",\"storage_root\":\".ariadne\",\"files\":[\"STATE.yaml\",\"GRAPH.jsonl\",\"INDEX.md\"]}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "FRAME",
+      "FRAME-D1",
+      "--title",
+      "Dev fixture frame",
+      "--payload",
+      "{\"provenance_type\":\"FACT\",\"statement\":\"Dev fixture frame\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"FACT\",\"statement\":\"Dev fixture frame\",\"title\":\"Dev fixture frame\",\"id\":\"FRAME-D1\",\"type\":\"FRAME\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-D1",
+      "--title",
+      "Claim D1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"sum() adds its inputs\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"PROPOSED\",\"statement\":\"sum() adds its inputs\",\"title\":\"Claim D1\",\"id\":\"CLM-D1\",\"type\":\"CLM\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-D1",
+      "--title",
+      "Request D1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"sum() must add its inputs\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"PROPOSED\",\"statement\":\"sum() must add its inputs\",\"title\":\"Request D1\",\"id\":\"EVDREQ-D1\",\"type\":\"EVDREQ\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "ASM",
+      "ASM-D1",
+      "--title",
+      "Assumption D1",
+      "--payload",
+      "{\"provenance_type\":\"ASSUMED\",\"statement\":\"sum() implementation is correct\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"ASSUMED\",\"statement\":\"sum() implementation is correct\",\"title\":\"Assumption D1\",\"id\":\"ASM-D1\",\"type\":\"ASM\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-D1",
+      "--title",
+      "Task D1",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Fix sum()\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"DERIVED\",\"statement\":\"Fix sum()\",\"title\":\"Task D1\",\"id\":\"TASK-D1\",\"type\":\"TASK\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-D1",
+      "--title",
+      "Candidate D1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Change the operator in sum()\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Change the operator in sum()\",\"title\":\"Candidate D1\",\"id\":\"CAN-D1\",\"type\":\"CAN\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "DEC",
+      "DEC-D1",
+      "--title",
+      "Decision D1",
+      "--payload",
+      "{\"provenance_type\":\"DECIDED\",\"statement\":\"Ship the sum() fix\",\"adversarial_critique\":\"No cheaper mechanism covers the failing cases.\"}"
+    ],
+    "exit": 0,
+    "stdout": "{\"provenance_type\":\"DECIDED\",\"statement\":\"Ship the sum() fix\",\"title\":\"Decision D1\",\"id\":\"DEC-D1\",\"type\":\"DEC\",\"adversarial_critique\":\"No cheaper mechanism covers the failing cases.\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-D1",
+      "derived_from",
+      "FRAME-D1"
+    ],
+    "exit": 0,
+    "stdout": "{\"source\":\"CLM-D1\",\"target\":\"FRAME-D1\",\"type\":\"derived_from\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-D1",
+      "tests",
+      "CLM-D1"
+    ],
+    "exit": 0,
+    "stdout": "{\"source\":\"EVDREQ-D1\",\"target\":\"CLM-D1\",\"type\":\"tests\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-D1",
+      "depends_on",
+      "ASM-D1"
+    ],
+    "exit": 0,
+    "stdout": "{\"source\":\"TASK-D1\",\"target\":\"ASM-D1\",\"type\":\"depends_on\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CAN-D1",
+      "derived_from",
+      "TASK-D1"
+    ],
+    "exit": 0,
+    "stdout": "{\"source\":\"CAN-D1\",\"target\":\"TASK-D1\",\"type\":\"derived_from\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "DEC-D1",
+      "depends_on",
+      "CAN-D1"
+    ],
+    "exit": 0,
+    "stdout": "{\"source\":\"DEC-D1\",\"target\":\"CAN-D1\",\"type\":\"depends_on\"}\n",
+    "stderr": ""
+  }
+]

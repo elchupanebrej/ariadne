@@ -7,6 +7,11 @@ export const MODEL = {
 
 export const LIMITS = { timeSeconds: 900, maxTokens: 100000 };
 
+// Plugin SDK the opencode binary background-installs into the global config
+// dir on first run. Pinned to the operator's working version; the live path
+// pre-seeds it so no registry fetch fires inside the attempt.
+export const PLUGIN_SDK = { name: "@opencode-ai/plugin", version: "1.17.16" };
+
 const SKILLS = {
   baseline: [],
   ariadne: ["ariadne", "ariadne-prime"],

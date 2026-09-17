@@ -36,7 +36,8 @@ never silently extended). No retries, no series scheduler, no judging.
   with a fresh workspace, config, state, and (in Ariadne conditions) graph
   storage; only the retained copy under `eval/attempts/` is committed. The bubblewrap jail hides home/mnt/tmp
   and re-exposes only attempt paths plus read-only runtime binds (opencode
-  binary, model catalog, node, frozen Ariadne `dist/`, DNS). Evaluator
+  binary, model catalog, node, frozen Ariadne `dist/` with its
+  `node_modules`, DNS). Evaluator
   references, credentials, other attempts, and unrelated instructions are
   never bound, so they are absent rather than hidden. The operator shell
   environment is never inherited.
@@ -45,20 +46,32 @@ never silently extended). No retries, no series scheduler, no judging.
   proving prepared dependencies. Live runs share the namespace (bubblewrap
   cannot allowlist egress unprivileged) with a host-side allowlist CONNECT
   proxy (`opencode.ai:443` only) on the model channel: env-compliant tools
-  are restricted by it and every connection decision is logged. The proxy is
-  observation plus partial enforcement, labeled as such; full egress
+  are restricted by it and every connection decision is logged. The model
+  client itself bypasses the proxy via `NO_PROXY` for `opencode.ai` — forcing
+  it through the proxy stalls its streams with zero bytes (2026-09-16) — so
+  model traffic is direct to the single allowlisted host, not proxied. The
+  proxy is observation plus partial enforcement, labeled as such; full egress
   enforcement is remaining work for series tickets.
+- **Prepared dependencies.** Live attempts pre-install the pinned
+  `@opencode-ai/plugin` SDK (`PLUGIN_SDK` in `lib/conditions.mjs`) into the
+  staged global config dir with host-side `npm` before the run. A fresh
+  config dir otherwise makes opencode background-install it from
+  `registry.npmjs.org` at startup; under the live proxy that fetch is denied
+  and the session stalls before reaching the model. The seed (name, version,
+  success) is recorded in the manifest; seed failure aborts before any model
+  call. The fixture itself needs no network: verification proves it.
 - **Graph.** Normal CLI only (`init`, `node`, `edge`, `submit-evidence`,
   `freshness`, `status`) with explicit `--storage`/cwd, mirroring the
   source-bound pilot recipe. No private storage writers, no test-only seeding
   API. The host seeds the decision frame; the agent submits the fix evidence.
 - **Records.** Every attempt retains inputs (prompt, frozen manifests),
-  messages/tool events (`events.jsonl`), outputs, graph artifacts, independent
-  check results, token usage (JSON events + message DB cross-check),
-  elapsed time, client-reported cost, and the egress log. Secrets are excluded
-  (the temp credential is deleted; the session database is never retained).
-  Absent telemetry is marked `missing`, never zero. Attempts are labeled
-  `purpose: development` — the dev fixture here is never a held-out case.
+   messages/tool events (`events.jsonl`), outputs, graph artifacts, independent
+   check results, token usage (JSON events + message DB cross-check),
+   elapsed time, client-reported cost, and the egress log. Secrets are excluded
+   (the provider key travels only in the live process environment, never on
+   attempt storage; the session database is never retained). Absent telemetry
+   is marked `missing`, never zero. Attempts are labeled
+   `purpose: development` — the dev fixture here is never a held-out case.
 
 ## Layout
 
@@ -91,7 +104,7 @@ never silently extended). No retries, no series scheduler, no judging.
 - `ws/` — final workspace (fixed sources, `conclusion.md`, graph storage in
   Ariadne conditions). `evaluator/canary.txt` — the hidden reference.
   Deleted before retention: `xdg/` (session DB may hold credential-adjacent
-  tables), `rt/` (runtime binds), temp credential.
+  tables), `rt/` (runtime binds).
 - `eval/run.sh verify` rebuilds `reverify.json` offline from retained
   records without model calls.
 - Known 1.18.31 drift (revalidation finding): `OPENCODE_TEST_HOME` controls
