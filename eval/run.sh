@@ -8,6 +8,10 @@
 #   eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
 #   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
 #   eval/run.sh series-status --id ID
+#   eval/run.sh packets --series ID [--eval V] [--seed N]
+#   eval/run.sh judge --series ID [--packet PID] [--stub pass|fail|malformed|--live] [--eval V]
+#   eval/run.sh adjudicate --series ID --packet PID --decision pass|fail --rationale TEXT [--by NAME] [--eval V]
+#   eval/run.sh report --series ID [--eval V]
 #   eval/run.sh tests
 #
 # preflight and offline attempts spend nothing. A live attempt makes exactly
@@ -38,6 +42,10 @@ case "$cmd" in
     sub="${cmd#series-}"
     shift
     exec node "$REPO/eval/lib/run-series.mjs" "$sub" --repo "$REPO" "$@"
+    ;;
+  packets|judge|adjudicate|report)
+    shift
+    exec node "$REPO/eval/lib/run-score.mjs" "$cmd" --repo "$REPO" "$@"
     ;;
   help|--help|-h|*)
     sed -n '2,13p' "$0"

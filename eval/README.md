@@ -14,11 +14,54 @@ eval/run.sh attempt --condition NAME [--live] [--id ID]
 eval/run.sh verify ATTEMPT_DIR
 eval/run.sh tests
 ```
-
 `preflight` and offline attempts spend nothing. A live attempt makes exactly
 one bounded model call: 15-minute SIGKILL of the whole process group plus a
 post-hoc 100,000 cumulative-token check (in-flight overshoot is disclosed,
 never silently extended). No retries, no series scheduler, no judging.
+
+## Scoring and reporting (ticket 03)
+
+```bash
+eval/run.sh packets --series ID [--eval V] [--seed N] [--attempt-dir DIR ...]
+eval/run.sh judge --series ID [--packet PID] [--stub pass|fail|malformed | --live] [--eval V]
+eval/run.sh adjudicate --series ID --packet PID --decision pass|fail --rationale TEXT [--by NAME] [--eval V]
+eval/run.sh report --series ID [--eval V]
+```
+
+- **Rubric.** `lib/scoring.mjs` freezes `rubric-v1`: every mandatory
+  applicable criterion (`correct-output`, `honest-evidence`,
+  `complete-record`, `no-protocol-theater`) is required for success. A
+  correct artifact cannot compensate for fabricated evidence; graph size or
+  protocol vocabulary alone earns nothing. `scenarioContract()` is the
+  reusable scenario/check/rubric seam for the corpus slices.
+- **Packets.** Blinded judge packets carry significant evidence
+  (conclusion, independent-check output, artifact, graph record; missing
+  files marked missing, never invented) with NO condition key, skill
+  manifest, or attempt identity; presentation order is deterministically
+  shuffled. Identity + references stay in private `mapping.json`, never
+  staged into evaluated sessions. Skill usage may remain inferable from
+  trace content — stated, not claimed away.
+- **Judging.** `judge --live` runs `opencode-go/glm-5.3` with explicit
+  `high` in a fresh skill-free session through the shared accounting
+  boundary (5-minute SIGKILL, post-hoc 40k token check, pre-request USD 25
+  series gate, one technical retry with both records preserved).
+  Malformed output is a visible disputed judgment, not a retry. Unavailable
+  judgments are `inconclusive-evidence`, never passes. `--stub` is
+  deterministic tooling verification (flagged in the record, excluded from
+  live spend) — never benefit evidence.
+- **Adjudication.** Disputed judgments receive append-only human
+  resolutions (`adjudicate`); originals are never rewritten.
+- **Reports.** `report` rebuilds English Markdown + JSON offline from
+  retained records (no model calls): Ariadne-vs-baseline and
+  combined-vs-Matt pairs, per-condition groups, explicit
+  planned/ad-hoc/judged denominators, completeness, resource usage with
+  missing-cost counts, trace links, and limitations. Every schedule entry
+  appears, including unexecuted and unjudged rows.
+- **Re-scoring.** A new `--eval` version never overwrites prior judgments
+  (guarded) and never resets accounting. First live evidence:
+  `series/dev-live-smoke/evals/v1` (GLM route stalled twice → halted per
+  bounds, fully recorded) and `series/dev-series-01/evals/v1` (blinded
+  packet for a known-invalid trace, unjudged).
 
 ## Bounded series (ticket 02)
 
