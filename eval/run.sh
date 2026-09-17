@@ -5,10 +5,15 @@
 #   eval/run.sh preflight [--condition all|baseline|ariadne|matt|combined]
 #   eval/run.sh attempt --condition NAME [--live] [--id ID]
 #   eval/run.sh verify ATTEMPT_DIR
+#   eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
+#   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
+#   eval/run.sh series-status --id ID
 #   eval/run.sh tests
 #
 # preflight and offline attempts spend nothing. A live attempt makes exactly
 # one bounded model call (15 min SIGKILL, 100k token post-hoc check).
+# Series runs are offline rehearsals unless --live is given; every live entry
+# is gated on the USD 25 series cap before its request is issued.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cmd="${1:-help}"
@@ -28,6 +33,11 @@ case "$cmd" in
     ;;
   tests)
     exec node --test --test-concurrency=1 "$REPO"/eval/tests/*.test.mjs
+    ;;
+  series-create|series-run|series-status)
+    sub="${cmd#series-}"
+    shift
+    exec node "$REPO/eval/lib/run-series.mjs" "$sub" --repo "$REPO" "$@"
     ;;
   help|--help|-h|*)
     sed -n '2,13p' "$0"

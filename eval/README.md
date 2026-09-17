@@ -20,6 +20,44 @@ one bounded model call: 15-minute SIGKILL of the whole process group plus a
 post-hoc 100,000 cumulative-token check (in-flight overshoot is disclosed,
 never silently extended). No retries, no series scheduler, no judging.
 
+## Bounded series (ticket 02)
+
+```bash
+eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
+eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
+eval/run.sh series-status --id ID
+```
+
+- **Schedule.** `lib/series.mjs` builds frozen four-condition blocks per
+  case/repetition (rotation breaks first-position bias; the frozen order is
+  hash-guarded — resume never recomputes it). `full-96` requires 12 cases ×
+  2 reps (96 attempts); anything smaller needs an explicit `dev-` label.
+  Stable identities: `seriesId`, `attemptId`
+  (`<series>--<case>-r<rep>--<condition>`), `--retry1` suffix on retry.
+- **Accounting.** `lib/accounting.mjs` is the ONE shared boundary the judging
+  slice reuses: 15 min/100k per agent attempt, 5 min/40k per judge attempt,
+  USD 25 series cap by client accounting (attempts, retries, judgments).
+  Token limits check after responses (overshoot disclosed in the record and
+  the status); the cap gates every new request BEFORE it is issued, and a
+  resume never resets it. Missing telemetry is `missing`, never zero.
+- **Resume.** Completed entries are skipped (duplicate prevention);
+  in-progress crash markers finalize as `inconclusive-technical` with missing
+  telemetry — never silent success, and the re-run is the single budgeted
+  retry, never a free rerun. One retry for technical failure only (wrong
+  solutions and budget exhaustion never auto-retry; both records and all
+  usage retained). Pause after three consecutive terminally-technical
+  entries (`--acknowledge-pause` resumes after operator review). Results
+  never stop or extend a series. Scenario-injected failures stay
+  `agent-failure` inputs, never infra outages.
+- **Live.** `series-run --live` shells out to the slice-01 `attempt` path per
+  entry (same bounds/env/jail) after the cap gate; retained copies land under
+  `eval/series/<id>/attempts/`. Offline rehearsal (`$0`) stages, seeds, and
+  verifies the real dev fixture with no model call.
+- **Evidence.** `eval/series/dev-series-01` (offline 4-entry run → interrupt
+  → resume, all `agent-failure` with no agent run, as expected) and
+  `eval/series/dev-live-smoke` (1 live baseline `success`, 7,734 tokens,
+  $0.0017, $24.9983 remaining).
+
 ## Design
 
 - **Treatments.** Baseline exposes no skills; Ariadne explicitly activates
