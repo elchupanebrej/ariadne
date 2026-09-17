@@ -26,3 +26,33 @@ validate → score → adjudicate → report → rescore path was exercised on a
 throwaway copy (malformed → disputed → human fail → `agent-failure`; v2
 rescore left v1 untouched) and is covered deterministically by
 `eval/tests/scoring.test.mjs` — no stub records are committed here.
+
+## Live judge attempts 2026-09-17 (suite path, still stalled — STOP)
+
+After a minimal probe (`opencode run --pure --model opencode-go/glm-5.3
+--variant high`, short prompt, default session) returned `GLM-PROBE-OK` in
+seconds, live judging was retried strictly through the suite path:
+
+`eval/run.sh judge --series dev-series-01 --live` against packet `p00`
+(known-invalid) issued two consecutive `opencode-go/glm-5.3` / `high` calls,
+both hitting the 5-minute SIGKILL with zero stdout bytes, empty stderr, and
+missing usage telemetry:
+
+- call 1: exit=-1 timedOut=true elapsed=300 tokens=missing cost=missing
+- call 2 (the one permitted technical retry): identical
+
+Full per-call records are retained in `judgments/p00.json` (both attempts
+preserved). Per the ticket bounds (stop after two consecutive technical
+failures), no further live judge calls were issued — including any new
+`dev-live-smoke` eval version. `eval/run.sh report --series dev-series-01`
+was rebuilt offline (no model calls); the ad-hoc row now links
+`evals/v1/judgments/p00.json`, judgeCalls=2, missing-cost=6, coverage still
+0/5 judged, never passed. Rebuild rerun verified deterministic (rows, groups,
+denominators, costs, comparisons identical; only generatedAt/digest advance).
+
+Interpretation (honest, minimal): probe recovery did NOT transfer to the
+suite judge path. The divergence (short probe OK vs suite long-prompt +
+`--format json` + fresh skill-free XDG + permission-deny stalling to SIGKILL)
+points at suite-path or environmental causes, not a recovered provider route.
+Spend: $0 observed judge cost (both calls missing telemetry, counted as
+missing, never zero). Series agent totals untouched — accounting never reset.

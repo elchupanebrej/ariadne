@@ -1,6 +1,6 @@
 # Evaluation report — dev-series-01 (v1)
 
-Series dev-series-01 (dev-first-series); rubric rubric-v1; eval version v1; generated 2026-09-17T16:16:43.134Z.
+Series dev-series-01 (dev-first-series); rubric rubric-v1; eval version v1; generated 2026-09-17T16:55:13.077Z.
 Coverage: 0/5 attempts judged (incl. 1 ad-hoc integration row(s) outside the frozen schedule); 5 unjudged (shown, never passed).
 
 ## Pairwise comparisons
@@ -21,11 +21,11 @@ Coverage: 0/5 attempts judged (incl. 1 ad-hoc integration row(s) outside the fro
 - dev-series-01--dev-r1--ariadne [ariadne] agent-failure / check=missing / final=inconclusive-evidence (judgment-unavailable) trace=attempts/dev-series-01--dev-r1--ariadne
 - dev-series-01--dev-r1--matt [matt] agent-failure / check=missing / final=inconclusive-evidence (judgment-unavailable) trace=attempts/dev-series-01--dev-r1--matt
 - dev-series-01--dev-r1--combined [combined] agent-failure / check=missing / final=inconclusive-evidence (judgment-unavailable) trace=attempts/dev-series-01--dev-r1--combined
-- dev-baseline-02 [baseline] adhoc-retained / check=fail / final=inconclusive-evidence (judgment-unavailable) trace=../../../../../mnt/c/Users/bulky/Projects/ariadne/eval/attempts/dev-baseline-02 + evals/v1/packets/p00.json (unjudged)
+- dev-baseline-02 [baseline] adhoc-retained / check=fail / final=inconclusive-evidence (judgment-unavailable) trace=../../../../../mnt/c/Users/bulky/Projects/ariadne/eval/attempts/dev-baseline-02 + evals/v1/judgments/p00.json
 
 ## Resources
 
-- Judge cost observed $0.0000 across 0 call(s); series agent cost observed $0.0000. Missing-cost records: 4.
+- Judge cost observed $0.0000 across 2 call(s); series agent cost observed $0.0000. Missing-cost records: 6.
 
 ## Limitations
 
