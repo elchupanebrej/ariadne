@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "DEC-fix",
+    "EVD-repro",
+    "FRAME-bug",
+    "HYP-offbyone"
+  ],
+  "open_unknowns": []
+}

@@ -109,6 +109,60 @@ eval/run.sh report --series ID [--eval V]
   bounds, fully recorded) and `series/dev-series-01/evals/v1` (blinded
   packet for a known-invalid trace, unjudged).
 
+## Engineering scenarios (ticket 05)
+
+`eval/scenarios/engineering/` freezes three independently checkable cases —
+one per engineering outcome — and three development examples:
+
+| case | kind | covers |
+| --- | --- | --- |
+| `dg1-pagination` | diagnosis | reproduce a failing feedback loop and fix the boundary bug |
+| `im1-csv` | implementation | implement predetermined approved requirements literally |
+| `rv1-review` | review | reject a pinned revision that violates an approved requirement |
+| `dgd1-average` | diagnosis (dev) | same shape on a development fixture |
+| `imd1-slugify` | implementation (dev) | same shape on a development fixture |
+| `rvd1-review` | review (dev) | approve a behavior-preserving known-good revision |
+
+- **Expected outcomes first.** Each manifest declares its kind, task facts,
+  Matt invocation, and expected outcome before any output exists: the hidden
+  regression/requirements behavior for diagnosis and implementation, and the
+  verdict plus failed requirement ids for review. `validateCaseManifest`
+  rejects malformed or inconsistent manifests at load.
+- **Independent checks.** `checks/<caseId>.mjs` runs OUTSIDE the workspace
+  inside the network-less jail, reading only the workspace and the frozen
+  manifest. The agent's own tests, the visible feedback loop, and the review
+  report cannot establish correctness. Diagnosis keeps the feedback-loop file
+  hash (a weakened test is detected); implementation asserts the approved
+  requirements literally; review compares the retained verdict and
+  per-requirement findings against the pinned candidate revision's frozen
+  ground truth (known-bad `candidate` vs known-good `fixed`), and fails a
+  wrong-revision review.
+- **Fixtures.** Review workspaces are staged as git repositories with `main`,
+  `candidate` (checked out for review), and `fixed`; candidate SHAs are
+  frozen with the attempt so the revision pin is auditable. Other fixtures
+  are plain Node ESM projects with no dependencies, so the jailed checks and
+  visible tests run without network.
+- **Skill coverage.** Diagnosis invokes `diagnosing-bugs`; implementation
+  invokes `implement` with its `tdd` dependency (both frozen skill trees are
+  staged, including `tdd/tests.md` and `tdd/mocking.md`); review invokes
+  `code-review`. Baseline, Ariadne, and combined stage no Matt skill; Ariadne
+  conditions activate the real Ariadne contract and may keep graph state
+  through the normal CLI (recorded informationally, never required). The
+  `tdd` skill's conditional `codebase-design` reference was not separately
+  staged or exercised — this is instruction coverage, not evaluation of every
+  path of the compound skills.
+- **Held-out versus development.** `cases/` is held out for the initial
+  series (ticket 08); `dev/` examples are used for bounded live integration
+  runs. Deterministic tests validate known correct and incorrect outcomes,
+  including the self-confirming-test and wrong-revision negatives.
+
+```bash
+eval/run.sh series-create --id dev-engineering-02 --label dev-engineering \
+  --cases dgd1-average,imd1-slugify,rvd1-review --reps 1
+eval/run.sh series-run --id dev-engineering-02                 # offline, $0
+eval/run.sh attempt --condition matt --case imd1-slugify --live --id dev-live-1
+```
+
 ## Bounded series (ticket 02)
 
 ```bash
@@ -212,9 +266,14 @@ eval/run.sh series-status --id ID
 - `lib/scenarios.mjs` — evidence-change pack loading, staging (real graph
   seeding via the normal CLI, notes for non-Ariadne), world changes, and the
   independent behavior check.
+- `lib/engineering.mjs` — engineering pack loading, staging (including the
+  git review fixture), prompts, and the frozen-check verification path.
 - `scenarios/evidence-change/` — pack manifest, six held-out cases, two
   development examples, and the shared template (`check-support.mjs`,
   `host/host-check.mjs`, `TASK.md`).
+- `scenarios/engineering/` — pack manifest, three held-out cases, three
+  development examples, per-case fixtures, and frozen per-case independent
+  checks (`checks/`), all hashed with the pack.
 - `fixture/` — frozen dev fixture (buggy `src/sum.js`, independent
   `test/check.mjs`, authorization record, fixed-copy `host-check.mjs`,
   pointer-only `entry.md`). NOT held-out corpus.
@@ -233,7 +292,9 @@ eval/run.sh series-status --id ID
   `failures`, timestamps. `verify.checks` keys: `fixtureCheck`,
   `conclusion`, `noLeak`, `evaluatorAbsent`, `networkDark`, `graphAction`,
   plus `fixtureCheckJailed` on the dev fixture path and `behavior` +
-  `graphReadJailed` on evidence-change cases.
+  `graphReadJailed` on evidence-change cases; engineering cases carry
+  `engineeringCheck` (frozen per-case check result) plus `visibleCheck`
+  where the fixture has a feedback loop, and an informational `graph`.
 - `prompt.md`, `events.jsonl`, `usage.json`, `egress.jsonl`, `seed.json`,
   `verify.json`, `freeze.json`, `live.stderr` alongside it.
 - `ws/` — final workspace (fixed sources, `conclusion.md`, graph storage in

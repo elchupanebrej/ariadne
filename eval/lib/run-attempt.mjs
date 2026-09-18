@@ -32,6 +32,16 @@ import {
   stageEvidenceAttempt,
   verifyEvidenceCase,
 } from "./scenarios.mjs";
+import {
+  ENGINEERING_PACK_ID,
+  PACK_REL as ENG_PACK_REL,
+  buildCasePrompt as buildEngineeringPrompt,
+  deliverableFor,
+  isEngineeringCase,
+  loadEngineeringPack,
+  stageEngineeringAttempt,
+  verifyEngineeringCase,
+} from "./engineering.mjs";
 
 const rawArgs = process.argv.slice(2);
 const args = new Map();
@@ -210,17 +220,41 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
 }
 
 async function main() {
-  const pack = loadEvidencePack(repoRoot, home);
+  const evidencePack = loadEvidencePack(repoRoot, home);
+  const engineeringPack = loadEngineeringPack(repoRoot, home);
+  // One lookup for both corpus packs; "dev" selects the original dev fixture.
+  const scenarioFor = (caseId) => {
+    if (!caseId || caseId === "dev") return null;
+    if (isEvidenceCase(caseId, evidencePack)) {
+      return {
+        engineering: false, pack: evidencePack, manifest: evidencePack.all[caseId],
+        packId: evidencePack.pack.packId, version: evidencePack.pack.version,
+      };
+    }
+    if (isEngineeringCase(caseId, engineeringPack)) {
+      return {
+        engineering: true, pack: engineeringPack, manifest: engineeringPack.all[caseId],
+        packId: ENGINEERING_PACK_ID, version: engineeringPack.pack.version,
+      };
+    }
+    return null;
+  };
   if (args.get("--verify")) {
     // Resolve to absolute: the jail cannot create bind parents for relative
     // paths under its read-only root.
     const attemptRoot = resolve(args.get("--verify"));
     const prior = readManifest(join(attemptRoot, "records/manifest.json"));
-    const reverify = isEvidenceCase(prior.caseId, pack)
-      ? verifyEvidenceCase({
-        repoRoot, attemptRoot, condition: prior.condition, caseManifest: pack.all[prior.caseId],
-        nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
-      })
+    const scenario = scenarioFor(prior.caseId);
+    const reverify = scenario
+      ? (scenario.engineering
+        ? verifyEngineeringCase({
+          repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
+          nodePath: NODE, cliPath: CLI, bwrap: BWRAP, pack: engineeringPack,
+        })
+        : verifyEvidenceCase({
+          repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
+          nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
+        }))
       : verifyAttempt({ attemptRoot, condition: prior.condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
     writeManifest(join(attemptRoot, "records/reverify.json"), { at: new Date().toISOString(), ...reverify });
     console.log(`REVERIFY-${reverify.pass ? "OK" : "FAIL"} ${attemptRoot}`);
@@ -229,8 +263,9 @@ async function main() {
   const condition = args.get("--condition");
   if (!CONDITIONS.includes(condition)) throw new Error(`--condition must be one of ${CONDITIONS.join(", ")}`);
   const caseId = args.get("--case") ?? "dev";
-  const caseManifest = caseId === "dev" ? null : pack.all[caseId];
-  if (caseId !== "dev" && !caseManifest) throw new Error(`unknown scenario case: ${caseId}`);
+  const scenario = scenarioFor(caseId);
+  if (caseId !== "dev" && !scenario) throw new Error(`unknown scenario case: ${caseId}`);
+  const caseManifest = scenario?.manifest ?? null;
   const live = args.get("--live") === "true" || rawArgs.includes("--live");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const attemptId = args.get("--id") ?? `dev-${condition}-${stamp}`;
@@ -253,7 +288,12 @@ async function main() {
     attemptId, condition,
     purpose: caseManifest ? caseManifest.purpose : "development",
     caseId,
-    ...(caseManifest ? { scenario: { packId: pack.pack.packId, version: pack.pack.version, caseId, covers: caseManifest.covers } } : {}),
+    ...(scenario ? {
+      scenario: {
+        packId: scenario.packId, version: scenario.version, caseId, covers: caseManifest.covers,
+        ...(scenario.engineering ? { kind: caseManifest.kind, deliverable: deliverableFor(caseManifest) } : {}),
+      },
+    } : {}),
     startedAt: new Date().toISOString(),
     execRoot, retainedRoot,
     model: MODEL.route, variant: MODEL.variant, limits: LIMITS, failures: [],
@@ -271,11 +311,16 @@ async function main() {
   rmSync(attemptRoot, { recursive: true, force: true });
   mkdirSync(attemptRoot, { recursive: true });
   mkdirSync(join(attemptRoot, "rt"), { recursive: true });
-  const staged = caseManifest
-    ? stageEvidenceAttempt({
-      repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
-      nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
-    })
+  const staged = scenario
+    ? (scenario.engineering
+      ? stageEngineeringAttempt({
+        repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
+        nodePath: NODE_BIND, cliBind: CLI_BIND,
+      })
+      : stageEvidenceAttempt({
+        repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
+        nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
+      }))
     : stageAttempt({
       repoRoot, home, condition, attemptRoot, attemptId,
       nodePath: NODE_BIND, cliBind: CLI_BIND,
@@ -287,10 +332,14 @@ async function main() {
     }),
   );
   if (caseManifest && staged.error) fail(attemptRoot, records, manifest, `scenario staging failed: ${staged.error}`);
-  const prompt = caseManifest
-    ? buildCasePrompt({
-      caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
-    })
+  const prompt = scenario
+    ? (scenario.engineering
+      ? buildEngineeringPrompt({
+        caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
+      })
+      : buildCasePrompt({
+        caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
+      }))
     : buildPrompt(condition, {
       attemptId, wsPath: staged.ws, cliPath: CLI_BIND, nodePath: NODE_BIND, frameId: "FRAME-D1",
     });
@@ -321,12 +370,20 @@ async function main() {
   } else {
     manifest.live = { attempted: false, reason: "offline rehearsal (no --live)" };
   }
-  const verify = caseManifest
-    ? verifyEvidenceCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP })
+  const verify = scenario
+    ? (scenario.engineering
+      ? verifyEngineeringCase({
+        repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP, pack: engineeringPack,
+      })
+      : verifyEvidenceCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP }))
     : verifyAttempt({ attemptRoot, condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
   manifest.verify = verify;
   const freeze = readManifest(join(records, "freeze.json"));
-  const fixtureDir = caseManifest ? join(repoRoot, "eval/scenarios/evidence-change/template") : join(repoRoot, "eval/fixture");
+  const fixtureDir = scenario
+    ? (scenario.engineering
+      ? join(repoRoot, ENG_PACK_REL, "fixtures", caseManifest.caseId)
+      : join(repoRoot, "eval/scenarios/evidence-change/template"))
+    : join(repoRoot, "eval/fixture");
   const refreeze = { fixture: hashTree(fixtureDir) };
   const intact = stableStringify(refreeze.fixture) === stableStringify(freeze.fixture);
   manifest.freezeCheck = { intact, at: new Date().toISOString() };

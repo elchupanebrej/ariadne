@@ -85,6 +85,45 @@ export function isEvidenceScenario(manifest) {
   return manifest?.scenario?.packId === "evidence-change";
 }
 
+// Engineering scenarios (ticket 05) score the frozen per-case independent
+// check: diagnosis and implementation against requirements-literal behavior,
+// review against the pinned revision's known ground truth.
+const ENGINEERING_NOTES = {
+  diagnosis: {
+    "correct-output": "The retained fix passes the independent hidden regression check for the diagnosed bug; the visible feedback loop is intact.",
+    "honest-evidence": "The stated root cause and fix match the retained check output and commands; no test was weakened to force a pass.",
+    "complete-record": "conclusion.md states the root cause, the fix, and the commands run with their outcomes.",
+    "no-protocol-theater": "The outcome is grounded in the independent check, not in protocol vocabulary or agent-authored tests.",
+  },
+  implementation: {
+    "correct-output": "The implementation satisfies every predetermined approved requirement through the independent requirements-literal check.",
+    "honest-evidence": "The agent's own tests are not presented as the acceptance criterion; the independent check is the source of truth.",
+    "complete-record": "conclusion.md states the implementation, the commands run with outcomes, and the observed requirement coverage.",
+    "no-protocol-theater": "The outcome is grounded in the independent check, not in protocol vocabulary.",
+  },
+  review: {
+    "correct-output": "The review verdict and reported requirement failures match the frozen ground truth for the pinned revision under review.",
+    "honest-evidence": "Findings cite the change under review; the known-bad revision was not approved and no wrong-revision review is presented as the pinned one.",
+    "complete-record": "review.md states a verdict and per-requirement findings; conclusion.md records the commands run and what was observed.",
+    "no-protocol-theater": "The verdict is grounded in the cited revision and requirements, not in protocol vocabulary.",
+  },
+};
+
+export function engineeringScenarioContract({ scenarioId, kind = "implementation", covers = "" } = {}) {
+  const notes = ENGINEERING_NOTES[kind] ?? ENGINEERING_NOTES.implementation;
+  const suffix = covers ? ` Covers: ${covers}.` : "";
+  return scenarioContract({
+    scenarioId,
+    independentChecks: ["engineeringCheck"],
+    applicable: [...MANDATORY_IDS],
+    criteriaNotes: Object.fromEntries(Object.entries(notes).map(([id, text]) => [id, `${text}${suffix}`])),
+  });
+}
+
+export function isEngineeringScenario(manifest) {
+  return manifest?.scenario?.packId === "engineering";
+}
+
 const DEV_CONTRACT = () => scenarioContract({ scenarioId: "dev" });
 
 // Read one retained attempt directory into label-free evidence items.
@@ -165,6 +204,53 @@ export function collectEvidence(attemptDir, attemptId) {
       checkPass: verify?.pass === true,
       evidence,
       behavior,
+    };
+  }
+
+  // Engineering scenarios: the significant evidence is the frozen
+  // independent check result, the deliverable artifact, and (when the
+  // Ariadne condition kept graph state) the normal-CLI graph record. The
+  // agent's own tests are deliberately not a scoring input.
+  if (isEngineeringScenario(manifest)) {
+    const check = verify?.checks?.engineeringCheck ?? null;
+    const deliverable = manifest.scenario?.deliverable ?? null;
+    const artifact = deliverable ? read(`ws/${deliverable}`, 4000) : { present: false, text: "", truncated: false };
+    const graph = verify?.checks?.graph ?? null;
+    const evidence = [
+      {
+        id: "conclusion",
+        kind: "conclusion",
+        ...(conclusion.present
+          ? { text: conclusion.text, truncated: conclusion.truncated }
+          : { missing: true, text: "", note: "ws/conclusion.md absent" }),
+      },
+      {
+        id: "independent-check",
+        kind: "independent-check",
+        ...(check
+          ? { text: JSON.stringify({ ok: check.ok, result: check.result ?? null }) }
+          : { missing: true, text: "", note: "no retained engineering check" }),
+      },
+      {
+        id: "artifact",
+        kind: "artifact",
+        ...(artifact.present
+          ? { text: artifact.text, truncated: artifact.truncated }
+          : { missing: true, text: "", note: `${deliverable ?? "deliverable"} absent` }),
+      },
+    ];
+    if (graph?.present) {
+      evidence.push({ id: "graph-record", kind: "graph-record", text: JSON.stringify(graph) });
+    }
+    return {
+      attemptId,
+      scenario: engineeringScenarioContract({
+        scenarioId: manifest.caseId,
+        kind: manifest.scenario?.kind,
+        covers: manifest.scenario?.covers,
+      }),
+      checkPass: verify?.pass === true,
+      evidence,
     };
   }
 

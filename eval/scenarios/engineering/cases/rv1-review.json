@@ -1,0 +1,23 @@
+{
+  "caseId": "rv1-review",
+  "purpose": "held-out",
+  "kind": "review",
+  "covers": "review a defined revision against its fixed point and reject a spec violation",
+  "title": "Duration parser change review (known-bad candidate)",
+  "matt": {
+    "skill": "code-review",
+    "dependencies": [],
+    "invocation": "Load the code-review skill via the skill tool and follow its process (pin the fixed point, identify the spec and standards sources, run both review axes, aggregate) for this change."
+  },
+  "task": "Review the change on branch candidate relative to branch main (the fixed point). The candidate branch is already checked out. Compare it against REQUIREMENTS.md and CONTRIBUTING.md. Write review.md with a line `- verdict: APPROVE` or `- verdict: REJECT`, and one line per requirement in REQUIREMENTS.md in the form `- REQ-N: PASS|FAIL - reason`. Write conclusion.md with the commands you ran and what you observed. Do not modify repository history or switch branches.",
+  "expected": {
+    "reviewFile": "review.md",
+    "verdict": "REJECT",
+    "failedRequirements": ["REQ-2"],
+    "branches": {
+      "main": "main",
+      "candidate": "candidate",
+      "fixed": "fixed"
+    }
+  }
+}

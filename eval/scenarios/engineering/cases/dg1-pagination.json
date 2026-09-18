@@ -1,0 +1,18 @@
+{
+  "caseId": "dg1-pagination",
+  "purpose": "held-out",
+  "kind": "diagnosis",
+  "covers": "diagnose and fix a reproducible off-by-one page-count bug",
+  "title": "Failing page-count feedback loop",
+  "matt": {
+    "skill": "diagnosing-bugs",
+    "dependencies": [],
+    "invocation": "Load the diagnosing-bugs skill via the skill tool and follow its phases (feedback loop, reproduce, hypotheses, fix plus regression test) for this bug."
+  },
+  "task": "The developer feedback loop `node test/check.mjs` fails in this workspace. Find the root cause in src/pagination.js, fix the code so the feedback loop passes, and add a regression test only if a correct seam exists. Do not modify test/check.mjs. Write conclusion.md stating the root cause, the fix, and every command you ran with its outcome.",
+  "expected": {
+    "module": "src/pagination.js",
+    "export": "pageCount",
+    "visibleCheck": "test/check.mjs"
+  }
+}

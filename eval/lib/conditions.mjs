@@ -21,9 +21,10 @@ const SKILLS = {
   combined: ["ariadne", "ariadne-prime", "@matt"],
 };
 
-export function conditionSkills(condition, { mattSkill = "diagnosing-bugs" } = {}) {
+export function conditionSkills(condition, { mattSkill = "diagnosing-bugs", mattSkills } = {}) {
   if (!(condition in SKILLS)) throw new Error(`unknown condition: ${condition}`);
-  return SKILLS[condition].map((name) => (name === "@matt" ? mattSkill : name));
+  const slots = mattSkills ?? [mattSkill];
+  return SKILLS[condition].map((name) => (name === "@matt" ? slots : [name])).flat();
 }
 
 export function isAriadneCondition(condition) {

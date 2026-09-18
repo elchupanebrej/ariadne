@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "DEC-1",
+    "FRAME-1",
+    "OBS-1",
+    "OBS-2",
+    "OBS-3",
+    "VAL-1"
+  ],
+  "open_unknowns": []
+}

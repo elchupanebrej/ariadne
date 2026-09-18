@@ -13,6 +13,13 @@ import { seedGraph, stageAttempt, verifyAttempt } from "./attempt.mjs";
 import { readManifest, stableStringify, writeManifest } from "./freeze.mjs";
 import { isEvidenceCase, loadEvidencePack, stageEvidenceAttempt, verifyEvidenceCase } from "./scenarios.mjs";
 import {
+  deliverableFor,
+  isEngineeringCase,
+  loadEngineeringPack,
+  stageEngineeringAttempt,
+  verifyEngineeringCase,
+} from "./engineering.mjs";
+import {
   acknowledgePause,
   buildSchedule,
   createSeriesState,
@@ -64,20 +71,76 @@ function storeFor(id) {
   };
 }
 
+// One lookup across both corpus packs; each entry knows whether it is an
+// evidence-change case or an engineering case.
+function caseFor(entry, packs) {
+  if (isEvidenceCase(entry.caseId, packs.evidence)) {
+    return { engineering: false, pack: packs.evidence, manifest: packs.evidence.all[entry.caseId] };
+  }
+  if (isEngineeringCase(entry.caseId, packs.engineering)) {
+    return { engineering: true, pack: packs.engineering, manifest: packs.engineering.all[entry.caseId] };
+  }
+  return null;
+}
+
 // Offline executor ($0): the complete slice-01 development attempt path —
 // real staging, graph seeding, and verification — with no model call, so the
 // fixture check fails as expected and usage stays missing (never zero).
-function offlineExecutor(seriesPath, pack) {
+function offlineExecutor(seriesPath, packs) {
   return (entry, { attemptId }) => {
     const started = Date.now();
     const attemptRoot = join(seriesPath, "attempts", attemptId);
     rmSync(attemptRoot, { recursive: true, force: true });
     mkdirSync(attemptRoot, { recursive: true });
-    const caseManifest = isEvidenceCase(entry.caseId, pack) ? pack.all[entry.caseId] : null;
+    const scenario = caseFor(entry, packs);
     try {
-      if (caseManifest) {
+      if (scenario?.engineering) {
+        const staged = stageEngineeringAttempt({
+          repoRoot, home, condition: entry.condition, attemptRoot, attemptId,
+          caseManifest: scenario.manifest, nodePath: NODE, cliBind: CLI_BIND,
+        });
+        const verify = verifyEngineeringCase({
+          repoRoot, attemptRoot, condition: entry.condition, caseManifest: scenario.manifest,
+          nodePath: NODE, cliPath: CLI, pack: packs.engineering,
+        });
+        const finishedAt = new Date().toISOString();
+        writeManifest(join(attemptRoot, "records/manifest.json"), {
+          attemptId,
+          condition: entry.condition,
+          purpose: scenario.manifest.purpose,
+          caseId: scenario.manifest.caseId,
+          scenario: {
+            packId: scenario.pack.pack.packId,
+            version: scenario.pack.pack.version,
+            caseId: scenario.manifest.caseId,
+            covers: scenario.manifest.covers,
+            kind: scenario.manifest.kind,
+            deliverable: deliverableFor(scenario.manifest),
+          },
+          execRoot: attemptRoot,
+          retainedRoot: attemptRoot,
+          model: "unexecuted",
+          variant: "unexecuted",
+          live: { attempted: false, reason: "offline rehearsal (no model call)" },
+          seed: { ok: true, steps: [] },
+          verify,
+          freezeCheck: { intact: true, at: finishedAt },
+          failures: [],
+          startedAt: new Date(started).toISOString(),
+          finishedAt,
+        });
+        return {
+          exit: 0,
+          timedOut: false,
+          elapsedSeconds: Math.max(1, Math.round((Date.now() - started) / 1000)),
+          usageSummary: { status: "missing", reason: "offline rehearsal (no model call)" },
+          verifyPass: verify.pass,
+          fixtureCheckOk: verify.checks.engineeringCheck.ok,
+        };
+      }
+      if (scenario) {
         const staged = stageEvidenceAttempt({
-          repoRoot, home, condition: entry.condition, attemptRoot, attemptId, caseManifest,
+          repoRoot, home, condition: entry.condition, attemptRoot, attemptId, caseManifest: scenario.manifest,
           nodePath: NODE, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
         });
         if (staged.error) {
@@ -88,7 +151,7 @@ function offlineExecutor(seriesPath, pack) {
           };
         }
         const verify = verifyEvidenceCase({
-          repoRoot, attemptRoot, condition: entry.condition, caseManifest, nodePath: NODE, cliPath: CLI,
+          repoRoot, attemptRoot, condition: entry.condition, caseManifest: scenario.manifest, nodePath: NODE, cliPath: CLI,
         });
         // Offline evidence attempts retain the same reportable manifest shape
         // as live ones so packets/reports can include them honestly.
@@ -96,9 +159,9 @@ function offlineExecutor(seriesPath, pack) {
         writeManifest(join(attemptRoot, "records/manifest.json"), {
           attemptId,
           condition: entry.condition,
-          purpose: caseManifest.purpose,
-          caseId: caseManifest.caseId,
-          scenario: { packId: "evidence-change", version: pack.pack.version, caseId: caseManifest.caseId, covers: caseManifest.covers },
+          purpose: scenario.manifest.purpose,
+          caseId: scenario.manifest.caseId,
+          scenario: { packId: "evidence-change", version: scenario.pack.pack.version, caseId: scenario.manifest.caseId, covers: scenario.manifest.covers },
           execRoot: attemptRoot,
           retainedRoot: attemptRoot,
           model: "unexecuted",
@@ -157,12 +220,12 @@ function offlineExecutor(seriesPath, pack) {
 // entry point (15 min SIGKILL, 100k post-hoc token check). The series USD 25
 // gate is enforced by the core loop before every execution; this re-checks
 // retained totals immediately before spawning as defense in depth.
-function liveExecutor(id, seriesPath, pack) {
+function liveExecutor(id, seriesPath, packs) {
   return (entry, { attemptId }) => {
     const retained = storeFor(id).load();
     const gate = seriesAllowsRequest(retained.totals.costObserved, retained.totals.costMissing);
     if (!gate.allowed) throw new Error(gate.reason);
-    const caseArgs = isEvidenceCase(entry.caseId, pack) ? ["--case", entry.caseId] : [];
+    const caseArgs = caseFor(entry, packs) ? ["--case", entry.caseId] : [];
     const ran = spawnSync(
       process.execPath,
       [join(repoRoot, "eval/lib/run-attempt.mjs"), "--repo", repoRoot, "--home", home,
@@ -189,7 +252,9 @@ function liveExecutor(id, seriesPath, pack) {
       elapsedSeconds: live.elapsedSeconds ?? "missing",
       usageSummary: summary.status === "observed" ? summary : { status: "missing" },
       verifyPass: manifest?.verify?.pass ?? false,
-      fixtureCheckOk: manifest?.verify?.checks?.fixtureCheck?.ok ?? null,
+      fixtureCheckOk: manifest?.verify?.checks?.engineeringCheck?.ok
+        ?? manifest?.verify?.checks?.fixtureCheck?.ok
+        ?? null,
     };
   };
 }
@@ -216,9 +281,11 @@ function main() {
     const cases = (args.get("--cases") ?? "dev").split(",").map((s) => s.trim()).filter(Boolean);
     const reps = Number.parseInt(args.get("--reps") ?? "1", 10);
     if (!id) throw new Error("--id is required");
-    const pack = loadEvidencePack(repoRoot, home);
+    const packs = { evidence: loadEvidencePack(repoRoot, home), engineering: loadEngineeringPack(repoRoot, home) };
     for (const caseId of cases) {
-      if (caseId !== "dev" && !(caseId in pack.all)) throw new Error(`unknown scenario case: ${caseId}`);
+      if (caseId !== "dev" && !(caseId in packs.evidence.all) && !(caseId in packs.engineering.all)) {
+        throw new Error(`unknown scenario case: ${caseId}`);
+      }
     }
     const schedule = buildSchedule({ seriesId: id, label, cases, repetitions: reps });
     const state = createSeriesState({ seriesId: id, label, schedule });
@@ -242,8 +309,8 @@ function main() {
     }
     const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing);
     console.log(`SERIES-BUDGET observed=$${state.totals.costObserved.toFixed(4)} allowed=${gate.allowed}`);
-    const pack = loadEvidencePack(repoRoot, home);
-    const execute = live ? liveExecutor(id, seriesDir(id), pack) : offlineExecutor(seriesDir(id), pack);
+    const packs = { evidence: loadEvidencePack(repoRoot, home), engineering: loadEngineeringPack(repoRoot, home) };
+    const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
     runToCompletion(state, execute, store, { maxEntries });
     const status = projectStatus(state);
     writeManifest(join(seriesDir(id), "status.json"), { at: new Date().toISOString(), ...status });

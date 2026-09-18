@@ -1,0 +1,3 @@
+- verdict: APPROVE
+- REQ-1: PASS - Executing src/parse-bytes.js with node gives "1b"=>1, "1kb"=>1024, "1mb"=>1048576, so whole bytes are returned for the binary units and parseBytes("1kb")===1024.
+- REQ-2: PASS - Executing src/parse-bytes.js with node, parseBytes("1xb") throws RangeError "unknown unit: xb" (message names the offending unit) and does not return a value.

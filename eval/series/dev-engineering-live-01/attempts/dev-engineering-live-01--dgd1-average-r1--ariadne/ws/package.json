@@ -1,0 +1,9 @@
+{
+  "name": "stats-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/check.mjs",
+    "test:regression": "node test/regression.mjs"
+  }
+}

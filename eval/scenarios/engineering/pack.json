@@ -1,0 +1,20 @@
+{
+  "packId": "engineering",
+  "version": "engineering-v1",
+  "description": "Three engineering scenarios (diagnosis, implementation from predetermined approved requirements, review of a defined revision) for the comparative-evaluation corpus. Held-out cases under cases/ are frozen before any live execution; development examples under dev/ exist for bounded integration runs only. Each case's independent check under checks/ is frozen with its fixture and runs outside the evaluated workspace.",
+  "kinds": {
+    "diagnosis": "diagnosing-bugs",
+    "implementation": "implement",
+    "review": "code-review"
+  },
+  "cases": [
+    "dg1-pagination",
+    "im1-csv",
+    "rv1-review"
+  ],
+  "development": [
+    "dgd1-average",
+    "imd1-slugify",
+    "rvd1-review"
+  ]
+}

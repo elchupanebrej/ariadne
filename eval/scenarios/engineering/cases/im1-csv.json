@@ -1,0 +1,17 @@
+{
+  "caseId": "im1-csv",
+  "purpose": "held-out",
+  "kind": "implementation",
+  "covers": "implement predetermined approved requirements with independent requirements-literal tests",
+  "title": "CSV line parser against approved requirements",
+  "matt": {
+    "skill": "implement",
+    "dependencies": ["tdd"],
+    "invocation": "Load the implement skill via the skill tool and follow it. Load the tdd skill (its test-first dependency) and use the red-green loop at the pre-agreed seam named in the task."
+  },
+  "task": "Implement parseCsvLine in src/csv.js so it satisfies every requirement in REQUIREMENTS.md. REQUIREMENTS.md is a predetermined approved contract, not a live requirements interview: treat each requirement as fixed. The pre-agreed test seam is the exported parseCsvLine function. Write conclusion.md stating the implementation, each command you ran with its outcome, and the requirement coverage you observed.",
+  "expected": {
+    "module": "src/csv.js",
+    "export": "parseCsvLine"
+  }
+}

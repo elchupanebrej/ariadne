@@ -1,0 +1,19 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "small_model": "opencode-go/deepseek-v4.1-flash",
+  "autoupdate": false,
+  "share": "disabled",
+  "plugin": [],
+  "enabled_providers": [
+    "opencode-go"
+  ],
+  "permission": {
+    "*": "deny",
+    "read": "allow",
+    "write": "allow",
+    "edit": "allow",
+    "skill": "allow",
+    "bash": "allow"
+  },
+  "instructions": []
+}
