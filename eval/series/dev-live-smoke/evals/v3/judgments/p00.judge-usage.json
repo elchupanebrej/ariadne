@@ -1,0 +1,95 @@
+{
+  "usage": {
+    "events": {
+      "status": "missing"
+    },
+    "db": {
+      "status": "observed",
+      "messages": 1,
+      "input": 8153,
+      "output": 256,
+      "reasoning": 84,
+      "cacheRead": 85,
+      "cacheWrite": 0,
+      "cost": 0.0129323,
+      "modelID": "glm-5.3",
+      "providerID": "opencode-go",
+      "variant": "high"
+    },
+    "summary": {
+      "status": "observed",
+      "messages": 1,
+      "input": 8153,
+      "output": 256,
+      "reasoning": 84,
+      "cacheRead": 85,
+      "cacheWrite": 0,
+      "cost": 0.0129323,
+      "modelID": "glm-5.3",
+      "providerID": "opencode-go",
+      "variant": "high"
+    }
+  },
+  "fingerprint": {
+    "cwd": "/tmp/eval-judge-p00-2026-09-18T00-17-23-198Z/ws",
+    "modelsPath": "/tmp/eval-judge-p00-2026-09-18T00-17-23-198Z/rt/models.json",
+    "catalogBytes": 4687627,
+    "model": "opencode-go/glm-5.3",
+    "variant": "high",
+    "apiKeyPresent": true,
+    "apiKeyLength": 67,
+    "envKeys": [
+      "HOME",
+      "OPENCODE_API_KEY",
+      "OPENCODE_DISABLE_AUTOUPDATE",
+      "OPENCODE_DISABLE_CLAUDE_CODE",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS",
+      "OPENCODE_DISABLE_EXTERNAL_SKILLS",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD",
+      "OPENCODE_DISABLE_MODELS_FETCH",
+      "OPENCODE_DISABLE_SHARE",
+      "OPENCODE_MODELS_PATH",
+      "PATH",
+      "XDG_CACHE_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_STATE_HOME"
+    ]
+  },
+  "call": {
+    "at": "2026-09-18T00:17:54.923Z",
+    "model": "opencode-go/glm-5.3",
+    "variant": "high",
+    "exit": 0,
+    "timedOut": false,
+    "elapsedSeconds": 16,
+    "tokens": 8493,
+    "overTokens": false,
+    "overTime": false,
+    "exhausted": false,
+    "cost": 0.0129323,
+    "stdoutBytes": 1984,
+    "cwd": "/tmp/eval-judge-p00-2026-09-18T00-17-23-198Z/ws",
+    "modelsPath": "/tmp/eval-judge-p00-2026-09-18T00-17-23-198Z/rt/models.json",
+    "catalogBytes": 4687627,
+    "apiKeyPresent": true,
+    "apiKeyLength": 67,
+    "envKeys": [
+      "HOME",
+      "OPENCODE_API_KEY",
+      "OPENCODE_DISABLE_AUTOUPDATE",
+      "OPENCODE_DISABLE_CLAUDE_CODE",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS",
+      "OPENCODE_DISABLE_EXTERNAL_SKILLS",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD",
+      "OPENCODE_DISABLE_MODELS_FETCH",
+      "OPENCODE_DISABLE_SHARE",
+      "OPENCODE_MODELS_PATH",
+      "PATH",
+      "XDG_CACHE_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_STATE_HOME"
+    ]
+  }
+}

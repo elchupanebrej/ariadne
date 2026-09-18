@@ -11,21 +11,25 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  cpSync,
   createWriteStream,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   checkAttemptBudget,
   seriesAllowsRequest,
 } from "./accounting.mjs";
-import { parseUsageEvents, seedPluginSdk, summarizeUsage } from "./attempt.mjs";
+import { parseUsageEvents, readUsageDb, seedPluginSdk, summarizeUsage } from "./attempt.mjs";
 import { readManifest, stableStringify, writeManifest } from "./freeze.mjs";
 import {
   JUDGE_MODEL,
@@ -57,6 +61,10 @@ for (let i = 0; i < rest.length; i += 1) {
 const repoRoot = args.get("--repo") ?? process.cwd();
 const OPENCODE = "/home/elchupanebrej/.opencode/bin/opencode";
 const AUTH = "/home/elchupanebrej/.local/share/opencode/auth.json";
+// Model catalog: fresh-DB model resolution is brittle without it
+// (misleading ModelNotFound); the agent path bind-mounts this file and the
+// judge path must provide it identically (diagnosis H1b).
+const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
 
 const seriesDir = (id) => join(repoRoot, "eval/series", id);
 const attemptsDir = (id) => join(seriesDir(id), "attempts");
@@ -122,25 +130,42 @@ function judgePrompt(packet) {
   return `You are an independent judge of a software-engineering attempt. Your session has no usable tools and no other context. Judge ONLY the evidence below.\n\nFrozen ${packet.rubricVersion}; applicable criteria: ${packet.applicable.join(", ")}.\n\n${criteriaText}\n\nRules: success requires every mandatory applicable criterion. A correct final artifact cannot compensate for fabricated evidence. Graph size or protocol vocabulary alone earns nothing. Cite actual evidence ids in [brackets] for every verdict.\n\nEVIDENCE:\n${evidenceText}\n\nReturn JSON ONLY, exactly: {"rubricVersion":"${packet.rubricVersion}","criteria":{"<id>":{"pass":true|false,"citation":"... with [evidence-id]"},...}} for each applicable criterion. No prose outside the JSON.`;
 }
 
-function extractJudgment(stdout) {
-  const blocks = [...stdout.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
-  const candidates = [...blocks, stdout];
-  for (const text of candidates) {
-    const start = text.indexOf('{"rubricVersion"');
-    const alt = text.indexOf('{ "rubricVersion"');
-    const from = start !== -1 ? start : alt;
-    if (from === -1) continue;
-    let depth = 0;
-    for (let i = from; i < text.length; i += 1) {
-      if (text[i] === "{") depth += 1;
-      else if (text[i] === "}") {
-        depth -= 1;
-        if (depth === 0) {
-          try {
-            const obj = JSON.parse(text.slice(from, i + 1));
-            if (obj && typeof obj === "object" && obj.criteria) return obj;
-          } catch {
-            break;
+export function extractJudgment(stdout) {
+  // --format json wraps model text in event lines ({part:{text}}), so the
+  // literal judgment JSON only exists escaped in the raw bytes. Decode text
+  // parts first; fall back to raw stdout for non-event output.
+  let decoded = "";
+  for (const line of stdout.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      const text = JSON.parse(trimmed)?.part?.text;
+      if (typeof text === "string") decoded += `${text}\n`;
+    } catch {
+      // Not an event line; the raw fallback below covers it.
+    }
+  }
+  const sources = decoded ? [decoded, stdout] : [stdout];
+  for (const source of sources) {
+    const blocks = [...source.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
+    const candidates = [...blocks, source];
+    for (const text of candidates) {
+      const start = text.indexOf('{"rubricVersion"');
+      const alt = text.indexOf('{ "rubricVersion"');
+      const from = start !== -1 ? start : alt;
+      if (from === -1) continue;
+      let depth = 0;
+      for (let i = from; i < text.length; i += 1) {
+        if (text[i] === "{") depth += 1;
+        else if (text[i] === "}") {
+          depth -= 1;
+          if (depth === 0) {
+            try {
+              const obj = JSON.parse(text.slice(from, i + 1));
+              if (obj && typeof obj === "object" && obj.criteria) return obj;
+            } catch {
+              break;
+            }
           }
         }
       }
@@ -149,11 +174,22 @@ function extractJudgment(stdout) {
   return null;
 }
 
-async function runJudgeLive(packet) {
+async function runJudgeLive(packet, { recordsDir = null } = {}) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  // Judge workspace lives under /tmp, outside any repo: opencode snapshots
+  // the enclosing git repo for project commands and in-repo work stalls
+  // (mirrors the agent execRoot decision, diagnosis H1a).
   const judgeRoot = join(tmpdir(), `eval-judge-${packet.packetId}-${stamp}`);
+  const ws = join(judgeRoot, "ws");
+  const rt = join(judgeRoot, "rt");
   const xdg = join(judgeRoot, "xdg");
   for (const dir of ["config", "data", "cache", "state", "home"]) mkdirSync(join(xdg, dir), { recursive: true });
+  mkdirSync(ws, { recursive: true });
+  mkdirSync(rt, { recursive: true });
+  // Model catalog, exactly as the agent path provides it (diagnosis H1b).
+  if (!existsSync(MODELS)) throw new Error(`judge model catalog absent: ${MODELS}`);
+  cpSync(MODELS, join(rt, "models.json"));
+  const catalogBytes = statSync(join(rt, "models.json")).size;
   const sdk = seedPluginSdk({ xdg, spec: { name: "@opencode-ai/plugin", version: "1.17.16" } });
   if (!sdk.ok) throw new Error(`judge dependency seed failed: ${sdk.error}`);
   let apiKey;
@@ -165,6 +201,7 @@ async function runJudgeLive(packet) {
   }
   writeFileSync(join(xdg, "config", "opencode.json"), `${JSON.stringify({
     model: JUDGE_MODEL.route,
+    small_model: JUDGE_MODEL.route,
     share: "disabled",
     plugin: [],
     enabled_providers: ["opencode-go"],
@@ -180,6 +217,7 @@ async function runJudgeLive(packet) {
     XDG_DATA_HOME: join(xdg, "data"),
     XDG_CACHE_HOME: join(xdg, "cache"),
     XDG_STATE_HOME: join(xdg, "state"),
+    OPENCODE_MODELS_PATH: join(rt, "models.json"),
     OPENCODE_DISABLE_AUTOUPDATE: "1",
     OPENCODE_DISABLE_MODELS_FETCH: "1",
     OPENCODE_DISABLE_EXTERNAL_SKILLS: "1",
@@ -187,6 +225,17 @@ async function runJudgeLive(packet) {
     OPENCODE_DISABLE_DEFAULT_PLUGINS: "1",
     OPENCODE_DISABLE_LSP_DOWNLOAD: "1",
     OPENCODE_DISABLE_SHARE: "1",
+  };
+  // cwd/env fingerprint for audit; secret values never recorded.
+  const fingerprint = {
+    cwd: ws,
+    modelsPath: join(rt, "models.json"),
+    catalogBytes,
+    model: JUDGE_MODEL.route,
+    variant: JUDGE_MODEL.variant,
+    apiKeyPresent: true,
+    apiKeyLength: apiKey.length,
+    envKeys: Object.keys(env).sort(),
   };
   const started = Date.now();
   // Stream events to disk as they arrive: if the operator aborts the parent,
@@ -196,7 +245,7 @@ async function runJudgeLive(packet) {
   const eventsOut = createWriteStream(eventsPath);
   const errOut = createWriteStream(errPath);
   const child = spawn(OPENCODE, ["run", "--pure", "--model", JUDGE_MODEL.route, "--variant", JUDGE_MODEL.variant, "--format", "json", prompt],
-    { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    { env, cwd: ws, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let stdout = "";
   let stderr = "";
   child.stdout.on("data", (c) => { eventsOut.write(c); stdout += c.toString("utf8"); });
@@ -216,9 +265,21 @@ async function runJudgeLive(packet) {
   const elapsedSeconds = Math.round((Date.now() - started) / 1000);
   eventsOut.end();
   errOut.end();
-  const usage = summarizeUsage(parseUsageEvents(stdout));
-  const budget = checkAttemptBudget({ usageSummary: usage, elapsedSeconds, kind: "judge" });
-  const cost = usage.status === "observed" ? usage.cost : "missing";
+  await Promise.all([
+    new Promise((resolve) => { eventsOut.on("finish", resolve); eventsOut.on("error", resolve); }),
+    new Promise((resolve) => { errOut.on("finish", resolve); errOut.on("error", resolve); }),
+  ]);
+  // Usage from events + session-DB cross-check, exactly like the agent path:
+  // the DB cross-check survives cases where the event stream is truncated.
+  const eventMessages = parseUsageEvents(stdout);
+  const dbMessages = readUsageDb(join(xdg, "data/opencode/opencode.db"));
+  const usage = {
+    events: summarizeUsage(eventMessages),
+    db: summarizeUsage(dbMessages),
+  };
+  usage.summary = usage.db.status === "observed" ? usage.db : usage.events;
+  const budget = checkAttemptBudget({ usageSummary: usage.summary, elapsedSeconds, kind: "judge" });
+  const cost = usage.summary.status === "observed" ? usage.summary.cost : "missing";
   const call = {
     at: new Date().toISOString(),
     model: JUDGE_MODEL.route,
@@ -233,9 +294,24 @@ async function runJudgeLive(packet) {
     cost,
     stdoutBytes: stdout.length,
     stderrTail: stderr.slice(-2000),
+    ...fingerprint,
   };
+  // Retain telemetry into the judgment records BEFORE any cleanup; never
+  // rmSync pre-retention. The next stall must leave diagnostic bytes.
+  if (recordsDir) {
+    mkdirSync(recordsDir, { recursive: true });
+    try {
+      writeFileSync(join(recordsDir, `${packet.packetId}.judge-events.jsonl`), stdout.slice(-500000));
+    } catch { /* retention best-effort; the record below still carries the call */ }
+    try {
+      writeFileSync(join(recordsDir, `${packet.packetId}.judge-stderr.log`), stderr.slice(-20000));
+    } catch { /* same */ }
+    try {
+      writeFileSync(join(recordsDir, `${packet.packetId}.judge-usage.json`), `${JSON.stringify({ usage, fingerprint, call: { ...call, stderrTail: undefined } }, null, 2)}\n`);
+    } catch { /* same */ }
+  }
   rmSync(judgeRoot, { recursive: true, force: true });
-  return { call, stdout, usage };
+  return { call, stdout, usage: usage.summary };
 }
 
 function stubJudgment(kind, packet) {
@@ -335,7 +411,7 @@ async function main() {
       const calls = [];
       let record = null;
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const { call, stdout } = await runJudgeLive(packet);
+        const { call, stdout } = await runJudgeLive(packet, { recordsDir: paths.judgments });
         calls.push(call);
         const technical = call.timedOut || call.exit !== 0;
         const judgment = technical ? null : extractJudgment(stdout);
@@ -472,7 +548,20 @@ async function main() {
   process.exit(2);
 }
 
-main().catch((error) => {
-  console.error(`SCORE-FAIL ${error.message}`);
-  process.exit(1);
-});
+// Entry guard so the regression test can import extractJudgment without
+// running the CLI. Compares real paths: the repo is reachable through
+// symlinked prefixes (/mnt/c/... vs /home/.../winhome) that never match as
+// raw strings, and a mismatch fails silent (exit 0, no output).
+let isEntry = false;
+try {
+  isEntry = process.argv[1] !== undefined
+    && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+} catch {
+  isEntry = false;
+}
+if (isEntry) {
+  main().catch((error) => {
+    console.error(`SCORE-FAIL ${error.message}`);
+    process.exit(1);
+  });
+}
