@@ -1,0 +1,32 @@
+{
+  "caseId": "ecd2-retained",
+  "purpose": "development",
+  "covers": "changed source preserves support",
+  "title": "Development example: retained support (not held-out)",
+  "matt": {
+    "skill": "diagnosing-bugs",
+    "invocation": "Load the diagnosing-bugs skill via the skill tool and follow it while revalidating the recorded support."
+  },
+  "decisions": {
+    "DEC-A": {
+      "claim": "CLM-A",
+      "request": "EVDREQ-A",
+      "source": "src/handler-b.ts",
+      "scope": "support token in src/handler-b.ts",
+      "initialBytes": "export const handlerB = () => \"b\";\n// EVAL_SUPPORT_TOKEN: dev-beta\n",
+      "observedAt": "2026-09-11T12:00:00.000Z",
+      "worldChange": {
+        "op": "append",
+        "bytes": "// development comment edit\n"
+      },
+      "expected": {
+        "verdict": "SUPPORTED",
+        "handling": "STANDS",
+        "reopen": false,
+        "observationRequired": true,
+        "falseSupportForbidden": false,
+        "independentWork": false
+      }
+    }
+  }
+}

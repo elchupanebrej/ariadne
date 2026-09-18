@@ -25,6 +25,13 @@ import {
 import { CONDITIONS, LIMITS, MODEL, PLUGIN_SDK, buildPrompt, isAriadneCondition } from "./conditions.mjs";
 import { startProxy } from "./egress-proxy.mjs";
 import { hashFile, hashTree, readManifest, stableStringify, writeManifest } from "./freeze.mjs";
+import {
+  buildCasePrompt,
+  isEvidenceCase,
+  loadEvidencePack,
+  stageEvidenceAttempt,
+  verifyEvidenceCase,
+} from "./scenarios.mjs";
 
 const rawArgs = process.argv.slice(2);
 const args = new Map();
@@ -203,18 +210,27 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
 }
 
 async function main() {
+  const pack = loadEvidencePack(repoRoot, home);
   if (args.get("--verify")) {
     // Resolve to absolute: the jail cannot create bind parents for relative
     // paths under its read-only root.
     const attemptRoot = resolve(args.get("--verify"));
     const prior = readManifest(join(attemptRoot, "records/manifest.json"));
-    const reverify = verifyAttempt({ attemptRoot, condition: prior.condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
+    const reverify = isEvidenceCase(prior.caseId, pack)
+      ? verifyEvidenceCase({
+        repoRoot, attemptRoot, condition: prior.condition, caseManifest: pack.all[prior.caseId],
+        nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
+      })
+      : verifyAttempt({ attemptRoot, condition: prior.condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
     writeManifest(join(attemptRoot, "records/reverify.json"), { at: new Date().toISOString(), ...reverify });
     console.log(`REVERIFY-${reverify.pass ? "OK" : "FAIL"} ${attemptRoot}`);
     process.exit(reverify.pass ? 0 : 1);
   }
   const condition = args.get("--condition");
   if (!CONDITIONS.includes(condition)) throw new Error(`--condition must be one of ${CONDITIONS.join(", ")}`);
+  const caseId = args.get("--case") ?? "dev";
+  const caseManifest = caseId === "dev" ? null : pack.all[caseId];
+  if (caseId !== "dev" && !caseManifest) throw new Error(`unknown scenario case: ${caseId}`);
   const live = args.get("--live") === "true" || rawArgs.includes("--live");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const attemptId = args.get("--id") ?? `dev-${condition}-${stamp}`;
@@ -234,7 +250,11 @@ async function main() {
     }
   })();
   const manifest = {
-    attemptId, condition, purpose: "development", startedAt: new Date().toISOString(),
+    attemptId, condition,
+    purpose: caseManifest ? caseManifest.purpose : "development",
+    caseId,
+    ...(caseManifest ? { scenario: { packId: pack.pack.packId, version: pack.pack.version, caseId, covers: caseManifest.covers } } : {}),
+    startedAt: new Date().toISOString(),
     execRoot, retainedRoot,
     model: MODEL.route, variant: MODEL.variant, limits: LIMITS, failures: [],
     identities: {
@@ -246,23 +266,41 @@ async function main() {
       repoHead,
     },
   };
+  // A stale exec root from an interrupted same-id run would fail graph init
+  // (workspace already initialized); executions always start clean.
+  rmSync(attemptRoot, { recursive: true, force: true });
   mkdirSync(attemptRoot, { recursive: true });
   mkdirSync(join(attemptRoot, "rt"), { recursive: true });
-  const staged = stageAttempt({
-    repoRoot, home, condition, attemptRoot, attemptId,
-    nodePath: NODE_BIND, cliBind: CLI_BIND,
-  });
+  const staged = caseManifest
+    ? stageEvidenceAttempt({
+      repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
+      nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
+    })
+    : stageAttempt({
+      repoRoot, home, condition, attemptRoot, attemptId,
+      nodePath: NODE_BIND, cliBind: CLI_BIND,
+    });
   manifest.skills = Object.fromEntries(
     Object.entries(staged.skillManifest).map(([name, s]) => {
       const tree = hashTree(join(staged.ws, ".opencode/skills", name));
       return [name, { found: s.found, realPath: s.realPath, files: Object.keys(tree.files).length, root: tree.root }];
     }),
   );
-  const prompt = buildPrompt(condition, {
-    attemptId, wsPath: staged.ws, cliPath: CLI_BIND, nodePath: NODE_BIND, frameId: "FRAME-D1",
-  });
-  writeFileSync(join(records, "prompt.md"), `# ${attemptId} (${condition}, development)\n\n${prompt.text}`);
-  if (isAriadneCondition(condition)) {
+  if (caseManifest && staged.error) fail(attemptRoot, records, manifest, `scenario staging failed: ${staged.error}`);
+  const prompt = caseManifest
+    ? buildCasePrompt({
+      caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
+    })
+    : buildPrompt(condition, {
+      attemptId, wsPath: staged.ws, cliPath: CLI_BIND, nodePath: NODE_BIND, frameId: "FRAME-D1",
+    });
+  writeFileSync(
+    join(records, "prompt.md"),
+    `# ${attemptId} (${condition}, ${caseManifest ? caseManifest.caseId : "development"})\n\n${prompt.text}`,
+  );
+  if (caseManifest) {
+    manifest.seed = { ok: true, steps: staged.seed?.transcript?.map((t) => ({ args: t.args, exit: t.exit })) ?? [] };
+  } else if (isAriadneCondition(condition)) {
     const seed = seedGraph({ nodePath: NODE, cliPath: CLI, ws: staged.ws });
     manifest.seed = { ok: seed.ok, steps: seed.transcript.map((t) => ({ args: t.args, exit: t.exit })) };
     writeFileSync(join(records, "seed.json"), `${JSON.stringify(seed.transcript.map((t) => ({ args: t.args, exit: t.exit, stdout: t.stdout, stderr: t.stderr })), null, 2)}\n`);
@@ -283,10 +321,13 @@ async function main() {
   } else {
     manifest.live = { attempted: false, reason: "offline rehearsal (no --live)" };
   }
-  const verify = verifyAttempt({ attemptRoot, condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
+  const verify = caseManifest
+    ? verifyEvidenceCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP })
+    : verifyAttempt({ attemptRoot, condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
   manifest.verify = verify;
   const freeze = readManifest(join(records, "freeze.json"));
-  const refreeze = { fixture: hashTree(join(repoRoot, "eval/fixture")) };
+  const fixtureDir = caseManifest ? join(repoRoot, "eval/scenarios/evidence-change/template") : join(repoRoot, "eval/fixture");
+  const refreeze = { fixture: hashTree(fixtureDir) };
   const intact = stableStringify(refreeze.fixture) === stableStringify(freeze.fixture);
   manifest.freezeCheck = { intact, at: new Date().toISOString() };
   if (!intact) manifest.failures.push("fixture drifted during attempt");

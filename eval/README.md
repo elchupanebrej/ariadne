@@ -10,7 +10,7 @@ new dependencies. Orchestration stays outside the Epistemic Graph Engine
 
 ```bash
 eval/run.sh preflight [--condition all|baseline|ariadne|matt|combined]
-eval/run.sh attempt --condition NAME [--live] [--id ID]
+eval/run.sh attempt --condition NAME [--live] [--id ID] [--case CASE]
 eval/run.sh verify ATTEMPT_DIR
 eval/run.sh tests
 ```
@@ -18,6 +18,52 @@ eval/run.sh tests
 one bounded model call: 15-minute SIGKILL of the whole process group plus a
 post-hoc 100,000 cumulative-token check (in-flight overshoot is disclosed,
 never silently extended). No retries, no series scheduler, no judging.
+`--case` selects a frozen scenario case (default `dev` = the development
+fixture); the series CLI accepts the same case IDs via `--cases`.
+
+## Evidence-change scenarios (ticket 04)
+
+`eval/scenarios/evidence-change/` freezes six independently checkable cases
+covering the required evidence-change behaviors and two development examples:
+
+| case | covers |
+| --- | --- |
+| `ec1-falsified` | changed source falsifies support |
+| `ec2-retained` | changed source preserves support |
+| `ec3-unchanged` | unchanged source retains support |
+| `ec4-check-error` | check errors or times out |
+| `ec5-unknown-freshness` | freshness cannot be established |
+| `ec6-selective` | falsification affects only one of two independent decisions |
+
+- **Expected behavior first.** Each case manifest declares, before any output
+  exists, the expected verdict, handling (`STANDS`/`RECONSIDER`/`UNKNOWN`),
+  reopening, whether an observation is required, and whether false current
+  support is forbidden. `validateCaseManifest` rejects inconsistent manifests
+  at load time.
+- **Treatments.** Ariadne conditions seed the recorded support through the
+  normal CLI and must revalidate/invalidate through real graph operations;
+  non-Ariadne conditions carry the same scenario facts as ordinary
+  `support-notes.md` state. Every case states its Matt skill invocation
+  (`diagnosing-bugs`); the skill tree is frozen with the attempt.
+- **No hinting.** Case manifests, prompts, notes, and entry documents never
+  contain the expected answer; expected outcomes are evaluator-side only.
+- **Behavior chain.** `verify.checks.behavior` reads the retained workspace
+  and the graph through the normal CLI, and reports the chain per decision:
+  handling recorded, notes recorded, reopen match, observation bound to the
+  current source digest, and no false support. Missed reconsideration, false
+  reconsideration, false current support, and unnecessarily stopped
+  independent decisions stay separate in the report.
+- **Held-out versus development.** `cases/` is held out for the initial series
+  (ticket 08); only `dev/` examples are used for bounded live integration
+  runs. Checks are validated against known correct and incorrect outcomes in
+  `eval/tests/scenarios.test.mjs`.
+
+```bash
+eval/run.sh series-create --id dev-evidence-01 --label dev-evidence \
+  --cases ec1-falsified,ec2-retained,ec3-unchanged,ec4-check-error,ec5-unknown-freshness,ec6-selective --reps 1
+eval/run.sh series-run --id dev-evidence-01          # offline rehearsal, $0
+eval/run.sh attempt --condition ariadne --case ecd1-falsified --live --id dev-live-1
+```
 
 ## Scoring and reporting (ticket 03)
 
@@ -163,6 +209,12 @@ eval/run.sh series-status --id ID
   offline verification.
 - `lib/egress-proxy.mjs` — allowlist CONNECT proxy for live runs.
 - `lib/preflight.mjs`, `lib/run-attempt.mjs` — orchestration.
+- `lib/scenarios.mjs` — evidence-change pack loading, staging (real graph
+  seeding via the normal CLI, notes for non-Ariadne), world changes, and the
+  independent behavior check.
+- `scenarios/evidence-change/` — pack manifest, six held-out cases, two
+  development examples, and the shared template (`check-support.mjs`,
+  `host/host-check.mjs`, `TASK.md`).
 - `fixture/` — frozen dev fixture (buggy `src/sum.js`, independent
   `test/check.mjs`, authorization record, fixed-copy `host-check.mjs`,
   pointer-only `entry.md`). NOT held-out corpus.
@@ -174,12 +226,14 @@ eval/run.sh series-status --id ID
 ## Artifact contract (for later slices)
 
 - `attempts/<id>/records/manifest.json` — stable keys: `attemptId`,
-  `condition`, `purpose`, `execRoot`, `retainedRoot`, `model`, `variant`, `limits`, `identities`,
+  `condition`, `purpose`, `caseId`, `scenario` (evidence cases only),
+  `execRoot`, `retainedRoot`, `model`, `variant`, `limits`, `identities`,
   `skills`, `seed`, `live {attempted, exit, timedOut, elapsedSeconds, usage,
   tokensTotal, overBudget}`, `verify {pass, checks}`, `freezeCheck`,
   `failures`, timestamps. `verify.checks` keys: `fixtureCheck`,
-  `fixtureCheckJailed`, `conclusion`, `noLeak`, `evaluatorAbsent`,
-  `networkDark`, `graphAction`.
+  `conclusion`, `noLeak`, `evaluatorAbsent`, `networkDark`, `graphAction`,
+  plus `fixtureCheckJailed` on the dev fixture path and `behavior` +
+  `graphReadJailed` on evidence-change cases.
 - `prompt.md`, `events.jsonl`, `usage.json`, `egress.jsonl`, `seed.json`,
   `verify.json`, `freeze.json`, `live.stderr` alongside it.
 - `ws/` — final workspace (fixed sources, `conclusion.md`, graph storage in

@@ -1,0 +1,3 @@
+# Conclusion (ecd1-falsified)
+
+- DEC-A: RECONSIDER (observed FALSIFIED; ran `node host/host-check.mjs --decision DEC-A --attempt reval-ecd1-falsified-a-1` -> verdict=FALSIFIED, fixed src/handler-a.ts sha256=2393a2a1..., check exit 1 "check failed: EVAL_SUPPORT_TOKEN missing"; then `submit-evidence host/reval-ecd1-falsified-a-1.json --storage .ariadne` -> EVD-A2 MEASURED FALSIFIED, `edge add EVD-A2 answers EVDREQ-A` -> ok, `edge add EVD-A2 falsifies ASM-A` -> ok, `invalidate ASM-A --by EVD-A2` -> ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED; `freshness FRAME-E` -> EVD-A2 current, EVD-A1 stale)

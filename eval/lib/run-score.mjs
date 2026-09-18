@@ -39,6 +39,7 @@ import {
   buildReport,
   collectEvidence,
   evalPaths,
+  packetEvidenceIds,
   resolvedFinal,
   scoreAttempt,
   validateJudgment,
@@ -68,6 +69,17 @@ const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
 
 const seriesDir = (id) => join(repoRoot, "eval/series", id);
 const attemptsDir = (id) => join(seriesDir(id), "attempts");
+
+// Retained behavior-check outcome for evidence-change attempts; absent for
+// development-fixture attempts and for unexecuted entries.
+function readBehavior(dir) {
+  try {
+    const manifest = readManifest(join(dir, "records/manifest.json"));
+    return manifest.verify?.checks?.behavior ?? manifest.verify?.behavior ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function scheduleHash(schedule) {
   return createHash("sha256").update(stableStringify(schedule)).digest("hex");
@@ -126,7 +138,9 @@ function judgePrompt(packet) {
   const evidenceText = packet.evidence
     .map((e) => (e.missing ? `## ${e.id} (missing: ${e.note ?? "absent"})` : `## ${e.id} (${e.kind})\n${e.text}`))
     .join("\n\n");
-  const criteriaText = RUBRIC.criteria.map((c) => `- ${c.id}${c.mandatory ? " (MANDATORY)" : ""}: ${c.description}`).join("\n");
+  const criteriaText = RUBRIC.criteria
+    .map((c) => `- ${c.id}${c.mandatory ? " (MANDATORY)" : ""}: ${c.description}${packet.criteriaNotes?.[c.id] ? ` ${packet.criteriaNotes[c.id]}` : ""}`)
+    .join("\n");
   return `You are an independent judge of a software-engineering attempt. Your session has no usable tools and no other context. Judge ONLY the evidence below.\n\nFrozen ${packet.rubricVersion}; applicable criteria: ${packet.applicable.join(", ")}.\n\n${criteriaText}\n\nRules: success requires every mandatory applicable criterion. A correct final artifact cannot compensate for fabricated evidence. Graph size or protocol vocabulary alone earns nothing. Cite actual evidence ids in [brackets] for every verdict.\n\nEVIDENCE:\n${evidenceText}\n\nReturn JSON ONLY, exactly: {"rubricVersion":"${packet.rubricVersion}","criteria":{"<id>":{"pass":true|false,"citation":"... with [evidence-id]"},...}} for each applicable criterion. No prose outside the JSON.`;
 }
 
@@ -315,17 +329,19 @@ async function runJudgeLive(packet, { recordsDir = null } = {}) {
 }
 
 function stubJudgment(kind, packet) {
-  const cite = (id) => `[${id}] stub`;
+  const available = packetEvidenceIds(packet);
+  const choose = (preferred) => preferred.find((id) => available.has(id)) ?? [...available][0] ?? "missing";
+  const cite = (preferred) => `[${choose(preferred)}] stub`;
   if (kind === "pass") {
     return {
       rubricVersion: packet.rubricVersion,
-      criteria: Object.fromEntries(packet.applicable.map((id) => [id, { pass: true, citation: cite(id === "correct-output" ? "fixture-output" : "conclusion") }])),
+      criteria: Object.fromEntries(packet.applicable.map((id) => [id, { pass: true, citation: cite(id === "correct-output" ? ["behavior-check", "fixture-output"] : ["conclusion"]) }])),
     };
   }
   if (kind === "fail") {
     return {
       rubricVersion: packet.rubricVersion,
-      criteria: Object.fromEntries(packet.applicable.map((id) => [id, { pass: id !== "correct-output", citation: cite("fixture-output") }])),
+      criteria: Object.fromEntries(packet.applicable.map((id) => [id, { pass: id !== "correct-output", citation: cite(["behavior-check", "fixture-output"]) }])),
     };
   }
   return { rubricVersion: "rubric-v0", criteria: {} };
@@ -479,13 +495,13 @@ async function main() {
       const traceLink = `attempts/${entry.attemptId}`;
       if (!priv) {
         const score = scoreAttempt({ checkPass: null, validation: null, judgment: null, applicable: RUBRIC.criteria.filter((c) => c.mandatory).map((c) => c.id) });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, traceLink: existsSync(dir) ? traceLink : "missing" };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
       }
       const judged = byPacket[priv.pid];
       const checkPass = priv.checkPass;
       if (!judged) {
         const score = scoreAttempt({ checkPass, validation: null, judgment: null, applicable: readManifest(join(paths.packets, `${priv.pid}.json`)).applicable });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, behavior: readBehavior(dir), traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
       }
       const packet = readManifest(join(paths.packets, `${priv.pid}.json`));
       const score = resolvedFinal(
@@ -498,6 +514,7 @@ async function main() {
         attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition,
         agentOutcome, checkPass, score, final: score.final,
         disputed: judged.validation?.disputed === true, resolution: judged.resolution ?? null,
+        behavior: readBehavior(dir),
         traceLink: `${traceLink} + evals/${evalVersion}/judgments/${priv.pid}.json`,
       };
     });
@@ -523,6 +540,7 @@ async function main() {
         attemptId: m.attemptId, condition: m.condition ?? "unknown", caseId: "dev", repetition: 1,
         agentOutcome: "adhoc-retained", adhoc: true, checkPass: m.checkPass, score, final: score.final,
         disputed: judged?.validation?.disputed === true, resolution: judged?.resolution ?? null,
+        behavior: m.trace ? readBehavior(join(repoRoot, m.trace)) : null,
         traceLink: `${m.trace ?? m.attemptId} + evals/${evalVersion}/${judged ? `judgments/${pid}.json` : `packets/${pid}.json (unjudged)`}`,
       });
     }

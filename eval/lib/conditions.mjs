@@ -12,16 +12,18 @@ export const LIMITS = { timeSeconds: 900, maxTokens: 100000 };
 // pre-seeds it so no registry fetch fires inside the attempt.
 export const PLUGIN_SDK = { name: "@opencode-ai/plugin", version: "1.17.16" };
 
+// "@matt" is the case-selected Matt skill slot: each scenario states its own
+// invocation; the development fixture default is diagnosing-bugs.
 const SKILLS = {
   baseline: [],
   ariadne: ["ariadne", "ariadne-prime"],
-  matt: ["diagnosing-bugs"],
-  combined: ["ariadne", "ariadne-prime", "diagnosing-bugs"],
+  matt: ["@matt"],
+  combined: ["ariadne", "ariadne-prime", "@matt"],
 };
 
-export function conditionSkills(condition) {
+export function conditionSkills(condition, { mattSkill = "diagnosing-bugs" } = {}) {
   if (!(condition in SKILLS)) throw new Error(`unknown condition: ${condition}`);
-  return [...SKILLS[condition]];
+  return SKILLS[condition].map((name) => (name === "@matt" ? mattSkill : name));
 }
 
 export function isAriadneCondition(condition) {

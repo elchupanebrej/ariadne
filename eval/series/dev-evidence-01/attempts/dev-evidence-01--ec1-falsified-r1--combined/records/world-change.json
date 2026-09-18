@@ -1,0 +1,7 @@
+[
+  {
+    "decision": "DEC-A",
+    "op": "rewrite",
+    "source": "src/support-a.ts"
+  }
+]

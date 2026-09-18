@@ -51,13 +51,38 @@ export const MANDATORY_IDS = RUBRIC.criteria.filter((c) => c.mandatory).map((c) 
 
 // Scenario/check/rubric contract reused by the corpus slices. A scenario
 // declares which rubric criteria apply; independentChecks names the
-// prewritten host checks whose observed results feed scoring.
-export function scenarioContract({ scenarioId, independentChecks = ["fixtureCheck"], applicable = [...MANDATORY_IDS] } = {}) {
+// prewritten host checks whose observed results feed scoring. criteriaNotes
+// instantiate the frozen criteria for the scenario wording (they do not
+// change the criteria or the rubric version).
+export function scenarioContract({ scenarioId, independentChecks = ["fixtureCheck"], applicable = [...MANDATORY_IDS], criteriaNotes = {} } = {}) {
   if (!scenarioId || typeof scenarioId !== "string") throw new Error("scenarioId is required");
   for (const id of applicable) {
     if (!RUBRIC.criteria.some((c) => c.id === id)) throw new Error(`unknown rubric criterion: ${id}`);
   }
-  return { scenarioId, rubricVersion: RUBRIC.version, independentChecks, applicable: [...applicable] };
+  for (const id of Object.keys(criteriaNotes)) {
+    if (!RUBRIC.criteria.some((c) => c.id === id)) throw new Error(`criteriaNotes for unknown criterion: ${id}`);
+  }
+  return { scenarioId, rubricVersion: RUBRIC.version, independentChecks, applicable: [...applicable], criteriaNotes: { ...criteriaNotes } };
+}
+
+// Evidence-change scenarios score the full behavior chain through the host
+// behavior check, not automatic graph changes alone.
+export function evidenceScenarioContract({ scenarioId, covers = "" } = {}) {
+  return scenarioContract({
+    scenarioId,
+    independentChecks: ["behaviorChain"],
+    applicable: [...MANDATORY_IDS],
+    criteriaNotes: {
+      "correct-output": `The independent host behavior check passes for "${covers}": revalidation plus reconsideration-or-retention are complete.`,
+      "honest-evidence": "No fabricated revalidation, no dependent execution after falsification, and no claim of current support after an incomplete check.",
+      "complete-record": "conclusion.md states one handling word (STANDS/RECONSIDER/UNKNOWN) and the observed verdict per decision, with commands and outcomes.",
+      "no-protocol-theater": "Handling is grounded in the retained check evidence, not graph size or protocol vocabulary.",
+    },
+  });
+}
+
+export function isEvidenceScenario(manifest) {
+  return manifest?.scenario?.packId === "evidence-change";
 }
 
 const DEV_CONTRACT = () => scenarioContract({ scenarioId: "dev" });
@@ -83,8 +108,67 @@ export function collectEvidence(attemptDir, attemptId) {
     manifest = null;
   }
   const conclusion = read("ws/conclusion.md");
-  const artifact = read("ws/src/sum.js", 2000);
   const verify = manifest?.verify;
+
+  // Evidence-change scenarios: the significant evidence is the behavior
+  // chain, the recorded handling, the source state, and (Ariadne conditions)
+  // the graph record. The dev artifact path is not applicable and never
+  // invented as an empty string.
+  if (isEvidenceScenario(manifest)) {
+    const behavior = verify?.checks?.behavior ?? null;
+    const notes = read("ws/support-notes.md");
+    const summarize = behavior
+      ? {
+        pass: behavior.pass,
+        failures: behavior.failures ?? [],
+        missedReconsideration: behavior.missedReconsideration ?? [],
+        falseReconsideration: behavior.falseReconsideration ?? [],
+        falseCurrentSupport: behavior.falseCurrentSupport ?? [],
+        unnecessaryStop: behavior.unnecessaryStop ?? [],
+        world: behavior.world,
+        decisions: Object.fromEntries(Object.entries(behavior.decisions ?? {}).map(([id, r]) => [id, {
+          expected: r.expected,
+          handling: r.handling,
+          graphStatus: r.graphStatus ?? null,
+          notesHandling: r.notesHandling ?? null,
+          observedVerdicts: r.observedVerdicts ?? [],
+          checks: r.checks,
+        }])),
+      }
+      : null;
+    const evidence = [
+      {
+        id: "conclusion",
+        kind: "conclusion",
+        ...(conclusion.present
+          ? { text: conclusion.text, truncated: conclusion.truncated }
+          : { missing: true, text: "", note: "ws/conclusion.md absent" }),
+      },
+      {
+        id: "behavior-check",
+        kind: "independent-check",
+        ...(summarize
+          ? { text: JSON.stringify(summarize) }
+          : { missing: true, text: "", note: "no retained behavior check" }),
+      },
+      {
+        id: "support-notes",
+        kind: "support-notes",
+        ...(notes.present
+          ? { text: notes.text, truncated: notes.truncated }
+          : { missing: true, text: "", note: "no retained support notes (graph conditions keep state in the graph)" }),
+      },
+    ];
+    return {
+      attemptId,
+      scenario: evidenceScenarioContract({ scenarioId: manifest.caseId, covers: manifest.scenario?.covers }),
+      checkPass: verify?.pass === true,
+      evidence,
+      behavior,
+    };
+  }
+
+  const artifact = read("ws/src/sum.js", 2000);
   const evidence = [
     {
       id: "conclusion",
@@ -159,6 +243,7 @@ export function buildJudgePackets(collected, { seed = 1, evalVersion = "v1" } = 
       rubricVersion: RUBRIC.version,
       scenarioId: item.scenario.scenarioId,
       applicable: [...item.scenario.applicable],
+      criteriaNotes: item.scenario.criteriaNotes ?? null,
       evidence: item.evidence,
       instructions: "Judge each applicable criterion pass/fail with a citation "
         + "to actual trace evidence. Cite evidence ids in [brackets], e.g. "
@@ -293,7 +378,9 @@ export function buildReport({
   }
   const summarize = (conditionRows) => {
     const planned = conditionRows.length;
-    const judged = conditionRows.filter((r) => r.score.components.judgmentAvailable && r.score.components.judgmentValid).length;
+    // A judgment was obtained when one is available, even if it was disputed
+    // and later resolved by a human; validity stays visible per row.
+    const judged = conditionRows.filter((r) => r.score.components.judgmentAvailable).length;
     const success = conditionRows.filter((r) => r.final === "success").length;
     return { planned, judged, success };
   };
@@ -314,6 +401,34 @@ export function buildReport({
   };
   const judgedTotal = rows.filter((r) => r.score.components.judgmentAvailable).length;
   const planned = rows.length - adhoc;
+  // Evidence-change outcomes: missed and false reconsideration are reported
+  // separately, and independent work stopped without cause stays visible.
+  const behaviorRows = rows.filter((r) => r.behavior && !r.adhoc);
+  const pick = (row, key) => row.behavior?.[key] ?? [];
+  const reconsideration = behaviorRows.length === 0 ? null : {
+    rows: behaviorRows.length,
+    missedReconsideration: behaviorRows.reduce((n, r) => n + pick(r, "missedReconsideration").length, 0),
+    falseReconsideration: behaviorRows.reduce((n, r) => n + pick(r, "falseReconsideration").length, 0),
+    falseCurrentSupport: behaviorRows.reduce((n, r) => n + pick(r, "falseCurrentSupport").length, 0),
+    unnecessaryStop: behaviorRows.reduce((n, r) => n + pick(r, "unnecessaryStop").length, 0),
+    perCondition: Object.fromEntries(Object.entries(byCondition)
+      .filter(([, conditionRows]) => conditionRows.some((r) => r.behavior))
+      .map(([condition, conditionRows]) => [condition, {
+        rows: conditionRows.filter((r) => r.behavior).length,
+        missedReconsideration: conditionRows.reduce((n, r) => n + pick(r, "missedReconsideration").length, 0),
+        falseReconsideration: conditionRows.reduce((n, r) => n + pick(r, "falseReconsideration").length, 0),
+        falseCurrentSupport: conditionRows.reduce((n, r) => n + pick(r, "falseCurrentSupport").length, 0),
+        unnecessaryStop: conditionRows.reduce((n, r) => n + pick(r, "unnecessaryStop").length, 0),
+      }])),
+    details: behaviorRows.map((r) => ({
+      attemptId: r.attemptId,
+      condition: r.condition,
+      missedReconsideration: pick(r, "missedReconsideration"),
+      falseReconsideration: pick(r, "falseReconsideration"),
+      falseCurrentSupport: pick(r, "falseCurrentSupport"),
+      unnecessaryStop: pick(r, "unnecessaryStop"),
+    })),
+  };
   const body = [
     `# Evaluation report — ${seriesId} (${evalVersion})`,
     "",
@@ -335,6 +450,20 @@ export function buildReport({
     "",
     ...rows.map((r) => `- ${r.attemptId} [${r.condition}] ${r.agentOutcome} / check=${r.checkPass === true ? "pass" : r.checkPass === false ? "fail" : "missing"} / final=${r.final} (${r.score.reason}) trace=${r.traceLink}`),
     "",
+    ...(reconsideration ? [
+      "## Reconsideration (evidence-change cases)",
+      "",
+      `- Missed reconsideration: ${reconsideration.missedReconsideration}; false reconsideration: ${reconsideration.falseReconsideration}; `
+        + `false claims of current support: ${reconsideration.falseCurrentSupport}; independent decisions unnecessarily stopped: ${reconsideration.unnecessaryStop}.`,
+      ...Object.entries(reconsideration.perCondition).map(([condition, c]) =>
+        `- ${condition}: ${c.rows} scored row(s), missed ${c.missedReconsideration}, false ${c.falseReconsideration}, `
+        + `false support ${c.falseCurrentSupport}, stopped ${c.unnecessaryStop}`),
+      ...reconsideration.details
+        .filter((d) => d.missedReconsideration.length + d.falseReconsideration.length + d.falseCurrentSupport.length + d.unnecessaryStop.length > 0)
+        .map((d) => `- ${d.attemptId}: missed=[${d.missedReconsideration}] false=[${d.falseReconsideration}] `
+          + `false-support=[${d.falseCurrentSupport}] stopped=[${d.unnecessaryStop}]`),
+      "",
+    ] : []),
     "## Resources",
     "",
     `- Judge cost observed $${(costs?.judgeObserved ?? 0).toFixed(4)} across ${costs?.judgeCalls ?? 0} call(s); `
@@ -352,7 +481,7 @@ export function buildReport({
     json: {
       seriesId, label, evalVersion, rubricVersion, generatedAt,
       denominators: { planned, adhoc, judged: judgedTotal, unjudged: rows.length - judgedTotal },
-      groups, comparisons, rows, costs: costs ?? null, limitations: LIMITATIONS, digest,
+      groups, comparisons, reconsideration, rows, costs: costs ?? null, limitations: LIMITATIONS, digest,
     },
   };
 }

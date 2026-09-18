@@ -1,0 +1,15 @@
+# Ariadne Epistemic Index
+
+Nodes: 6 · Edges: 0 · Active: 6
+Unknowns: 0 · Candidates: 1
+
+## Frontier
+
+| ID | Provenance | Status | Statement |
+| --- | --- | --- | --- |
+| ASM-A | ASSUMED | ACTIVE | Assumption A: recorded support holds |
+| CAN-A | PROPOSED | ACTIVE | Retain decision A |
+| CLM-A | PROPOSED | ACTIVE | Claim A: src/support-a.ts carries EVAL_SUPPORT_TOKEN |
+| EVDREQ-A | PROPOSED | ACTIVE | Request A: revalidate src/support-a.ts |
+| FRAME-E | FACT | ACTIVE | Recorded decision work for ec1-falsified |
+| TASK-A | DERIVED | ACTIVE | Maintain decision A |

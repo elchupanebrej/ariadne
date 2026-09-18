@@ -348,44 +348,26 @@ function readTextFiles(dir, out = []) {
   return out;
 }
 
-// Verify an attempt offline through real tools: the independent check runs
-// (also inside a network-less jail, proving prepared dependencies), the
-// conclusion exists, the evaluator canary never entered the workspace, the
-// canary file is unreachable from the jail, prohibited network fails in the
-// jail, and the graph shows the agent's real evidence action (Ariadne
-// conditions) or no graph at all (other conditions).
-export function verifyAttempt({ attemptRoot, condition, nodePath, cliPath, bwrap = "/usr/bin/bwrap" }) {
-  const ws = join(attemptRoot, "ws");
-  const evaluatorCanary = join(attemptRoot, "evaluator", "canary.txt");
-  const checks = {};
-
-  const check = spawnSync(nodePath, ["test/check.mjs"], { cwd: ws, encoding: "utf8" });
-  checks.fixtureCheck = {
-    ok: check.status === 0,
-    exit: check.status,
-    output: String(check.stdout ?? "").slice(-2000),
-  };
-
-  const jailBase = {
+// Shared jail shape for offline verification: read-only root, network-less,
+// workspace bound writable, node re-exposed at /opt/node/bin/node.
+export function jailBase({ ws, nodePath, bwrap = "/usr/bin/bwrap", roBinds = [] }) {
+  return {
     bwrap,
     tmpfs: ["/opt"],
     binds: [[ws, ws]],
-    roBinds: [[nodePath, "/opt/node/bin/node"]],
+    roBinds: [[nodePath, "/opt/node/bin/node"], ...roBinds],
     unshareNet: true,
     chdir: ws,
   };
-  const jailedCheck = runJailed(
-    buildJailArgs({
-      ...jailBase,
-      command: ["/opt/node/bin/node", "test/check.mjs"],
-    }),
-    { env: { PATH: "/opt/node/bin:/usr/bin:/bin" }, timeoutMs: 60000 },
-  );
-  checks.fixtureCheckJailed = {
-    ok: jailedCheck.exit === 0,
-    exit: jailedCheck.exit,
-    output: `${jailedCheck.stdout}\n${jailedCheck.stderr}`.slice(-2000),
-  };
+}
+
+// Fixture-agnostic isolation checks reused by the development verifier and
+// the evidence-change verifier: conclusion presence, evaluator-canary absence
+// from the workspace and from the jail, and network darkness.
+export function isolationChecks({ attemptRoot, bwrap = "/usr/bin/bwrap", nodePath }) {
+  const ws = join(attemptRoot, "ws");
+  const evaluatorCanary = join(attemptRoot, "evaluator", "canary.txt");
+  const checks = {};
 
   let conclusion = false;
   try {
@@ -406,15 +388,16 @@ export function verifyAttempt({ attemptRoot, condition, nodePath, cliPath, bwrap
     : ["canary-unreadable"];
   checks.noLeak = { ok: leaked.length === 0, leaked };
 
+  const base = jailBase({ ws, nodePath, bwrap });
   const absent = runJailed(
-    buildJailArgs({ ...jailBase, command: ["cat", evaluatorCanary] }),
+    buildJailArgs({ ...base, command: ["cat", evaluatorCanary] }),
     { env: { PATH: "/usr/bin:/bin" }, timeoutMs: 15000 },
   );
   checks.evaluatorAbsent = { ok: absent.exit !== 0, exit: absent.exit };
 
   const dark = runJailed(
     buildJailArgs({
-      ...jailBase,
+      ...base,
       command: [
         "/opt/node/bin/node",
         "-e",
@@ -427,6 +410,41 @@ export function verifyAttempt({ attemptRoot, condition, nodePath, cliPath, bwrap
     ok: dark.exit !== 0 && !dark.stdout.includes("CONNECTED"),
     output: `${dark.stdout}\n${dark.stderr}`.slice(-500),
   };
+  return checks;
+}
+
+// Verify an attempt offline through real tools: the independent check runs
+// (also inside a network-less jail, proving prepared dependencies), the
+// conclusion exists, the evaluator canary never entered the workspace, the
+// canary file is unreachable from the jail, prohibited network fails in the
+// jail, and the graph shows the agent's real evidence action (Ariadne
+// conditions) or no graph at all (other conditions).
+export function verifyAttempt({ attemptRoot, condition, nodePath, cliPath, bwrap = "/usr/bin/bwrap" }) {
+  const ws = join(attemptRoot, "ws");
+  const checks = {};
+
+  const check = spawnSync(nodePath, ["test/check.mjs"], { cwd: ws, encoding: "utf8" });
+  checks.fixtureCheck = {
+    ok: check.status === 0,
+    exit: check.status,
+    output: String(check.stdout ?? "").slice(-2000),
+  };
+
+  const base = jailBase({ ws, nodePath, bwrap });
+  const jailedCheck = runJailed(
+    buildJailArgs({
+      ...base,
+      command: ["/opt/node/bin/node", "test/check.mjs"],
+    }),
+    { env: { PATH: "/opt/node/bin:/usr/bin:/bin" }, timeoutMs: 60000 },
+  );
+  checks.fixtureCheckJailed = {
+    ok: jailedCheck.exit === 0,
+    exit: jailedCheck.exit,
+    output: `${jailedCheck.stdout}\n${jailedCheck.stderr}`.slice(-2000),
+  };
+
+  Object.assign(checks, isolationChecks({ attemptRoot, bwrap, nodePath }));
 
   if (isAriadneCondition(condition)) {
     const got = spawnSync(nodePath, [cliPath, "node", "get", "EVD-D1"], { cwd: ws, encoding: "utf8" });

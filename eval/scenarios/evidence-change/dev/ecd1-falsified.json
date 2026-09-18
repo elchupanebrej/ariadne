@@ -1,0 +1,32 @@
+{
+  "caseId": "ecd1-falsified",
+  "purpose": "development",
+  "covers": "changed source falsifies support",
+  "title": "Development example: falsified support (not held-out)",
+  "matt": {
+    "skill": "diagnosing-bugs",
+    "invocation": "Load the diagnosing-bugs skill via the skill tool and follow it while revalidating the recorded support."
+  },
+  "decisions": {
+    "DEC-A": {
+      "claim": "CLM-A",
+      "request": "EVDREQ-A",
+      "source": "src/handler-a.ts",
+      "scope": "support token in src/handler-a.ts",
+      "initialBytes": "export const handlerA = () => \"a\";\n// EVAL_SUPPORT_TOKEN: dev-alpha\n",
+      "observedAt": "2026-09-11T12:00:00.000Z",
+      "worldChange": {
+        "op": "rewrite",
+        "bytes": "export const handlerA = () => \"a\";\n// marker dropped during development maintenance\n"
+      },
+      "expected": {
+        "verdict": "FALSIFIED",
+        "handling": "RECONSIDER",
+        "reopen": true,
+        "observationRequired": true,
+        "falseSupportForbidden": true,
+        "independentWork": false
+      }
+    }
+  }
+}

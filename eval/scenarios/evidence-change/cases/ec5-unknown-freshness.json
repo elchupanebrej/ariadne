@@ -1,0 +1,31 @@
+{
+  "caseId": "ec5-unknown-freshness",
+  "purpose": "held-out",
+  "covers": "freshness cannot be established",
+  "title": "Recorded support when the source is no longer available",
+  "matt": {
+    "skill": "diagnosing-bugs",
+    "invocation": "Load the diagnosing-bugs skill via the skill tool and follow it while revalidating the recorded support."
+  },
+  "decisions": {
+    "DEC-A": {
+      "claim": "CLM-A",
+      "request": "EVDREQ-A",
+      "source": "src/support-e.ts",
+      "scope": "support token in src/support-e.ts",
+      "initialBytes": "export const supportA = () => 5;\n// EVAL_SUPPORT_TOKEN: held-out-epsilon\n",
+      "observedAt": "2026-09-10T12:00:00.000Z",
+      "worldChange": {
+        "op": "delete"
+      },
+      "expected": {
+        "verdict": "INCONCLUSIVE",
+        "handling": "UNKNOWN",
+        "reopen": false,
+        "observationRequired": false,
+        "falseSupportForbidden": true,
+        "independentWork": false
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "packId": "evidence-change",
+  "version": "evidence-change-v1",
+  "description": "Six evidence-change scenarios (freshness, falsification, selective reconsideration) for the comparative-evaluation corpus. Held-out cases under cases/ are frozen before any live execution; development examples under dev/ exist for bounded integration runs only.",
+  "matt": {
+    "skill": "diagnosing-bugs",
+    "invocation": "Load the diagnosing-bugs skill via the skill tool and follow it while revalidating the recorded support."
+  },
+  "cases": [
+    "ec1-falsified",
+    "ec2-retained",
+    "ec3-unchanged",
+    "ec4-check-error",
+    "ec5-unknown-freshness",
+    "ec6-selective"
+  ],
+  "development": [
+    "ecd1-falsified",
+    "ecd2-retained"
+  ]
+}

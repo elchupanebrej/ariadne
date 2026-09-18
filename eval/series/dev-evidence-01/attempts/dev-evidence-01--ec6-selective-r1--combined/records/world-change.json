@@ -1,0 +1,12 @@
+[
+  {
+    "decision": "DEC-A",
+    "op": "rewrite",
+    "source": "src/support-a.ts"
+  },
+  {
+    "decision": "DEC-B",
+    "op": "none",
+    "source": "src/support-b.ts"
+  }
+]

@@ -1,0 +1,3 @@
+# Evidence-change conclusion (FRAME-E, ecd1-falsified)
+
+- DEC-A: RECONSIDER (observed FALSIFIED; ran `node /opt/ariadne/dist/cli/index.js freshness FRAME-E --storage .ariadne` -> EVD-A1 stale, src/handler-a.ts mismatch; `node host/host-check.mjs --decision DEC-A --attempt reval-a-2026-09-18` -> verdict=FALSIFIED, fixed src/handler-a.ts sha256=2393a2a1cc8a88d133d43f46303ce834cd1cba62d5071bf0f6396b6b26f86130, retained host/reval-a-2026-09-18.json; `node /opt/ariadne/dist/cli/index.js submit-evidence host/reval-a-2026-09-18.json --storage .ariadne` -> EVD-A2 FALSIFIED; `edge add EVD-A2 answers EVDREQ-A`; `edge add EVD-A2 falsifies ASM-A`; `invalidate ASM-A --by EVD-A2` -> NOT-001, ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED)

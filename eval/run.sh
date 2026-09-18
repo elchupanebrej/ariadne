@@ -3,7 +3,7 @@
 # Orchestration stays outside the Epistemic Graph Engine.
 #
 #   eval/run.sh preflight [--condition all|baseline|ariadne|matt|combined]
-#   eval/run.sh attempt --condition NAME [--live] [--id ID]
+#   eval/run.sh attempt --condition NAME [--live] [--id ID] [--case CASE]
 #   eval/run.sh verify ATTEMPT_DIR
 #   eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
 #   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
