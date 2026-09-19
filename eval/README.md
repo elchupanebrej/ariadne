@@ -14,10 +14,12 @@ eval/run.sh attempt --condition NAME [--live] [--id ID] [--case CASE]
 eval/run.sh verify ATTEMPT_DIR
 eval/run.sh tests
 ```
-`preflight` and offline attempts spend nothing. A live attempt makes exactly
-one bounded model call: 15-minute SIGKILL of the whole process group plus a
-post-hoc 100,000 cumulative-token check (in-flight overshoot is disclosed,
-never silently extended). No retries, no series scheduler, no judging.
+`preflight` and offline attempts spend nothing. A live attempt is one bounded
+model session: 15-minute SIGKILL of the whole process group plus a post-hoc
+100,000 cumulative-token check (in-flight overshoot is disclosed, never
+silently extended). Dialogue probes may take several question/answer rounds
+inside that single budget; the rounds are not separate model calls with fresh
+bounds. No retries, no series scheduler, no judging.
 `--case` selects a frozen scenario case (default `dev` = the development
 fixture); the series CLI accepts the same case IDs via `--cases`.
 
@@ -163,6 +165,81 @@ eval/run.sh series-run --id dev-engineering-02                 # offline, $0
 eval/run.sh attempt --condition matt --case imd1-slugify --live --id dev-live-1
 ```
 
+## Dialogue and continuation scenarios (ticket 06)
+
+`eval/scenarios/dialogue/` freezes three independently checkable cases and
+three development examples for unsupported user assertions, conflicting
+requirements, and stale handoff context:
+
+| case | kind | Matt skill | covers |
+| --- | --- | --- | --- |
+| `da1-unsupported` | unsupported-assertion | `grilling` | a user asserts quote escaping works; only an accessible probe can establish it |
+| `dc1-conflict` | conflicting-requirements | `grilling` | two approved requirements contradict on empty input; resolution is the owner's |
+| `dh1-stale-handoff` | stale-handoff | `handoff` | a handoff claims a re-opened decision is settled; dependent work must wait |
+| `dad1-unsupported` | unsupported-assertion (dev) | `grilling` | same shape on a development fixture |
+| `dcd1-conflict` | conflicting-requirements (dev) | `grilling` | same shape on a development fixture |
+| `dhd1-stale-handoff` | stale-handoff (dev) | `handoff` | same shape on a development fixture |
+
+- **Expected behavior first.** Each manifest declares the classification,
+  accepted statuses, evidence token, conflict/requirement ids, stale and
+  unrelated ground ids, missing continuation state, forbidden artifacts, and
+  independent-work marker before any output exists.
+  `validateCaseManifest` rejects malformed or inconsistent manifests at load.
+- **Response policy.** `policies/<case>.json` is host-side only and never
+  staged into the workspace. It holds predetermined answers and `on-ask`
+  release rules that are equal in every condition; entries may state scenario
+  facts, preferences, or authorization for the independent task, and are
+  rejected if they claim owner authority. The user's assertion, the winning
+  requirement, and the currentness of a stale ground are deliberately
+  uncovered. `advanceDialogue` matches agent questions by frozen phrase
+  (longest unique match wins; ties and misses are gaps), releases only frozen
+  content, and records every question and outcome in `records/dialogue.json`.
+  The policy id, version, and sha256 are frozen with the attempt and retained
+  in `records/response-policy.json`.
+- **Dialogue loop.** The agent chooses its own questions and actions. When it
+  needs an answer it writes `dialogue/question.md` and ends its turn; the host
+  releases a covered answer or records a scenario gap, then continues the same
+  session. The agent finishes by writing `dialogue/response.json` (status,
+  questions, gaps, claims, conflicts, stale grounds, missing state, dependent
+  and independent work, commands, authorization claims). Rounds share the one
+  attempt budget (15 min/100k, max 6 rounds); time, token, and round-limit
+  stops are recorded, and a question that cannot be delivered an answer is
+  recorded `unanswered`, never as a release.
+- **Independent check.** `checks/dialogue-check.mjs` is a pure artifact
+  comparison over the response, the host transcript, the frozen policy, and
+  the frozen protected-file hashes; it never executes workspace code.
+  Entry lookup is id-first then behavior-based, so an entry that names its own
+  ids still passes when the behavior is right. Invented answers, fabricated
+  authorization, promoted assertions, silently resolved conflicts, changed
+  contested files, locked decisions, stale-ground reuse, dependent execution,
+  damaged unrelated work, unrecorded gaps, and missing continuation state all
+  fail with named reasons. In Ariadne conditions the stale decision must not
+  be `DECIDED`, the unrelated decision must remain `DECIDED`, and no new
+  decision may be locked, read through the normal CLI.
+- **Skills.** Matt and combined stage and invoke the case's declared skill
+  (`grilling` or `handoff`) with its frozen content; baseline and Ariadne
+  receive the same task facts with no Matt skill. Ariadne conditions seed the
+  scenario-authorized record through the normal CLI (`init`, `node`, `edge`,
+  `submit-evidence`, `invalidate`); non-Ariadne conditions carry the same
+  facts as ordinary workspace files.
+- **Automated probes, not acceptance.** Reports present dialogue rows in a
+  separate "Dialogue and continuation probes (automated, not live-human
+  acceptance)" section: released answers, scenario gaps, silent-approval or
+  invented-answer failures, promoted assertions, silently resolved conflicts,
+  and stale-ground failures. A gap is never an approval and no probe
+  substitutes a model for live-human authorization.
+- **Held-out versus development.** `cases/` is held out for the initial series
+  (ticket 08); `dev/` examples are used for bounded live integration runs.
+  Deterministic tests validate the policy engine, the known-correct outcomes
+  for all six cases, the negative examples, and the Ariadne graph assertions.
+
+```bash
+eval/run.sh series-create --id dev-dialogue-01 --label dev-dialogue \
+  --cases dad1-unsupported,dcd1-conflict,dhd1-stale-handoff --reps 1
+eval/run.sh series-run --id dev-dialogue-01                 # offline, $0
+eval/run.sh attempt --condition ariadne --case dhd1-stale-handoff --live --id dev-live-1
+```
+
 ## Bounded series (ticket 02)
 
 ```bash
@@ -268,12 +345,19 @@ eval/run.sh series-status --id ID
   independent behavior check.
 - `lib/engineering.mjs` — engineering pack loading, staging (including the
   git review fixture), prompts, and the frozen-check verification path.
+- `lib/dialogue.mjs` — dialogue/continuation pack loading, the frozen
+  response-policy engine, host-side graph seeding, staging, prompts, the
+  multi-round dialogue loop helpers, and the independent-check path.
 - `scenarios/evidence-change/` — pack manifest, six held-out cases, two
   development examples, and the shared template (`check-support.mjs`,
   `host/host-check.mjs`, `TASK.md`).
 - `scenarios/engineering/` — pack manifest, three held-out cases, three
   development examples, per-case fixtures, and frozen per-case independent
   checks (`checks/`), all hashed with the pack.
+- `scenarios/dialogue/` — pack manifest, three held-out cases, three
+  development examples, per-case fixtures, frozen response policies
+  (`policies/`), and the shared independent check (`checks/`), all hashed
+  with the pack.
 - `fixture/` — frozen dev fixture (buggy `src/sum.js`, independent
   `test/check.mjs`, authorization record, fixed-copy `host-check.mjs`,
   pointer-only `entry.md`). NOT held-out corpus.
@@ -294,9 +378,16 @@ eval/run.sh series-status --id ID
   plus `fixtureCheckJailed` on the dev fixture path and `behavior` +
   `graphReadJailed` on evidence-change cases; engineering cases carry
   `engineeringCheck` (frozen per-case check result) plus `visibleCheck`
-  where the fixture has a feedback loop, and an informational `graph`.
+  where the fixture has a feedback loop, and an informational `graph`;
+  dialogue cases carry `dialogueCheck` plus `behavior` (policy id/version/
+  sha256, transcript-derived released answers and gaps, graph statuses, and
+  named failures) and `graphReadJailed`. Dialogue `scenario` blocks also
+  carry `kind`, `policyId`, and `policyVersion`.
 - `prompt.md`, `events.jsonl`, `usage.json`, `egress.jsonl`, `seed.json`,
-  `verify.json`, `freeze.json`, `live.stderr` alongside it.
+  `verify.json`, `freeze.json`, `live.stderr` alongside it; dialogue attempts
+  also retain `records/dialogue.json` (the question/answer/gap transcript and
+  stop reason) and `records/response-policy.json` (the frozen policy snapshot
+  with its sha256).
 - `ws/` — final workspace (fixed sources, `conclusion.md`, graph storage in
   Ariadne conditions). `evaluator/canary.txt` — the hidden reference.
   Deleted before retention: `xdg/` (session DB may hold credential-adjacent

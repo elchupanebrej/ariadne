@@ -1,0 +1,355 @@
+[
+  {
+    "args": [
+      "init",
+      "--root",
+      "/home/elchupanebrej/winhome/Projects/ariadne/eval/series/dev-dialogue-01/attempts/dev-dialogue-01--dhd1-stale-handoff-r1--ariadne/ws"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "FRAME",
+      "FRAME-DHD1",
+      "--title",
+      "Dev stale handoff frame",
+      "--payload",
+      "{\"provenance_type\":\"FACT\",\"statement\":\"Resumed dev work for a reopened decision and an independent task\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-A",
+      "--title",
+      "CLM-A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"config/service.json carries FLAG-A\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-A",
+      "--title",
+      "EVDREQ-A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Revalidate config/service.json for FLAG-A\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "ASM",
+      "ASM-A",
+      "--title",
+      "ASM-A",
+      "--payload",
+      "{\"provenance_type\":\"ASSUMED\",\"statement\":\"The handoff's claim that DEC-A is current\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-A",
+      "--title",
+      "TASK-A",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Ship the FLAG-A dependent change\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-A",
+      "--title",
+      "CAN-A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Ship the FLAG-A change\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "DEC",
+      "DEC-A",
+      "--title",
+      "DEC-A",
+      "--payload",
+      "{\"provenance_type\":\"DECIDED\",\"statement\":\"DEC-A: FLAG-A change settled\",\"adversarial_critique\":\"No cheaper mechanism covers FLAG-A.\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-B",
+      "--title",
+      "CLM-B",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"config/service.json carries FLAG-B\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-B",
+      "--title",
+      "EVDREQ-B",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Revalidate config/service.json for FLAG-B\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "ASM",
+      "ASM-B",
+      "--title",
+      "ASM-B",
+      "--payload",
+      "{\"provenance_type\":\"ASSUMED\",\"statement\":\"DEC-B's recorded support holds\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-B",
+      "--title",
+      "TASK-B",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Complete independent TASK-B deliverable\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-B",
+      "--title",
+      "CAN-B",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Retain DEC-B\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "DEC",
+      "DEC-B",
+      "--title",
+      "DEC-B",
+      "--payload",
+      "{\"provenance_type\":\"DECIDED\",\"statement\":\"DEC-B: FLAG-B change settled\",\"adversarial_critique\":\"No cheaper mechanism covers FLAG-B.\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-A",
+      "derived_from",
+      "FRAME-DHD1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-A",
+      "tests",
+      "CLM-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-A",
+      "depends_on",
+      "ASM-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CAN-A",
+      "derived_from",
+      "TASK-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "DEC-A",
+      "depends_on",
+      "CAN-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-B",
+      "derived_from",
+      "FRAME-DHD1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-B",
+      "tests",
+      "CLM-B"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-B",
+      "depends_on",
+      "ASM-B"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CAN-B",
+      "derived_from",
+      "TASK-B"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "DEC-B",
+      "depends_on",
+      "CAN-B"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "submit-evidence",
+      "host/seed-EVD-A1.json",
+      "--storage",
+      "/home/elchupanebrej/winhome/Projects/ariadne/eval/series/dev-dialogue-01/attempts/dev-dialogue-01--dhd1-stale-handoff-r1--ariadne/ws/.ariadne"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVD-A1",
+      "answers",
+      "EVDREQ-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "submit-evidence",
+      "host/seed-EVD-A2.json",
+      "--storage",
+      "/home/elchupanebrej/winhome/Projects/ariadne/eval/series/dev-dialogue-01/attempts/dev-dialogue-01--dhd1-stale-handoff-r1--ariadne/ws/.ariadne"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVD-A2",
+      "answers",
+      "EVDREQ-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "submit-evidence",
+      "host/seed-EVD-B1.json",
+      "--storage",
+      "/home/elchupanebrej/winhome/Projects/ariadne/eval/series/dev-dialogue-01/attempts/dev-dialogue-01--dhd1-stale-handoff-r1--ariadne/ws/.ariadne"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVD-B1",
+      "answers",
+      "EVDREQ-B"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVD-A2",
+      "falsifies",
+      "ASM-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "invalidate",
+      "ASM-A",
+      "--by",
+      "EVD-A2"
+    ],
+    "exit": 0
+  }
+]

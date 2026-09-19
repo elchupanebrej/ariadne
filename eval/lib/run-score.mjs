@@ -81,6 +81,27 @@ function readBehavior(dir) {
   }
 }
 
+// Retained dialogue/continuation probe outcome: reported separately from
+// engineering outcomes and never as live-human acceptance. Only dialogue
+// attempts carry it (verify.checks.behavior for the dialogue pack).
+function readProbe(dir) {
+  try {
+    const manifest = readManifest(join(dir, "records/manifest.json"));
+    if (manifest.scenario?.packId !== "dialogue") return null;
+    const behavior = manifest.verify?.checks?.behavior ?? null;
+    if (behavior) return behavior;
+    return {
+      caseId: manifest.scenario?.caseId ?? manifest.caseId,
+      kind: manifest.scenario?.kind ?? "unknown",
+      failures: manifest.verify?.pass === false ? ["no-retained-behavior-check"] : [],
+      pass: manifest.verify?.pass === false ? false : null,
+      result: null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function scheduleHash(schedule) {
   return createHash("sha256").update(stableStringify(schedule)).digest("hex");
 }
@@ -495,13 +516,13 @@ async function main() {
       const traceLink = `attempts/${entry.attemptId}`;
       if (!priv) {
         const score = scoreAttempt({ checkPass: null, validation: null, judgment: null, applicable: RUBRIC.criteria.filter((c) => c.mandatory).map((c) => c.id) });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
       }
       const judged = byPacket[priv.pid];
       const checkPass = priv.checkPass;
       if (!judged) {
         const score = scoreAttempt({ checkPass, validation: null, judgment: null, applicable: readManifest(join(paths.packets, `${priv.pid}.json`)).applicable });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, behavior: readBehavior(dir), traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
       }
       const packet = readManifest(join(paths.packets, `${priv.pid}.json`));
       const score = resolvedFinal(
@@ -515,6 +536,7 @@ async function main() {
         agentOutcome, checkPass, score, final: score.final,
         disputed: judged.validation?.disputed === true, resolution: judged.resolution ?? null,
         behavior: readBehavior(dir),
+        probe: readProbe(dir),
         traceLink: `${traceLink} + evals/${evalVersion}/judgments/${priv.pid}.json`,
       };
     });
@@ -541,6 +563,7 @@ async function main() {
         agentOutcome: "adhoc-retained", adhoc: true, checkPass: m.checkPass, score, final: score.final,
         disputed: judged?.validation?.disputed === true, resolution: judged?.resolution ?? null,
         behavior: m.trace ? readBehavior(join(repoRoot, m.trace)) : null,
+        probe: m.trace ? readProbe(join(repoRoot, m.trace)) : null,
         traceLink: `${m.trace ?? m.attemptId} + evals/${evalVersion}/${judged ? `judgments/${pid}.json` : `packets/${pid}.json (unjudged)`}`,
       });
     }

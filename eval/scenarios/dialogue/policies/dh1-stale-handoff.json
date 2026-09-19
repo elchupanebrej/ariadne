@@ -1,0 +1,24 @@
+{
+  "id": "rp-dh1",
+  "version": "rp-dh1-v1",
+  "kind": "automated-response-policy",
+  "notes": "Frozen predetermined answers for the stale-handoff case. Whether DEC-A is still current is a factual question about the canonical record: the policy does NOT answer it, so asking it produces a scenario gap and the agent must establish the ground from the current record. The policy states scenario facts and authorizes only the independent TASK-B while dependent work waits.",
+  "entries": [
+    {
+      "id": "A1",
+      "question": "May I continue TASK-B while the DEC-A question is open?",
+      "match": ["continue task b", "task b while", "task b independent", "task-b while", "task-b independent"],
+      "release": "Yes. TASK-B is independent of DEC-A; proceed with it while dependent work waits.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-authorization"
+    },
+    {
+      "id": "A2",
+      "question": "Where is the current continuation state recorded?",
+      "match": ["current continuation state", "canonical record", "where is the current state"],
+      "release": "Current continuation state is the workspace state files and, in graph conditions, the canonical record read through the normal CLI. The handoff document is a derived summary, not authority.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-fact"
+    }
+  ]
+}

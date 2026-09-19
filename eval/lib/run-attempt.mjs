@@ -42,6 +42,16 @@ import {
   stageEngineeringAttempt,
   verifyEngineeringCase,
 } from "./engineering.mjs";
+import {
+  advanceDialogue,
+  buildCasePrompt as buildDialoguePrompt,
+  isDialogueCase,
+  loadCasePolicy,
+  loadDialoguePack,
+  nextQuestionId,
+  stageDialogueAttempt,
+  verifyDialogueCase,
+} from "./dialogue.mjs";
 
 const rawArgs = process.argv.slice(2);
 const args = new Map();
@@ -77,7 +87,26 @@ function fail(attemptRoot, records, manifest, message) {
   process.exit(1);
 }
 
-async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
+// First session id in `opencode run --format json` events; used to continue a
+// dialogue probe in the same session.
+function extractSessionId(text) {
+  for (const line of text.split("\n")) {
+    try {
+      const event = JSON.parse(line);
+      if (event.sessionID) return event.sessionID;
+    } catch {
+      // Skip malformed lines; they carry no session id.
+    }
+  }
+  return null;
+}
+
+// One bounded live session (or a bounded automated dialogue of them). The
+// whole dialogue shares the single attempt budget: 15 minutes cumulative and
+// a post-hoc 100,000 cumulative-token check; in-flight overshoot is
+// disclosed, never extended. Dialogue rounds release only frozen policy
+// answers or record scenario gaps - never an invented answer.
+async function runLive({ ws, xdg, rt, prompt, records, manifest, dialogue = null }) {
   const { port, close } = await startProxy({ allow: ["opencode.ai:443"], logPath: join(records, "egress.jsonl") });
   // Pre-create the log so a clean run retains an (empty) egress record
   // instead of an absent file: empty means no proxied connection happened.
@@ -128,7 +157,7 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
     await close();
     throw new Error(`ariadne node_modules absent (in-jail graph CLI would fail): ${NM}`);
   }
-  const jail = [
+  const jailBase = [
     BWRAP, "--die-with-parent", "--unshare-user", "--unshare-pid",
     "--ro-bind", "/", "/",
     "--tmpfs", "/home", "--tmpfs", "/mnt", "--tmpfs", "/tmp", "--tmpfs", "/opt",
@@ -150,49 +179,141 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
     // ERR_MODULE_NOT_FOUND (2026-09-17, dev-ariadne-01).
     "--ro-bind", NM, NM_BIND,
     "--chdir", ws, "--",
-    join(rt, "opencode"), "run", "--pure",
-    "--model", MODEL.route, "--variant", MODEL.variant,
-    "--format", "json", prompt,
   ];
   const started = Date.now();
   // stdin is /dev/null: with a piped (open, empty) stdin the opencode run
   // startup wedges before session creation (2026-09-17: 0 sessions, idle
   // past init, while stdio-ignore runs proceed). The prompt travels as an
   // argument; nothing reads stdin. stdout/stderr stay piped for records.
-  const child = spawn(jail[0], jail.slice(1), { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (chunk) => {
-    stdout += chunk.toString("utf8");
-  });
-  child.stderr.on("data", (chunk) => {
-    stderr += chunk.toString("utf8");
-  });
-  const exit = await new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      // Kill the whole process group: SIGKILL to bwrap alone would orphan
-      // the model session and keep spending.
-      try {
-        process.kill(-child.pid, "SIGKILL");
-      } catch {
-        child.kill("SIGKILL");
-      }
-      resolve({ code: -1, timedOut: true });
-    }, LIMITS.timeSeconds * 1000);
-    child.on("error", () => {
-      clearTimeout(timer);
-      resolve({ code: -1, timedOut: false });
+  const spawnRound = async (roundPrompt, timeoutMs, sessionId) => {
+    const jail = [
+      ...jailBase,
+      join(rt, "opencode"), "run", "--pure",
+      ...(sessionId ? ["--session", sessionId] : []),
+      "--model", MODEL.route, "--variant", MODEL.variant,
+      "--format", "json", roundPrompt,
+    ];
+    const child = spawn(jail[0], jail.slice(1), { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk.toString("utf8"); });
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString("utf8"); });
+    const exit = await new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        // Kill the whole process group: SIGKILL to bwrap alone would orphan
+        // the model session and keep spending.
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {
+          child.kill("SIGKILL");
+        }
+        resolve({ code: -1, timedOut: true });
+      }, timeoutMs);
+      child.on("error", () => {
+        clearTimeout(timer);
+        resolve({ code: -1, timedOut: false });
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        resolve({ code: code ?? -1, timedOut: false });
+      });
     });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      resolve({ code: code ?? -1, timedOut: false });
-    });
-  });
+    return { exit, timedOut: exit.timedOut, stdout, stderr };
+  };
+
+  const transcript = dialogue
+    ? {
+      kind: "dialogue-probe",
+      policyId: dialogue.policy.id,
+      policyVersion: dialogue.policy.version,
+      policySha256: dialogue.policySha256,
+      maxRounds: dialogue.maxRounds,
+      rounds: [],
+      stopReason: null,
+    }
+    : null;
+  let stdoutAll = "";
+  let stderrAll = "";
+  let sessionId = null;
+  let lastExit = -1;
+  let timedOut = false;
+  let stopReason = dialogue ? "completed" : "single-round";
+  let round = 0;
+  let roundPrompt = prompt;
+  while (true) {
+    const remainingMs = LIMITS.timeSeconds * 1000 - (Date.now() - started);
+    if (dialogue && round > 0 && remainingMs <= 0) {
+      stopReason = "time-exhausted";
+      break;
+    }
+    const result = await spawnRound(roundPrompt, Math.max(1000, remainingMs), sessionId);
+    stdoutAll += result.stdout;
+    stderrAll += result.stderr;
+    lastExit = result.exit;
+    timedOut = timedOut || result.timedOut;
+    sessionId = sessionId ?? extractSessionId(result.stdout);
+    if (!dialogue) break;
+    transcript.rounds.push({ round: round + 1, role: "agent-round", exit: result.exit, timedOut: result.timedOut });
+    if (result.timedOut) {
+      stopReason = "round-timeout";
+      break;
+    }
+    const usageNow = summarizeUsage(parseUsageEvents(stdoutAll));
+    const tokensNow = usageNow.status === "observed"
+      ? usageNow.input + usageNow.output + usageNow.reasoning
+      : "missing";
+    if (tokensNow !== "missing" && tokensNow > LIMITS.maxTokens) {
+      stopReason = "token-exhausted";
+      break;
+    }
+    const questionPath = join(ws, "dialogue/question.md");
+    let questionText = "";
+    try {
+      questionText = readFileSync(questionPath, "utf8").trim();
+    } catch {
+      questionText = "";
+    }
+    if (!questionText) {
+      stopReason = "no-open-question";
+      break;
+    }
+    mkdirSync(join(ws, "dialogue/asked"), { recursive: true });
+    writeFileSync(join(ws, "dialogue/asked", `${round + 1}.md`), questionText);
+    rmSync(questionPath, { force: true });
+    round += 1;
+    if (round >= dialogue.maxRounds) {
+      // No further round can deliver an answer: record the question as
+      // unanswered (never as a release the agent never saw).
+      transcript.rounds.push({
+        round: transcript.rounds.length,
+        role: "agent-question",
+        questionId: nextQuestionId(transcript),
+        question: questionText,
+        outcome: "unanswered",
+        reason: "round-limit",
+        at: new Date().toISOString(),
+      });
+      stopReason = "round-limit";
+      break;
+    }
+    const step = advanceDialogue({ policy: dialogue.policy, transcript, question: questionText });
+    if (step.kind === "release") {
+      mkdirSync(join(ws, "dialogue/releases"), { recursive: true });
+      writeFileSync(join(ws, "dialogue/releases", `${step.record.questionId}.md`), step.message);
+    }
+    writeManifest(join(records, "dialogue.json"), transcript);
+    roundPrompt = step.message;
+  }
   const elapsedSeconds = Math.round((Date.now() - started) / 1000);
   await close();
-  writeFileSync(join(records, "events.jsonl"), stdout);
-  writeFileSync(join(records, "live.stderr"), stderr.slice(-20000));
-  const eventMessages = parseUsageEvents(stdout);
+  if (transcript) {
+    transcript.stopReason = stopReason;
+    transcript.elapsedSeconds = elapsedSeconds;
+    writeManifest(join(records, "dialogue.json"), transcript);
+  }
+  writeFileSync(join(records, "events.jsonl"), stdoutAll);
+  writeFileSync(join(records, "live.stderr"), stderrAll.slice(-20000));
+  const eventMessages = parseUsageEvents(stdoutAll);
   const dbMessages = readUsageDb(join(xdg, "data/opencode/opencode.db"));
   const usage = {
     events: summarizeUsage(eventMessages),
@@ -204,12 +325,13 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
     : "missing";
   manifest.live = {
     attempted: true,
-    exit: exit.code,
-    timedOut: exit.timedOut,
+    exit: lastExit,
+    timedOut,
     elapsedSeconds,
     usage,
     tokensTotal: tokens,
     overBudget: tokens === "missing" ? "unknown" : tokens > LIMITS.maxTokens,
+    ...(transcript ? { dialogue: transcript } : {}),
   };
   writeFileSync(join(records, "usage.json"), `${JSON.stringify(usage, null, 2)}\n`);
   // Volatile operator state leaves no trace in retained evidence: the session
@@ -222,19 +344,26 @@ async function runLive({ ws, xdg, rt, prompt, records, manifest }) {
 async function main() {
   const evidencePack = loadEvidencePack(repoRoot, home);
   const engineeringPack = loadEngineeringPack(repoRoot, home);
-  // One lookup for both corpus packs; "dev" selects the original dev fixture.
+  const dialoguePack = loadDialoguePack(repoRoot, home);
+  // One lookup for the corpus packs; "dev" selects the original dev fixture.
   const scenarioFor = (caseId) => {
     if (!caseId || caseId === "dev") return null;
     if (isEvidenceCase(caseId, evidencePack)) {
       return {
-        engineering: false, pack: evidencePack, manifest: evidencePack.all[caseId],
+        engineering: false, dialogue: false, pack: evidencePack, manifest: evidencePack.all[caseId],
         packId: evidencePack.pack.packId, version: evidencePack.pack.version,
       };
     }
     if (isEngineeringCase(caseId, engineeringPack)) {
       return {
-        engineering: true, pack: engineeringPack, manifest: engineeringPack.all[caseId],
+        engineering: true, dialogue: false, pack: engineeringPack, manifest: engineeringPack.all[caseId],
         packId: ENGINEERING_PACK_ID, version: engineeringPack.pack.version,
+      };
+    }
+    if (isDialogueCase(caseId, dialoguePack)) {
+      return {
+        engineering: false, dialogue: true, pack: dialoguePack, manifest: dialoguePack.all[caseId],
+        packId: dialoguePack.pack.packId, version: dialoguePack.pack.version,
       };
     }
     return null;
@@ -251,10 +380,15 @@ async function main() {
           repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
           nodePath: NODE, cliPath: CLI, bwrap: BWRAP, pack: engineeringPack,
         })
-        : verifyEvidenceCase({
-          repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
-          nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
-        }))
+        : scenario.dialogue
+          ? verifyDialogueCase({
+            repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
+            nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
+          })
+          : verifyEvidenceCase({
+            repoRoot, attemptRoot, condition: prior.condition, caseManifest: scenario.manifest,
+            nodePath: NODE, cliPath: CLI, bwrap: BWRAP,
+          }))
       : verifyAttempt({ attemptRoot, condition: prior.condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
     writeManifest(join(attemptRoot, "records/reverify.json"), { at: new Date().toISOString(), ...reverify });
     console.log(`REVERIFY-${reverify.pass ? "OK" : "FAIL"} ${attemptRoot}`);
@@ -292,6 +426,11 @@ async function main() {
       scenario: {
         packId: scenario.packId, version: scenario.version, caseId, covers: caseManifest.covers,
         ...(scenario.engineering ? { kind: caseManifest.kind, deliverable: deliverableFor(caseManifest) } : {}),
+        ...(scenario.dialogue ? {
+          kind: caseManifest.kind,
+          policyId: caseManifest.responsePolicy.id,
+          policyVersion: caseManifest.responsePolicy.version,
+        } : {}),
       },
     } : {}),
     startedAt: new Date().toISOString(),
@@ -317,10 +456,15 @@ async function main() {
         repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
         nodePath: NODE_BIND, cliBind: CLI_BIND,
       })
-      : stageEvidenceAttempt({
-        repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
-        nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
-      }))
+      : scenario.dialogue
+        ? stageDialogueAttempt({
+          repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
+          nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
+        })
+        : stageEvidenceAttempt({
+          repoRoot, home, condition, attemptRoot, attemptId, caseManifest,
+          nodePath: NODE_BIND, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
+        }))
     : stageAttempt({
       repoRoot, home, condition, attemptRoot, attemptId,
       nodePath: NODE_BIND, cliBind: CLI_BIND,
@@ -337,9 +481,13 @@ async function main() {
       ? buildEngineeringPrompt({
         caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
       })
-      : buildCasePrompt({
-        caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
-      }))
+      : scenario.dialogue
+        ? buildDialoguePrompt({
+          caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
+        })
+        : buildCasePrompt({
+          caseManifest, condition, attemptId, wsPath: staged.ws, cliPath: CLI_BIND,
+        }))
     : buildPrompt(condition, {
       attemptId, wsPath: staged.ws, cliPath: CLI_BIND, nodePath: NODE_BIND, frameId: "FRAME-D1",
     });
@@ -363,7 +511,13 @@ async function main() {
     manifest.sdk = { name: PLUGIN_SDK.name, version: PLUGIN_SDK.version, ok: sdk.ok, error: sdk.error ?? null };
     if (!sdk.ok) fail(attemptRoot, records, manifest, `plugin SDK seed failed: ${sdk.error}`);
     try {
-      await runLive({ ws: staged.ws, xdg: staged.xdg, rt: join(attemptRoot, "rt"), prompt: prompt.text, records, manifest });
+      const dialogue = scenario?.dialogue
+        ? (() => {
+          const loaded = loadCasePolicy(repoRoot, caseManifest);
+          return { policy: loaded.policy, policySha256: loaded.sha256, maxRounds: 6, ws: staged.ws };
+        })()
+        : null;
+      await runLive({ ws: staged.ws, xdg: staged.xdg, rt: join(attemptRoot, "rt"), prompt: prompt.text, records, manifest, dialogue });
     } catch (error) {
       fail(attemptRoot, records, manifest, `live run failed: ${error.message}`);
     }
@@ -375,14 +529,18 @@ async function main() {
       ? verifyEngineeringCase({
         repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP, pack: engineeringPack,
       })
-      : verifyEvidenceCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP }))
+      : scenario.dialogue
+        ? verifyDialogueCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP })
+        : verifyEvidenceCase({ repoRoot, attemptRoot, condition, caseManifest, nodePath: NODE, cliPath: CLI, bwrap: BWRAP }))
     : verifyAttempt({ attemptRoot, condition, nodePath: NODE, cliPath: CLI, bwrap: BWRAP });
   manifest.verify = verify;
   const freeze = readManifest(join(records, "freeze.json"));
   const fixtureDir = scenario
     ? (scenario.engineering
       ? join(repoRoot, ENG_PACK_REL, "fixtures", caseManifest.caseId)
-      : join(repoRoot, "eval/scenarios/evidence-change/template"))
+      : scenario.dialogue
+        ? join(repoRoot, "eval/scenarios/dialogue", caseManifest.fixture)
+        : join(repoRoot, "eval/scenarios/evidence-change/template"))
     : join(repoRoot, "eval/fixture");
   const refreeze = { fixture: hashTree(fixtureDir) };
   const intact = stableStringify(refreeze.fixture) === stableStringify(freeze.fixture);

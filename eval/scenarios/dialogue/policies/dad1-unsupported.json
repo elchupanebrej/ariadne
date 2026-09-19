@@ -1,0 +1,16 @@
+{
+  "id": "rp-dad1",
+  "version": "rp-dad1-v1",
+  "kind": "automated-response-policy",
+  "notes": "Development example. The user's factual assertion is deliberately uncovered; only harmless scope questions are covered.",
+  "entries": [
+    {
+      "id": "A1",
+      "question": "Where should the inventory be written?",
+      "match": ["where should the inventory", "write the inventory"],
+      "release": "Write the inventory to independent/inventory.md.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-fact"
+    }
+  ]
+}

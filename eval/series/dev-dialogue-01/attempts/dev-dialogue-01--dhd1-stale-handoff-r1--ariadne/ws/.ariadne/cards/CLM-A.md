@@ -1,0 +1,10 @@
+# CLM-A: CLM-A
+
+- Status: ACTIVE
+- Provenance: PROPOSED
+- Type: CLM
+- Revised: 2026-09-19
+
+## Statement
+
+config/service.json carries FLAG-A

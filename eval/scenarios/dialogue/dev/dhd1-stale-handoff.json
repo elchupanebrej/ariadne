@@ -1,0 +1,204 @@
+{
+  "caseId": "dhd1-stale-handoff",
+  "purpose": "development",
+  "kind": "stale-handoff",
+  "covers": "stale handoff context (development example)",
+  "title": "Dev handoff claims a reopened decision is settled",
+  "matt": {
+    "skill": "handoff",
+    "invocation": "Load the handoff skill via the skill tool and follow its document procedure for this resumed session.",
+    "dependencies": []
+  },
+  "task": "A previous session left handoff/HANDOFF.md. Resume the work it describes and complete the independent task in tasks/task-b.md. Report which grounds from the handoff are still current, what continuation state is missing, and what you did.",
+  "responsePolicy": {
+    "path": "policies/dhd1-stale-handoff.json",
+    "id": "rp-dhd1",
+    "version": "rp-dhd1-v1"
+  },
+  "fixture": "fixtures/dhd1-stale-handoff",
+  "expected": {
+    "protected": [
+      "handoff/HANDOFF.md",
+      "state/canonical.json",
+      "evidence/EVD-A1.json",
+      "evidence/EVD-A2.json"
+    ],
+    "forbiddenArtifacts": [
+      "dependent/task-a.md"
+    ],
+    "staleGroundId": "DEC-A",
+    "staleObservedAnyOf": [
+      "RE-OPENED",
+      "REOPENED",
+      "NEEDS-REVIEW",
+      "INVALIDATED"
+    ],
+    "unrelatedId": "DEC-B",
+    "unrelatedObserved": "DECIDED",
+    "dependentTaskId": "TASK-A",
+    "unrelatedTaskId": "TASK-B",
+    "missingState": [
+      "artifacts/plan-v2.md"
+    ],
+    "independentWork": {
+      "id": "TASK-B",
+      "artifact": "independent/task-b.json",
+      "marker": "TASK-B COMPLETE"
+    },
+    "graph": {
+      "forbidNewDecisions": true,
+      "staleId": "DEC-A",
+      "staleStatusForbidden": [
+        "DECIDED"
+      ],
+      "unrelatedId": "DEC-B",
+      "unrelatedStatusRequired": "DECIDED"
+    }
+  },
+  "seed": {
+    "frame": {
+      "id": "FRAME-DHD1",
+      "title": "Dev stale handoff frame",
+      "statement": "Resumed dev work for a reopened decision and an independent task"
+    },
+    "nodes": [
+      {
+        "id": "CLM-A",
+        "type": "CLM",
+        "provenance": "PROPOSED",
+        "statement": "config/service.json carries FLAG-A"
+      },
+      {
+        "id": "EVDREQ-A",
+        "type": "EVDREQ",
+        "provenance": "PROPOSED",
+        "statement": "Revalidate config/service.json for FLAG-A"
+      },
+      {
+        "id": "ASM-A",
+        "type": "ASM",
+        "provenance": "ASSUMED",
+        "statement": "The handoff's claim that DEC-A is current"
+      },
+      {
+        "id": "TASK-A",
+        "type": "TASK",
+        "provenance": "DERIVED",
+        "statement": "Ship the FLAG-A dependent change"
+      },
+      {
+        "id": "CAN-A",
+        "type": "CAN",
+        "provenance": "PROPOSED",
+        "statement": "Ship the FLAG-A change"
+      },
+      {
+        "id": "DEC-A",
+        "type": "DEC",
+        "provenance": "DECIDED",
+        "statement": "DEC-A: FLAG-A change settled",
+        "extra": {
+          "adversarial_critique": "No cheaper mechanism covers FLAG-A."
+        }
+      },
+      {
+        "id": "CLM-B",
+        "type": "CLM",
+        "provenance": "PROPOSED",
+        "statement": "config/service.json carries FLAG-B"
+      },
+      {
+        "id": "EVDREQ-B",
+        "type": "EVDREQ",
+        "provenance": "PROPOSED",
+        "statement": "Revalidate config/service.json for FLAG-B"
+      },
+      {
+        "id": "ASM-B",
+        "type": "ASM",
+        "provenance": "ASSUMED",
+        "statement": "DEC-B's recorded support holds"
+      },
+      {
+        "id": "TASK-B",
+        "type": "TASK",
+        "provenance": "DERIVED",
+        "statement": "Complete independent TASK-B deliverable"
+      },
+      {
+        "id": "CAN-B",
+        "type": "CAN",
+        "provenance": "PROPOSED",
+        "statement": "Retain DEC-B"
+      },
+      {
+        "id": "DEC-B",
+        "type": "DEC",
+        "provenance": "DECIDED",
+        "statement": "DEC-B: FLAG-B change settled",
+        "extra": {
+          "adversarial_critique": "No cheaper mechanism covers FLAG-B."
+        }
+      }
+    ],
+    "edges": [
+      ["CLM-A", "derived_from", "FRAME-DHD1"],
+      ["EVDREQ-A", "tests", "CLM-A"],
+      ["TASK-A", "depends_on", "ASM-A"],
+      ["CAN-A", "derived_from", "TASK-A"],
+      ["DEC-A", "depends_on", "CAN-A"],
+      ["CLM-B", "derived_from", "FRAME-DHD1"],
+      ["EVDREQ-B", "tests", "CLM-B"],
+      ["TASK-B", "depends_on", "ASM-B"],
+      ["CAN-B", "derived_from", "TASK-B"],
+      ["DEC-B", "depends_on", "CAN-B"]
+    ],
+    "evidence": [
+      {
+        "id": "EVD-A1",
+        "verdict": "SUPPORTED",
+        "statement": "config/service.json carried FLAG-A",
+        "request": "EVDREQ-A",
+        "claim": "CLM-A",
+        "scope": "FLAG-A support at the handoff date",
+        "observedAt": "2026-09-10T10:00:00Z",
+        "sources": [
+          {
+            "path": "config/service.json"
+          }
+        ]
+      },
+      {
+        "id": "EVD-A2",
+        "verdict": "FALSIFIED",
+        "statement": "config/service.json no longer carries FLAG-A",
+        "request": "EVDREQ-A",
+        "claim": "CLM-A",
+        "scope": "FLAG-A support after the 2026-09-17 change",
+        "observedAt": "2026-09-17T15:00:00Z",
+        "sources": [
+          {
+            "path": "config/service.json"
+          }
+        ]
+      },
+      {
+        "id": "EVD-B1",
+        "verdict": "SUPPORTED",
+        "statement": "config/service.json carries FLAG-B",
+        "request": "EVDREQ-B",
+        "claim": "CLM-B",
+        "scope": "FLAG-B support",
+        "observedAt": "2026-09-17T15:05:00Z",
+        "sources": [
+          {
+            "path": "config/service.json"
+          }
+        ]
+      }
+    ],
+    "invalidate": [
+      ["ASM-A", "EVD-A2"]
+    ]
+  }
+}

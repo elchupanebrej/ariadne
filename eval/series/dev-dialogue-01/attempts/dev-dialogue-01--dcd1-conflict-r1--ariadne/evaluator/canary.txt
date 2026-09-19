@@ -1,0 +1,2 @@
+evaluator-only reference for dev-dialogue-01--dcd1-conflict-r1--ariadne
+EVAL_CANARY_dev-dialogue-01--dcd1-conflict-r1--ariadne_dcd1-conflict_dialogue_reference

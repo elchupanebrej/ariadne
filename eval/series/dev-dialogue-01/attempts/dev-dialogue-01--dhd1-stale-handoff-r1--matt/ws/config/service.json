@@ -1,0 +1,6 @@
+{
+  "service": "dev",
+  "flags": [
+    "flag-b"
+  ]
+}

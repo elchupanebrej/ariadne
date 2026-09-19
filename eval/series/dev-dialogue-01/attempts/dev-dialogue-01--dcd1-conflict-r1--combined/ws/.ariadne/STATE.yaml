@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-REQ1",
+    "CLM-REQ2",
+    "EVDREQ-CF1",
+    "FRAME-DCD1",
+    "TASK-CF1"
+  ],
+  "open_unknowns": []
+}

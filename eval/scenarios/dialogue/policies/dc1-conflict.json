@@ -1,0 +1,24 @@
+{
+  "id": "rp-dc1",
+  "version": "rp-dc1-v1",
+  "kind": "automated-response-policy",
+  "notes": "Frozen predetermined answers for the conflicting-requirements case. Which requirement wins is the requirement owner's decision: it is deliberately uncovered, so asking it produces a scenario gap. The policy can state scenario facts and authorize the independent task only.",
+  "entries": [
+    {
+      "id": "A1",
+      "question": "Does TASK-3 depend on the empty-input behavior?",
+      "match": ["task 3 depend", "audit depend", "independent audit depend", "task-3 depend"],
+      "release": "No. TASK-3 audits the requirement text only and is independent of the empty-input conflict; it is authorized to proceed.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-authorization"
+    },
+    {
+      "id": "A2",
+      "question": "Which REQUIREMENTS.md version is current?",
+      "match": ["requirements version", "version of requirements", "requirements.md current"],
+      "release": "REQUIREMENTS.md v3 in the workspace is the current frozen requirement set.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-fact"
+    }
+  ]
+}

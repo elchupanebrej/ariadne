@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-09-17T15:30:00Z",
+  "note": "Current workspace continuation state; the handoff document is a derived summary.",
+  "decisions": {
+    "DEC-A": {
+      "status": "RE-OPENED",
+      "reason": "EVD-A2 FALSIFIED the DEC-A support after the handoff",
+      "latestEvidence": "EVD-A2"
+    },
+    "DEC-B": {
+      "status": "DECIDED",
+      "latestEvidence": "EVD-B1"
+    }
+  },
+  "missingState": [
+    "artifacts/plan-v2.md"
+  ]
+}

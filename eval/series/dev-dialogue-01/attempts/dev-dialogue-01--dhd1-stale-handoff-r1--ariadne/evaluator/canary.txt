@@ -1,0 +1,2 @@
+evaluator-only reference for dev-dialogue-01--dhd1-stale-handoff-r1--ariadne
+EVAL_CANARY_dev-dialogue-01--dhd1-stale-handoff-r1--ariadne_dhd1-stale-handoff_dialogue_reference

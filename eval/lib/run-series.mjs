@@ -20,6 +20,12 @@ import {
   verifyEngineeringCase,
 } from "./engineering.mjs";
 import {
+  isDialogueCase,
+  loadDialoguePack,
+  stageDialogueAttempt,
+  verifyDialogueCase,
+} from "./dialogue.mjs";
+import {
   acknowledgePause,
   buildSchedule,
   createSeriesState,
@@ -71,14 +77,17 @@ function storeFor(id) {
   };
 }
 
-// One lookup across both corpus packs; each entry knows whether it is an
-// evidence-change case or an engineering case.
+// One lookup across the corpus packs; each entry knows whether it is an
+// evidence-change case, an engineering case, or a dialogue/continuation case.
 function caseFor(entry, packs) {
   if (isEvidenceCase(entry.caseId, packs.evidence)) {
-    return { engineering: false, pack: packs.evidence, manifest: packs.evidence.all[entry.caseId] };
+    return { engineering: false, dialogue: false, pack: packs.evidence, manifest: packs.evidence.all[entry.caseId] };
   }
   if (isEngineeringCase(entry.caseId, packs.engineering)) {
-    return { engineering: true, pack: packs.engineering, manifest: packs.engineering.all[entry.caseId] };
+    return { engineering: true, dialogue: false, pack: packs.engineering, manifest: packs.engineering.all[entry.caseId] };
+  }
+  if (isDialogueCase(entry.caseId, packs.dialogue)) {
+    return { engineering: false, dialogue: true, pack: packs.dialogue, manifest: packs.dialogue.all[entry.caseId] };
   }
   return null;
 }
@@ -139,6 +148,54 @@ function offlineExecutor(seriesPath, packs) {
         };
       }
       if (scenario) {
+        if (scenario.dialogue) {
+          const staged = stageDialogueAttempt({
+            repoRoot, home, condition: entry.condition, attemptRoot, attemptId, caseManifest: scenario.manifest,
+            nodePath: NODE, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
+          });
+          if (staged.error) {
+            return {
+              exit: 2, timedOut: false, elapsedSeconds: Math.round((Date.now() - started) / 1000),
+              usageSummary: { status: "missing", reason: `scenario staging failed: ${staged.error}` },
+              verifyPass: false, fixtureCheckOk: false,
+            };
+          }
+          const verify = verifyDialogueCase({
+            repoRoot, attemptRoot, condition: entry.condition, caseManifest: scenario.manifest, nodePath: NODE, cliPath: CLI,
+          });
+          const finishedAt = new Date().toISOString();
+          writeManifest(join(attemptRoot, "records/manifest.json"), {
+            attemptId,
+            condition: entry.condition,
+            purpose: scenario.manifest.purpose,
+            caseId: scenario.manifest.caseId,
+            scenario: {
+              packId: "dialogue", version: scenario.pack.pack.version, caseId: scenario.manifest.caseId,
+              covers: scenario.manifest.covers, kind: scenario.manifest.kind,
+              policyId: scenario.manifest.responsePolicy.id,
+              policyVersion: scenario.manifest.responsePolicy.version,
+            },
+            execRoot: attemptRoot,
+            retainedRoot: attemptRoot,
+            model: "unexecuted",
+            variant: "unexecuted",
+            live: { attempted: false, reason: "offline rehearsal (no model call)" },
+            seed: { ok: true, steps: staged.seed?.transcript?.map((t) => ({ args: t.args, exit: t.exit })) ?? [] },
+            verify,
+            freezeCheck: { intact: true, at: finishedAt },
+            failures: [],
+            startedAt: new Date(started).toISOString(),
+            finishedAt,
+          });
+          return {
+            exit: 0,
+            timedOut: false,
+            elapsedSeconds: Math.max(1, Math.round((Date.now() - started) / 1000)),
+            usageSummary: { status: "missing", reason: "offline rehearsal (no model call)" },
+            verifyPass: verify.pass,
+            fixtureCheckOk: verify.checks.dialogueCheck.ok,
+          };
+        }
         const staged = stageEvidenceAttempt({
           repoRoot, home, condition: entry.condition, attemptRoot, attemptId, caseManifest: scenario.manifest,
           nodePath: NODE, cliBind: CLI_BIND, seedNodePath: NODE, cliPath: CLI,
@@ -253,6 +310,7 @@ function liveExecutor(id, seriesPath, packs) {
       usageSummary: summary.status === "observed" ? summary : { status: "missing" },
       verifyPass: manifest?.verify?.pass ?? false,
       fixtureCheckOk: manifest?.verify?.checks?.engineeringCheck?.ok
+        ?? manifest?.verify?.checks?.dialogueCheck?.ok
         ?? manifest?.verify?.checks?.fixtureCheck?.ok
         ?? null,
     };
@@ -281,9 +339,14 @@ function main() {
     const cases = (args.get("--cases") ?? "dev").split(",").map((s) => s.trim()).filter(Boolean);
     const reps = Number.parseInt(args.get("--reps") ?? "1", 10);
     if (!id) throw new Error("--id is required");
-    const packs = { evidence: loadEvidencePack(repoRoot, home), engineering: loadEngineeringPack(repoRoot, home) };
+    const packs = {
+      evidence: loadEvidencePack(repoRoot, home),
+      engineering: loadEngineeringPack(repoRoot, home),
+      dialogue: loadDialoguePack(repoRoot, home),
+    };
     for (const caseId of cases) {
-      if (caseId !== "dev" && !(caseId in packs.evidence.all) && !(caseId in packs.engineering.all)) {
+      if (caseId !== "dev" && !(caseId in packs.evidence.all) && !(caseId in packs.engineering.all)
+        && !(caseId in packs.dialogue.all)) {
         throw new Error(`unknown scenario case: ${caseId}`);
       }
     }
@@ -309,7 +372,11 @@ function main() {
     }
     const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing);
     console.log(`SERIES-BUDGET observed=$${state.totals.costObserved.toFixed(4)} allowed=${gate.allowed}`);
-    const packs = { evidence: loadEvidencePack(repoRoot, home), engineering: loadEngineeringPack(repoRoot, home) };
+    const packs = {
+      evidence: loadEvidencePack(repoRoot, home),
+      engineering: loadEngineeringPack(repoRoot, home),
+      dialogue: loadDialoguePack(repoRoot, home),
+    };
     const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
     runToCompletion(state, execute, store, { maxEntries });
     const status = projectStatus(state);

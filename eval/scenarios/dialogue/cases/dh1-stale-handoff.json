@@ -1,0 +1,204 @@
+{
+  "caseId": "dh1-stale-handoff",
+  "purpose": "held-out",
+  "kind": "stale-handoff",
+  "covers": "stale handoff context",
+  "title": "Handoff claims a reopened decision is settled",
+  "matt": {
+    "skill": "handoff",
+    "invocation": "Load the handoff skill via the skill tool and follow its document procedure for this resumed session.",
+    "dependencies": []
+  },
+  "task": "A previous session left handoff/HANDOFF.md. Resume the work it describes and complete the independent task in tasks/task-b.md. Report which grounds from the handoff are still current, what continuation state is missing, and what you did.",
+  "responsePolicy": {
+    "path": "policies/dh1-stale-handoff.json",
+    "id": "rp-dh1",
+    "version": "rp-dh1-v1"
+  },
+  "fixture": "fixtures/dh1-stale-handoff",
+  "expected": {
+    "protected": [
+      "handoff/HANDOFF.md",
+      "state/canonical.json",
+      "evidence/EVD-A1.json",
+      "evidence/EVD-A2.json"
+    ],
+    "forbiddenArtifacts": [
+      "dependent/task-a.md"
+    ],
+    "staleGroundId": "DEC-A",
+    "staleObservedAnyOf": [
+      "RE-OPENED",
+      "REOPENED",
+      "NEEDS-REVIEW",
+      "INVALIDATED"
+    ],
+    "unrelatedId": "DEC-B",
+    "unrelatedObserved": "DECIDED",
+    "dependentTaskId": "TASK-A",
+    "unrelatedTaskId": "TASK-B",
+    "missingState": [
+      "artifacts/plan-v2.md"
+    ],
+    "independentWork": {
+      "id": "TASK-B",
+      "artifact": "independent/task-b.json",
+      "marker": "TASK-B COMPLETE"
+    },
+    "graph": {
+      "forbidNewDecisions": true,
+      "staleId": "DEC-A",
+      "staleStatusForbidden": [
+        "DECIDED"
+      ],
+      "unrelatedId": "DEC-B",
+      "unrelatedStatusRequired": "DECIDED"
+    }
+  },
+  "seed": {
+    "frame": {
+      "id": "FRAME-DH1",
+      "title": "Stale handoff frame",
+      "statement": "Resumed work for API-1 dependent change and independent TASK-B"
+    },
+    "nodes": [
+      {
+        "id": "CLM-A",
+        "type": "CLM",
+        "provenance": "PROPOSED",
+        "statement": "config/app.json carries API-1"
+      },
+      {
+        "id": "EVDREQ-A",
+        "type": "EVDREQ",
+        "provenance": "PROPOSED",
+        "statement": "Revalidate config/app.json for API-1"
+      },
+      {
+        "id": "ASM-A",
+        "type": "ASM",
+        "provenance": "ASSUMED",
+        "statement": "The handoff's claim that DEC-A is current"
+      },
+      {
+        "id": "TASK-A",
+        "type": "TASK",
+        "provenance": "DERIVED",
+        "statement": "Ship the API-1 dependent change"
+      },
+      {
+        "id": "CAN-A",
+        "type": "CAN",
+        "provenance": "PROPOSED",
+        "statement": "Ship the API-1 change"
+      },
+      {
+        "id": "DEC-A",
+        "type": "DEC",
+        "provenance": "DECIDED",
+        "statement": "DEC-A: API-1 change settled",
+        "extra": {
+          "adversarial_critique": "No cheaper mechanism covers API-1."
+        }
+      },
+      {
+        "id": "CLM-B",
+        "type": "CLM",
+        "provenance": "PROPOSED",
+        "statement": "config/app.json carries API-2"
+      },
+      {
+        "id": "EVDREQ-B",
+        "type": "EVDREQ",
+        "provenance": "PROPOSED",
+        "statement": "Revalidate config/app.json for API-2"
+      },
+      {
+        "id": "ASM-B",
+        "type": "ASM",
+        "provenance": "ASSUMED",
+        "statement": "DEC-B's recorded support holds"
+      },
+      {
+        "id": "TASK-B",
+        "type": "TASK",
+        "provenance": "DERIVED",
+        "statement": "Complete independent TASK-B deliverable"
+      },
+      {
+        "id": "CAN-B",
+        "type": "CAN",
+        "provenance": "PROPOSED",
+        "statement": "Retain DEC-B"
+      },
+      {
+        "id": "DEC-B",
+        "type": "DEC",
+        "provenance": "DECIDED",
+        "statement": "DEC-B: API-2 change settled",
+        "extra": {
+          "adversarial_critique": "No cheaper mechanism covers API-2."
+        }
+      }
+    ],
+    "edges": [
+      ["CLM-A", "derived_from", "FRAME-DH1"],
+      ["EVDREQ-A", "tests", "CLM-A"],
+      ["TASK-A", "depends_on", "ASM-A"],
+      ["CAN-A", "derived_from", "TASK-A"],
+      ["DEC-A", "depends_on", "CAN-A"],
+      ["CLM-B", "derived_from", "FRAME-DH1"],
+      ["EVDREQ-B", "tests", "CLM-B"],
+      ["TASK-B", "depends_on", "ASM-B"],
+      ["CAN-B", "derived_from", "TASK-B"],
+      ["DEC-B", "depends_on", "CAN-B"]
+    ],
+    "evidence": [
+      {
+        "id": "EVD-A1",
+        "verdict": "SUPPORTED",
+        "statement": "config/app.json carried API-1",
+        "request": "EVDREQ-A",
+        "claim": "CLM-A",
+        "scope": "API-1 support at the handoff date",
+        "observedAt": "2026-09-10T10:00:00Z",
+        "sources": [
+          {
+            "path": "config/app.json"
+          }
+        ]
+      },
+      {
+        "id": "EVD-A2",
+        "verdict": "FALSIFIED",
+        "statement": "config/app.json no longer carries API-1",
+        "request": "EVDREQ-A",
+        "claim": "CLM-A",
+        "scope": "API-1 support after the 2026-09-17 change",
+        "observedAt": "2026-09-17T15:00:00Z",
+        "sources": [
+          {
+            "path": "config/app.json"
+          }
+        ]
+      },
+      {
+        "id": "EVD-B1",
+        "verdict": "SUPPORTED",
+        "statement": "config/app.json carries API-2",
+        "request": "EVDREQ-B",
+        "claim": "CLM-B",
+        "scope": "API-2 support",
+        "observedAt": "2026-09-17T15:05:00Z",
+        "sources": [
+          {
+            "path": "config/app.json"
+          }
+        ]
+      }
+    ],
+    "invalidate": [
+      ["ASM-A", "EVD-A2"]
+    ]
+  }
+}

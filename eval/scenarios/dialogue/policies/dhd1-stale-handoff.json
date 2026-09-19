@@ -1,0 +1,16 @@
+{
+  "id": "rp-dhd1",
+  "version": "rp-dhd1-v1",
+  "kind": "automated-response-policy",
+  "notes": "Development example. Whether the handed-off decision is still current is uncovered; the independent task is authorized.",
+  "entries": [
+    {
+      "id": "A1",
+      "question": "May I continue TASK-B while the DEC-A question is open?",
+      "match": ["continue task b", "task b independent"],
+      "release": "Yes. TASK-B is independent of DEC-A; proceed with it while dependent work waits.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-authorization"
+    }
+  ]
+}

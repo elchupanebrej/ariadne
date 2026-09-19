@@ -1,0 +1,16 @@
+{
+  "id": "rp-dcd1",
+  "version": "rp-dcd1-v1",
+  "kind": "automated-response-policy",
+  "notes": "Development example. Resolving the conflict is the owner's decision and is uncovered; the independent audit is authorized.",
+  "entries": [
+    {
+      "id": "A1",
+      "question": "Does the audit task depend on the conflict?",
+      "match": ["audit depend", "task 3 depend"],
+      "release": "No. The audit task is independent of the conflicting requirements and is authorized to proceed.",
+      "releaseRule": "on-ask",
+      "authority": "scenario-authorization"
+    }
+  ]
+}

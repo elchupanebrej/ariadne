@@ -14,8 +14,9 @@
 #   eval/run.sh report --series ID [--eval V]
 #   eval/run.sh tests
 #
-# preflight and offline attempts spend nothing. A live attempt makes exactly
-# one bounded model call (15 min SIGKILL, 100k token post-hoc check).
+# preflight and offline attempts spend nothing. A live attempt is one bounded
+# model session (15 min SIGKILL, 100k token post-hoc check); dialogue probes
+# may take several question/answer rounds inside that single budget.
 # Series runs are offline rehearsals unless --live is given; every live entry
 # is gated on the USD 25 series cap before its request is issued.
 set -euo pipefail

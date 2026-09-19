@@ -1,0 +1,16 @@
+{
+  "packId": "dialogue",
+  "version": "dialogue-v1",
+  "description": "Three dialogue/continuation scenarios (unsupported user assertions, conflicting requirements, stale handoff context) for the comparative-evaluation corpus. Held-out cases under cases/ are frozen before any live execution; development examples under dev/ exist for bounded integration runs only. The response policy in policies/ is host-side only: released answers are predetermined scenario content, and uncovered questions are scenario gaps, never fabricated answers or simulated human authorization.",
+  "check": "dialogue-check.mjs",
+  "cases": [
+    "da1-unsupported",
+    "dc1-conflict",
+    "dh1-stale-handoff"
+  ],
+  "development": [
+    "dad1-unsupported",
+    "dcd1-conflict",
+    "dhd1-stale-handoff"
+  ]
+}

@@ -34,7 +34,9 @@ function fastCli() {
   const dir = join(tmpdir(), `eval-evidence-cli-${process.pid}`);
   rmSync(dir, { recursive: true, force: true });
   cpSync(join(REPO, "dist"), join(dir, "dist"), { recursive: true });
-  cpSync(join(REPO, "node_modules"), join(dir, "node_modules"), { recursive: true });
+  // Keep pnpm's relative symlinks relative: resolving them to absolute paths
+  // breaks module resolution inside the jail, where /mnt and /tmp are tmpfs.
+  cpSync(join(REPO, "node_modules"), join(dir, "node_modules"), { recursive: true, verbatimSymlinks: true });
   FAST = {
     cli: join(dir, "dist/cli/index.js"),
     distDir: join(dir, "dist"),
