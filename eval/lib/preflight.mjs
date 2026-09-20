@@ -19,7 +19,10 @@ const outRoot = args.get("--out") ?? join(repoRoot, "eval/preflight", new Date()
 
 const OPENCODE = "/home/elchupanebrej/.opencode/bin/opencode";
 const BWRAP = "/usr/bin/bwrap";
-const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
+// Frozen model catalog for a series (EVAL_MODELS_PATH), or the operator's
+// live cache. The live cache is refreshed externally, so a multi-hour series
+// freezes a copy and resumes against it.
+const MODELS = process.env.EVAL_MODELS_PATH ?? "/home/elchupanebrej/.cache/opencode/models.json";
 const AUTH = "/home/elchupanebrej/.local/share/opencode/auth.json";
 const NODE = process.execPath;
 const CLI = join(repoRoot, "dist/cli/index.js");

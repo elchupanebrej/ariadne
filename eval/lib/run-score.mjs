@@ -69,7 +69,7 @@ const AUTH = "/home/elchupanebrej/.local/share/opencode/auth.json";
 // Model catalog: fresh-DB model resolution is brittle without it
 // (misleading ModelNotFound); the agent path bind-mounts this file and the
 // judge path must provide it identically (diagnosis H1b).
-const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
+const MODELS = process.env.EVAL_MODELS_PATH ?? "/home/elchupanebrej/.cache/opencode/models.json";
 
 const seriesDir = (id) => join(repoRoot, "eval/series", id);
 const attemptsDir = (id) => join(seriesDir(id), "attempts");

@@ -71,7 +71,7 @@ const home = args.get("--home") ?? homedir();
 
 const OPENCODE = "/home/elchupanebrej/.opencode/bin/opencode";
 const BWRAP = "/usr/bin/bwrap";
-const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
+const MODELS = process.env.EVAL_MODELS_PATH ?? "/home/elchupanebrej/.cache/opencode/models.json";
 const AUTH = "/home/elchupanebrej/.local/share/opencode/auth.json";
 const NODE = process.execPath;
 const CLI = join(repoRoot, "dist/cli/index.js");

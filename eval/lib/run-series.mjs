@@ -56,7 +56,7 @@ const CLI = join(repoRoot, "dist/cli/index.js");
 const CLI_BIND = "/opt/ariadne/dist/cli/index.js";
 // Environment identity paths, mirroring the attempt and preflight slices.
 const OPENCODE = "/home/elchupanebrej/.opencode/bin/opencode";
-const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
+const MODELS = process.env.EVAL_MODELS_PATH ?? "/home/elchupanebrej/.cache/opencode/models.json";
 
 const identity = () => environmentIdentity({ opencodePath: OPENCODE, modelsPath: MODELS, cliPath: CLI, repoRoot });
 const corpusNow = () => loadCorpus({ repoRoot, home });

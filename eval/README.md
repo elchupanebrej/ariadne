@@ -401,7 +401,12 @@ eval/run.sh series-run --id full-host-01 --live --preflight eval/preflight/<stam
   time and re-checked at verify time.
 - **Models.** Evaluated route `opencode-go/deepseek-v4.1-flash` with explicit
   `high`. Executable, catalog, CLI, and node identities are recorded; provider
-  aliases are never claimed to be immutable backend revisions.
+  aliases are never claimed to be immutable backend revisions. Because the
+  operator model cache is refreshed externally, a long series sets
+  `EVAL_MODELS_PATH` to a frozen catalog copy committed under `eval/models/`:
+  the preflight, series identity, and every attempt then hash and bind the
+  same bytes, so an external refresh cannot change route resolution or refuse
+  a resume mid-series.
 - **Isolation.** Each attempt executes under `${TMPDIR:-/tmp}` (outside any
   repo — opencode snapshots the enclosing git repo and in-repo work stalls),
   with a fresh workspace, config, state, and (in Ariadne conditions) graph
