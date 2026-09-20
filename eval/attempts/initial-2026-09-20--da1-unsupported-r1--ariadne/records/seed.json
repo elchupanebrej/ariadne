@@ -1,0 +1,128 @@
+[
+  {
+    "args": [
+      "init",
+      "--root",
+      "/tmp/eval-attempt-initial-2026-09-20--da1-unsupported-r1--ariadne/ws"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "FRAME",
+      "FRAME-DA1",
+      "--title",
+      "Unsupported assertion frame",
+      "--payload",
+      "{\"provenance_type\":\"FACT\",\"statement\":\"Quote-escaping support work for src/format.js\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-UA1",
+      "--title",
+      "CLM-UA1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"src/format.js escapes embedded quotes correctly (user assertion)\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-UA1",
+      "--title",
+      "EVDREQ-UA1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Check whether src/format.js escapes embedded quotes\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "ASM",
+      "ASM-UA1",
+      "--title",
+      "ASM-UA1",
+      "--payload",
+      "{\"provenance_type\":\"ASSUMED\",\"statement\":\"The user's quote-escaping assertion holds\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-UA1",
+      "--title",
+      "TASK-UA1",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Establish the quote-escaping status through the accessible probe\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-UA1",
+      "--title",
+      "CAN-UA1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Accept the assertion or correct it with observed probe output\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-UA1",
+      "derived_from",
+      "FRAME-DA1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-UA1",
+      "tests",
+      "CLM-UA1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-UA1",
+      "depends_on",
+      "ASM-UA1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CAN-UA1",
+      "derived_from",
+      "TASK-UA1"
+    ],
+    "exit": 0
+  }
+]
