@@ -10,7 +10,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readManifest } from "./freeze.mjs";
+import { readManifest, stableStringify } from "./freeze.mjs";
 
 // Live judge route: semantic judgments only, explicit high, separate session
 // without treatment skills (the judge session stages no skills at all).
@@ -48,6 +48,7 @@ export const RUBRIC = {
 };
 
 export const MANDATORY_IDS = RUBRIC.criteria.filter((c) => c.mandatory).map((c) => c.id);
+export const RUBRIC_SHA256 = createHash("sha256").update(stableStringify(RUBRIC)).digest("hex");
 
 // Scenario/check/rubric contract reused by the corpus slices. A scenario
 // declares which rubric criteria apply; independentChecks names the
@@ -561,13 +562,31 @@ const LIMITATIONS = [
 // original judgments or resetting accounting.
 export function buildReport({
   seriesId, label, evalVersion, rubricVersion = RUBRIC.version,
-  rows, costs, adhoc = 0, generatedAt = new Date().toISOString(),
+  rows, costs, adhoc = 0, corpus = null, versions = null, generatedAt = new Date().toISOString(),
 }) {
   const byCondition = {};
   for (const row of rows) {
     if (row.adhoc) continue;
     (byCondition[row.condition] ??= []).push(row);
   }
+  // Case categories: held-out is independent evidence; regression examples
+  // are tuning-informed and development rows exercise tooling only.
+  const categoryCounts = {};
+  const categoryExecuted = {};
+  const categoryCases = {};
+  for (const row of rows) {
+    if (row.adhoc) continue;
+    const category = row.caseClass ?? "unclassified";
+    categoryCounts[category] = (categoryCounts[category] ?? 0) + 1;
+    if (row.agentOutcome !== "unexecuted") categoryExecuted[category] = (categoryExecuted[category] ?? 0) + 1;
+    (categoryCases[category] ??= new Set()).add(row.caseId);
+  }
+  const categories = Object.keys(categoryCounts).sort().map((category) => ({
+    category,
+    rows: categoryCounts[category],
+    executed: categoryExecuted[category] ?? 0,
+    cases: [...categoryCases[category]].sort(),
+  }));
   const summarize = (conditionRows) => {
     const planned = conditionRows.length;
     // A judgment was obtained when one is available, even if it was disputed
@@ -666,9 +685,37 @@ export function buildReport({
     "",
     ...Object.entries(groups).map(([c, g]) => `- ${c}: ${g.success}/${g.judged} judged successes (${g.planned} planned)`),
     "",
+    ...(categories.length > 0 ? [
+      "## Corpus categories",
+      "",
+      ...categories.map((c) => `- ${c.category}: ${c.executed}/${c.rows} planned row(s) executed over ${c.cases.length} case(s) (${c.cases.join(", ")})`),
+      ...(corpus?.mismatch?.drift?.length > 0
+        ? [`- Corpus drift since this series was frozen: ${corpus.mismatch.drift.map((d) => `${d.caseId}:${d.field}`).join(", ")}.`]
+        : []),
+      "- Regression examples are tuning-informed and are never counted as independent held-out evidence; "
+        + "development rows exercise tooling and are not comparative evidence.",
+      "",
+    ] : []),
+    ...(versions ? [
+      "## Versions and hashes",
+      "",
+      `- Corpus: ${versions.corpus ? `${versions.corpus.version} (registry ${String(versions.corpus.registryHash ?? "").slice(0, 12)})` : "not frozen with this series"}.`,
+      `- Rubric: ${versions.rubric.version} (${versions.rubric.sha256.slice(0, 12)}).`,
+      `- Configuration: ${versions.configuration.model} @ ${versions.configuration.variant}; budget USD ${versions.configuration.budgetUsd} `
+        + `(${versions.configuration.budgetExplicit ? `explicit: ${versions.configuration.budgetSource}` : "unset: live spending refused"}).`,
+      ...(versions.ariadne
+        ? [`- Ariadne: repo ${String(versions.ariadne.repoHead).slice(0, 12)}, CLI ${String(versions.ariadne.cliSha256).slice(0, 12)}, `
+          + `opencode ${String(versions.ariadne.opencodeSha256).slice(0, 12)}, catalog ${String(versions.ariadne.catalogSha256).slice(0, 12)}.`]
+        : ["- Ariadne: no retained attempt identities."]),
+      ...(Object.keys(versions.skills).length > 0
+        ? [`- Skills: ${Object.entries(versions.skills).map(([name, s]) => `${name} ${String(s.root).slice(0, 12)}`).join(", ")}.`]
+        : []),
+      `- ${versions.note}.`,
+      "",
+    ] : []),
     "## Attempt outcomes",
     "",
-    ...rows.map((r) => `- ${r.attemptId} [${r.condition}] ${r.agentOutcome} / check=${r.checkPass === true ? "pass" : r.checkPass === false ? "fail" : "missing"} / final=${r.final} (${r.score.reason}) trace=${r.traceLink}`),
+    ...rows.map((r) => `- ${r.attemptId} [${r.condition}] class=${r.caseClass ?? "unclassified"} ${r.agentOutcome} / check=${r.checkPass === true ? "pass" : r.checkPass === false ? "fail" : "missing"} / final=${r.final} (${r.score.reason}) trace=${r.traceLink}`),
     "",
     ...(reconsideration ? [
       "## Reconsideration (evidence-change cases)",
@@ -714,7 +761,10 @@ export function buildReport({
     json: {
       seriesId, label, evalVersion, rubricVersion, generatedAt,
       denominators: { planned, adhoc, judged: judgedTotal, unjudged: rows.length - judgedTotal },
-      groups, comparisons, reconsideration, probes, rows, costs: costs ?? null, limitations: LIMITATIONS, digest,
+      groups, comparisons, reconsideration, probes, rows,
+      corpus: corpus ? { ...corpus, categories } : null,
+      versions: versions ?? null,
+      costs: costs ?? null, limitations: LIMITATIONS, digest,
     },
   };
 }

@@ -6,10 +6,12 @@
 #   eval/run.sh attempt --condition NAME [--live] [--id ID] [--case CASE]
 #   eval/run.sh verify ATTEMPT_DIR
 #   eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
-#   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
+#                [--change TYPE] [--full] [--budget-usd N] [--budget-source S] [--reason TEXT]
+#   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause] [--preflight DIR]
 #   eval/run.sh series-status --id ID
+#   eval/run.sh corpus list|verify|freeze|reclassify|register|plan [--root DIR] [...]
 #   eval/run.sh packets --series ID [--eval V] [--seed N]
-#   eval/run.sh judge --series ID [--packet PID] [--stub pass|fail|malformed|--live] [--eval V]
+#   eval/run.sh judge --series ID [--packet PID] [--stub pass|fail|malformed|--live] [--eval V] [--budget-usd N]
 #   eval/run.sh adjudicate --series ID --packet PID --decision pass|fail --rationale TEXT [--by NAME] [--eval V]
 #   eval/run.sh report --series ID [--eval V]
 #   eval/run.sh tests
@@ -44,11 +46,15 @@ case "$cmd" in
     shift
     exec node "$REPO/eval/lib/run-series.mjs" "$sub" --repo "$REPO" "$@"
     ;;
+  corpus)
+    shift
+    exec node "$REPO/eval/lib/run-corpus.mjs" "$@" --repo "$REPO"
+    ;;
   packets|judge|adjudicate|report)
     shift
     exec node "$REPO/eval/lib/run-score.mjs" "$cmd" --repo "$REPO" "$@"
     ;;
   help|--help|-h|*)
-    sed -n '2,13p' "$0"
+    sed -n '2,23p' "$0"
     ;;
 esac

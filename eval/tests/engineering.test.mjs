@@ -464,13 +464,14 @@ describe("jailed verification and scoring integration", () => {
     const report = buildReport({
       seriesId: "s", label: "dev-eng", evalVersion: "v1",
       rows: [{
-        attemptId: "s--im1-r1--ariadne", condition: "ariadne", caseId: "im1-csv", agentOutcome: "success",
+        attemptId: "s--im1-r1--ariadne", condition: "ariadne", caseId: "im1-csv", caseClass: "held-out",
+        agentOutcome: "success",
         checkPass: true, final: "success", score: { reason: "all-mandatory-criteria-pass", components: { judgmentAvailable: true, judgmentValid: true } },
         behavior: null, traceLink: "attempts/s--im1-r1--ariadne",
       }],
       costs: null,
     });
     assert.equal(report.json.reconsideration, null);
-    assert.ok(report.markdown.includes("s--im1-r1--ariadne [ariadne] success"));
+    assert.ok(report.markdown.includes("s--im1-r1--ariadne [ariadne] class=held-out success"));
   });
 });

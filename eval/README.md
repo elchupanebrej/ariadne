@@ -12,6 +12,7 @@ new dependencies. Orchestration stays outside the Epistemic Graph Engine
 eval/run.sh preflight [--condition all|baseline|ariadne|matt|combined]
 eval/run.sh attempt --condition NAME [--live] [--id ID] [--case CASE]
 eval/run.sh verify ATTEMPT_DIR
+eval/run.sh corpus list|verify|freeze|reclassify|register|plan [--root DIR] [...]
 eval/run.sh tests
 ```
 `preflight` and offline attempts spend nothing. A live attempt is one bounded
@@ -277,6 +278,118 @@ eval/run.sh series-status --id ID
   → resume, all `agent-failure` with no agent run, as expected) and
   `eval/series/dev-live-smoke` (1 live baseline `success`, 7,734 tokens,
   $0.0017, $24.9983 remaining).
+
+## Routine use and versioned corpus (ticket 07)
+
+`eval/corpus/registry.json` is the frozen corpus manifest: the twelve
+held-out cases (six evidence-change, three engineering, three dialogue) plus
+the eight development examples, each with its case group, skill coverage,
+classification (`held-out` / `regression` / `development`), and content
+hashes. `eval/run.sh corpus verify` fails when any case manifest, fixture,
+response policy, or pack list drifts from the frozen registry. A series
+freezes the selected cases' classifications and hashes plus the environment
+identity at creation; resuming refuses to mix corpus or environment
+versions instead of silently reinterpreting old traces.
+
+```bash
+eval/run.sh corpus list                       # groups, skills, classifications, drift
+eval/run.sh corpus verify                     # frozen-hash check (exit 1 on drift)
+eval/run.sh corpus freeze                     # re-freeze after an intentional corpus change
+eval/run.sh corpus plan --change TYPE [--cases a,b]   # targeted or full plan
+eval/run.sh corpus plan --full
+eval/run.sh corpus reclassify --case ID --reason TEXT [--by NAME]
+eval/run.sh corpus register --pack P --dir PREPARED_CASE
+```
+
+A prepared case directory mirrors the pack layout: exactly one
+`<caseId>.json` manifest at its top level plus the pack's companions —
+engineering expects `fixtures/<caseId>/` and `checks/<caseId>.mjs`;
+dialogue expects the manifest's `fixture` and `responsePolicy.path` trees.
+Registration validates the manifest with the pack's own validator, copies
+the files, appends the case to the pack list, and refreezes the registry.
+Use `--root DIR` to operate on a forked corpus (repo-like root containing
+`eval/scenarios/` and `eval/corpus/`).
+
+### Change triggers
+
+| change | action | preflight |
+| --- | --- | --- |
+| `formatting` (no behavioral impact) | no paid run | no |
+| `judge-rubric-only` | re-score retained usable traces (`packets`/`judge`/`report` under a new `--eval`) | no |
+| `local-behavior` | affected cases, all four conditions (`--cases` required; label `rerun-...`) | no |
+| `common-contract`, `model-provider`, `reasoning`, `host`, `isolation`, `broad-integration` | full comparison (all held-out cases × 2 repetitions, label `full-96`) | yes |
+
+A full comparison is also available on demand with `--full` (no trigger).
+Every plan retains all four conditions; the suite remains advisory.
+
+```bash
+# targeted rerun after a local behavior change (budget is explicit, never inherited)
+eval/run.sh series-create --id rerun-2026-09-20 --label rerun-2026-09-20 \
+  --change local-behavior --cases ec1-falsified,ec2-retained \
+  --budget-usd 10 --budget-source "approved rerun 2026-09-20"
+eval/run.sh series-run --id rerun-2026-09-20 --live
+
+# full comparison after a host/model change: run preflight, then pass its retained record
+eval/run.sh preflight
+eval/run.sh series-create --id full-host-01 --change host \
+  --budget-usd 25 --budget-source "approved full series"
+eval/run.sh series-run --id full-host-01 --live --preflight eval/preflight/<stamp>
+```
+
+### Operating rules
+
+- **Setup and data separation.** `preflight`, `corpus *`, offline
+  `series-run`, `packets`, `--stub` judging, and `report` are free and never
+  touch the model channel. Development fixtures (`eval/fixture`,
+  `scenarios/*/dev/`) exercise tooling only; held-out cases are the
+  comparative evidence. Never present a development row, a stub judgment, or
+  an unjudged trace as comparative benefit evidence.
+- **Budgets.** A live `series-run` or `judge` requires an explicitly
+  specified budget (`--budget-usd N` at creation, or `--budget-usd N` on a
+  one-off live judging run). A series created without one can rehearse
+  offline but refuses live spend; the initial USD 25 allowance is not
+  standing authority for a rerun. Judge costs are summed across every eval
+  version, so re-scoring never resets the gate. Stop new requests at the
+  cap, disclose in-flight overshoot, and report missing telemetry as
+  missing, never zero.
+- **Preflight.** Environment-changing triggers record `preflightRequired`
+  and the live run refuses without `--preflight DIR` pointing at a retained
+  preflight that passed and whose opencode/catalog hashes match the current
+  environment. Config or host changes that leave those files untouched
+  remain the operator's explicit responsibility.
+- **Resume and recovery.** Completed entries are skipped; an interrupted
+  entry is finalized `inconclusive-technical` and gets at most its single
+  budgeted retry. Three consecutive terminal technical failures pause the
+  series (`--acknowledge-pause` resumes after review). An environment or
+  corpus mismatch on resume refuses the run: start a new series for the
+  changed environment rather than extending the old one. Retain failure
+  records; never rerun selectively to hide a bad result.
+- **Scoring, adjudication, interpretation.** Judges run blinded with the
+  frozen rubric; unavailable judgments stay `inconclusive-evidence` and a
+  human resolution is appended with `adjudicate`. Rebuild reports offline
+  with `report`; only presentation changes need no model calls. Read
+  pairwise and per-condition results with their denominators, and treat
+  more fully correct attempts without increased missed/false
+  reconsideration as a screening signal, not proof of general superiority.
+- **Versioning.** Every reported evaluation preserves versions and hashes of
+  Ariadne (repo/CLI/deps), skill trees, corpus, configuration, and rubric
+  (`report.json.versions`). Re-scoring retained traces writes a new
+  `--eval` version; prior judgments are never overwritten and old outcomes
+  stay available. Pure formatting changes need no paid rerun.
+- **Classification.** `corpus reclassify` turns a held-out case used for
+  tuning into an append-only `regression` example; register a new
+  independently prepared frozen case to restore an independent held-out
+  slot. Reports distinguish `held-out` from `regression` and `development`
+  rows, and current registry classifications win when a case is
+  reclassified after a series ran.
+- **Advisory status.** The suite is not an automatic release gate. Track
+  confirmed critical failures, judge disagreements, and inconclusive
+  experiments in `eval/findings.md` and resolve or adjudicate them before
+  claiming the affected behavior is supported. Do not tune scenarios to
+  improve scores; keep negative and inconclusive results visible.
+- **Follow-up tasks.** Later paid series and result-dependent experiments
+  are separate tasks with their own explicit budget (see the project issue
+  tracker); they are not executed under an earlier series' allowance.
 
 ## Design
 

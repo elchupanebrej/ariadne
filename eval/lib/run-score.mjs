@@ -26,14 +26,18 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  budgetCap,
   checkAttemptBudget,
   seriesAllowsRequest,
+  sumJudgmentCosts,
 } from "./accounting.mjs";
+import { detectCorpusMismatch, loadCorpus } from "./corpus.mjs";
 import { parseUsageEvents, readUsageDb, seedPluginSdk, summarizeUsage } from "./attempt.mjs";
 import { readManifest, stableStringify, writeManifest } from "./freeze.mjs";
 import {
   JUDGE_MODEL,
   RUBRIC,
+  RUBRIC_SHA256,
   adjudicate,
   buildJudgePackets,
   buildReport,
@@ -142,15 +146,26 @@ function readJudgments(seriesId, evalVersion) {
   return files.map((f) => readManifest(join(paths.judgments, f)));
 }
 
-function gateOrThrow(state, evalVersion) {
-  const judgments = readJudgments(state.seriesId, evalVersion);
-  let observed = state.totals.costObserved ?? 0;
-  for (const j of judgments) {
-    for (const call of j.calls ?? []) {
-      if (typeof call.cost === "number" && Number.isFinite(call.cost)) observed += call.cost;
+// Judge costs are summed across EVERY eval version: re-scoring a retained
+// trace under a new rubric never resets the series spending gate.
+function allJudgmentCosts(seriesId) {
+  const root = join(seriesDir(seriesId), "evals");
+  let records = [];
+  try {
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (entry.isDirectory()) records = records.concat(readJudgments(seriesId, entry.name));
     }
+  } catch {
+    // No eval versions yet: nothing consumed.
   }
-  const gate = seriesAllowsRequest(observed, state.totals.costMissing ?? 0);
+  return sumJudgmentCosts(records);
+}
+
+function gateOrThrow(state, capUsd) {
+  const judged = allJudgmentCosts(state.seriesId);
+  const observed = (state.totals.costObserved ?? 0) + judged.observed;
+  const missing = (state.totals.costMissing ?? 0) + judged.missing;
+  const gate = seriesAllowsRequest(observed, missing, capUsd);
   if (!gate.allowed) throw new Error(gate.reason);
   return observed;
 }
@@ -411,6 +426,20 @@ async function main() {
     for (const p of packets) writeManifest(join(paths.packets, `${p.packetId}.json`), p);
     writeManifest(paths.mapping, { evalVersion, seed, createdAt: new Date().toISOString(), mapping });
     writeManifest(paths.rubric, { ...RUBRIC, judgeModel: JUDGE_MODEL });
+    // Freeze the corpus context for this evaluation: retained traces keep
+    // their original classification even if the registry is later updated.
+    const corpus = loadCorpus({ repoRoot, home: args.get("--home") ?? homedir() });
+    writeManifest(join(paths.root, "corpus.json"), {
+      at: new Date().toISOString(),
+      frozen: state.config?.corpus ?? null,
+      current: {
+        registryHash: corpus.registryHash,
+        classifications: Object.fromEntries(
+          Object.entries(corpus.cases).map(([caseId, entry]) => [caseId, entry.classification]),
+        ),
+      },
+      mismatch: detectCorpusMismatch(state, corpus),
+    });
     console.log(`PACKETS-OK series=${id} eval=${evalVersion} packets=${packets.length} `
       + `(schedule usable=${all.filter((r) => !r.entry.adhoc).length}/${state.schedule.length}, adhoc=${all.filter((r) => r.entry.adhoc).length})`);
     return;
@@ -444,7 +473,21 @@ async function main() {
         console.log(`JUDGE-STUB ${packetId} final=${score.final} (${score.reason})`);
         continue;
       }
-      gateOrThrow(loadSeries(id), evalVersion);
+      const seriesState = loadSeries(id);
+      const flagBudget = args.get("--budget-usd");
+      let cap;
+      if (flagBudget !== undefined) {
+        const usd = Number.parseFloat(flagBudget);
+        if (!Number.isFinite(usd) || usd <= 0) throw new Error("--budget-usd must be a positive number");
+        cap = { usd, explicit: true, source: "judge-run-flag" };
+      } else {
+        cap = budgetCap(seriesState);
+      }
+      if (!cap.explicit) {
+        throw new Error("live judging requires an explicit budget: pass --budget-usd N (or create the series "
+          + "with an explicit budget); the initial USD 25 allowance is not standing authority");
+      }
+      gateOrThrow(seriesState, cap.usd);
       const calls = [];
       let record = null;
       for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -508,6 +551,27 @@ async function main() {
     const { mapping } = readManifest(paths.mapping);
     const byPacket = Object.fromEntries(readJudgments(id, evalVersion).map((j) => [j.packetId, j]));
     const byAttempt = Object.fromEntries(Object.entries(mapping).map(([pid, m]) => [m.attemptId, { pid, ...m }]));
+    // Corpus context frozen with the evaluation; current registry
+    // classifications win so a case reclassified after tuning is never
+    // presented as independent held-out evidence.
+    let corpusInfo = { frozen: state.config?.corpus ?? null, current: null, mismatch: null };
+    try {
+      corpusInfo = readManifest(join(paths.root, "corpus.json"));
+    } catch {
+      // No frozen context (pre-registry series): rows classify as unclassified.
+    }
+    // The live registry classification wins: a case reclassified after this
+    // series ran is reported as a regression example, never as held-out.
+    const liveClasses = Object.fromEntries(
+      Object.entries(loadCorpus({ repoRoot, home: args.get("--home") ?? homedir() }).cases)
+        .map(([caseId, entry]) => [caseId, entry.classification]),
+    );
+    const currentClasses = { ...(corpusInfo.current?.classifications ?? {}), ...liveClasses };
+    corpusInfo = { ...corpusInfo, current: { ...(corpusInfo.current ?? {}), classifications: currentClasses } };
+    const frozenClasses = corpusInfo.frozen?.cases ?? {};
+    const classify = (caseId) => currentClasses[caseId]
+      ?? frozenClasses[caseId]?.classification
+      ?? (caseId === "dev" ? "development" : "unclassified");
     const rows = state.schedule.map((entry) => {
       const est = state.entries[entry.entryId];
       const agentOutcome = est?.status === "complete" ? est.outcome : "unexecuted";
@@ -516,13 +580,13 @@ async function main() {
       const traceLink = `attempts/${entry.attemptId}`;
       if (!priv) {
         const score = scoreAttempt({ checkPass: null, validation: null, judgment: null, applicable: RUBRIC.criteria.filter((c) => c.mandatory).map((c) => c.id) });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, caseClass: classify(entry.caseId), repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
       }
       const judged = byPacket[priv.pid];
       const checkPass = priv.checkPass;
       if (!judged) {
         const score = scoreAttempt({ checkPass, validation: null, judgment: null, applicable: readManifest(join(paths.packets, `${priv.pid}.json`)).applicable });
-        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
+        return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, caseClass: classify(entry.caseId), repetition: entry.repetition, agentOutcome, checkPass, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: `${traceLink} + evals/${evalVersion}/packets/${priv.pid}.json (unjudged)` };
       }
       const packet = readManifest(join(paths.packets, `${priv.pid}.json`));
       const score = resolvedFinal(
@@ -532,7 +596,8 @@ async function main() {
         judged,
       );
       return {
-        attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, repetition: entry.repetition,
+        attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId,
+        caseClass: classify(entry.caseId), repetition: entry.repetition,
         agentOutcome, checkPass, score, final: score.final,
         disputed: judged.validation?.disputed === true, resolution: judged.resolution ?? null,
         behavior: readBehavior(dir),
@@ -559,7 +624,7 @@ async function main() {
           judged,
         );
       rows.push({
-        attemptId: m.attemptId, condition: m.condition ?? "unknown", caseId: "dev", repetition: 1,
+        attemptId: m.attemptId, condition: m.condition ?? "unknown", caseId: "dev", caseClass: "development", repetition: 1,
         agentOutcome: "adhoc-retained", adhoc: true, checkPass: m.checkPass, score, final: score.final,
         disputed: judged?.validation?.disputed === true, resolution: judged?.resolution ?? null,
         behavior: m.trace ? readBehavior(join(repoRoot, m.trace)) : null,
@@ -574,9 +639,52 @@ async function main() {
         else if (call.stub !== true) missing += 1;
       }
     }
+    // Preserve versions + hashes of Ariadne, skill resources, corpus,
+    // configuration, and rubric with the report. Identity hashes come from
+    // the first retained attempt manifest; skill roots from every retained
+    // attempt so each recorded tree stays visible.
+    let identities = null;
+    const skills = {};
+    for (const entry of state.schedule) {
+      let manifest = null;
+      try {
+        manifest = readManifest(join(attemptsDir(id), entry.attemptId, "records/manifest.json"));
+      } catch {
+        continue;
+      }
+      identities = identities ?? manifest.identities ?? null;
+      for (const [name, skill] of Object.entries(manifest.skills ?? {})) {
+        skills[name] = skills[name] ?? { root: skill.root, files: skill.files };
+      }
+    }
+    const budget = budgetCap(state);
+    const versions = {
+      corpus: corpusInfo.frozen ?? null,
+      rubric: { version: RUBRIC.version, sha256: RUBRIC_SHA256 },
+      configuration: {
+        model: state.config.model ?? null,
+        variant: state.config.variant ?? null,
+        agentLimits: state.config.agentLimits ?? null,
+        judgeLimits: state.config.judgeLimits ?? null,
+        budgetUsd: budget.usd,
+        budgetExplicit: budget.explicit,
+        budgetSource: budget.source,
+      },
+      ariadne: identities ? {
+        repoHead: identities.repoHead ?? null,
+        cliSha256: identities.cli?.sha256 ?? null,
+        cliDepsRoot: identities.cliDeps?.root ?? null,
+        opencodeSha256: identities.opencode?.sha256 ?? null,
+        catalogSha256: identities.catalogSha256 ?? null,
+      } : null,
+      skills,
+      note: "client-observed hashes, not provider revision guarantees",
+    };
     const built = buildReport({
       seriesId: id, label: state.label, evalVersion,
       rows, adhoc: rows.filter((r) => r.adhoc).length,
+      corpus: corpusInfo,
+      versions,
       costs: { judgeCalls, judgeObserved, agentObserved: state.totals.costObserved ?? 0, costMissing: missing },
     });
     writeFileSync(paths.reportMd, `${built.markdown}`);

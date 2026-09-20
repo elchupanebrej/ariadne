@@ -5,6 +5,7 @@ import {
   AGENT_LIMITS,
   JUDGE_LIMITS,
   SERIES_BUDGET_USD,
+  budgetCap,
   checkAttemptBudget,
   costOf,
   seriesAllowsRequest,
@@ -40,8 +41,8 @@ export function buildSchedule({ seriesId, label, cases, repetitions, conditions 
   const isFull = cases.length === 12 && repetitions === 2;
   if (label === "full-96") {
     if (!isFull) throw new Error("full-96 requires 12 cases and 2 repetitions");
-  } else if (!label.startsWith("dev-")) {
-    throw new Error('smaller schedules must carry an explicit development label ("dev-...")');
+  } else if (!label.startsWith("dev-") && !label.startsWith("rerun-")) {
+    throw new Error('smaller schedules must carry an explicit "dev-" or targeted "rerun-" label');
   }
   const schedule = [];
   let seq = 0;
@@ -83,6 +84,11 @@ export function createSeriesState({ seriesId, label, schedule, config = {} }) {
       agentLimits: AGENT_LIMITS,
       judgeLimits: JUDGE_LIMITS,
       budgetUsd: SERIES_BUDGET_USD,
+      budget: {
+        usd: SERIES_BUDGET_USD,
+        explicit: false,
+        source: "unset at creation (initial-series allowance, not standing authority)",
+      },
       cases: [...new Set(schedule.map((e) => e.caseId))],
       repetitions: Math.max(...schedule.map((e) => e.repetition)),
       conditions: [...CONDITIONS],
@@ -200,7 +206,7 @@ export function acknowledgePause(state) {
 }
 
 function budgetStop(state) {
-  const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing);
+  const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing, budgetCap(state).usd);
   if (!gate.allowed) {
     state.control.stoppedReason = gate.reason;
     return true;
@@ -366,16 +372,27 @@ export function projectStatus(state) {
       }
     }
   }
+  const budget = budgetCap(state);
   return {
     seriesId: state.seriesId,
     label: state.label,
     counts,
     remaining,
-    totals: { ...state.totals, budgetUsd: SERIES_BUDGET_USD, budgetRemainingObserved: SERIES_BUDGET_USD - state.totals.costObserved },
+    totals: {
+      ...state.totals,
+      budgetUsd: budget.usd,
+      budgetExplicit: budget.explicit,
+      budgetSource: budget.source,
+      budgetRemainingObserved: budget.usd - state.totals.costObserved,
+    },
     overshoot,
     paused: state.control.paused,
     stoppedReason: state.control.stoppedReason,
     disclaimer: "client accounting only: totals cover retained records and in-flight overshoot is disclosed; "
-      + "this is not a provider-invoice ceiling and missing telemetry proves no limit.",
+      + "this is not a provider-invoice ceiling and missing telemetry proves no limit. "
+      + (budget.explicit
+        ? `paid requests are capped at the explicit USD ${budget.usd} series budget (${budget.source}).`
+        : "no explicit budget is recorded: live spending is refused; the initial USD "
+          + `${SERIES_BUDGET_USD} allowance is not standing authority for paid reruns.`),
   };
 }

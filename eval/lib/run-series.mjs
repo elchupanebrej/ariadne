@@ -7,10 +7,12 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { seriesAllowsRequest } from "./accounting.mjs";
+import { SERIES_BUDGET_USD, budgetCap, seriesAllowsRequest } from "./accounting.mjs";
 import { isAriadneCondition } from "./conditions.mjs";
 import { seedGraph, stageAttempt, verifyAttempt } from "./attempt.mjs";
+import { assertCorpusIntegrity, caseHash, detectCorpusMismatch, frozenCorpusFor, loadCorpus } from "./corpus.mjs";
 import { readManifest, stableStringify, writeManifest } from "./freeze.mjs";
+import { checkPreflight, detectEnvironmentDrift, environmentIdentity, planComparison } from "./routine.mjs";
 import { isEvidenceCase, loadEvidencePack, stageEvidenceAttempt, verifyEvidenceCase } from "./scenarios.mjs";
 import {
   deliverableFor,
@@ -52,6 +54,12 @@ const home = args.get("--home") ?? homedir();
 const NODE = process.execPath;
 const CLI = join(repoRoot, "dist/cli/index.js");
 const CLI_BIND = "/opt/ariadne/dist/cli/index.js";
+// Environment identity paths, mirroring the attempt and preflight slices.
+const OPENCODE = "/home/elchupanebrej/.opencode/bin/opencode";
+const MODELS = "/home/elchupanebrej/.cache/opencode/models.json";
+
+const identity = () => environmentIdentity({ opencodePath: OPENCODE, modelsPath: MODELS, cliPath: CLI, repoRoot });
+const corpusNow = () => loadCorpus({ repoRoot, home });
 
 const seriesDir = (id) => join(repoRoot, "eval/series", id);
 const seriesFile = (id) => join(seriesDir(id), "series.json");
@@ -122,6 +130,7 @@ function offlineExecutor(seriesPath, packs) {
             packId: scenario.pack.pack.packId,
             version: scenario.pack.pack.version,
             caseId: scenario.manifest.caseId,
+            caseHash: caseHash(scenario.manifest),
             covers: scenario.manifest.covers,
             kind: scenario.manifest.kind,
             deliverable: deliverableFor(scenario.manifest),
@@ -171,6 +180,7 @@ function offlineExecutor(seriesPath, packs) {
             caseId: scenario.manifest.caseId,
             scenario: {
               packId: "dialogue", version: scenario.pack.pack.version, caseId: scenario.manifest.caseId,
+              caseHash: caseHash(scenario.manifest),
               covers: scenario.manifest.covers, kind: scenario.manifest.kind,
               policyId: scenario.manifest.responsePolicy.id,
               policyVersion: scenario.manifest.responsePolicy.version,
@@ -218,7 +228,7 @@ function offlineExecutor(seriesPath, packs) {
           condition: entry.condition,
           purpose: scenario.manifest.purpose,
           caseId: scenario.manifest.caseId,
-          scenario: { packId: "evidence-change", version: scenario.pack.pack.version, caseId: scenario.manifest.caseId, covers: scenario.manifest.covers },
+          scenario: { packId: "evidence-change", version: scenario.pack.pack.version, caseId: scenario.manifest.caseId, caseHash: caseHash(scenario.manifest), covers: scenario.manifest.covers },
           execRoot: attemptRoot,
           retainedRoot: attemptRoot,
           model: "unexecuted",
@@ -280,7 +290,11 @@ function offlineExecutor(seriesPath, packs) {
 function liveExecutor(id, seriesPath, packs) {
   return (entry, { attemptId }) => {
     const retained = storeFor(id).load();
-    const gate = seriesAllowsRequest(retained.totals.costObserved, retained.totals.costMissing);
+    const gate = seriesAllowsRequest(
+      retained.totals.costObserved,
+      retained.totals.costMissing,
+      budgetCap(retained).usd,
+    );
     if (!gate.allowed) throw new Error(gate.reason);
     const caseArgs = caseFor(entry, packs) ? ["--case", entry.caseId] : [];
     const ran = spawnSync(
@@ -332,66 +346,167 @@ function renderStatus(status) {
   return lines.join("\n");
 }
 
+function createCommand() {
+  const id = args.get("--id");
+  if (!id) throw new Error("--id is required");
+  let label = args.get("--label") ?? null;
+  const casesArg = args.get("--cases");
+  const change = args.get("--change") ?? null;
+  const full = rest.includes("--full") || args.get("--full") === "true";
+  // A change-triggered or full comparison defaults to its own case set;
+  // a development rehearsal defaults to the dev fixture.
+  let cases = (casesArg ?? (change || full ? "" : "dev")).split(",").map((s) => s.trim()).filter(Boolean);
+  let reps = Number.parseInt(args.get("--reps") ?? "1", 10);
+  const budgetFlag = args.get("--budget-usd");
+  const reason = args.get("--reason") ?? null;
+  const corpus = corpusNow();
+  let plan = null;
+  if (change || full) {
+    plan = planComparison({ change, cases, full, corpus });
+    if (plan.action === "no-paid-run") {
+      throw new Error("pure formatting changes need no paid rerun; no evaluation series required");
+    }
+    if (plan.action === "rescore") {
+      throw new Error("judge/rubric-only changes re-score retained traces: run packets/judge/report under a new --eval version");
+    }
+    if (plan.replacementRequired > 0) {
+      throw new Error(`${plan.replacementRequired} held-out slot(s) need a newly registered frozen case: `
+        + "eval/run.sh corpus register --pack P --dir DIR");
+    }
+    cases = plan.cases;
+    reps = plan.repetitions;
+    if (plan.action === "targeted" && !label) label = `rerun-${id}`;
+  }
+  if (!label) label = plan?.action === "full" ? "full-96" : `dev-${id}`;
+  for (const caseId of cases) {
+    if (caseId !== "dev" && !(caseId in corpus.cases)) throw new Error(`unknown scenario case: ${caseId}`);
+  }
+  assertCorpusIntegrity(corpus, cases);
+  let budget;
+  if (budgetFlag !== undefined) {
+    const usd = Number.parseFloat(budgetFlag);
+    if (!Number.isFinite(usd) || usd <= 0) throw new Error("--budget-usd must be a positive number");
+    budget = { usd, explicit: true, source: args.get("--budget-source") ?? "operator-specified" };
+  } else {
+    budget = {
+      usd: SERIES_BUDGET_USD,
+      explicit: false,
+      source: "unset at creation (initial-series allowance, not standing authority)",
+    };
+  }
+  const schedule = buildSchedule({ seriesId: id, label, cases, repetitions: reps });
+  const selected = [...new Set(cases)].filter((caseId) => caseId !== "dev");
+  const state = createSeriesState({
+    seriesId: id,
+    label,
+    schedule,
+    config: {
+      budgetUsd: budget.usd,
+      budget,
+      ...(plan ? { change: { trigger: change, action: plan.action, reason } } : {}),
+      ...(plan?.preflight ? { preflightRequired: true } : {}),
+      corpus: frozenCorpusFor(selected, corpus),
+      environment: identity(),
+    },
+  });
+  state.scheduleHash = scheduleHash(schedule);
+  mkdirSync(seriesDir(id), { recursive: true });
+  writeManifest(seriesFile(id), state);
+  console.log(`SERIES-CREATED ${id} entries=${schedule.length} label=${label} `
+    + `budget=${budget.explicit ? `usd-${budget.usd}` : "unset"} `
+    + `cases=${cases.join(",")}`);
+}
+
+function runCommand() {
+  const id = args.get("--id");
+  if (!id) throw new Error("--id is required");
+  const live = rest.includes("--live");
+  const maxEntries = args.get("--max-entries") !== undefined
+    ? Number.parseInt(args.get("--max-entries"), 10)
+    : Infinity;
+  const store = storeFor(id);
+  const state = store.load();
+  const corpus = corpusNow();
+  const mismatch = detectCorpusMismatch(state, corpus);
+  if (!mismatch.ok) {
+    const list = mismatch.drift.map((d) => `${d.caseId}:${d.field}`).join(", ");
+    throw new Error(`frozen corpus drifted since series ${id} was created (${list}); refusing to mix `
+      + "corpus versions — register a replacement case or start a new series");
+  }
+  const budget = budgetCap(state);
+  if (live && !budget.explicit) {
+    throw new Error(`series ${id} has no explicit budget: paid reruns require --budget-usd N at creation; `
+      + `the initial USD ${SERIES_BUDGET_USD} allowance is not standing authority`);
+  }
+  const environmentDrift = detectEnvironmentDrift(state.config.environment, identity());
+  if (live && !environmentDrift.ok) {
+    const list = environmentDrift.drift.map((d) => d.field).join(", ");
+    throw new Error(`environment drifted since series ${id} was created (${list}); `
+      + "run preflight and start a new series for the changed environment");
+  }
+  if (live && state.config.preflightRequired) {
+    const dir = args.get("--preflight");
+    if (!dir) {
+      throw new Error("this series requires preflight for an environment change; run eval/run.sh preflight "
+        + "and pass --preflight DIR");
+    }
+    const pre = checkPreflight({ dir, opencodePath: OPENCODE, modelsPath: MODELS });
+    if (!pre.ok) throw new Error(`preflight rejected: ${pre.reason}`);
+    state.config.preflight = { dir, at: new Date().toISOString(), finishedAt: pre.finishedAt };
+    store.save(state);
+    console.log(`SERIES-PREFLIGHT-ACK ${id} dir=${dir}`);
+  }
+  if (rest.includes("--acknowledge-pause") && acknowledgePause(state)) {
+    console.log(`SERIES-PAUSE-ACK ${id}`);
+  }
+  const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing, budget.usd);
+  console.log(`SERIES-BUDGET observed=$${state.totals.costObserved.toFixed(4)} allowed=${gate.allowed} `
+    + `capUsd=${budget.usd} explicit=${budget.explicit}`);
+  const packs = {
+    evidence: loadEvidencePack(repoRoot, home),
+    engineering: loadEngineeringPack(repoRoot, home),
+    dialogue: loadDialoguePack(repoRoot, home),
+  };
+  const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
+  runToCompletion(state, execute, store, { maxEntries });
+  const status = projectStatus(state);
+  writeManifest(join(seriesDir(id), "status.json"), {
+    at: new Date().toISOString(),
+    ...status,
+    corpusMismatch: !mismatch.ok,
+    corpusDrift: mismatch.drift,
+    environmentDrift: environmentDrift.drift,
+  });
+  console.log(renderStatus(status));
+}
+
+function statusCommand() {
+  const id = args.get("--id");
+  if (!id) throw new Error("--id is required");
+  const state = loadSeries(id);
+  const mismatch = detectCorpusMismatch(state, corpusNow());
+  const environmentDrift = detectEnvironmentDrift(state.config.environment, identity());
+  const status = projectStatus(state);
+  writeManifest(join(seriesDir(id), "status.json"), {
+    at: new Date().toISOString(),
+    ...status,
+    corpusMismatch: !mismatch.ok,
+    corpusDrift: mismatch.drift,
+    environmentDrift: environmentDrift.drift,
+  });
+  console.log(renderStatus(status));
+  if (!mismatch.ok) {
+    console.log(`SERIES-CORPUS-DRIFT ${mismatch.drift.map((d) => `${d.caseId}:${d.field}`).join(", ")}`);
+  }
+  if (!environmentDrift.ok) {
+    console.log(`SERIES-ENV-DRIFT ${environmentDrift.drift.map((d) => d.field).join(", ")}`);
+  }
+}
+
 function main() {
-  if (cmd === "create") {
-    const id = args.get("--id");
-    const label = args.get("--label") ?? `dev-${id}`;
-    const cases = (args.get("--cases") ?? "dev").split(",").map((s) => s.trim()).filter(Boolean);
-    const reps = Number.parseInt(args.get("--reps") ?? "1", 10);
-    if (!id) throw new Error("--id is required");
-    const packs = {
-      evidence: loadEvidencePack(repoRoot, home),
-      engineering: loadEngineeringPack(repoRoot, home),
-      dialogue: loadDialoguePack(repoRoot, home),
-    };
-    for (const caseId of cases) {
-      if (caseId !== "dev" && !(caseId in packs.evidence.all) && !(caseId in packs.engineering.all)
-        && !(caseId in packs.dialogue.all)) {
-        throw new Error(`unknown scenario case: ${caseId}`);
-      }
-    }
-    const schedule = buildSchedule({ seriesId: id, label, cases, repetitions: reps });
-    const state = createSeriesState({ seriesId: id, label, schedule });
-    state.scheduleHash = scheduleHash(schedule);
-    mkdirSync(seriesDir(id), { recursive: true });
-    writeManifest(seriesFile(id), state);
-    console.log(`SERIES-CREATED ${id} entries=${schedule.length} label=${label}`);
-    return;
-  }
-  if (cmd === "run" || cmd === "resume") {
-    const id = args.get("--id");
-    if (!id) throw new Error("--id is required");
-    const live = rest.includes("--live");
-    const maxEntries = args.get("--max-entries") !== undefined
-      ? Number.parseInt(args.get("--max-entries"), 10)
-      : Infinity;
-    const store = storeFor(id);
-    const state = store.load();
-    if (rest.includes("--acknowledge-pause") && acknowledgePause(state)) {
-      console.log(`SERIES-PAUSE-ACK ${id}`);
-    }
-    const gate = seriesAllowsRequest(state.totals.costObserved, state.totals.costMissing);
-    console.log(`SERIES-BUDGET observed=$${state.totals.costObserved.toFixed(4)} allowed=${gate.allowed}`);
-    const packs = {
-      evidence: loadEvidencePack(repoRoot, home),
-      engineering: loadEngineeringPack(repoRoot, home),
-      dialogue: loadDialoguePack(repoRoot, home),
-    };
-    const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
-    runToCompletion(state, execute, store, { maxEntries });
-    const status = projectStatus(state);
-    writeManifest(join(seriesDir(id), "status.json"), { at: new Date().toISOString(), ...status });
-    console.log(renderStatus(status));
-    return;
-  }
-  if (cmd === "status") {
-    const id = args.get("--id");
-    if (!id) throw new Error("--id is required");
-    const status = projectStatus(loadSeries(id));
-    writeManifest(join(seriesDir(id), "status.json"), { at: new Date().toISOString(), ...status });
-    console.log(renderStatus(status));
-    return;
-  }
+  if (cmd === "create") return createCommand();
+  if (cmd === "run" || cmd === "resume") return runCommand();
+  if (cmd === "status") return statusCommand();
   console.error("usage: run-series.mjs create|run|resume|status --id ID [...]");
   process.exit(2);
 }

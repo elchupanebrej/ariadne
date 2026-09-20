@@ -23,6 +23,7 @@ import {
   verifyAttempt,
 } from "./attempt.mjs";
 import { CONDITIONS, LIMITS, MODEL, PLUGIN_SDK, buildPrompt, isAriadneCondition } from "./conditions.mjs";
+import { caseHash } from "./corpus.mjs";
 import { startProxy } from "./egress-proxy.mjs";
 import { hashFile, hashTree, readManifest, stableStringify, writeManifest } from "./freeze.mjs";
 import {
@@ -374,6 +375,10 @@ async function main() {
     const attemptRoot = resolve(args.get("--verify"));
     const prior = readManifest(join(attemptRoot, "records/manifest.json"));
     const scenario = scenarioFor(prior.caseId);
+    if (scenario && prior.scenario?.caseHash && prior.scenario.caseHash !== caseHash(scenario.manifest)) {
+      throw new Error(`case ${prior.caseId} drifted since attempt ${prior.attemptId}; `
+        + "refusing to re-verify mixed corpus versions");
+    }
     const reverify = scenario
       ? (scenario.engineering
         ? verifyEngineeringCase({
@@ -424,7 +429,8 @@ async function main() {
     caseId,
     ...(scenario ? {
       scenario: {
-        packId: scenario.packId, version: scenario.version, caseId, covers: caseManifest.covers,
+        packId: scenario.packId, version: scenario.version, caseId,
+        caseHash: caseHash(caseManifest), covers: caseManifest.covers,
         ...(scenario.engineering ? { kind: caseManifest.kind, deliverable: deliverableFor(caseManifest) } : {}),
         ...(scenario.dialogue ? {
           kind: caseManifest.kind,

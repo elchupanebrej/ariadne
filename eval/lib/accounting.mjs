@@ -67,15 +67,46 @@ export function seriesTotals(records) {
 // Pre-request gate: call before ANY live request (attempt, retry, or judge).
 // Observed cost at or above the cap blocks; unknown costs disclose but do
 // not deadlock the series (blocking on unknown would halt it after any
-// telemetry gap — the unknown remainder is reported instead).
-export function seriesAllowsRequest(costObserved, costMissing = 0) {
-  if (costObserved >= SERIES_BUDGET_USD) {
+// telemetry gap — the unknown remainder is reported instead). The cap is
+// explicit per series for paid reruns; a legacy series without a recorded
+// budget falls back to the initial-series allowance and is NOT standing
+// authority for new spending (routine-use policy, ticket 07).
+export function budgetCap(state) {
+  const budget = state?.config?.budget;
+  if (budget && typeof budget.usd === "number" && Number.isFinite(budget.usd)) {
+    return { usd: budget.usd, explicit: budget.explicit === true, source: budget.source ?? "unspecified" };
+  }
+  return {
+    usd: SERIES_BUDGET_USD,
+    explicit: false,
+    source: "legacy-initial-series-allowance (not standing authority for paid reruns)",
+  };
+}
+
+export function seriesAllowsRequest(costObserved, costMissing = 0, capUsd = SERIES_BUDGET_USD) {
+  if (costObserved >= capUsd) {
     return {
       allowed: false,
-      reason: `series USD ${SERIES_BUDGET_USD} cap reached by client accounting `
+      reason: `series USD ${capUsd} cap reached by client accounting `
         + `(observed $${costObserved.toFixed(4)}, ${costMissing} record(s) with missing cost); no new requests`,
       unknownCosts: costMissing,
+      capUsd,
     };
   }
-  return { allowed: true, reason: "within series budget", unknownCosts: costMissing };
+  return { allowed: true, reason: "within series budget", unknownCosts: costMissing, capUsd };
+}
+
+// Sum retained judge-call costs across records. Missing costs are counted,
+// never converted to zero. Used to carry consumed budget across eval
+// versions so a re-score never resets the spending gate.
+export function sumJudgmentCosts(judgmentRecords) {
+  let observed = 0;
+  let missing = 0;
+  for (const record of judgmentRecords) {
+    for (const call of record?.calls ?? []) {
+      if (typeof call.cost === "number" && Number.isFinite(call.cost)) observed += call.cost;
+      else if (call.stub !== true) missing += 1;
+    }
+  }
+  return { observed, missing };
 }
