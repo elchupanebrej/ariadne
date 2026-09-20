@@ -243,7 +243,6 @@ function finalizeInterrupted(state, entry, est) {
     budget: { tokens: "missing", overTokens: "unknown", overTime: "unknown", exhausted: false },
   };
   recordAttempt(state, est, record);
-  noteTechnical(state, record.outcome);
 }
 
 function executeNew(state, entry, est, execute, store) {

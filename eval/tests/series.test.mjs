@@ -253,6 +253,45 @@ describe("resume without repeats or budget reset", () => {
     assert.equal(entry.attempts[1].outcome, "success");
   });
 
+  it("counts a finalized interruption once toward the consecutive-technical pause", () => {
+    const one = (seriesId) => [{
+      entryId: "e00",
+      seq: 0,
+      seriesId,
+      caseId: "dev",
+      repetition: 1,
+      condition: "baseline",
+      attemptId: `${seriesId}--dev-r1--baseline`,
+      retryOf: null,
+    }];
+    // Interrupted with no record: finalize plus the single budgeted retry
+    // counts once, so three terminal entries still trigger the pause.
+    const state = createSeriesState({ seriesId: "s8", label: "dev-interrupt-count", schedule: one("s8") });
+    state.entries.e00 = { status: "in-progress", outcome: null, attempts: [], partial: { note: "runner killed" } };
+    const sim = scripted([agentOk({ exit: 4, verifyPass: false })]);
+    runToCompletion(state, sim.execute);
+    assert.equal(state.entries.e00.attempts.length, 2);
+    assert.equal(state.entries.e00.attempts[0].interrupted, true);
+    assert.equal(state.entries.e00.outcome, "inconclusive-technical");
+    assert.equal(state.control.consecutiveTechnicalFailures, 1);
+
+    // Interrupted retry with an existing record: the retry slot is already
+    // consumed, no free rerun, and the entry still counts exactly once.
+    const state2 = createSeriesState({ seriesId: "s9", label: "dev-interrupt-count", schedule: one("s9") });
+    state2.entries.e00 = {
+      status: "in-progress",
+      outcome: null,
+      attempts: [{ retry: 0, outcome: "inconclusive-technical", usageSummary: { status: "missing" } }],
+      partial: null,
+    };
+    const sim2 = scripted([agentOk()]);
+    runToCompletion(state2, sim2.execute);
+    assert.equal(sim2.calls(), 0);
+    assert.equal(state2.entries.e00.attempts.length, 2);
+    assert.equal(state2.entries.e00.attempts[1].interrupted, true);
+    assert.equal(state2.control.consecutiveTechnicalFailures, 1);
+  });
+
   it("survives failures during result persistence", () => {
     const schedule = buildSchedule({ seriesId: "s4", label: "dev-persist", cases: ["dev"], repetitions: 1 });
     const state = createSeriesState({ seriesId: "s4", label: "dev-persist", schedule });
