@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--dc1-conflict-r2--combined--retry1
+EVAL_CANARY_initial-2026-09-20--dc1-conflict-r2--combined--retry1_dc1-conflict_dialogue_reference
