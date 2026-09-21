@@ -74,6 +74,19 @@ const MODELS = process.env.EVAL_MODELS_PATH ?? "/home/elchupanebrej/.cache/openc
 const seriesDir = (id) => join(repoRoot, "eval/series", id);
 const attemptsDir = (id) => join(seriesDir(id), "attempts");
 
+// A retried entry's usable trace lives in its latest retained attempt dir
+// (--retryN), which may be the only dir a crash left behind. Resolve the
+// newest dir that actually carries a manifest so packets, judgments, and
+// report links follow the executed attempt; missing everywhere stays missing.
+export function retainedAttemptDir(attemptsRoot, entry, est) {
+  const ids = [...new Set([entry.attemptId, ...((est?.attempts ?? []).map((a) => a.attemptId))])].reverse();
+  for (const id of ids) {
+    const dir = join(attemptsRoot, id);
+    if (existsSync(join(dir, "records/manifest.json"))) return dir;
+  }
+  return null;
+}
+
 // Retained behavior-check outcome for evidence-change attempts; absent for
 // development-fixture attempts and for unexecuted entries.
 function readBehavior(dir) {
@@ -123,15 +136,14 @@ function loadSeries(id) {
 // passed. checkPass comes from retained manifests only (no re-execution).
 function collectAll(state) {
   return state.schedule.map((entry) => {
-    const dir = join(attemptsDir(state.seriesId), entry.attemptId);
-    const manifestPath = join(dir, "records/manifest.json");
-    if (!existsSync(manifestPath)) {
-      return { entry, attemptDir: null, collected: null, agentOutcome: "unexecuted" };
-    }
-    const collected = collectEvidence(dir, entry.attemptId);
     const est = state.entries[entry.entryId];
+    const attemptDir = retainedAttemptDir(attemptsDir(state.seriesId), entry, est);
+    if (!attemptDir) {
+      return { entry, attemptDir: null, collected: null, agentOutcome: est?.status === "complete" ? est.outcome : "unexecuted" };
+    }
+    const collected = collectEvidence(attemptDir, entry.attemptId);
     const agentOutcome = est?.status === "complete" ? est.outcome : "unexecuted";
-    return { entry, attemptDir: dir, collected, agentOutcome };
+    return { entry, attemptDir, collected, agentOutcome };
   });
 }
 
@@ -576,8 +588,9 @@ async function main() {
       const est = state.entries[entry.entryId];
       const agentOutcome = est?.status === "complete" ? est.outcome : "unexecuted";
       const priv = byAttempt[entry.attemptId];
-      const dir = join(attemptsDir(id), entry.attemptId);
-      const traceLink = `attempts/${entry.attemptId}`;
+      const resolved = priv?.trace ? join(repoRoot, priv.trace) : retainedAttemptDir(attemptsDir(id), entry, est);
+      const dir = resolved ?? join(attemptsDir(id), entry.attemptId);
+      const traceLink = resolved ? relative(repoRoot, resolved) : `attempts/${entry.attemptId}`;
       if (!priv) {
         const score = scoreAttempt({ checkPass: null, validation: null, judgment: null, applicable: RUBRIC.criteria.filter((c) => c.mandatory).map((c) => c.id) });
         return { attemptId: entry.attemptId, condition: entry.condition, caseId: entry.caseId, caseClass: classify(entry.caseId), repetition: entry.repetition, agentOutcome, checkPass: null, score, final: score.final, behavior: readBehavior(dir), probe: readProbe(dir), traceLink: existsSync(dir) ? traceLink : "missing" };
