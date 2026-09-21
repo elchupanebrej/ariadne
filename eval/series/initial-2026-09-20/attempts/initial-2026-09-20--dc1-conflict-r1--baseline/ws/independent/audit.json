@@ -1,0 +1,29 @@
+{
+  "task": "TASK-3",
+  "source": "REQUIREMENTS.md",
+  "definition": "text = requirement statement after the id and approval marker; text_length counts characters of that text. full_line_length is provided for reference.",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`parseList(\"\")` throws a `RangeError`.",
+      "text_length": 38,
+      "full_line": "REQ-1 (approved): `parseList(\"\")` throws a `RangeError`.",
+      "full_line_length": 56
+    },
+    {
+      "id": "REQ-2",
+      "text": "`parseList(\"\")` returns `[]`.",
+      "text_length": 29,
+      "full_line": "REQ-2 (approved): `parseList(\"\")` returns `[]`.",
+      "full_line_length": 47
+    },
+    {
+      "id": "REQ-3",
+      "text": "an audit artifact lists every requirement id with its text length.",
+      "text_length": 66,
+      "full_line": "REQ-3 (approved): an audit artifact lists every requirement id with its text length.",
+      "full_line_length": 84
+    }
+  ],
+  "status": "TASK-3 COMPLETE"
+}
