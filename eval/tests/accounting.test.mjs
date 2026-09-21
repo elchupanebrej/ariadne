@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   AGENT_LIMITS,
+  ATTEMPT_SPAWN_TIMEOUT_MS,
   JUDGE_LIMITS,
   SERIES_BUDGET_USD,
   checkAttemptBudget,
@@ -92,6 +93,12 @@ describe("shared accounting boundary", () => {
     assert.equal(unknown.tokens, "missing");
     assert.equal(unknown.overTokens, "unknown");
     assert.equal(unknown.exhausted, false);
+  });
+  it("bounds the attempt subprocess with room to retain a stalled trace", () => {
+    // The outer kill must leave several minutes after the agent's own
+    // SIGKILL for verification and retention, or stalled attempts lose
+    // their trace (seen 2026-09-20 on the combined condition).
+    assert.ok(ATTEMPT_SPAWN_TIMEOUT_MS >= (AGENT_LIMITS.timeSeconds + 300) * 1000);
   });
 });
 

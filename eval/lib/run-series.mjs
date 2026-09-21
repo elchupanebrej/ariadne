@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { SERIES_BUDGET_USD, budgetCap, seriesAllowsRequest } from "./accounting.mjs";
+import { ATTEMPT_SPAWN_TIMEOUT_MS, SERIES_BUDGET_USD, budgetCap, seriesAllowsRequest } from "./accounting.mjs";
 import { isAriadneCondition } from "./conditions.mjs";
 import { seedGraph, stageAttempt, verifyAttempt } from "./attempt.mjs";
 import { assertCorpusIntegrity, caseHash, detectCorpusMismatch, frozenCorpusFor, loadCorpus } from "./corpus.mjs";
@@ -301,7 +301,7 @@ function liveExecutor(id, seriesPath, packs) {
       process.execPath,
       [join(repoRoot, "eval/lib/run-attempt.mjs"), "--repo", repoRoot, "--home", home,
         "--condition", entry.condition, "--live", ...caseArgs, "--id", attemptId],
-      { encoding: "utf8", timeout: 20 * 60 * 1000, killSignal: "SIGKILL" },
+      { encoding: "utf8", timeout: ATTEMPT_SPAWN_TIMEOUT_MS, killSignal: "SIGKILL" },
     );
     const src = join(repoRoot, "eval/attempts", attemptId);
     const dst = join(seriesPath, "attempts", attemptId);

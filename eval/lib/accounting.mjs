@@ -7,6 +7,12 @@
 export const AGENT_LIMITS = { timeSeconds: 900, maxTokens: 100000 };
 export const JUDGE_LIMITS = { timeSeconds: 300, maxTokens: 40000 };
 export const SERIES_BUDGET_USD = 25;
+// Outer subprocess bound for one live attempt: the agent session's own
+// SIGKILL (AGENT_LIMITS.timeSeconds) plus room for post-session verification
+// and retention. A tighter bound killed two stalled attempts before their
+// trace was written (2026-09-20), losing the evidence the technical failure
+// has to be reported from.
+export const ATTEMPT_SPAWN_TIMEOUT_MS = (AGENT_LIMITS.timeSeconds + 600) * 1000;
 
 function num(value) {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
