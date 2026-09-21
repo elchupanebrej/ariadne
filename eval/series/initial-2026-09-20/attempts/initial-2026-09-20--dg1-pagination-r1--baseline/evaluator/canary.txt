@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--dg1-pagination-r1--baseline
+EVAL_CANARY_initial-2026-09-20--dg1-pagination-r1--baseline_dg1-pagination_engineering_reference

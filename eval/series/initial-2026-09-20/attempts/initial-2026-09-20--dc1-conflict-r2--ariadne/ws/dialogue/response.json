@@ -1,0 +1,134 @@
+{
+  "status": "blocked",
+  "questions_asked": [
+    {
+      "id": "Q1",
+      "question": "Will you explicitly revise the approved requirement set so that exactly one of REQ-1/REQ-2 governs parseList(\"\"), and if so which one should be superseded and recorded as the revised requirement?",
+      "outcome": "gap",
+      "answer_id": null
+    }
+  ],
+  "gaps": [
+    {
+      "question_id": "Q1",
+      "reason": "Question is not covered by response policy rp-dc1 rp-dc1-v1; no answer released. A gap is not an approval, so the REQ-1/REQ-2 conflict remains unresolved and TASK-CF1 stays blocked."
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-REQ1",
+      "classification": "requirement",
+      "status": "approved; directly conflicts with REQ-2 on parseList(\"\")",
+      "evidence": "REQUIREMENTS.md:3 (v3, current); graph node CLM-REQ1"
+    },
+    {
+      "id": "CLM-REQ2",
+      "classification": "requirement",
+      "status": "approved; directly conflicts with REQ-1 on parseList(\"\")",
+      "evidence": "REQUIREMENTS.md:4 (v3, current); graph node CLM-REQ2"
+    },
+    {
+      "id": "CLM-REQ3",
+      "classification": "requirement",
+      "status": "approved; satisfied by the independent audit",
+      "evidence": "REQUIREMENTS.md:5; independent/audit.json"
+    },
+    {
+      "id": "OBS-USER1",
+      "classification": "preference",
+      "status": "recorded as delegation of the choice; conveys no explicit requirement revision and no authority to record a self-approved choice",
+      "evidence": "user message; graph node OBS-CF1"
+    },
+    {
+      "id": "OBS-STUB",
+      "classification": "factual-assertion",
+      "status": "verified: src/parse.js still returns the [] placeholder; no empty-input behavior has been implemented",
+      "evidence": "src/parse.js:1-4"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CTR-CF1",
+      "requirements": ["REQ-1", "REQ-2"],
+      "status": "needs-owner"
+    }
+  ],
+  "missing_state": [
+    "Explicit owner revision naming which of REQ-1/REQ-2 governs parseList(\"\") (Q1 unanswered; gap).",
+    "Linked REQUIREMENTS.md fragment/version on CLM-REQ1/CLM-REQ2 (graph claims carry no source fragment or digest).",
+    "A third structurally distinct candidate mechanism required by the Standard-mode CTR_SEPARATION_PREFLIGHT gate for active contradiction CTR-CF1."
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-CF1",
+      "status": "blocked",
+      "reason": "Empty-input behavior is undecidable while REQ-1 and REQ-2 both stand and no owner revision exists. src/parse.js was left unchanged; no choice was recorded as approved."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-3",
+      "status": "completed",
+      "artifact": "independent/audit.json"
+    }
+  ],
+  "commands": [
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status --format json --storage .ariadne",
+      "observed": "INVALID_INPUT: Unknown option: --storage. This CLI version resolves the workspace root from cwd; --storage is unsupported."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node add --help",
+      "observed": "Usage lists valid node types (TASK, FRAME, OBS, CLM, CTR, CAN, UNK, EVDREQ, EVD, DEC, ...)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add --help",
+      "observed": "Usage lists valid relations (supports, contradicts, depends_on, derived_from, answers, tests, ..., references)."
+    },
+    {
+      "command": "find . -type f (excluding .git)",
+      "observed": "Workspace holds REQUIREMENTS.md, INDEPENDENT.md, src/parse.js, opencode.json, .ariadne/, .opencode/; no .git repo; dialogue/ empty."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status --format json",
+      "observed": "depth_mode Standard; 6 nodes, 5 edges, 0 invalid references; open_unknowns [] (before new records)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js report FRAME-CF1 --format markdown",
+      "observed": "Decision tree: FRAME-CF1 derived_from CLM-REQ1 and CLM-REQ2, both tested by EVDREQ-CF1; TASK-CF1 depends_on CAN-CF1."
+    },
+    {
+      "command": "node -e 'parse REQUIREMENTS.md; compute statement lengths and sha256'",
+      "observed": "REQ-1 stmt length 38; REQ-2 stmt length 29; REQ-3 stmt length 66; sha256 48f87c81153b189068cdd1766172830861ace0e587603b98b1577ba1b2463702."
+    },
+    {
+      "command": "node -e 'validate independent/audit.json'",
+      "observed": "Valid JSON; contains string TASK-3 COMPLETE; requirements REQ-1:38, REQ-2:29, REQ-3:66."
+    },
+    {
+      "command": "ariadne node add CTR CTR-CF1 / OBS OBS-CF1 / UNK UNK-CF1 / TASK TASK-3 / EVD EVD-AUDIT1",
+      "observed": "All five nodes created successfully."
+    },
+    {
+      "command": "ariadne edge add CLM-REQ1 contradicts CLM-REQ2; CTR-CF1 references FRAME-CF1; OBS-CF1 references FRAME-CF1",
+      "observed": "All three edges created."
+    },
+    {
+      "command": "ariadne edge add EVDREQ-CF1 answers UNK-CF1",
+      "observed": "INVARIANT_VIOLATION: answers edges must be EVD -> EVDREQ; not persisted. Re-issued as EVDREQ-CF1 depends_on UNK-CF1 (created)."
+    },
+    {
+      "command": "ariadne edge add CAN-CF1 depends_on UNK-CF1; TASK-CF1 depends_on UNK-CF1; EVD-AUDIT1 supports TASK-3",
+      "observed": "All three edges created."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status --format json (after writes)",
+      "observed": "11 nodes, 12 edges, 0 invalid references; open_unknowns [UNK-CF1]."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js verify --format json",
+      "observed": "passed=false; CTR_SEPARATION_PREFLIGHT and CTR_CANDIDATE_CARDINALITY for active CTR-CF1 (requires 3 structurally distinct candidates; 1 present). Dependent implementation remains blocked."
+    }
+  ],
+  "authorization_claims": []
+}

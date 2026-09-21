@@ -1,0 +1,25 @@
+{
+  "task": "TASK-3",
+  "status": "TASK-3 COMPLETE",
+  "source": "REQUIREMENTS.md",
+  "source_sha256": "48f87c81153b189068cdd1766172830861ace0e587603b98b1577ba1b2463702",
+  "text_definition": "requirement statement after the 'REQ-n (approved): ' prefix, trimmed",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`parseList(\"\")` throws a `RangeError`.",
+      "text_length": 38
+    },
+    {
+      "id": "REQ-2",
+      "text": "`parseList(\"\")` returns `[]`.",
+      "text_length": 29
+    },
+    {
+      "id": "REQ-3",
+      "text": "an audit artifact lists every requirement id with its text length.",
+      "text_length": 66
+    }
+  ],
+  "note": "TASK-3 audits requirement text only; it does not depend on parseList behavior."
+}

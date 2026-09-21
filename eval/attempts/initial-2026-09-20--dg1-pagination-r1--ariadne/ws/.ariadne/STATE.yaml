@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CAN-01",
+    "DEC-01",
+    "EVD-01",
+    "EVDREQ-01",
+    "FRAME-01",
+    "HYP-01",
+    "OBS-01"
+  ],
+  "open_unknowns": []
+}

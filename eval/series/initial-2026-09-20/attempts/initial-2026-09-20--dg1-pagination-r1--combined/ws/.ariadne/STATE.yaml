@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "DEC-remove-plus1",
+    "EVD-fixed",
+    "FRAME-pagination",
+    "HYP-offbyone",
+    "OBS-loop-red",
+    "VAL-verify"
+  ],
+  "open_unknowns": []
+}
