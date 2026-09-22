@@ -562,7 +562,8 @@ const LIMITATIONS = [
 // original judgments or resetting accounting.
 export function buildReport({
   seriesId, label, evalVersion, rubricVersion = RUBRIC.version,
-  rows, costs, adhoc = 0, corpus = null, versions = null, generatedAt = new Date().toISOString(),
+  rows, costs, adhoc = 0, corpus = null, versions = null, execution = null,
+  generatedAt = new Date().toISOString(),
 }) {
   const byCondition = {};
   for (const row of rows) {
@@ -749,6 +750,13 @@ export function buildReport({
     `- Judge cost observed $${(costs?.judgeObserved ?? 0).toFixed(4)} across ${costs?.judgeCalls ?? 0} call(s); `
       + `series agent cost observed $${(costs?.agentObserved ?? 0).toFixed(4)}. Missing-cost records: ${costs?.costMissing ?? 0}.`,
     "",
+    ...(execution ? [
+      "## Execution mode",
+      "",
+      `- ${execution.note}`,
+      ...(execution.details ?? []).map((d) => `- ${d}`),
+      "",
+    ] : []),
     "## Limitations",
     "",
     ...LIMITATIONS.map((l) => `- ${l}`),
@@ -764,6 +772,7 @@ export function buildReport({
       groups, comparisons, reconsideration, probes, rows,
       corpus: corpus ? { ...corpus, categories } : null,
       versions: versions ?? null,
+      execution: execution ?? null,
       costs: costs ?? null, limitations: LIMITATIONS, digest,
     },
   };

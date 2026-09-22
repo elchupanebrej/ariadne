@@ -693,11 +693,21 @@ async function main() {
       skills,
       note: "client-observed hashes, not provider revision guarantees",
     };
+    // Execution-mode deviation recorded with the series (e.g. sequential
+    // attempts followed by bounded-parallel workers) stays visible in the
+    // report instead of hiding in commit history.
+    let execution = null;
+    try {
+      execution = readManifest(join(seriesDir(id), "execution.json"));
+    } catch {
+      execution = null;
+    }
     const built = buildReport({
       seriesId: id, label: state.label, evalVersion,
       rows, adhoc: rows.filter((r) => r.adhoc).length,
       corpus: corpusInfo,
       versions,
+      execution,
       costs: { judgeCalls, judgeObserved, agentObserved: state.totals.costObserved ?? 0, costMissing: missing },
     });
     writeFileSync(paths.reportMd, `${built.markdown}`);

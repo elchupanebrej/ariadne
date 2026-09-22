@@ -137,73 +137,7 @@
   "control": {
     "consecutiveProviderStalls": 0,
     "consecutiveTechnicalFailures": 0,
-    "inFlight": {
-      "initial-2026-09-20--im1-csv-r2--combined": {
-        "caseId": "im1-csv",
-        "claimedAt": "2026-09-22T03:09:55.452Z",
-        "condition": "combined",
-        "entryId": "e86",
-        "planned": {
-          "timeSeconds": 900,
-          "tokens": 100000
-        },
-        "repetition": 2,
-        "reservedUsd": 0.036766103999999994,
-        "retry": 0
-      },
-      "initial-2026-09-20--rv1-review-r1--ariadne": {
-        "caseId": "rv1-review",
-        "claimedAt": "2026-09-22T03:22:30.156Z",
-        "condition": "ariadne",
-        "entryId": "e91",
-        "planned": {
-          "timeSeconds": 900,
-          "tokens": 100000
-        },
-        "repetition": 1,
-        "reservedUsd": 0.036766103999999994,
-        "retry": 0
-      },
-      "initial-2026-09-20--rv1-review-r1--baseline": {
-        "caseId": "rv1-review",
-        "claimedAt": "2026-09-22T03:18:39.174Z",
-        "condition": "baseline",
-        "entryId": "e90",
-        "planned": {
-          "timeSeconds": 900,
-          "tokens": 100000
-        },
-        "repetition": 1,
-        "reservedUsd": 0.036766103999999994,
-        "retry": 0
-      },
-      "initial-2026-09-20--rv1-review-r1--combined": {
-        "caseId": "rv1-review",
-        "claimedAt": "2026-09-22T03:16:51.479Z",
-        "condition": "combined",
-        "entryId": "e89",
-        "planned": {
-          "timeSeconds": 900,
-          "tokens": 100000
-        },
-        "repetition": 1,
-        "reservedUsd": 0.036766103999999994,
-        "retry": 0
-      },
-      "initial-2026-09-20--rv1-review-r1--matt": {
-        "caseId": "rv1-review",
-        "claimedAt": "2026-09-22T03:16:30.824Z",
-        "condition": "matt",
-        "entryId": "e88",
-        "planned": {
-          "timeSeconds": 900,
-          "tokens": 100000
-        },
-        "repetition": 1,
-        "reservedUsd": 0.036766103999999994,
-        "retry": 0
-      }
-    },
+    "inFlight": {},
     "paused": false,
     "stoppedReason": null
   },
@@ -3579,9 +3513,42 @@
       "status": "complete"
     },
     "e86": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "in-progress"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:23:27.794Z",
+          "attemptId": "initial-2026-09-20--im1-csv-r2--combined",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 44799
+          },
+          "elapsedSeconds": 359,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 570112,
+            "cacheWrite": 0,
+            "cost": 0.012988686,
+            "input": 34669,
+            "messages": 36,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 6955,
+            "providerID": "opencode-go",
+            "reasoning": 3175,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e87": {
       "attempts": [
@@ -3622,44 +3589,308 @@
       "status": "complete"
     },
     "e88": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "in-progress"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:25:49.365Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r1--matt",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 14027
+          },
+          "elapsedSeconds": 65,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 74112,
+            "cacheWrite": 0,
+            "cost": 0.004101636,
+            "input": 10082,
+            "messages": 9,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 2747,
+            "providerID": "opencode-go",
+            "reasoning": 1198,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e89": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "in-progress"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:28:20.306Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r1--combined",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 19884
+          },
+          "elapsedSeconds": 172,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 149888,
+            "cacheWrite": 0,
+            "cost": 0.0065957640000000005,
+            "input": 12854,
+            "messages": 13,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 3757,
+            "providerID": "opencode-go",
+            "reasoning": 3273,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e90": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "in-progress"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:27:55.245Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r1--baseline",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 11383
+          },
+          "elapsedSeconds": 43,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 46720,
+            "cacheWrite": 0,
+            "cost": 0.00328986,
+            "input": 8178,
+            "messages": 7,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 2214,
+            "providerID": "opencode-go",
+            "reasoning": 991,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e91": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "in-progress"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:36:27.735Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r1--ariadne",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 65359
+          },
+          "elapsedSeconds": 374,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 515200,
+            "cacheWrite": 0,
+            "cost": 0.01651815,
+            "input": 53873,
+            "messages": 24,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 6946,
+            "providerID": "opencode-go",
+            "reasoning": 4540,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e92": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "unexecuted"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:33:18.675Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r2--combined",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 19446
+          },
+          "elapsedSeconds": 140,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 151040,
+            "cacheWrite": 0,
+            "cost": 0.006190170000000001,
+            "input": 13179,
+            "messages": 13,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 3592,
+            "providerID": "opencode-go",
+            "reasoning": 2675,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e93": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "unexecuted"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:35:15.265Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r2--baseline",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 35460
+          },
+          "elapsedSeconds": 121,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 178560,
+            "cacheWrite": 0,
+            "cost": 0.009255780000000002,
+            "input": 27902,
+            "messages": 11,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 2550,
+            "providerID": "opencode-go",
+            "reasoning": 5008,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e94": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "unexecuted"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:39:57.289Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r2--ariadne",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 22781
+          },
+          "elapsedSeconds": 282,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 230912,
+            "cacheWrite": 0,
+            "cost": 0.007816086000000002,
+            "input": 14545,
+            "messages": 18,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 4670,
+            "providerID": "opencode-go",
+            "reasoning": 3566,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     },
     "e95": {
-      "attempts": [],
-      "outcome": "unexecuted",
-      "status": "unexecuted"
+      "attempts": [
+        {
+          "at": "2026-09-22T03:36:25.166Z",
+          "attemptId": "initial-2026-09-20--rv1-review-r2--matt",
+          "budget": {
+            "exhausted": false,
+            "overTime": false,
+            "overTokens": false,
+            "tokens": 13162
+          },
+          "elapsedSeconds": 52,
+          "exit": 0,
+          "fixtureCheckOk": true,
+          "interrupted": false,
+          "outcome": "success",
+          "retry": 0,
+          "scenarioFailure": null,
+          "timedOut": false,
+          "usageSummary": {
+            "cacheRead": 54144,
+            "cacheWrite": 0,
+            "cost": 0.003790032,
+            "input": 9488,
+            "messages": 7,
+            "modelID": "deepseek-v4.1-flash",
+            "output": 1973,
+            "providerID": "opencode-go",
+            "reasoning": 1701,
+            "status": "observed",
+            "variant": "high"
+          },
+          "verifyPass": true
+        }
+      ],
+      "outcome": "success",
+      "status": "complete"
     }
   },
   "label": "full-96",
@@ -4628,11 +4859,11 @@
   "scheduleHash": "4240d9356bae29fb87c35eaa5a266eeed13c6759d4fb4c41264e3b9cc369d116",
   "seriesId": "initial-2026-09-20",
   "totals": {
-    "attemptRecords": 92,
+    "attemptRecords": 101,
     "costMissing": 6,
-    "costObserved": 0.8058555420000005,
+    "costObserved": 0.8764017060000007,
     "tokensMissing": 6,
-    "tokensObserved": 2635452
+    "tokensObserved": 2881753
   },
   "version": 1
 }

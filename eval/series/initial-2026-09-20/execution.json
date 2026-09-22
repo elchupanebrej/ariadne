@@ -1,0 +1,15 @@
+{
+  "at": "2026-09-22T03:50:00.000Z",
+  "mode": "mixed",
+  "workers": 5,
+  "sequentialAttempts": "e00-e31 (32 entries, 37 records; two independently resumable chunks, one attempt at a time)",
+  "parallelAttempts": "e32-e95 (64 entries, 64 records; 5 workers, whole blocks of four conditions claimed in frozen schedule order)",
+  "note": "Execution-mode deviation: the first 32 entries ran sequentially (one attempt at a time) and the remaining 64 ran under bounded-parallel workers (N=5, whole-block concurrency). The two modes are not the same timing condition; cross-mode wall-clock comparisons are limited.",
+  "details": [
+    "Mitigating factor: every case x repetition four-condition block was executed within a single bounded-parallel window, so within-block condition comparisons remain temporally matched.",
+    "The attempt path, bounds (15 min / 100k tokens), jail, model route, frozen catalog, skills, and corpus were identical in both modes; only host-side claiming/status orchestration differs.",
+    "Claims were taken strictly in frozen schedule order with at most five in flight, preserving the frozen schedule and block membership.",
+    "e22-e31 were recovered as recorded from the pinned live checkout (sequential); e32-e95 are the bounded-parallel remainder.",
+    "Two attempts predate this session's parallel launch and are reported as recorded: e29 is a clock-jump over-time budget exhaustion (elapsed 4669s) and e06 is a token overshoot (129,155 tokens); both are disclosed in status overshoot."
+  ]
+}

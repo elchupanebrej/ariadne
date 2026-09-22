@@ -236,11 +236,13 @@ export function nextCandidate(state, seriesPath, skip = new Set()) {
   return null;
 }
 
-// Recover crash residue before any new claim: unfinalized claims whose record
-// never landed are finalized as inconclusive-technical with missing telemetry
-// (never silent success, never a free rerun), exactly like the sequential
-// in-progress path. The single retry stays available afterwards.
-export function recoverUnfinished(state, seriesPath) {
+// Recover crash residue before any new claim. An unfinalized claim whose
+// attempt process fully retained its trace (adopt returns a result) is
+// recorded from that retained trace instead of being discarded. Anything else
+// is finalized as inconclusive-technical with missing telemetry (never silent
+// success, never a free rerun), exactly like the sequential in-progress path.
+// The single retry stays available afterwards.
+export function recoverUnfinished(state, seriesPath, { adopt = null } = {}) {
   let recovered = 0;
   for (const entry of state.schedule) {
     const est = state.entries[entry.entryId]
@@ -252,6 +254,17 @@ export function recoverUnfinished(state, seriesPath) {
       if (claim.finalized) continue;
       if (est.attempts.some((attempt) => attempt.attemptId === claim.attemptId)) {
         finalizeClaim(seriesPath, claim.attemptId, { outcome: "recorded" });
+        continue;
+      }
+      const target = state.schedule.find((candidate) => candidate.entryId === claim.claim?.entryId) ?? entry;
+      const adopted = adopt ? adopt(claim) : null;
+      if (adopted) {
+        applyParallelResult(state, seriesPath, {
+          entry: target,
+          attemptId: claim.attemptId,
+          retry: claim.claim?.retry ?? est.attempts.length,
+        }, adopted);
+        recovered += 1;
         continue;
       }
       est.partial = { note: "scheduler stopped before retention; finalized as interrupted", claim: claim.attemptId };
@@ -336,9 +349,22 @@ export function writeStatusFile(seriesPath, state, meta = {}) {
   writeManifest(join(seriesPath, "status.json"), { at: new Date().toISOString(), ...projectStatus(state), ...meta });
 }
 
+// Operator stop sentinel: while <series>/STOP exists no new claim is taken;
+// in-flight attempts drain normally and the reason is retained in state.
+// Remove the file to resume.
+function stopRequested(state, seriesPath) {
+  if (!existsSync(join(seriesPath, "STOP"))) return false;
+  if (!state.control.stoppedReason) {
+    state.control.stoppedReason =
+      "operator STOP sentinel: no new claims; in-flight attempts drained (remove STOP to resume)";
+  }
+  return true;
+}
+
 function claimNextLocked(state, seriesPath, started, maxEntries) {
   if (state.control.paused || state.control.providerStallHalt) return null;
   if (started >= maxEntries) return null;
+  if (stopRequested(state, seriesPath)) return null;
   if (budgetStopWithReserve(state)) return null;
   const skip = new Set();
   for (;;) {
@@ -380,12 +406,13 @@ export async function runSeriesParallel({
   execute,
   workers,
   maxEntries = Infinity,
+  adopt = null,
   statusMeta = () => ({}),
   log = () => {},
 }) {
   withSeriesLock(seriesPath, () => {
     const state = store.load();
-    const recovered = recoverUnfinished(state, seriesPath);
+    const recovered = recoverUnfinished(state, seriesPath, { adopt });
     store.save(state);
     writeStatusFile(seriesPath, state, statusMeta());
     if (recovered > 0) log(`SERIES-RECOVERED ${recovered} unfinished claim(s) finalized as interrupted`);

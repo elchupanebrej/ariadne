@@ -332,6 +332,64 @@ function liveExecutor(id, seriesPath, packs) {
   };
 }
 
+// Read one retained attempt directory into the executor result shape the
+// series core classifies. Shared by the async live executor and by crash
+// adoption (recording a fully retained orphan trace instead of discarding it).
+function readRetainedResult(dst, { fallbackExit = null, fallbackTimedOut = false, stderr = "" } = {}) {
+  let manifest = null;
+  try {
+    manifest = readManifest(join(dst, "records/manifest.json"));
+  } catch {
+    manifest = null;
+  }
+  const live = manifest?.live ?? {};
+  const summary = live.usage?.summary ?? { status: "missing" };
+  let retainedStderr = stderr;
+  try {
+    retainedStderr = readFileSync(join(dst, "records/live.stderr"), "utf8");
+  } catch {
+    // Fall back to the piped stderr; either way only a stall signal is derived.
+  }
+  const connectionTrouble = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|EAI_AGAIN|socket hang up|fetch failed|TLS handshake/i
+    .test(retainedStderr);
+  const stalled = ((live.timedOut === true || fallbackTimedOut) && summary.status !== "observed")
+    || (connectionTrouble && summary.status !== "observed");
+  return {
+    exit: fallbackExit ?? live.exit ?? null,
+    timedOut: live.timedOut ?? fallbackTimedOut,
+    elapsedSeconds: live.elapsedSeconds ?? "missing",
+    usageSummary: summary.status === "observed" ? summary : { status: "missing" },
+    verifyPass: manifest?.verify?.pass ?? false,
+    fixtureCheckOk: manifest?.verify?.checks?.engineeringCheck?.ok
+      ?? manifest?.verify?.checks?.dialogueCheck?.ok
+      ?? manifest?.verify?.checks?.fixtureCheck?.ok
+      ?? null,
+    stalled,
+    ...(stalled ? { stallReason: connectionTrouble ? "connection error with no observed usage" : "no provider response before the bound" } : {}),
+  };
+}
+
+// A fully retained orphan trace (the scheduler died after its run-attempt
+// child finished) is adopted: the trace is copied into the series and its
+// recorded result is what gets classified. A manifest without finishedAt is
+// not adopted, so a still-running attempt is finalized as interrupted.
+function adoptRetainedAttempt(seriesPath, attemptId) {
+  const src = join(repoRoot, "eval/attempts", attemptId);
+  let manifest;
+  try {
+    manifest = readManifest(join(src, "records/manifest.json"));
+  } catch {
+    return null;
+  }
+  if (!manifest?.finishedAt) return null;
+  const dst = join(seriesPath, "attempts", attemptId);
+  if (!existsSync(dst)) {
+    mkdirSync(dst, { recursive: true });
+    cpSync(src, dst, { recursive: true });
+  }
+  return readRetainedResult(dst, { fallbackExit: manifest.live?.exit ?? null });
+}
+
 // Same attempt path as liveExecutor, but spawned asynchronously so several
 // attempts can be in flight at once. Adds a provider-stall signal (timeout or
 // connection error with no observed usage) for the bounded-parallel halting
@@ -374,37 +432,7 @@ function liveExecutorAsync(id, seriesPath, packs) {
       mkdirSync(dst, { recursive: true });
       cpSync(src, dst, { recursive: true });
     }
-    let manifest = null;
-    try {
-      manifest = readManifest(join(dst, "records/manifest.json"));
-    } catch {
-      manifest = null;
-    }
-    const live = manifest?.live ?? {};
-    const summary = live.usage?.summary ?? { status: "missing" };
-    let retainedStderr = stderr;
-    try {
-      retainedStderr = readFileSync(join(dst, "records/live.stderr"), "utf8");
-    } catch {
-      // Fall back to the piped stderr; either way only a stall signal is derived.
-    }
-    const connectionTrouble = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|EAI_AGAIN|socket hang up|fetch failed|TLS handshake/i
-      .test(retainedStderr);
-    const stalled = (live.timedOut === true || timedOutByScheduler) && summary.status !== "observed"
-      || (connectionTrouble && summary.status !== "observed");
-    return {
-      exit: exitCode,
-      timedOut: live.timedOut ?? timedOutByScheduler,
-      elapsedSeconds: live.elapsedSeconds ?? "missing",
-      usageSummary: summary.status === "observed" ? summary : { status: "missing" },
-      verifyPass: manifest?.verify?.pass ?? false,
-      fixtureCheckOk: manifest?.verify?.checks?.engineeringCheck?.ok
-        ?? manifest?.verify?.checks?.dialogueCheck?.ok
-        ?? manifest?.verify?.checks?.fixtureCheck?.ok
-        ?? null,
-      stalled,
-      ...(stalled ? { stallReason: connectionTrouble ? "connection error with no observed usage" : "no provider response before the bound" } : {}),
-    };
+    return readRetainedResult(dst, { fallbackExit: exitCode, fallbackTimedOut: timedOutByScheduler, stderr });
   };
 }
 
@@ -559,6 +587,7 @@ async function runCommand() {
       execute: live ? liveExecutorAsync(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs),
       workers,
       maxEntries,
+      adopt: live ? (claim) => adoptRetainedAttempt(seriesDir(id), claim.attemptId) : null,
       statusMeta,
       log: (line) => console.log(line),
     });

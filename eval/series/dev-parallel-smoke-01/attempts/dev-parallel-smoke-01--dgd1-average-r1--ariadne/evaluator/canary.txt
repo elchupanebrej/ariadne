@@ -1,0 +1,2 @@
+evaluator-only reference for dev-parallel-smoke-01--dgd1-average-r1--ariadne
+EVAL_CANARY_dev-parallel-smoke-01--dgd1-average-r1--ariadne_dgd1-average_engineering_reference

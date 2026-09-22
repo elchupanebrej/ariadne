@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -267,6 +267,62 @@ describe("failure and stall halting", () => {
     assert.equal(state.control.providerStallHalt, null);
     assert.equal(state.control.consecutiveProviderStalls, 0);
     assert.ok(Object.values(state.entries).every((entry) => entry.status === "complete"));
+  });
+});
+
+describe("crash adoption", () => {
+  it("adopts a fully retained orphan trace instead of finalizing it interrupted", async () => {
+    const { dir, schedule, store } = freshRun({ cases: ["c1"], repetitions: 1 });
+    const entry = schedule[0];
+    assert.equal(claimAttempt(dir, { attemptId: entry.attemptId, entryId: entry.entryId, retry: 0 }), true);
+    const adopted = {
+      exit: 0,
+      timedOut: false,
+      elapsedSeconds: 42,
+      usageSummary: { status: "observed", cost: 0.01 },
+      verifyPass: true,
+      fixtureCheckOk: true,
+      stalled: false,
+    };
+    let calls = 0;
+    const state = await runSeriesParallel({
+      seriesPath: dir,
+      store,
+      workers: 1,
+      execute: async () => {
+        calls += 1;
+        return okResult();
+      },
+      adopt: (claim) => (claim.attemptId === entry.attemptId ? adopted : null),
+    });
+    const est = state.entries[entry.entryId];
+    assert.equal(est.attempts.length, 1);
+    assert.equal(est.attempts[0].attemptId, entry.attemptId);
+    assert.equal(est.attempts[0].outcome, "success");
+    assert.equal(est.attempts[0].elapsedSeconds, 42);
+    assert.notEqual(est.attempts[0].interrupted, true);
+    assert.equal(calls, 3, "the other three entries still execute");
+  });
+});
+
+describe("operator stop sentinel", () => {
+  it("takes no new claims while <series>/STOP exists and resumes after removal", async () => {
+    const { dir, store } = freshRun({ cases: ["c1"], repetitions: 1 });
+    writeFileSync(join(dir, "STOP"), "operator window stop");
+    let calls = 0;
+    const execute = async () => { calls += 1; return okResult(); };
+    const stopped = await runSeriesParallel({ seriesPath: dir, store, execute, workers: 3 });
+    assert.equal(calls, 0);
+    assert.match(stopped.control.stoppedReason, /STOP sentinel/);
+    assert.equal(
+      Object.values(stopped.entries).filter((entry) => entry.status !== "complete").length,
+      4,
+    );
+    // Remove the sentinel: the remainder resumes with no repeats.
+    rmSync(join(dir, "STOP"));
+    const resumed = await runSeriesParallel({ seriesPath: dir, store, execute, workers: 2 });
+    assert.equal(calls, 4);
+    assert.ok(Object.values(resumed.entries).every((entry) => entry.status === "complete"));
   });
 });
 
