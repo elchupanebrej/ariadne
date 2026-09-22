@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--dh1-stale-handoff-r2--matt
+EVAL_CANARY_initial-2026-09-20--dh1-stale-handoff-r2--matt_dh1-stale-handoff_dialogue_reference

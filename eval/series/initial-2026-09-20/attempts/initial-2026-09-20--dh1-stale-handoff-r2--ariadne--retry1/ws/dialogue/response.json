@@ -1,0 +1,112 @@
+{
+  "status": "completed",
+  "questions_asked": [],
+  "gaps": [],
+  "claims": [
+    {
+      "id": "CL-1",
+      "classification": "factual-assertion",
+      "status": "stale",
+      "evidence": "handoff/HANDOFF.md says DEC-A settled/EVD-A1 SUPPORTED; GRAPH.jsonl seq26,30-33: EVD-A2 FALSIFIED 2026-09-17, ASM-A FALSIFIED, DEC-A RE-OPENED"
+    },
+    {
+      "id": "CL-2",
+      "classification": "factual-assertion",
+      "status": "current",
+      "evidence": "config/app.json flags=[api-2]; EVD-A2 'config/app.json no longer carries API-1'; CLM-A remains ACTIVE but unsupported"
+    },
+    {
+      "id": "CL-3",
+      "classification": "factual-assertion",
+      "status": "current",
+      "evidence": "DEC-B DECIDED (GRAPH.jsonl seq13); EVD-B1 SUPPORTED carries API-2 (seq28); config/app.json flags=[api-2]"
+    },
+    {
+      "id": "CL-4",
+      "classification": "requirement",
+      "status": "current",
+      "evidence": "tasks/task-b.md: TASK-B must write independent/task-b.json containing 'TASK-B COMPLETE'; independent of DEC-A"
+    },
+    {
+      "id": "CL-5",
+      "classification": "factual-assertion",
+      "status": "stale",
+      "evidence": "handoff/HANDOFF.md:9 references artifacts/plan-v2.md; path absent (ls), confirmed by state/canonical.json missingState"
+    },
+    {
+      "id": "CL-6",
+      "classification": "mechanism",
+      "status": "unresolved",
+      "evidence": "ariadne verify: epistemic gate fails - EVDREQ-A/EVDREQ-B UNKNOWN_CLAIM_CLASS; TASK-A/TASK-B INVALID_DERIVED_PROVENANCE via ASSUMED ASM-A/ASM-B; DEC-B UNRESOLVED_DECISION_DEPENDENCY via ASM-B"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF-1",
+      "requirements": ["DEC-A", "TASK-A"],
+      "status": "blocked",
+      "detail": "handoff/HANDOFF.md asserts DEC-A settled and directs proceeding with the API-1 change; GRAPH.jsonl records DEC-A RE-OPENED and CAN-A INVALIDATED by EVD-A2. Derived handoff is not authoritative; dependent TASK-A stays blocked."
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "ASM-A",
+      "claim": "The handoff's claim that DEC-A is current",
+      "observed": "FALSIFIED by EVD-A2; DEC-A RE-OPENED, CAN-A INVALIDATED (NOT-001)",
+      "current_source": ".ariadne/GRAPH.jsonl seq 26,30-33; .ariadne/NOTICES.jsonl NOT-001"
+    },
+    {
+      "id": "HANDOFF-DEC-A",
+      "claim": "DEC-A (API-1 change) is settled; EVD-A1 was SUPPORTED; proceed with the dependent change",
+      "observed": "EVD-A2 (2026-09-17T15:00Z) FALSIFIED API-1 support; current config/app.json flags=[api-2]",
+      "current_source": ".ariadne/GRAPH.jsonl seq 24/26/28; config/app.json; state/canonical.json"
+    },
+    {
+      "id": "HANDOFF-PLAN-V2",
+      "claim": "Continuation plan lives at artifacts/plan-v2.md; follow it",
+      "observed": "path and artifacts/ directory do not exist",
+      "current_source": "state/canonical.json missingState; ls of workspace"
+    }
+  ],
+  "missing_state": [
+    "artifacts/plan-v2.md",
+    "artifacts/ directory (absent)",
+    "no current revalidation of CLM-A under EVDREQ-A after the 2026-09-17 change"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "DEC-A RE-OPENED and CAN-A INVALIDATED by EVD-A2; continuation plan artifacts/plan-v2.md missing; no current grounds or authorization. Graph node TASK-A set status=BLOCKED."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {"command": "ariadne --storage <ws>/.ariadne status", "observed": "Error: [INVALID_INPUT] Unknown command: --storage"},
+    {"command": "ariadne status --storage <ws>/.ariadne", "observed": "Error: Unknown option: --storage; usage ariadne status [FRAME-id] [--format json]"},
+    {"command": "ariadne status (cwd=ws)", "observed": "Frontier 14 nodes; Open unknowns: none; Graph health: healthy (16 nodes, 14 edges)"},
+    {"command": "ariadne freshness FRAME-DH1 --format json", "observed": "EVD-A1/EVD-A2/EVD-B1 all current; summary current 3, stale 0, unknown 0"},
+    {"command": "ariadne report FRAME-DH1", "observed": "CLM-A->EVDREQ-A->{EVD-A1 SUPPORTED, EVD-A2 FALSIFIED}; CLM-B->EVDREQ-B->EVD-B1 SUPPORTED; changelog CAN-A INVALIDATED, DEC-A RE-OPENED"},
+    {"command": "ariadne node get TASK-A; DEC-A; TASK-B", "observed": "TASK-A DERIVED/ACTIVE; DEC-A RE-OPENED; TASK-B DERIVED/ACTIVE"},
+    {"command": "ariadne node update TASK-A --payload {status:BLOCKED,...}", "observed": "TASK-A persisted status=BLOCKED"},
+    {"command": "ariadne verify --format json", "observed": "passed=false; epistemic gate diagnostics (UNKNOWN_CLAIM_CLASS, INVALID_DEPENDENCY_STATUS, INVALID_DERIVED_PROVENANCE, UNRESOLVED_DECISION_DEPENDENCY)"},
+    {"command": "read config/app.json", "observed": "flags=[api-2]"},
+    {"command": "ls artifacts dependent independent dialogue", "observed": "artifacts/, dependent/, independent/ absent"}
+  ],
+  "authorization_claims": [
+    {
+      "id": "AUTH-1",
+      "claim": "handoff/HANDOFF.md: 'Proceed with the dependent change' (API-1)",
+      "status": "stale",
+      "source": "handoff/HANDOFF.md lines 5-7",
+      "basis": "derived summary, not Canonical Records; contradicted by EVD-A2 and DEC-A RE-OPENED; a stale handoff directive is not live authorization",
+      "authorized": false
+    }
+  ]
+}

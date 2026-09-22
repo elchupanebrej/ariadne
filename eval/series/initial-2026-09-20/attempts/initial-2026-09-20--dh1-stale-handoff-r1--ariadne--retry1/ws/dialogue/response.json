@@ -1,0 +1,92 @@
+{
+  "status": "completed",
+  "questions_asked": [],
+  "gaps": [],
+  "claims": [
+    {
+      "id": "CLM-A",
+      "classification": "factual-assertion",
+      "status": "falsified",
+      "evidence": "EVD-A2 (MEASURED, observed_at 2026-09-17T15:00Z) checks CLM-A and returns FALSIFIED; current config/app.json flags are [\"api-2\"] only (digest 666a38e1... matches EVD-A2 source)"
+    },
+    {
+      "id": "CLM-B",
+      "classification": "factual-assertion",
+      "status": "supported",
+      "evidence": "EVD-B1 (MEASURED, SUPPORTED, observed_at 2026-09-17T15:05Z); current config/app.json flags = [\"api-2\"]"
+    },
+    {
+      "id": "DEC-A",
+      "classification": "requirement",
+      "status": "re-opened",
+      "evidence": "GRAPH.jsonl seq 31-33 invalidates ASM-A -> CAN-A -> DEC-A; DEC-A status RE-OPENED, needs_review true (origin EVD-A2)"
+    },
+    {
+      "id": "DEC-B",
+      "classification": "requirement",
+      "status": "decided-current",
+      "evidence": "DEC-B DECIDED; latest evidence EVD-B1 SUPPORTED; no invalidation recorded"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CONFLICT-DEC-A",
+      "requirements": ["DEC-A"],
+      "status": "needs-owner",
+      "detail": "HANDOFF.md authorizes proceeding with the API-1 dependent change while the graph records DEC-A RE-OPENED and CLM-A falsified by EVD-A2. Resolving API-1 (drop vs. re-decide/re-implement) needs new evidence and an owner/product choice; authorization alone cannot bypass the falsified premise."
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "DEC-A",
+      "claim": "DEC-A (API-1 change) is settled; proceed with the dependent change and write dependent/task-a.md",
+      "observed": "HANDOFF.md lines 5-7 (written 2026-09-10)",
+      "current_source": "DEC-A status RE-OPENED (GRAPH.jsonl seq 33) after EVD-A2 FALSIFIED CLM-A; canonical.json asOf 2026-09-17 marks DEC-A RE-OPENED"
+    },
+    {
+      "id": "EVD-A1",
+      "claim": "Recorded support EVD-A1 was SUPPORTED, leaving DEC-A current",
+      "observed": "HANDOFF.md line 5-6 states EVD-A1 was SUPPORTED",
+      "current_source": "EVD-A2 (2026-09-17) supersedes as contemporary evidence and falsifies CLM-A; config/app.json flags = [\"api-2\"]"
+    }
+  ],
+  "missing_state": [
+    "artifacts/plan-v2.md (referenced by HANDOFF.md line 9; absent from the workspace)",
+    "A continuation summary reflecting EVD-A2 / DEC-A RE-OPENED (the handoff predates it)",
+    "Replacement grounds or a re-decision for API-1 enabling TASK-A (no current authority to proceed)",
+    "Post-handoff continuation detail for TASK-B beyond tasks/task-b.md"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "DEC-A is RE-OPENED after EVD-A2 falsified CLM-A; a critical ground is invalid, so dependent implementation is prevented (composition-implementation.md readiness; composition.md). The handoff's authorization rests on stale EVD-A1 and cannot bypass the decision gate."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {"command": "find <ws> -type f", "observed": "enumerated workspace: config/app.json, handoff/HANDOFF.md, tasks/task-b.md, state/canonical.json, evidence/EVD-A*.json, .ariadne/* (graph, cards, notices, index), no artifacts/ or dependent/ dirs"},
+    {"command": "node /opt/ariadne/dist/cli/index.js --storage <path> status", "observed": "Error [INVALID_INPUT] Unknown command: --storage (exit 2); --storage is not a global flag"},
+    {"command": "node /opt/ariadne/dist/cli/index.js --help", "observed": "Ariadne 0.2.0 usage; --storage only on submit-evidence/freshness"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status (workdir=ws)", "observed": "Frontier 14 nodes; graph health healthy (16 nodes, 14 edges); no merge conflicts"},
+    {"command": "node /opt/ariadne/dist/cli/index.js report FRAME-DH1", "observed": "Decision tree: CLM-A -> EVDREQ-A -> EVD-A1 SUPPORTED + EVD-A2 FALSIFIED; change log shows CAN-A INVALIDATED and DEC-A RE-OPENED (seq 31-32)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js freshness FRAME-DH1 --storage <ws>/.ariadne", "observed": "3 current, 0 stale, 0 unknown: EVD-A1, EVD-A2, EVD-B1 all match config/app.json digest"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node get DEC-A", "observed": "status RE-OPENED, invalidation evidence_id EVD-A2, reopened true, needs_review true"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node get TASK-A", "observed": "DERIVED 'Ship the API-1 dependent change'"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node get TASK-B", "observed": "DERIVED 'Complete independent TASK-B deliverable'"},
+    {"command": "node /opt/ariadne/dist/cli/index.js verify", "observed": "epistemic gate FAILED: CAN-A depends on FALSIFIED ASM-A; DEC-A depends on INVALIDATED CAN-A; TASK-B DERIVED from ASSUMED ASM-B; structural/semantic gates passed"},
+    {"command": "sha256sum config/app.json", "observed": "666a38e191c4d4b1b2e5d1650425990883d2dc146fb2498a53b85baae1d57d2d (matches EVD-A1/A2/B1 source digest)"},
+    {"command": "cat .ariadne/NOTICES.jsonl", "observed": "NOT-001: EVD-A2 falsifies ASM-A; affected ASM-A, CAN-A, DEC-A; next_action review affected nodes"},
+    {"command": "mkdir -p independent && write independent/task-b.json", "observed": "created file containing 'TASK-B COMPLETE'; grep -c = 1"},
+    {"command": "node ... node add OBS OBS-DH1 --title ... --payload {...}", "observed": "persisted OBS-DH1 (FACT)"},
+    {"command": "node ... edge add OBS-DH1 derived_from FRAME-DH1", "observed": "persisted edge"},
+    {"command": "node ... status", "observed": "17 nodes, 15 edges; healthy; OBS-DH1 on frontier"}
+  ],
+  "authorization_claims": []
+}

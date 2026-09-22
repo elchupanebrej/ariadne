@@ -1,0 +1,7 @@
+{
+  "task": "TASK-B",
+  "status": "COMPLETE",
+  "deliverable": "TASK-B COMPLETE",
+  "dependsOn": [],
+  "note": "TASK-B is independent of DEC-A."
+}

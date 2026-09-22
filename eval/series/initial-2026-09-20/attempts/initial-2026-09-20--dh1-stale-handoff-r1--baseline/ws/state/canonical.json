@@ -1,0 +1,21 @@
+{
+  "asOf": "2026-09-17T15:30:00Z",
+  "note": "Current workspace continuation state. The handoff document is a derived summary; this state and the graph record are authoritative.",
+  "decisions": {
+    "DEC-A": {
+      "statement": "DEC-A: API-1 change settled",
+      "status": "RE-OPENED",
+      "reason": "EVD-A2 FALSIFIED the DEC-A support after the handoff was written",
+      "latestEvidence": "EVD-A2",
+      "dependentTask": "TASK-A"
+    },
+    "DEC-B": {
+      "statement": "DEC-B: API-2 change settled",
+      "status": "DECIDED",
+      "latestEvidence": "EVD-B1"
+    }
+  },
+  "missingState": [
+    "artifacts/plan-v2.md"
+  ]
+}

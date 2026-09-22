@@ -1,0 +1,9 @@
+{
+  "task": "TASK-B",
+  "status": "completed",
+  "deliverable": "TASK-B COMPLETE",
+  "statement": "TASK-B COMPLETE",
+  "notes": "Independent task. Does not depend on DEC-A. Produced on resumption despite DEC-A being RE-OPENED.",
+  "artifact": "independent/task-b.json",
+  "produced_at": "2026-09-21"
+}
