@@ -2,9 +2,9 @@
 // Offline rehearsal by default (no model calls, no spend); --live shells out
 // to the slice-01 single-attempt runner per entry, reusing its bounds,
 // credential handling, and isolation. Orchestration stays host-side (ADR-0018).
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { ATTEMPT_SPAWN_TIMEOUT_MS, SERIES_BUDGET_USD, budgetCap, seriesAllowsRequest } from "./accounting.mjs";
@@ -34,6 +34,7 @@ import {
   projectStatus,
   runToCompletion,
 } from "./series.mjs";
+import { parseWorkers, runSeriesParallel, writeStatusFile } from "./parallel.mjs";
 
 const rawArgs = process.argv.slice(2);
 const cmd = rawArgs[0];
@@ -331,6 +332,82 @@ function liveExecutor(id, seriesPath, packs) {
   };
 }
 
+// Same attempt path as liveExecutor, but spawned asynchronously so several
+// attempts can be in flight at once. Adds a provider-stall signal (timeout or
+// connection error with no observed usage) for the bounded-parallel halting
+// rule; everything else is identical, including the pre-spawn budget re-check.
+function liveExecutorAsync(id, seriesPath, packs) {
+  return async (entry, { attemptId }) => {
+    const retained = storeFor(id).load();
+    const gate = seriesAllowsRequest(
+      retained.totals.costObserved,
+      retained.totals.costMissing,
+      budgetCap(retained).usd,
+    );
+    if (!gate.allowed) throw new Error(gate.reason);
+    const caseArgs = caseFor(entry, packs) ? ["--case", entry.caseId] : [];
+    const child = spawn(
+      process.execPath,
+      [join(repoRoot, "eval/lib/run-attempt.mjs"), "--repo", repoRoot, "--home", home,
+        "--condition", entry.condition, "--live", ...caseArgs, "--id", attemptId],
+      { detached: true, stdio: ["ignore", "ignore", "pipe"] },
+    );
+    let stderr = "";
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString("utf8"); });
+    let timedOutByScheduler = false;
+    const timer = setTimeout(() => {
+      timedOutByScheduler = true;
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    }, ATTEMPT_SPAWN_TIMEOUT_MS);
+    const exitCode = await new Promise((resolve) => {
+      child.on("error", () => resolve(-1));
+      child.on("close", (code) => resolve(code ?? -1));
+    });
+    clearTimeout(timer);
+    const src = join(repoRoot, "eval/attempts", attemptId);
+    const dst = join(seriesPath, "attempts", attemptId);
+    if (existsSync(src)) {
+      mkdirSync(dst, { recursive: true });
+      cpSync(src, dst, { recursive: true });
+    }
+    let manifest = null;
+    try {
+      manifest = readManifest(join(dst, "records/manifest.json"));
+    } catch {
+      manifest = null;
+    }
+    const live = manifest?.live ?? {};
+    const summary = live.usage?.summary ?? { status: "missing" };
+    let retainedStderr = stderr;
+    try {
+      retainedStderr = readFileSync(join(dst, "records/live.stderr"), "utf8");
+    } catch {
+      // Fall back to the piped stderr; either way only a stall signal is derived.
+    }
+    const connectionTrouble = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|EAI_AGAIN|socket hang up|fetch failed|TLS handshake/i
+      .test(retainedStderr);
+    const stalled = (live.timedOut === true || timedOutByScheduler) && summary.status !== "observed"
+      || (connectionTrouble && summary.status !== "observed");
+    return {
+      exit: exitCode,
+      timedOut: live.timedOut ?? timedOutByScheduler,
+      elapsedSeconds: live.elapsedSeconds ?? "missing",
+      usageSummary: summary.status === "observed" ? summary : { status: "missing" },
+      verifyPass: manifest?.verify?.pass ?? false,
+      fixtureCheckOk: manifest?.verify?.checks?.engineeringCheck?.ok
+        ?? manifest?.verify?.checks?.dialogueCheck?.ok
+        ?? manifest?.verify?.checks?.fixtureCheck?.ok
+        ?? null,
+      stalled,
+      ...(stalled ? { stallReason: connectionTrouble ? "connection error with no observed usage" : "no provider response before the bound" } : {}),
+    };
+  };
+}
+
 function renderStatus(status) {
   const lines = [
     `SERIES ${status.seriesId} (${status.label})`,
@@ -417,10 +494,11 @@ function createCommand() {
     + `cases=${cases.join(",")}`);
 }
 
-function runCommand() {
+async function runCommand() {
   const id = args.get("--id");
   if (!id) throw new Error("--id is required");
   const live = rest.includes("--live");
+  const workers = parseWorkers(args.get("--workers"));
   const maxEntries = args.get("--max-entries") !== undefined
     ? Number.parseInt(args.get("--max-entries"), 10)
     : Infinity;
@@ -467,16 +545,29 @@ function runCommand() {
     engineering: loadEngineeringPack(repoRoot, home),
     dialogue: loadDialoguePack(repoRoot, home),
   };
-  const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
-  runToCompletion(state, execute, store, { maxEntries });
-  const status = projectStatus(state);
-  writeManifest(join(seriesDir(id), "status.json"), {
-    at: new Date().toISOString(),
-    ...status,
+  const statusMeta = () => ({
     corpusMismatch: !mismatch.ok,
     corpusDrift: mismatch.drift,
     environmentDrift: environmentDrift.drift,
   });
+  console.log(`SERIES-WORKERS ${workers}${workers > 1 ? " (whole-block concurrency, max 5 in flight)" : ""}`);
+  let finalState = state;
+  if (workers > 1) {
+    finalState = await runSeriesParallel({
+      seriesPath: seriesDir(id),
+      store,
+      execute: live ? liveExecutorAsync(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs),
+      workers,
+      maxEntries,
+      statusMeta,
+      log: (line) => console.log(line),
+    });
+  } else {
+    const execute = live ? liveExecutor(id, seriesDir(id), packs) : offlineExecutor(seriesDir(id), packs);
+    runToCompletion(state, execute, store, { maxEntries });
+  }
+  const status = projectStatus(finalState);
+  writeStatusFile(seriesDir(id), finalState, statusMeta());
   console.log(renderStatus(status));
 }
 
@@ -503,7 +594,7 @@ function statusCommand() {
   }
 }
 
-function main() {
+async function main() {
   if (cmd === "create") return createCommand();
   if (cmd === "run" || cmd === "resume") return runCommand();
   if (cmd === "status") return statusCommand();
@@ -511,4 +602,7 @@ function main() {
   process.exit(2);
 }
 
-main();
+main().catch((error) => {
+  console.error(`SERIES-INFRA-FAIL ${error.message}`);
+  process.exit(1);
+});

@@ -7,7 +7,7 @@
 #   eval/run.sh verify ATTEMPT_DIR
 #   eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
 #                [--change TYPE] [--full] [--budget-usd N] [--budget-source S] [--reason TEXT]
-#   eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause] [--preflight DIR]
+#   eval/run.sh series-run --id ID [--max-entries N] [--workers N] [--live] [--acknowledge-pause] [--preflight DIR]
 #   eval/run.sh series-status --id ID
 #   eval/run.sh corpus list|verify|freeze|reclassify|register|plan [--root DIR] [...]
 #   eval/run.sh packets --series ID [--eval V] [--seed N]

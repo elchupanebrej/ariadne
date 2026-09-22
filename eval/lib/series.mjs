@@ -97,7 +97,15 @@ export function createSeriesState({ seriesId, label, schedule, config = {} }) {
     schedule: JSON.parse(JSON.stringify(schedule)),
     entries,
     totals: { attemptRecords: 0, costObserved: 0, costMissing: 0, tokensObserved: 0, tokensMissing: 0 },
-    control: { consecutiveTechnicalFailures: 0, paused: false, stoppedReason: null },
+    control: {
+      consecutiveTechnicalFailures: 0,
+      paused: false,
+      stoppedReason: null,
+      inFlight: {},
+      consecutiveProviderStalls: 0,
+      providerStalls: [],
+      providerStallHalt: null,
+    },
   };
 }
 
@@ -162,9 +170,9 @@ function entryState(state, entryId) {
   return state.entries[entryId];
 }
 
-const retriesUsed = (est) => est.attempts.filter((a) => a.retry > 0).length;
+export const retriesUsed = (est) => est.attempts.filter((a) => a.retry > 0).length;
 
-function recordAttempt(state, est, record) {
+export function recordAttempt(state, est, record) {
   est.attempts.push(record);
   state.totals.attemptRecords += 1;
   const cost = costOf(record.usageSummary);
@@ -193,16 +201,26 @@ function noteTechnical(state, outcome) {
   }
 }
 
-// Operator recovery after a pause: clears the gate (never the records) so a
-// resume can continue. The failure counter restarts — the pause itself stays
-// visible in the retained record via pausedAt.
+// Operator recovery after a pause or provider-stall halt: clears the gate
+// (never the records) so a resume can continue. Counters restart — the stop
+// itself stays visible in the retained record via the acknowledgement stamps.
 export function acknowledgePause(state) {
-  if (!state.control.paused) return false;
-  state.control.paused = false;
-  state.control.stoppedReason = null;
-  state.control.consecutiveTechnicalFailures = 0;
-  state.control.pauseAcknowledgedAt = new Date().toISOString();
-  return true;
+  let cleared = false;
+  if (state.control.paused) {
+    state.control.paused = false;
+    state.control.stoppedReason = null;
+    state.control.consecutiveTechnicalFailures = 0;
+    state.control.pauseAcknowledgedAt = new Date().toISOString();
+    cleared = true;
+  }
+  if (state.control.providerStallHalt) {
+    state.control.providerStallHalt = null;
+    state.control.consecutiveProviderStalls = 0;
+    state.control.stallAcknowledgedAt = new Date().toISOString();
+    if (!state.control.paused) state.control.stoppedReason = null;
+    cleared = true;
+  }
+  return cleared;
 }
 
 function budgetStop(state) {
@@ -226,10 +244,11 @@ function checkpoint(store, state) {
 // Finalize an uncertain interrupted attempt: kept as inconclusive-technical
 // with missing telemetry (never silent success), eligible only for the
 // normal single budgeted retry — never a fresh free rerun.
-function finalizeInterrupted(state, entry, est) {
+export function finalizeInterrupted(state, entry, est, claimedAttemptId = null) {
   const record = {
     retry: est.attempts.length,
-    attemptId: est.attempts.length === 0 ? entry.attemptId : `${entry.attemptId}--retry${est.attempts.length}`,
+    attemptId: claimedAttemptId
+      ?? (est.attempts.length === 0 ? entry.attemptId : `${entry.attemptId}--retry${est.attempts.length}`),
     at: new Date().toISOString(),
     exit: null,
     timedOut: false,
@@ -276,7 +295,7 @@ function executeNew(state, entry, est, execute, store) {
 // when no retry will run for it in this pass. A retry-eligible entry left
 // standing by a gate is settled by the pass that finally closes it, so no
 // outcome is ever counted twice across resumes.
-function settleEntry(state, est) {
+export function settleEntry(state, est) {
   if (est.outcome === "inconclusive-technical" && shouldRetry({ outcome: est.outcome, retriesUsed: retriesUsed(est) })) {
     return false;
   }
@@ -372,11 +391,15 @@ export function projectStatus(state) {
     }
   }
   const budget = budgetCap(state);
+  const inFlight = Object.entries(state.control?.inFlight ?? {}).map(([attemptId, flight]) => ({ attemptId, ...flight }));
   return {
     seriesId: state.seriesId,
     label: state.label,
     counts,
     remaining,
+    inFlight,
+    providerStalls: state.control?.providerStalls ?? [],
+    providerStallHalt: state.control?.providerStallHalt ?? null,
     totals: {
       ...state.totals,
       budgetUsd: budget.usd,

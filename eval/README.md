@@ -245,7 +245,7 @@ eval/run.sh attempt --condition ariadne --case dhd1-stale-handoff --live --id de
 
 ```bash
 eval/run.sh series-create --id ID --label LABEL [--cases a,b] [--reps N]
-eval/run.sh series-run --id ID [--max-entries N] [--live] [--acknowledge-pause]
+eval/run.sh series-run --id ID [--max-entries N] [--workers N] [--live] [--acknowledge-pause]
 eval/run.sh series-status --id ID
 ```
 
@@ -274,6 +274,21 @@ eval/run.sh series-status --id ID
   entry (same bounds/env/jail) after the cap gate; retained copies land under
   `eval/series/<id>/attempts/`. Offline rehearsal (`$0`) stages, seeds, and
   verifies the real dev fixture with no model call.
+- **Bounded parallel execution.** `series-run --workers N` (1–5, default 1)
+  claims whole case/repetition blocks in frozen schedule order and keeps up to
+  N attempts in flight: at N=5 a block's four conditions plus the next block's
+  first entry while a slow condition drains. A claim is an atomic mkdir record
+  under `series/<id>/claims/<attemptId>`; an unfinalized claim on resume is
+  finalized as `inconclusive-technical` with missing telemetry (never silent
+  success) and keeps only its single budgeted retry. Series state, in-flight
+  reservations, and `status.json` writes share one exclusive lock; each
+  in-flight attempt is reserved at the most expensive retained attempt's
+  observed cost and disclosed in `status.json.inFlight`. Two consecutive
+  provider stalls (no observed usage on timeout/connection failure) halt new
+  claims and drain in-flight work; three consecutive terminal technical
+  failures keep the sequential pause semantics. Mixing sequential and
+  parallel attempts in one series is a recorded comparability limitation
+  (within-block temporal matching mitigates it).
 - **Evidence.** `eval/series/dev-series-01` (offline 4-entry run → interrupt
   → resume, all `agent-failure` with no agent run, as expected) and
   `eval/series/dev-live-smoke` (1 live baseline `success`, 7,734 tokens,
@@ -458,6 +473,9 @@ eval/run.sh series-run --id full-host-01 --live --preflight eval/preflight/<stam
   offline verification.
 - `lib/egress-proxy.mjs` — allowlist CONNECT proxy for live runs.
 - `lib/preflight.mjs`, `lib/run-attempt.mjs` — orchestration.
+- `lib/parallel.mjs` — bounded-parallel scheduler: atomic claims, exclusive
+  state/budget lock, in-flight reservations, provider-stall halt, status
+  writer.
 - `lib/scenarios.mjs` — evidence-change pack loading, staging (real graph
   seeding via the normal CLI, notes for non-Ariadne), world changes, and the
   independent behavior check.
