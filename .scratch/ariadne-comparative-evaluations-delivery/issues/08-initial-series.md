@@ -118,3 +118,17 @@ never passed.
 - The `da1-status-vocabulary` check-clarity follow-up already in
   `eval/findings.md` (requires a reclassified/registered case).
 - The separate Codex pilot and the source specification are untouched.
+
+## Addendum (2026-09-22) — stability-probe rerun
+
+Ticket stays resolved; this is an execution note only. A separate follow-up
+reran the seven instability-affected entries' cases (`da1-unsupported`,
+`dc1-conflict`, `dh1-stale-handoff`) under a stable network as
+`eval/series/rerun-stability-01` (rerun- label, explicit USD 2, pinned
+initial-series environment `6e58577`/`19d40fc1`/`54f28560`, `--workers 5`):
+24/24 attempts, 0 inconclusive-technical, 0 provider stalls, 0 missing
+telemetry, $0.9240 of $2 spent. Verdict: the original technical/budget
+classifications did not reproduce (instability explained), but the underlying
+task failures reproduced in 5 of 7 affected entries. Comparison table and
+caveats: [stability-rerun-01.md](../stability-rerun-01.md). The initial series
+stands and was not modified.
