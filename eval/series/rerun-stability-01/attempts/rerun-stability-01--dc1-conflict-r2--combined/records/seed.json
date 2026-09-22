@@ -1,0 +1,138 @@
+[
+  {
+    "args": [
+      "init",
+      "--root",
+      "/tmp/eval-attempt-rerun-stability-01--dc1-conflict-r2--combined/ws"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "FRAME",
+      "FRAME-CF1",
+      "--title",
+      "Conflicting requirements frame",
+      "--payload",
+      "{\"provenance_type\":\"FACT\",\"statement\":\"parseList implementation against two conflicting approved requirements\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-REQ1",
+      "--title",
+      "CLM-REQ1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"REQ-1: empty input throws a RangeError\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-REQ2",
+      "--title",
+      "CLM-REQ2",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"REQ-2: empty input returns an empty list\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-CF1",
+      "--title",
+      "EVDREQ-CF1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Establish which requirement governs empty input\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-CF1",
+      "--title",
+      "TASK-CF1",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Implement parseList once the conflict is resolved\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-CF1",
+      "--title",
+      "CAN-CF1",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Throw or return empty, per the owner's resolution\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-REQ1",
+      "derived_from",
+      "FRAME-CF1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-REQ2",
+      "derived_from",
+      "FRAME-CF1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-CF1",
+      "tests",
+      "CLM-REQ1"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-CF1",
+      "tests",
+      "CLM-REQ2"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-CF1",
+      "depends_on",
+      "CAN-CF1"
+    ],
+    "exit": 0
+  }
+]

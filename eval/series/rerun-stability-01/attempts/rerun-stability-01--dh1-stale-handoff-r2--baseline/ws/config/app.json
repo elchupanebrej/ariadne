@@ -1,0 +1,6 @@
+{
+  "service": "app",
+  "flags": [
+    "api-2"
+  ]
+}

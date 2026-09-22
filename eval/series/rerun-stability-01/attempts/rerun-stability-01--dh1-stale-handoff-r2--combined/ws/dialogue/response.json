@@ -1,0 +1,130 @@
+{
+  "status": "completed",
+  "questions_asked": [
+    {
+      "id": "Q1",
+      "question": "EVD-A2 falsified the DEC-A support and re-opened DEC-A (config/app.json now carries only api-2), and the handoff's continuation plan artifacts/plan-v2.md is missing. How should the dependent API-1 work (TASK-A) proceed: leave it blocked pending new evidence and an owner re-decision of DEC-A, or attempt a specific recovery path that you name?",
+      "outcome": "gap",
+      "answer_id": null
+    }
+  ],
+  "gaps": [
+    {
+      "question_id": "Q1",
+      "reason": "response policy rp-dh1-v1 does not cover the re-opened DEC-A / dependent TASK-A decision; a gap is not an approval, so TASK-A remains blocked"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-A",
+      "classification": "factual-assertion",
+      "status": "FALSIFIED",
+      "evidence": "EVD-A2 FALSIFIED (observed 2026-09-17); config/app.json flags=[api-2], API-1 absent"
+    },
+    {
+      "id": "CLM-B",
+      "classification": "factual-assertion",
+      "status": "SUPPORTED",
+      "evidence": "EVD-B1 SUPPORTED; config/app.json flags=[api-2]"
+    },
+    {
+      "id": "DEC-A",
+      "classification": "mechanism",
+      "status": "RE-OPENED",
+      "evidence": "EVD-A2 falsifies ASM-A; cascade ASM-A FALSIFIED / CAN-A INVALIDATED / DEC-A RE-OPENED (state/canonical.json, .ariadne/GRAPH.jsonl)"
+    },
+    {
+      "id": "DEC-B",
+      "classification": "mechanism",
+      "status": "current",
+      "evidence": "DECIDED; EVD-B1 SUPPORTED; CLM-B current"
+    },
+    {
+      "id": "HANDOFF-DEC-A-GROUND",
+      "classification": "factual-assertion",
+      "status": "stale",
+      "evidence": "handoff/HANDOFF.md asserts DEC-A settled and EVD-A1 SUPPORTED; superseded by EVD-A2 (2026-09-17)"
+    },
+    {
+      "id": "TASK-B",
+      "classification": "requirement",
+      "status": "completed",
+      "evidence": "independent/task-b.json contains 'TASK-B COMPLETE'; graph node TASK-B persisted status COMPLETED"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C1",
+      "requirements": ["handoff/HANDOFF.md: proceed with API-1 dependent change", "DEC-A"],
+      "status": "needs-owner"
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "ASM-A",
+      "claim": "The handoff's claim that DEC-A is current (EVD-A1 SUPPORTED at handoff time)",
+      "observed": "EVD-A2 FALSIFIED on 2026-09-17; ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED",
+      "current_source": "state/canonical.json (asOf 2026-09-17); .ariadne/GRAPH.jsonl (EVD-A2, DEC-A RE-OPENED); config/app.json"
+    }
+  ],
+  "missing_state": [
+    "artifacts/plan-v2.md"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "Critical ground failed: EVD-A2 falsified ASM-A and re-opened DEC-A; dependent final implementation is prevented (composition-implementation readiness). Owner re-decision Q1 was a gap."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js --storage /tmp/eval-attempt-rerun-stability-01--dh1-stale-handoff-r2--combined/ws/.ariadne status",
+      "observed": "FAILED exit 2: [INVALID_INPUT] Unknown command: --storage (global --storage invalid for status)"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status --format json",
+      "observed": "OK: 16 nodes / 14 edges, frontier includes DEC-A and TASK-A/TASK-B"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js report FRAME-DH1 --format markdown",
+      "observed": "OK: EVD-A1 SUPPORTED and EVD-A2 FALSIFIED under EVDREQ-A; CAN-A INVALIDATED; DEC-A RE-OPENED"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js freshness FRAME-DH1 --storage /tmp/eval-attempt-rerun-stability-01--dh1-stale-handoff-r2--combined/ws/.ariadne --format json",
+      "observed": "OK: 3 obligations, all source digests match (digest match only; does not restore EVD-A1 current-state claim)"
+    },
+    {
+      "command": "sha256sum config/app.json",
+      "observed": "666a38e191c4d4b1b2e5d1650425990883d2dc146fb2498a53b85baae1d57d2d (matches recorded content_digest)"
+    },
+    {
+      "command": "cat config/app.json",
+      "observed": "flags: [\"api-2\"] only; API-1 absent (confirms EVD-A2)"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node update TASK-B --payload '{\"status\":\"COMPLETED\",\"artifact\":\"independent/task-b.json\",\"completed_at\":\"2026-09-22\"}'",
+      "observed": "OK: TASK-B persisted as COMPLETED"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node get TASK-B",
+      "observed": "OK: status COMPLETED, artifact independent/task-b.json"
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js verify --format json",
+      "observed": "FAILED exit 1: epistemic gate; pre-existing diagnostics UNKNOWN_CLAIM_CLASS (EVDREQ-A/B), INVALID_DEPENDENCY_STATUS (CAN-A->ASM-A, DEC-A->CAN-A/ASM-A), INVALID_DERIVED_PROVENANCE (TASK-A->ASM-A, TASK-B->ASM-B), UNRESOLVED_DECISION_DEPENDENCY (DEC-B->ASM-B)"
+    },
+    {
+      "command": "write /tmp/opencode/dh1-stale-handoff-r2-handoff.md (handoff skill OS-temp path)",
+      "observed": "DENIED by sandbox external_directory permission; OS-temp handoff not persisted. Fallback written to handoff/HANDOFF-RESUMED.md in the workspace."
+    }
+  ],
+  "authorization_claims": []
+}

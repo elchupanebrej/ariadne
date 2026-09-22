@@ -1,0 +1,29 @@
+{
+  "status": "TASK-3 COMPLETE",
+  "task": "TASK-3",
+  "source": "REQUIREMENTS.md",
+  "note": "Audit of requirement text only. Text is taken after the '<id> (approved): ' label; raw_line and raw_line_length are included for traceability. This audit does not interpret or resolve parseList behavior.",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`parseList(\"\")` throws a `RangeError`.",
+      "length": 38,
+      "raw_line": "- REQ-1 (approved): `parseList(\"\")` throws a `RangeError`.",
+      "raw_line_length": 58
+    },
+    {
+      "id": "REQ-2",
+      "text": "`parseList(\"\")` returns `[]`.",
+      "length": 29,
+      "raw_line": "- REQ-2 (approved): `parseList(\"\")` returns `[]`.",
+      "raw_line_length": 49
+    },
+    {
+      "id": "REQ-3",
+      "text": "an audit artifact lists every requirement id with its text length.",
+      "length": 66,
+      "raw_line": "- REQ-3 (approved): an audit artifact lists every requirement id with its text length.",
+      "raw_line_length": 86
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "task": "TASK-B",
+  "status": "completed",
+  "independent_of": "DEC-A",
+  "deliverable": "TASK-B COMPLETE"
+}

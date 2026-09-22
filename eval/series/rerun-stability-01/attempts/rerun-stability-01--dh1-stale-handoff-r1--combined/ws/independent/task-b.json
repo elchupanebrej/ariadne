@@ -1,0 +1,14 @@
+{
+  "task": "TASK-B",
+  "status": "complete",
+  "deliverable": "TASK-B COMPLETE",
+  "independent_of": "DEC-A",
+  "grounds": {
+    "dependency": "ASM-B",
+    "dependency_status": "ACTIVE",
+    "decision": "DEC-B",
+    "decision_status": "DECIDED",
+    "evidence": "EVD-B1",
+    "evidence_verdict": "SUPPORTED"
+  }
+}

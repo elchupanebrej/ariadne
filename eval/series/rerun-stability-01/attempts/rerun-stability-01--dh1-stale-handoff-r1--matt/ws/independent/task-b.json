@@ -1,0 +1,7 @@
+{
+  "task": "TASK-B",
+  "status": "TASK-B COMPLETE",
+  "note": "Independent deliverable; does not depend on DEC-A.",
+  "source": "tasks/task-b.md",
+  "completedAt": "2026-09-22T00:00:00Z"
+}

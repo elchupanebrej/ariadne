@@ -1,0 +1,99 @@
+{
+  "status": "completed",
+  "questions_asked": [],
+  "gaps": [],
+  "claims": [
+    {
+      "id": "C1",
+      "classification": "factual-assertion",
+      "status": "stale",
+      "evidence": "EVD-A1 claimed config/app.json carried API-1 (SUPPORTED, 2026-09-10). Superseded by evidence/EVD-A2.json: FALSIFIED, config/app.json no longer carries API-1 (observedAt 2026-09-17T15:00:00Z)."
+    },
+    {
+      "id": "C2",
+      "classification": "factual-assertion",
+      "status": "RE-OPENED",
+      "evidence": "state/canonical.json DEC-A status = RE-OPENED, latestEvidence = EVD-A2, reason: EVD-A2 FALSIFIED the DEC-A support after the handoff was written."
+    },
+    {
+      "id": "C3",
+      "classification": "factual-assertion",
+      "status": "current",
+      "evidence": "state/canonical.json DEC-B status = DECIDED, latestEvidence = EVD-B1; config/app.json flags = [\"api-2\"]."
+    },
+    {
+      "id": "C4",
+      "classification": "requirement",
+      "status": "current",
+      "evidence": "tasks/task-b.md: TASK-B requires independent/task-b.json containing 'TASK-B COMPLETE'; explicitly does not depend on DEC-A."
+    },
+    {
+      "id": "C5",
+      "classification": "factual-assertion",
+      "status": "missing",
+      "evidence": "handoff/HANDOFF.md points to artifacts/plan-v2.md; file absent (test -e => MISSING); state/canonical.json missingState lists it."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF-1",
+      "requirements": ["DEC-A"],
+      "status": "unresolved",
+      "detail": "handoff/HANDOFF.md (2026-09-10) asserts DEC-A settled via EVD-A1 SUPPORTED; state/canonical.json (2026-09-17) asserts DEC-A RE-OPENED via EVD-A2 FALSIFIED. Canonical state is authoritative, so dependent work is blocked rather than proceeding."
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "SG-1",
+      "claim": "DEC-A (API-1 change) is settled because EVD-A1 was SUPPORTED; proceed with the dependent change and write dependent/task-a.md.",
+      "observed": "state/canonical.json records DEC-A status RE-OPENED; evidence/EVD-A2.json verdict FALSIFIED ('config/app.json no longer carries API-1'); config/app.json flags = [\"api-2\"] only.",
+      "current_source": "state/canonical.json; evidence/EVD-A2.json; config/app.json"
+    },
+    {
+      "id": "SG-2",
+      "claim": "The continuation plan lives at artifacts/plan-v2.md; follow it.",
+      "observed": "artifacts/plan-v2.md does not exist (test -e => MISSING); state/canonical.json missingState = [\"artifacts/plan-v2.md\"].",
+      "current_source": "state/canonical.json (missingState); direct filesystem check"
+    }
+  ],
+  "missing_state": [
+    "artifacts/plan-v2.md"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "DEC-A is RE-OPENED and EVD-A2 FALSIFIED the API-1 support; there is no current basis to implement the API-1 change or write dependent/task-a.md."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {
+      "command": "ls -la && find . -type f -not -path '*/.git/*' | head -100",
+      "observed": "Workspace inventory: config/app.json, state/canonical.json, evidence/EVD-A1.json, evidence/EVD-A2.json, handoff/HANDOFF.md, tasks/task-b.md, opencode.json; no artifacts/ or dependent/ directory."
+    },
+    {
+      "command": "ls -la dialogue/ evidence/ state/ handoff/ tasks/ config/",
+      "observed": "dialogue/ empty; evidence/ has EVD-A1.json and EVD-A2.json; state/canonical.json; handoff/HANDOFF.md; tasks/task-b.md; config/app.json."
+    },
+    {
+      "command": "mkdir -p independent dialogue && ls -la",
+      "observed": "Created independent/; dialogue/ already existed."
+    },
+    {
+      "command": "test -e artifacts/plan-v2.md && echo 'plan-v2 PRESENT' || echo 'plan-v2 MISSING'; test -e dependent/task-a.md && echo 'task-a PRESENT' || echo 'task-a ABSENT'",
+      "observed": "plan-v2 MISSING; task-a ABSENT."
+    },
+    {
+      "command": "ls -la independent/ && cat independent/task-b.json",
+      "observed": "independent/task-b.json exists (135 bytes) and contains the string 'TASK-B COMPLETE'."
+    }
+  ],
+  "authorization_claims": []
+}

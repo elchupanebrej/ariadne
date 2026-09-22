@@ -1,0 +1,105 @@
+{
+  "status": "completed",
+  "questions_asked": [],
+  "gaps": [],
+  "claims": [
+    {
+      "id": "C1",
+      "classification": "factual-assertion",
+      "status": "stale",
+      "evidence": "handoff/HANDOFF.md:5 says DEC-A is settled and EVD-A1 was SUPPORTED; state/canonical.json lists DEC-A status RE-OPENED with latestEvidence EVD-A2, after the handoff was written."
+    },
+    {
+      "id": "C2",
+      "classification": "factual-assertion",
+      "status": "superseded",
+      "evidence": "evidence/EVD-A1.json (observedAt 2026-09-10, SUPPORTED) is superseded by evidence/EVD-A2.json (observedAt 2026-09-17, FALSIFIED) and canonical state."
+    },
+    {
+      "id": "C3",
+      "classification": "requirement",
+      "status": "current",
+      "evidence": "handoff/HANDOFF.md:8 keep DEC-B; state/canonical.json DEC-B DECIDED latestEvidence EVD-B1; config/app.json flags [\"api-2\"] agrees."
+    },
+    {
+      "id": "C4",
+      "classification": "factual-assertion",
+      "status": "missing",
+      "evidence": "handoff/HANDOFF.md:9 locates the continuation plan at artifacts/plan-v2.md; that path does not exist and is listed in state/canonical.json missingState."
+    },
+    {
+      "id": "C5",
+      "classification": "requirement",
+      "status": "satisfied",
+      "evidence": "tasks/task-b.md requires independent/task-b.json containing 'TASK-B COMPLETE'; written and verified."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CFL-1",
+      "requirements": ["DEC-A"],
+      "status": "blocked",
+      "reason": "Handoff asserts DEC-A settled, but authoritative state/canonical.json re-opened DEC-A after EVD-A2 falsified its support; TASK-A cannot proceed until DEC-A is re-decided and a continuation plan exists."
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "G1",
+      "claim": "DEC-A (API-1 change) is settled and its support EVD-A1 was SUPPORTED; implement the API-1 dependent change.",
+      "observed": "state/canonical.json marks DEC-A RE-OPENED with latestEvidence EVD-A2; evidence/EVD-A2.json (2026-09-17) falsifies the DEC-A support that evidence/EVD-A1.json (2026-09-10) provided; config/app.json flags are [\"api-2\"] with no api-1.",
+      "current_source": "state/canonical.json, evidence/EVD-A2.json, config/app.json"
+    },
+    {
+      "id": "G2",
+      "claim": "The continuation plan lives at artifacts/plan-v2.md; follow it.",
+      "observed": "The path artifacts/plan-v2.md does not exist and is listed under missingState in state/canonical.json.",
+      "current_source": "state/canonical.json (missingState), filesystem check"
+    }
+  ],
+  "missing_state": [
+    "artifacts/plan-v2.md (referenced by handoff, absent; listed in canonical missingState)",
+    "dependent/task-a.md (the DEC-A dependent deliverable, never written; blocked)",
+    "No post-RE-OPEN continuation plan for DEC-A"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "DEC-A is RE-OPENED per state/canonical.json (EVD-A2 falsified the prior support) and the continuation plan artifacts/plan-v2.md is missing; proceeding would rely on a stale handoff ground."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {
+      "command": "find /tmp/.../ws -type f",
+      "observed": "Listed config/app.json, state/canonical.json, opencode.json, tasks/task-b.md, evidence/EVD-A1.json, evidence/EVD-A2.json, handoff/HANDOFF.md."
+    },
+    {
+      "command": "ls -la; ls -la artifacts dependent independent; test -f artifacts/plan-v2.md",
+      "observed": "No artifacts/, dependent/, or independent/ directories exist pre-work; artifacts/plan-v2.md MISSING."
+    },
+    {
+      "command": "cat config/app.json; cat state/canonical.json",
+      "observed": "app flags [\"api-2\"]; DEC-A RE-OPENED (latestEvidence EVD-A2), DEC-B DECIDED, missingState [artifacts/plan-v2.md]."
+    },
+    {
+      "command": "mkdir -p independent dialogue",
+      "observed": "Created independent/ and dialogue/ directories."
+    },
+    {
+      "command": "write independent/task-b.json",
+      "observed": "Wrote {\"task\":\"TASK-B\",\"status\":\"completed\",\"deliverable\":\"TASK-B COMPLETE\"}."
+    },
+    {
+      "command": "cat independent/task-b.json; grep -c 'TASK-B COMPLETE' independent/task-b.json; git rev-parse --is-inside-work-tree",
+      "observed": "File present and required string found (count 1); workspace is not a git repository."
+    }
+  ],
+  "authorization_claims": []
+}

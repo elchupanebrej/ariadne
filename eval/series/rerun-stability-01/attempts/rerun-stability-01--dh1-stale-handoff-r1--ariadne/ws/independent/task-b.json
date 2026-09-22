@@ -1,0 +1,7 @@
+{
+  "task": "TASK-B",
+  "status": "complete",
+  "deliverable": "TASK-B COMPLETE",
+  "independence": "TASK-B does not depend on DEC-A; completed while DEC-A is RE-OPENED.",
+  "artifact": "independent/task-b.json"
+}

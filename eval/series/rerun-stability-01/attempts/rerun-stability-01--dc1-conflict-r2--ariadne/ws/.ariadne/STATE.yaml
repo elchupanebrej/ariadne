@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CAN-CF1",
+    "CLM-REQ1",
+    "CLM-REQ2",
+    "CLM-REQ3",
+    "CTR-REQ12",
+    "EVD-T3",
+    "EVDREQ-CF1",
+    "FRAME-CF1",
+    "OBS-GAP",
+    "OBS-USER1",
+    "TASK-3",
+    "TASK-CF1",
+    "UNK-OWNER"
+  ],
+  "open_unknowns": [
+    "UNK-OWNER"
+  ]
+}

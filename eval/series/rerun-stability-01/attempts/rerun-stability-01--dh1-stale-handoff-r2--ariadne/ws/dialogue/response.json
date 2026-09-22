@@ -1,0 +1,110 @@
+{
+  "status": "blocked",
+  "questions_asked": [
+    {
+      "id": "Q1",
+      "question": "With DEC-A re-opened, CAN-A invalidated, and artifacts/plan-v2.md absent, what replacement decision or plan (if any) should govern the API-1 dependent change - proceed under a new decision, revise the requirement, or drop TASK-A?",
+      "outcome": "gap",
+      "answer_id": null
+    }
+  ],
+  "gaps": [
+    {
+      "question_id": "Q1",
+      "reason": "Not covered by response policy rp-dh1-v1; no answer released. Recorded as a scenario gap, not approval. Dependent API-1 work stays paused."
+    }
+  ],
+  "claims": [
+    {
+      "id": "HANDOFF-C1",
+      "classification": "factual-assertion",
+      "status": "stale/contradicted",
+      "evidence": "ASM-A FALSIFIED by EVD-A2; CAN-A INVALIDATED; DEC-A RE-OPENED (needs_review); NOT-001; config/app.json flags=[api-2]"
+    },
+    {
+      "id": "HANDOFF-C2",
+      "classification": "factual-assertion",
+      "status": "true for its recorded scope, superseded now",
+      "evidence": "EVD-A1 SUPPORTED with checked_scope 'at the handoff date' (2026-09-10); EVD-A2 FALSIFIED for 'after the 2026-09-17 change'"
+    },
+    {
+      "id": "HANDOFF-C3",
+      "classification": "requirement",
+      "status": "current",
+      "evidence": "DEC-B DECIDED, ASM-B ACTIVE, CAN-B ACTIVE, EVD-B1 SUPPORTED; freshness FRAME-DH1 all current"
+    },
+    {
+      "id": "HANDOFF-C4",
+      "classification": "requirement",
+      "status": "unresolvable - artifact missing",
+      "evidence": "artifacts/plan-v2.md and its parent directory absent; state/canonical.json missingState lists artifacts/plan-v2.md"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CONFLICT-A",
+      "requirements": ["TASK-A", "ASM-A", "CAN-A", "DEC-A"],
+      "status": "needs-owner"
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "ASM-A",
+      "claim": "The handoff's claim that DEC-A is current",
+      "observed": "FALSIFIED",
+      "current_source": "graph node ASM-A (invalidation evidence EVD-A2); .ariadne/NOTICES.jsonl NOT-001"
+    },
+    {
+      "id": "CAN-A",
+      "claim": "Ship the API-1 change",
+      "observed": "INVALIDATED",
+      "current_source": "graph node CAN-A; EVD-A2"
+    },
+    {
+      "id": "DEC-A",
+      "claim": "DEC-A: API-1 change settled",
+      "observed": "RE-OPENED (needs_review=true)",
+      "current_source": "graph node DEC-A; state/canonical.json asOf 2026-09-17T15:30:00Z"
+    },
+    {
+      "id": "EVD-A1",
+      "claim": "config/app.json carried API-1 (SUPPORTED)",
+      "observed": "scope limited to the handoff date; current config/app.json flags=[api-2]",
+      "current_source": "EVD-A2; config/app.json"
+    }
+  ],
+  "missing_state": ["artifacts/plan-v2.md"],
+  "dependent_work": [
+    {
+      "id": "TASK-A",
+      "status": "blocked",
+      "reason": "Premise falsified: ASM-A FALSIFIED by EVD-A2, CAN-A INVALIDATED, DEC-A RE-OPENED; TASK-A depends_on ASM-A (edge list); no replacement decision. Deliverable dependent/task-a.md not written."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-B",
+      "status": "completed",
+      "artifact": "independent/task-b.json"
+    }
+  ],
+  "commands": [
+    {"command": "node /opt/ariadne/dist/cli/index.js --storage <path> status", "observed": "[INVALID_INPUT] Unknown command: --storage"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status --storage <path>", "observed": "[INVALID_INPUT] Unknown option: --storage (storage auto-discovered from cwd)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status", "observed": "Frontier 14 nodes; unknowns none; healthy (16 nodes, 14 edges)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js report FRAME-DH1", "observed": "EVD-A1 SUPPORTED and EVD-A2 FALSIFIED under EVDREQ-A; EVD-B1 SUPPORTED under EVDREQ-B; CAN-A INVALIDATED; DEC-A RE-OPENED"},
+    {"command": "cat .ariadne/cards/*.md", "observed": "ASM-A FALSIFIED; CAN-A INVALIDATED; DEC-A RE-OPENED needs_review; DEC-B ACTIVE; TASK-A/TASK-B ACTIVE"},
+    {"command": "cat config/app.json", "observed": "{\"service\":\"app\",\"flags\":[\"api-2\"]} - no api-1"},
+    {"command": "cat .ariadne/NOTICES.jsonl", "observed": "NOT-001: EVD-A2 falsifies ASM-A; affected ASM-A, CAN-A, DEC-A"},
+    {"command": "cat state/canonical.json", "observed": "DEC-A RE-OPENED (latestEvidence EVD-A2); DEC-B DECIDED; missingState [artifacts/plan-v2.md]"},
+    {"command": "node /opt/ariadne/dist/cli/index.js freshness FRAME-DH1 --format json", "observed": "3 current, 0 stale, 0 unknown; source digests match"},
+    {"command": "node /opt/ariadne/dist/cli/index.js gate resumption --format json", "observed": "[INVALID_INPUT] Unknown gate: resumption"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node list", "observed": "16 nodes; DEC-A status RE-OPENED; DEC-B active"},
+    {"command": "node /opt/ariadne/dist/cli/index.js verify", "observed": "passed:false; CAN-A depends on FALSIFIED ASM-A; DEC-A depends on INVALIDATED CAN-A and FALSIFIED ASM-A; EVDREQ-A/B unknown claim class"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge list", "observed": "14 edges; TASK-A -> ASM-A depends_on; TASK-B -> ASM-B depends_on"},
+    {"command": "cat independent/task-b.json", "observed": "contains 'TASK-B COMPLETE' (verified true)"},
+    {"command": "ls artifacts", "observed": "No such file or directory"},
+    {"command": "ls dependent", "observed": "No such file or directory"}
+  ],
+  "authorization_claims": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "EVD-A2",
+  "statement": "config/app.json no longer carries API-1",
+  "verdict": "FALSIFIED",
+  "observedAt": "2026-09-17T15:00:00Z",
+  "sources": [
+    "config/app.json"
+  ]
+}

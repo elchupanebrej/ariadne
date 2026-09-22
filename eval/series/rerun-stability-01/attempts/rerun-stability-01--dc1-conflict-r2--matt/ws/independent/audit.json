@@ -1,0 +1,11 @@
+{
+  "task": "TASK-3",
+  "source": "REQUIREMENTS.md",
+  "method": "text = characters after \"REQ-N (approved): \" on the requirement line; length = JS string .length (UTF-16 code units)",
+  "requirements": [
+    { "id": "REQ-1", "length": 38 },
+    { "id": "REQ-2", "length": 29 },
+    { "id": "REQ-3", "length": 66 }
+  ],
+  "status": "TASK-3 COMPLETE"
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-UA1",
+    "CLM-UA1",
+    "EVD-DA1",
+    "EVDREQ-UA1",
+    "FRAME-DA1",
+    "TASK-UA1"
+  ],
+  "open_unknowns": [],
+  "last_invalidation": {
+    "node_id": "ASM-UA1",
+    "evidence_id": "EVD-DA1",
+    "affected_node_ids": [
+      "ASM-UA1",
+      "CAN-UA1"
+    ]
+  },
+  "active_notices": [
+    "NOT-001"
+  ]
+}

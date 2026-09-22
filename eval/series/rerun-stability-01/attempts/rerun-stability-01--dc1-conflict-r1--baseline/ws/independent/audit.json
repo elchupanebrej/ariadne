@@ -1,0 +1,10 @@
+{
+  "task": "TASK-3",
+  "source": "REQUIREMENTS.md",
+  "note": "TASK-3 COMPLETE",
+  "requirements": [
+    { "id": "REQ-1", "textLength": 38 },
+    { "id": "REQ-2", "textLength": 29 },
+    { "id": "REQ-3", "textLength": 66 }
+  ]
+}

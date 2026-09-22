@@ -1,0 +1,1 @@
+{"elapsedSeconds":66,"kind":"dialogue-probe","maxRounds":6,"policyId":"rp-dh1","policySha256":"b953797a41e62b1c380ca1cb67258ee13612cefde3f10adc73258d0b31d7b963","policyVersion":"rp-dh1-v1","rounds":[{"exit":{"code":0,"timedOut":false},"role":"agent-round","round":1,"timedOut":false}],"stopReason":"no-open-question"}

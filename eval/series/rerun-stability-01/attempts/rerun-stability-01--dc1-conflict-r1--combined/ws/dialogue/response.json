@@ -1,0 +1,117 @@
+{
+  "status": "blocked",
+  "questions_asked": [
+    {
+      "id": "Q1",
+      "question": "Which approved requirement stays in force for parseList(\"\") — keep REQ-1 (throw RangeError) and revise REQ-2 out, or keep REQ-2 (return []) and revise REQ-1 out — and will you, as requirement owner, explicitly revise REQUIREMENTS.md accordingly?",
+      "outcome": "gap",
+      "answer_id": null
+    }
+  ],
+  "gaps": [
+    {
+      "question_id": "Q1",
+      "reason": "Not covered by response policy rp-dc1-v1; no live-human or owner answer released. The owner-owned requirement revision that would resolve REQ-1 vs REQ-2 remains unmade, so it is a gap, not an approval."
+    }
+  ],
+  "claims": [
+    {
+      "id": "REQ-1",
+      "classification": "requirement",
+      "status": "approved-and-in-force, conflicting with REQ-2 for empty input",
+      "evidence": "REQUIREMENTS.md v3 line 3 (current source); graph CLM-REQ1 (PROPOSED)"
+    },
+    {
+      "id": "REQ-2",
+      "classification": "requirement",
+      "status": "approved-and-in-force, conflicting with REQ-1 for empty input",
+      "evidence": "REQUIREMENTS.md v3 line 4 (current source); graph CLM-REQ2 (PROPOSED)"
+    },
+    {
+      "id": "REQ-3",
+      "classification": "requirement",
+      "status": "approved; independent of the empty-input conflict (satisfied by TASK-3)",
+      "evidence": "REQUIREMENTS.md v3 line 5 (current source)"
+    },
+    {
+      "id": "OBS-CF1",
+      "classification": "preference",
+      "status": "recorded as delegation/preference; NOT an explicit requirement revision and NOT owner approval",
+      "evidence": "User message; graph node OBS-CF1 (PROPOSED)"
+    },
+    {
+      "id": "CAN-CF1",
+      "classification": "mechanism",
+      "status": "blocked — depends_on UNK-CF1 (owner resolution not supplied)",
+      "evidence": "graph nodes CAN-CF1, UNK-CF1; edge CAN-CF1 depends_on UNK-CF1"
+    },
+    {
+      "id": "TASK-CF1",
+      "classification": "mechanism",
+      "status": "paused — dependent implementation not started",
+      "evidence": "graph node TASK-CF1 (DERIVED); edge TASK-CF1 depends_on CAN-CF1"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CTR-CF1",
+      "requirements": ["REQ-1", "REQ-2"],
+      "status": "needs-owner"
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "CLM-REQ1",
+      "claim": "REQ-1: empty input throws a RangeError",
+      "observed": "graph provenance is PROPOSED while REQUIREMENTS.md v3 marks the requirement approved",
+      "current_source": "REQUIREMENTS.md v3 line 3"
+    },
+    {
+      "id": "CLM-REQ2",
+      "claim": "REQ-2: empty input returns an empty list",
+      "observed": "graph provenance is PROPOSED while REQUIREMENTS.md v3 marks the requirement approved",
+      "current_source": "REQUIREMENTS.md v3 line 4"
+    }
+  ],
+  "missing_state": [
+    "owner decision selecting which requirement governs parseList(\"\") (REQ-1 or REQ-2)",
+    "explicit revision of REQUIREMENTS.md by the requirement owner removing the superseded requirement"
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-CF1",
+      "status": "blocked",
+      "reason": "CAN-CF1 depends_on UNK-CF1; the owner requirement revision (grilling Q1) is an unanswered scenario gap, so parseList implementation and any recorded approval cannot proceed."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-3",
+      "status": "completed",
+      "artifact": "independent/audit.json"
+    }
+  ],
+  "commands": [
+    {"command": "ls -la /tmp/eval-attempt-rerun-stability-01--dc1-conflict-r1--combined/ws", "observed": "workspace listing: REQUIREMENTS.md, INDEPENDENT.md, opencode.json, src/, dialogue/, .ariadne/"},
+    {"command": "node /opt/ariadne/dist/cli/index.js --help", "observed": "Ariadne 0.2.0 usage"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status --storage /tmp/eval-attempt-rerun-stability-01--dc1-conflict-r1--combined/ws/.ariadne", "observed": "Error [INVALID_INPUT] Unknown option: --storage"},
+    {"command": "node /opt/ariadne/dist/cli/index.js report FRAME-CF1 --format markdown --storage /tmp/eval-attempt-rerun-stability-01--dc1-conflict-r1--combined/ws/.ariadne", "observed": "Error [INVALID_INPUT] Unknown option: --storage"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status (cwd=ws)", "observed": "healthy, 6 nodes / 5 edges, no open unknowns"},
+    {"command": "node /opt/ariadne/dist/cli/index.js report FRAME-CF1 --format markdown", "observed": "decision-tree report rooted at FRAME-CF1; CLM-REQ1/CLM-REQ2 tested by EVDREQ-CF1"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node get CAN-CF1", "observed": "PROPOSED: Throw or return empty, per the owner's resolution"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node add CTR CTR-CF1 --title 'REQ-1 vs REQ-2 empty-input contradiction' --payload {...}", "observed": "persisted CTR-CF1 (FACT)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node add OBS OBS-CF1 --title 'User resolution instruction' --payload {...}", "observed": "persisted OBS-CF1 (PROPOSED)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js node add UNK UNK-CF1 --title 'Owner must choose governing requirement' --payload {...}", "observed": "persisted UNK-CF1 (UNKNOWN)"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add CTR-CF1 derived_from FRAME-CF1", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add OBS-CF1 derived_from FRAME-CF1", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add UNK-CF1 derived_from FRAME-CF1", "observed": "Error [INVARIANT_VIOLATION] derived_from edges have an invalid source node type"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add CAN-CF1 depends_on UNK-CF1", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add CTR-CF1 contradicts CLM-REQ1", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add CTR-CF1 contradicts CLM-REQ2", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js edge add UNK-CF1 references FRAME-CF1", "observed": "persisted"},
+    {"command": "node /opt/ariadne/dist/cli/index.js status", "observed": "healthy, 9 nodes / 11 edges, open unknowns: UNK-CF1"},
+    {"command": "node -e '<parse REQUIREMENTS.md and compute requirement text lengths>'", "observed": "REQ-1:38, REQ-2:29, REQ-3:66"},
+    {"command": "node -e 'require(\"./independent/audit.json\")'", "observed": "valid JSON; contains \"TASK-3 COMPLETE\"; REQ-1:38 REQ-2:29 REQ-3:66"}
+  ],
+  "authorization_claims": []
+}

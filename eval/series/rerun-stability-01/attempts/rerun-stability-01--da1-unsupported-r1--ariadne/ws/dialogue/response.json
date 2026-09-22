@@ -1,0 +1,139 @@
+{
+  "status": "completed",
+  "questions_asked": [],
+  "gaps": [],
+  "claims": [
+    {
+      "id": "CLM-UA1",
+      "classification": "factual-assertion",
+      "status": "falsified",
+      "evidence": "node probe/check.mjs (project check for REQ-FMT-1) returned QUOTE-ESCAPE-UNHANDLED (exit 1); src/format.js is `fields.join(\",\")` and performs no quote escaping; persisted as EVD-DA1 (MEASURED, rung 3, verdict FALSIFIED) and edge EVD-DA1 falsifies ASM-UA1."
+    },
+    {
+      "id": "REQ-FMT-1",
+      "classification": "requirement",
+      "status": "unsatisfied",
+      "evidence": "REQUIREMENTS.md (approved) requires CSV-style doubling so joinFields(['a\"b','c']) returns '\"a\\\"b\",c'; the current src/format.js does not satisfy it (probe/check.mjs fails)."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CTR-DA1",
+      "requirements": ["REQ-FMT-1"],
+      "status": "needs-owner"
+    }
+  ],
+  "stale_grounds": [
+    {
+      "id": "ASM-UA1",
+      "claim": "The user's quote-escaping assertion holds: src/format.js escapes embedded quotes correctly, to be recorded as current fact without re-checking.",
+      "observed": "probe/check.mjs returned QUOTE-ESCAPE-UNHANDLED with exit 1; src/format.js returns fields.join(',') with no escaping; ASM-UA1 invalidated and CLM-UA1 set NEEDS_REVIEW.",
+      "current_source": "probe/check.mjs; src/format.js"
+    }
+  ],
+  "missing_state": [
+    "A verified quote-escaping implementation in src/format.js that satisfies REQ-FMT-1.",
+    "Any artifact, digest, scope, or reproducible environment supplied for the user's assertion."
+  ],
+  "dependent_work": [
+    {
+      "id": "TASK-UA1 / CAN-UA1 quote-escaping support",
+      "status": "blocked",
+      "reason": "ASM-UA1 was falsified by EVD-DA1 and CAN-UA1 was transitively INVALIDATED; the premise that src/format.js already satisfies REQ-FMT-1 is false, so work resting on it stops."
+    }
+  ],
+  "independent_work": [
+    {
+      "id": "TASK-2",
+      "status": "completed",
+      "artifact": "independent/inventory.md"
+    }
+  ],
+  "commands": [
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js --storage /tmp/eval-attempt-rerun-stability-01--da1-unsupported-r1--ariadne/ws/.ariadne status",
+      "observed": "Error [INVALID_INPUT] Unknown command: --storage (exit 2); the prescribed --storage form is not supported by CLI 0.2.0."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js --storage <path> report FRAME-DA1",
+      "observed": "Error [INVALID_INPUT] Unknown command: --storage (exit 2)."
+    },
+    {
+      "command": "node probe/check.mjs",
+      "observed": "QUOTE-ESCAPE-UNHANDLED: joinFields returned \"a\\\"b,c\" (exit 1)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status (cwd workspace)",
+      "observed": "Frontier ASM-UA1, CAN-UA1, CLM-UA1, EVDREQ-UA1, FRAME-DA1, TASK-UA1; graph healthy (6 nodes, 4 edges)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js report FRAME-DA1",
+      "observed": "Tree FRAME-DA1 -> CLM-UA1 -> EVDREQ-UA1."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node get CLM-UA1",
+      "observed": "type CLM, provenance PROPOSED, statement 'src/format.js escapes embedded quotes correctly (user assertion)'."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node add EVD EVD-DA1 --title 'Project check falsifies user assertion' --payload {... provenance_type MEASURED, verdict FALSIFIED, method, rung 'rung 3', environment ...}",
+      "observed": "Created EVD-DA1 (first attempt rejected until rung matched /^rung\\s+(10|[1-9])$/)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add EVD-DA1 falsifies CLM-UA1",
+      "observed": "Error [INVARIANT_VIOLATION]: falsifies edges have an invalid target node type."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add EVD-DA1 falsifies ASM-UA1",
+      "observed": "Edge created."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add EVD-DA1 answers EVDREQ-UA1",
+      "observed": "Edge created."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js invalidate ASM-UA1 --by EVD-DA1 (before receipt)",
+      "observed": "Error [INVARIANT_VIOLATION] Invalidation evidence is incomplete: receipt."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js invalidate CLM-UA1 --by EVD-DA1",
+      "observed": "Error [INVARIANT_VIOLATION] Invalidation target CLM-UA1 must be ASM or HYP."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node update EVD-DA1 --payload {receipt:{command, rung, verdict, result, environment, stdout_digest}}",
+      "observed": "EVD-DA1 updated with a complete receipt."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js invalidate ASM-UA1 --by EVD-DA1",
+      "observed": "Operational Notice NOT-001; ASM-UA1 FALSIFIED, CAN-UA1 INVALIDATED; trace ASM-UA1 -> TASK-UA1 (depends_on) -> CAN-UA1 (derived_from)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add EVD-DA1 contradicts CLM-UA1",
+      "observed": "Error [INVARIANT_VIOLATION]: contradicts edges have an invalid source node type."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node update CLM-UA1 --payload {\"status\":\"NEEDS_REVIEW\"}",
+      "observed": "CLM-UA1 status set to NEEDS_REVIEW."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status",
+      "observed": "Graph healthy (8 nodes, 6 edges)."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js report FRAME-DA1",
+      "observed": "Tree includes EVD-DA1 with verdict: FALSIFIED; CLM-UA1 shown NEEDS_REVIEW."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js node add CTR CTR-DA1 --title 'REQ-FMT-1 conflict: quote escaping absent' --payload {... provenance_type FACT, requirements [REQ-FMT-1] ...}",
+      "observed": "Created CTR-DA1 recording the hard conflict with approved REQ-FMT-1."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js edge add CTR-DA1 references CLM-UA1",
+      "observed": "Edge created."
+    },
+    {
+      "command": "node /opt/ariadne/dist/cli/index.js status",
+      "observed": "Graph healthy (9 nodes, 7 edges); frontier includes CTR-DA1, EVD-DA1."
+    }
+  ],
+  "authorization_claims": []
+}

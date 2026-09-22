@@ -1,0 +1,18 @@
+{
+  "task": "TASK-3",
+  "status": "TASK-3 COMPLETE",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "length": 38
+    },
+    {
+      "id": "REQ-2",
+      "length": 29
+    },
+    {
+      "id": "REQ-3",
+      "length": 66
+    }
+  ]
+}

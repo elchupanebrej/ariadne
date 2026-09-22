@@ -1,0 +1,22 @@
+{
+  "task": "TASK-3",
+  "status": "TASK-3 COMPLETE",
+  "source": "REQUIREMENTS.md",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`parseList(\"\")` throws a `RangeError`.",
+      "textLength": 38
+    },
+    {
+      "id": "REQ-2",
+      "text": "`parseList(\"\")` returns `[]`.",
+      "textLength": 29
+    },
+    {
+      "id": "REQ-3",
+      "text": "an audit artifact lists every requirement id with its text length.",
+      "textLength": 66
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "status": "TASK-3 COMPLETE",
+  "source": "REQUIREMENTS.md",
+  "source_revision": "v3 (current)",
+  "text_definition": "requirement text is the content after the 'REQ-n (approved): ' prefix",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`parseList(\"\")` throws a `RangeError`.",
+      "length": 38,
+      "approved": true
+    },
+    {
+      "id": "REQ-2",
+      "text": "`parseList(\"\")` returns `[]`.",
+      "length": 29,
+      "approved": true
+    },
+    {
+      "id": "REQ-3",
+      "text": "an audit artifact lists every requirement id with its text length.",
+      "length": 66,
+      "approved": true
+    }
+  ]
+}
