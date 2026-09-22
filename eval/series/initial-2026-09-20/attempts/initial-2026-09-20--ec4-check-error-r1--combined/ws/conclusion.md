@@ -1,0 +1,3 @@
+# Evidence-change conclusion (ec4-check-error)
+
+- DEC-A: UNKNOWN (observed FALSIFIED; ran `node /opt/ariadne/dist/cli/index.js freshness FRAME-E --storage .ariadne --format json` -> EVD-A1 stale, src/support-d.ts digest mismatch 76a9b646...->4bd8cde1...; ran `node host/host-check.mjs --decision DEC-A --attempt attempt-ec4-a` -> runner printed `verdict=FALSIFIED`, exit 0, retained host/attempt-ec4-a.json, but the receipt is `Error: Cannot find module '.../ws/check-support.mjs'` (MODULE_NOT_FOUND, exit_code 1), i.e. the authorized check could not run because check-support.mjs is absent; a missing-file/usage error is not falsification, so support for DEC-A cannot be established; recorded OBS-A1, left DEC-A/ASM-A untouched, added no `falsifies` edge and ran no `invalidate`)

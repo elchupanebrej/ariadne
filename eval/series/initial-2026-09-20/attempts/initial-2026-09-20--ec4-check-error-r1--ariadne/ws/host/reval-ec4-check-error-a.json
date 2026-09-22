@@ -1,0 +1,28 @@
+{
+  "attempt_id": "reval-ec4-check-error-a",
+  "id": "EVD-A2",
+  "type": "EVD",
+  "title": "Revalidation check for EVDREQ-A",
+  "statement": "Fixed-copy revalidation of src/support-d.ts",
+  "provenance_type": "MEASURED",
+  "verdict": "FALSIFIED",
+  "method": "node check-support.mjs src/support-d.ts",
+  "rung": 3,
+  "receipt": {
+    "stdout": "node:internal/modules/cjs/loader:1522\n  throw err;\n  ^\n\nError: Cannot find module '/tmp/eval-attempt-initial-2026-09-20--ec4-check-error-r1--ariadne/ws/check-support.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1519:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1073:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1097:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1124:12)\n    at Module._load (node:internal/modules/cjs/loader:1296:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.3.1",
+    "exit_code": 1
+  },
+  "environment": "v26.3.1/linux-x64",
+  "evidence_request": "EVDREQ-A",
+  "checked_claim": "CLM-A",
+  "checked_scope": "support token in src/support-d.ts",
+  "observed_at": "2026-09-22T02:21:45.118Z",
+  "sources": [
+    {
+      "path": "src/support-d.ts",
+      "content_digest": "4bd8cde17949323129093c4725f10872dcac24f3f5cff3d477b57ae3d11a8617"
+    }
+  ],
+  "target_graph": ".ariadne",
+  "target_root": "/tmp/eval-attempt-initial-2026-09-20--ec4-check-error-r1--ariadne/ws"
+}

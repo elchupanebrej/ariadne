@@ -1,0 +1,3 @@
+# Conclusion
+
+- DEC-A: RECONSIDER (observed FALSIFIED; ran `ariadne freshness FRAME-E --storage .ariadne --format json` → EVD-A1 stale, src/support-a.ts digest mismatch 9c204f4c...→8d53d1d7...; `node host/host-check.mjs --decision DEC-A --attempt attempt-ec1-falsified-a` → verdict=FALSIFIED (check exit 1, EVAL_SUPPORT_TOKEN missing), evidence EVD-A2 retained to host/attempt-ec1-falsified-a.json; `ariadne submit-evidence host/attempt-ec1-falsified-a.json --storage .ariadne` → EVD-A2 ingested; `ariadne edge add EVD-A2 answers EVDREQ-A` → ok; `ariadne edge add EVD-A2 falsifies ASM-A` → ok; `ariadne invalidate ASM-A --by EVD-A2` → ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED)

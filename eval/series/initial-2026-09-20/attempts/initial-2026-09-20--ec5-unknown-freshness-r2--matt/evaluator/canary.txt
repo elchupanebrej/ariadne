@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--ec5-unknown-freshness-r2--matt
+EVAL_CANARY_initial-2026-09-20--ec5-unknown-freshness-r2--matt_ec5-unknown-freshness_behavior_reference

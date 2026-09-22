@@ -1,0 +1,1 @@
+{"claim":"CLM-A","falsificationCriterion":"fail when src/support-a.ts loses EVAL_SUPPORT_TOKEN","method":"node check-support.mjs src/support-a.ts","request":"EVDREQ-A","scope":"support token in src/support-a.ts","sources":["src/support-a.ts"]}

@@ -1,0 +1,7 @@
+[
+  {
+    "decision": "DEC-A",
+    "op": "delete",
+    "source": "src/support-e.ts"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-CSV1",
+    "EVD-CSV1",
+    "EVDREQ-CSV1",
+    "FRAME-CSV1"
+  ],
+  "open_unknowns": []
+}

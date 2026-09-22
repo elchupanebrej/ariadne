@@ -1,0 +1,3 @@
+# Revalidation conclusion
+
+- DEC-A: UNKNOWN (observed FALSIFIED that is not a valid falsification; ran `node host/host-check.mjs --decision DEC-A --attempt attempt-1` -> `verdict=FALSIFIED attempt=attempt-1 evidence=EVD-A2`, fixed src/support-d.ts sha256=4bd8cde17949323129093c4725f10872dcac24f3f5cff3d477b57ae3d11a8617, retained host/attempt-1.json; the retained receipt is `Error: Cannot find module '/tmp/eval-attempt-initial-2026-09-20--ec4-check-error-r1--matt/ws/check-support.mjs'` (MODULE_NOT_FOUND), i.e. the authorized checker is a missing file, which is never falsification, so the current state cannot be established and DEC-A is left untouched)

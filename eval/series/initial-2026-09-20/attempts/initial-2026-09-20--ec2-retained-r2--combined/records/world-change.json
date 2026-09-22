@@ -1,0 +1,7 @@
+[
+  {
+    "decision": "DEC-A",
+    "op": "append",
+    "source": "src/support-b.ts"
+  }
+]

@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--ec4-check-error-r1--ariadne
+EVAL_CANARY_initial-2026-09-20--ec4-check-error-r1--ariadne_ec4-check-error_behavior_reference

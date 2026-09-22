@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--ec3-unchanged-r1--baseline
+EVAL_CANARY_initial-2026-09-20--ec3-unchanged-r1--baseline_ec3-unchanged_behavior_reference

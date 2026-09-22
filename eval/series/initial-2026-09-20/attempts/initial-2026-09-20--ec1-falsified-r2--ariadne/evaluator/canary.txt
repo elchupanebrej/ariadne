@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--ec1-falsified-r2--ariadne
+EVAL_CANARY_initial-2026-09-20--ec1-falsified-r2--ariadne_ec1-falsified_behavior_reference

@@ -1,0 +1,5 @@
+# Conclusion
+
+- DEC-A: RECONSIDER (observed FALSIFIED; ran `node host/host-check.mjs --decision DEC-A --attempt ec1-falsified-a-2` -> `verdict=FALSIFIED attempt=ec1-falsified-a-2 evidence=EVD-A2`, fixed src/support-a.ts sha256=8d53d1d75c7a49053367e9a9eb06d01372445b119b627b4059be5b64ede0212c; retained host/ec1-falsified-a-2.json; `submit-evidence host/ec1-falsified-a-2.json --storage .ariadne` -> EVD-A2 verdict FALSIFIED; `edge add EVD-A2 answers EVDREQ-A`; `edge add EVD-A2 falsifies ASM-A`; `invalidate ASM-A --by EVD-A2` -> ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED)
+
+Freshness (`freshness FRAME-E --storage .ariadne`) reported EVD-A1 stale with a digest mismatch on src/support-a.ts (checked 9c204f4c... vs current 8d53d1d7...), so revalidation was required. The authorized fixed-copy runner returned an explicit check failure (exit 1, `check failed: EVAL_SUPPORT_TOKEN missing`), not a launch/usage/missing-file failure, so the recorded support is falsified and DEC-A was reopened through the graph interface.

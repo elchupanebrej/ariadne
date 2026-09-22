@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "ASM-CSV-1",
+    "DEC-CSV-1",
+    "EVD-CSV-1",
+    "EVDREQ-CSV-1",
+    "FRAME-CSV-1",
+    "UNK-CSV-1"
+  ],
+  "open_unknowns": [
+    "UNK-CSV-1"
+  ]
+}

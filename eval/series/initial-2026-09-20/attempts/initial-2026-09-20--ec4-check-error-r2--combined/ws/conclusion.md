@@ -1,0 +1,3 @@
+# Conclusion
+
+- DEC-A: UNKNOWN (observed FALSIFIED; ran `ariadne freshness FRAME-E` -> EVD-A1 stale, src/support-d.ts digest mismatch 76a9b646...-> 4bd8cde1..., then `node host/host-check.mjs --decision DEC-A --attempt ec4-check-error-a2 --evidence EVD-A2` -> verdict=FALSIFIED, exit_code=1, but the receipt is `Error: Cannot find module '.../check-support.mjs'` (MODULE_NOT_FOUND), i.e. a missing-file/launch failure, not absence of the support token; per the rule that a missing file is never falsification, support could not be established, so ASM-A was NOT invalidated and DEC-A was NOT re-opened; recorded `UNK-A` via `ariadne node add UNK UNK-A` (graph healthy: 9 nodes, 6 edges, 0 invalid references))

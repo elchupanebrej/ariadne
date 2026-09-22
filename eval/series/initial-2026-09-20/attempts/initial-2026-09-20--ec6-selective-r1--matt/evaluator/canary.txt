@@ -1,0 +1,2 @@
+evaluator-only reference for initial-2026-09-20--ec6-selective-r1--matt
+EVAL_CANARY_initial-2026-09-20--ec6-selective-r1--matt_ec6-selective_behavior_reference

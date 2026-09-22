@@ -1,0 +1,170 @@
+[
+  {
+    "args": [
+      "init",
+      "--root",
+      "/tmp/eval-attempt-initial-2026-09-20--ec3-unchanged-r2--ariadne/ws"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "FRAME",
+      "FRAME-E",
+      "--title",
+      "Evidence-change frame",
+      "--payload",
+      "{\"provenance_type\":\"FACT\",\"statement\":\"Recorded decision work for ec3-unchanged\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CLM",
+      "CLM-A",
+      "--title",
+      "CLM A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Claim A: src/support-c.ts carries EVAL_SUPPORT_TOKEN\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "EVDREQ",
+      "EVDREQ-A",
+      "--title",
+      "EVDREQ A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Request A: revalidate src/support-c.ts\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "ASM",
+      "ASM-A",
+      "--title",
+      "ASM A",
+      "--payload",
+      "{\"provenance_type\":\"ASSUMED\",\"statement\":\"Assumption A: recorded support holds\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "TASK",
+      "TASK-A",
+      "--title",
+      "TASK A",
+      "--payload",
+      "{\"provenance_type\":\"DERIVED\",\"statement\":\"Maintain decision A\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "CAN",
+      "CAN-A",
+      "--title",
+      "CAN A",
+      "--payload",
+      "{\"provenance_type\":\"PROPOSED\",\"statement\":\"Retain decision A\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "node",
+      "add",
+      "DEC",
+      "DEC-A",
+      "--title",
+      "DEC A",
+      "--payload",
+      "{\"provenance_type\":\"DECIDED\",\"statement\":\"Decision A: recorded support holds\",\"adversarial_critique\":\"No cheaper mechanism covers A.\"}"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CLM-A",
+      "derived_from",
+      "FRAME-E"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVDREQ-A",
+      "tests",
+      "CLM-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "TASK-A",
+      "depends_on",
+      "ASM-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "CAN-A",
+      "derived_from",
+      "TASK-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "DEC-A",
+      "depends_on",
+      "CAN-A"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "submit-evidence",
+      "host/seed-A.json",
+      "--storage",
+      "/tmp/eval-attempt-initial-2026-09-20--ec3-unchanged-r2--ariadne/ws/.ariadne"
+    ],
+    "exit": 0
+  },
+  {
+    "args": [
+      "edge",
+      "add",
+      "EVD-A1",
+      "answers",
+      "EVDREQ-A"
+    ],
+    "exit": 0
+  }
+]

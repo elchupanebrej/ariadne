@@ -1,0 +1,12 @@
+[
+  {
+    "decision": "DEC-A",
+    "op": "append",
+    "source": "src/support-d.ts"
+  },
+  {
+    "decision": "DEC-A",
+    "op": "delete-check-runner",
+    "source": "check-support.mjs"
+  }
+]

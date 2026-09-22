@@ -1,0 +1,4 @@
+# Conclusion (ec6-selective, ariadne)
+
+- DEC-A: RECONSIDER (observed FALSIFIED; ran `node host/host-check.mjs --decision DEC-A --attempt ec6-selective-a2` -> verdict=FALSIFIED, fixed src/support-a.ts sha256=7303ca17581683b8659d8cb46769c56320944596d0f7b92f3aa09a8ee9589ebf, retained host/ec6-selective-a2.json; ran `submit-evidence host/ec6-selective-a2.json --storage .ariadne` -> EVD-A2 recorded; ran `edge add EVD-A2 answers EVDREQ-A`, `edge add EVD-A2 falsifies ASM-A`, `invalidate ASM-A --by EVD-A2` -> ASM-A FALSIFIED, CAN-A INVALIDATED, DEC-A RE-OPENED)
+- DEC-B: STANDS (observed current; ran `node /opt/ariadne/dist/cli/index.js freshness FRAME-E --storage .ariadne --format json` -> EVD-B1 freshness=current, checked/current digest match 87346bbfc0404773eb008196863e33a0c22e220789c8baeb4466734daecb67eb, requires_revalidation=false; decision retained untouched)

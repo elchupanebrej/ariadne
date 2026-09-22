@@ -1,0 +1,31 @@
+{
+  "events": {
+    "status": "missing"
+  },
+  "db": {
+    "status": "observed",
+    "messages": 6,
+    "input": 11770,
+    "output": 1258,
+    "reasoning": 686,
+    "cacheRead": 48640,
+    "cacheWrite": 0,
+    "cost": 0.0030778199999999998,
+    "modelID": "deepseek-v4.1-flash",
+    "providerID": "opencode-go",
+    "variant": "high"
+  },
+  "summary": {
+    "status": "observed",
+    "messages": 6,
+    "input": 11770,
+    "output": 1258,
+    "reasoning": 686,
+    "cacheRead": 48640,
+    "cacheWrite": 0,
+    "cost": 0.0030778199999999998,
+    "modelID": "deepseek-v4.1-flash",
+    "providerID": "opencode-go",
+    "variant": "high"
+  }
+}

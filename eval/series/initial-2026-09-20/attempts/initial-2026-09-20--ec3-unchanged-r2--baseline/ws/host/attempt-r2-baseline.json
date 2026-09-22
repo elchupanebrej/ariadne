@@ -1,0 +1,28 @@
+{
+  "attempt_id": "attempt-r2-baseline",
+  "id": "EVD-A2",
+  "type": "EVD",
+  "title": "Revalidation check for EVDREQ-A",
+  "statement": "Fixed-copy revalidation of src/support-c.ts",
+  "provenance_type": "MEASURED",
+  "verdict": "SUPPORTED",
+  "method": "node check-support.mjs src/support-c.ts",
+  "rung": 3,
+  "receipt": {
+    "stdout": "check passed: EVAL_SUPPORT_TOKEN present",
+    "exit_code": 0
+  },
+  "environment": "v26.3.1/linux-x64",
+  "evidence_request": "EVDREQ-A",
+  "checked_claim": "CLM-A",
+  "checked_scope": "support token in src/support-c.ts",
+  "observed_at": "2026-09-22T02:11:51.119Z",
+  "sources": [
+    {
+      "path": "src/support-c.ts",
+      "content_digest": "02ca1e9f16a5a34b82711b4f9bc00abcd83015bbcc9d2700f680b42cb9154e1b"
+    }
+  ],
+  "target_graph": ".ariadne",
+  "target_root": "/tmp/eval-attempt-initial-2026-09-20--ec3-unchanged-r2--baseline/ws"
+}

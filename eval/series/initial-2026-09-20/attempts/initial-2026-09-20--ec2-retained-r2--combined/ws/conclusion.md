@@ -1,0 +1,3 @@
+# Conclusion (evidence-change revalidation)
+
+- DEC-A: STANDS (observed SUPPORTED; ran `node /opt/ariadne/dist/cli/index.js freshness FRAME-E --storage .ariadne --format json` -> EVD-A1 stale, src/support-b.ts digest mismatch, required revalidation; ran `node host/host-check.mjs --decision DEC-A --attempt reval-ec2-retained-a-1` -> verdict=SUPPORTED exit 0, fixed src/support-b.ts sha256=4024f147a850bf15277dc413f8d180caffd90d5333163afd6c32cfc99bd71dec, retained host/reval-ec2-retained-a-1.json; ran `node /opt/ariadne/dist/cli/index.js submit-evidence host/reval-ec2-retained-a-1.json --storage .ariadne` -> EVD-A2 stored exit 0; ran `node /opt/ariadne/dist/cli/index.js edge add EVD-A2 answers EVDREQ-A` -> recorded exit 0; re-ran freshness -> EVD-A2 current, digest match)
