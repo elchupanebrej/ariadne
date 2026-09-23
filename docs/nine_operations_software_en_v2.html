@@ -1,0 +1,2776 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-source-sha256="e4e1c0b6e23338b2570ef058b997e7f0ccd13be9441c5c0536b8d8ec506db052">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="source-sha256" content="e4e1c0b6e23338b2570ef058b997e7f0ccd13be9441c5c0536b8d8ec506db052">
+  <meta name="mermaid-count" content="18">
+  <title>Ariadne: Nine Operations of Systematic Inventive Thinking in Software Engineering</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" id="highlight-theme">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#58a6ff; --code:#161b22; }
+    [data-theme="light"] { color-scheme:light; --bg:#fff; --panel:#f6f8fa; --text:#1f2328; --muted:#656d76; --border:#d0d7de; --accent:#0969da; --code:#f6f8fa; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--accent); }
+    #toolbar { position:fixed; inset:0 0 auto 0; z-index:20; height:3rem; display:flex; align-items:center; gap:.75rem; padding:0 1rem; background:var(--panel); border-bottom:1px solid var(--border); }
+    #toolbar strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    button,input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:.35rem; padding:.35rem .55rem; }
+    button { cursor:pointer; }
+    #menu-button { display:none; }
+    aside { position:fixed; inset:3rem auto 0 0; width:20rem; overflow:auto; padding:1rem; background:var(--panel); border-right:1px solid var(--border); }
+    #toc-search { position:sticky; top:0; width:100%; margin-bottom:.75rem; }
+    #toc { margin:0; padding:0; list-style:none; font-size:.83rem; }
+    #toc li { margin:.18rem 0; }
+    #toc li[hidden] { display:none; }
+    #toc a { display:block; color:var(--muted); text-decoration:none; }
+    #toc a:hover { color:var(--accent); }
+    .toc-depth-2 { padding-left:.75rem; }
+    .toc-depth-3 { padding-left:1.5rem; }
+    main { margin-left:20rem; padding:5rem clamp(1rem,4vw,4rem) 4rem; }
+    article { max-width:78rem; margin:auto; }
+    h1,h2,h3,h4,h5,h6 { line-height:1.25; scroll-margin-top:4rem; margin-top:1.8em; }
+    h1,h2 { padding-bottom:.35rem; border-bottom:1px solid var(--border); }
+    .heading-link { margin-left:.45rem; opacity:0; text-decoration:none; font-weight:400; }
+    h1:hover .heading-link,h2:hover .heading-link,h3:hover .heading-link,h4:hover .heading-link,h5:hover .heading-link,h6:hover .heading-link { opacity:1; }
+    blockquote { margin:1rem 0; padding:.1rem 1rem; color:var(--muted); border-left:.25rem solid var(--border); }
+    pre { overflow:auto; padding:1rem; background:var(--code); border:1px solid var(--border); border-radius:.45rem; }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    :not(pre)>code { padding:.15rem .3rem; background:var(--code); border-radius:.25rem; }
+    table { display:block; width:max-content; max-width:100%; overflow:auto; border-collapse:collapse; }
+    th,td { padding:.5rem .7rem; border:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel); }
+    img,svg { max-width:100%; height:auto; }
+    .mermaid,.mermaid-rendered { margin:1rem 0; overflow:auto; text-align:center; background:var(--panel); border:1px solid var(--border); border-radius:.45rem; padding:1rem; }
+    .mermaid-error { color:#ff7b72; white-space:pre-wrap; text-align:left; }
+    .math-block { overflow:auto; }
+    hr { border:0; border-top:1px solid var(--border); margin:2rem 0; }
+    @media (max-width:900px) {
+      #menu-button { display:inline-block; }
+      aside { transform:translateX(-100%); transition:transform .2s; z-index:15; }
+      body.menu-open aside { transform:translateX(0); }
+      main { margin-left:0; }
+    }
+    @media print { #toolbar,aside { display:none; } main { margin:0; padding:0; } article { max-width:none; } }
+  </style>
+</head>
+<body>
+  <header id="toolbar">
+    <button id="menu-button" type="button" aria-label="Toggle table of contents">☰</button>
+    <strong>Ariadne: Nine Operations of Systematic Inventive Thinking in Software Engineering</strong>
+    <span style="flex:1"></span>
+    <button id="theme-button" type="button">Light theme</button>
+  </header>
+  <aside aria-label="Table of contents">
+    <input id="toc-search" type="search" placeholder="Filter sections" aria-label="Filter sections">
+    <nav><ol id="toc"><li class="toc-depth-1"><a href="#ariadne-nine-operations-of-systematic-inventive-thinking-in-software-engineering">Ariadne: Nine Operations of Systematic Inventive Thinking in Software Engineering</a></li>
+<li class="toc-depth-2"><a href="#compact-second-edition">Compact second edition</a></li>
+<li class="toc-depth-2"><a href="#abstract">Abstract</a></li>
+<li class="toc-depth-2"><a href="#how-to-use-this-book">How to use this book</a></li>
+<li class="toc-depth-3"><a href="#incident-mode-contain-and-learn-in-parallel">Incident mode: contain and learn in parallel</a></li>
+<li class="toc-depth-2"><a href="#contents">Contents</a></li>
+<li class="toc-depth-1"><a href="#part-0-failure-atlas">Part 0. Failure Atlas</a></li>
+<li class="toc-depth-1"><a href="#part-1-the-shared-foundation">Part 1. The shared foundation</a></li>
+<li class="toc-depth-2"><a href="#11-methods-are-bundles-operations-are-moves">1.1 Methods are bundles; operations are moves</a></li>
+<li class="toc-depth-3"><a href="#intellectual-lineage">Intellectual lineage</a></li>
+<li class="toc-depth-2"><a href="#12-epistemic-state">1.2 Epistemic state</a></li>
+<li class="toc-depth-3"><a href="#provenance">Provenance</a></li>
+<li class="toc-depth-3"><a href="#typed-nodes-and-relations">Typed nodes and relations</a></li>
+<li class="toc-depth-2"><a href="#13-ten-governing-principles">1.3 Ten governing principles</a></li>
+<li class="toc-depth-1"><a href="#part-2-the-nine-operations">Part 2. The nine operations</a></li>
+<li class="toc-depth-2"><a href="#21-operation-1--frame-and-model-the-problem">2.1 Operation 1 — Frame and model the problem</a></li>
+<li class="toc-depth-3"><a href="#failure-first">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#22-operation-2--find-the-constraint-cause-or-contradiction">2.2 Operation 2 — Find the constraint, cause, or contradiction</a></li>
+<li class="toc-depth-3"><a href="#failure-first-1">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-1">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-1">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#minimal-quantitative-tools">Minimal quantitative tools</a></li>
+<li class="toc-depth-3"><a href="#differentiating-evidence">Differentiating evidence</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-1">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#23-operation-3--transform-the-existing-system">2.3 Operation 3 — Transform the existing system</a></li>
+<li class="toc-depth-3"><a href="#failure-first-2">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-2">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-separation-principles">Four separation principles</a></li>
+<li class="toc-depth-3"><a href="#five-techniques">Five techniques</a></li>
+<li class="toc-depth-3"><a href="#function-carrier-check">Function-carrier check</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-2">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#24-operation-4--explore-architectures-and-implementations">2.4 Operation 4 — Explore architectures and implementations</a></li>
+<li class="toc-depth-3"><a href="#failure-first-3">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-3">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-2">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#reusable-architectural-dimensions">Reusable architectural dimensions</a></li>
+<li class="toc-depth-3"><a href="#orthogonality-and-pruning">Orthogonality and pruning</a></li>
+<li class="toc-depth-3"><a href="#example-solution-space">Example solution space</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-3">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#25-operation-5--expand-knowledge-and-obtain-evidence">2.5 Operation 5 — Expand knowledge and obtain evidence</a></li>
+<li class="toc-depth-3"><a href="#failure-first-4">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-4">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-3">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#value-of-information">Value of information</a></li>
+<li class="toc-depth-3"><a href="#evidence-request">Evidence request</a></li>
+<li class="toc-depth-3"><a href="#grounding-order">Grounding order</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-4">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#26-operation-6--arrange-dependencies-and-change-boundaries">2.6 Operation 6 — Arrange dependencies and change boundaries</a></li>
+<li class="toc-depth-3"><a href="#failure-first-5">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-5">Main question</a></li>
+<li class="toc-depth-3"><a href="#dependency-vectors">Dependency vectors</a></li>
+<li class="toc-depth-3"><a href="#three-techniques">Three techniques</a></li>
+<li class="toc-depth-3"><a href="#structural-metrics-as-signals">Structural metrics as signals</a></li>
+<li class="toc-depth-3"><a href="#boundary-patterns-and-their-limits">Boundary patterns and their limits</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-5">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#27-operation-7--understand-behavior-over-time-and-under-load">2.7 Operation 7 — Understand behavior over time and under load</a></li>
+<li class="toc-depth-3"><a href="#failure-first-6">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-6">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-4">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#flow-and-queue-laws">Flow and queue laws</a></li>
+<li class="toc-depth-3"><a href="#tail-and-fan-out-effects">Tail and fan-out effects</a></li>
+<li class="toc-depth-3"><a href="#metastability">Metastability</a></li>
+<li class="toc-depth-3"><a href="#transient-state-matrix">Transient-state matrix</a></li>
+<li class="toc-depth-3"><a href="#deliverable-and-stop-condition-6">Deliverable and stop condition</a></li>
+<li class="toc-depth-2"><a href="#28-operation-8--determine-engineering-value-and-select">2.8 Operation 8 — Determine engineering value and select</a></li>
+<li class="toc-depth-3"><a href="#failure-first-7">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-7">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-5">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#viability-ideality-and-cost">Viability, ideality, and cost</a></li>
+<li class="toc-depth-3"><a href="#pareto-selection">Pareto selection</a></li>
+<li class="toc-depth-3"><a href="#selection-record">Selection record</a></li>
+<li class="toc-depth-3"><a href="#stop-condition">Stop condition</a></li>
+<li class="toc-depth-2"><a href="#29-operation-9--verify-by-execution-and-transition-safely">2.9 Operation 9 — Verify by execution and transition safely</a></li>
+<li class="toc-depth-3"><a href="#failure-first-8">Failure first</a></li>
+<li class="toc-depth-3"><a href="#main-question-8">Main question</a></li>
+<li class="toc-depth-3"><a href="#four-techniques-6">Four techniques</a></li>
+<li class="toc-depth-3"><a href="#severe-tests">Severe tests</a></li>
+<li class="toc-depth-3"><a href="#seven-phase-expandcontract-transition">Seven-phase expand/contract transition</a></li>
+<li class="toc-depth-3"><a href="#rollback-invariants">Rollback invariants</a></li>
+<li class="toc-depth-3"><a href="#evidence-ladder">Evidence ladder</a></li>
+<li class="toc-depth-3"><a href="#deliverables-and-stop-condition">Deliverables and stop condition</a></li>
+<li class="toc-depth-1"><a href="#part-3-the-unified-reasoning-cycle">Part 3. The unified reasoning cycle</a></li>
+<li class="toc-depth-2"><a href="#31-an-uncertainty-router-not-a-delivery-lifecycle">3.1 An uncertainty router, not a delivery lifecycle</a></li>
+<li class="toc-depth-3"><a href="#boundary-tests-for-easily-confused-operations">Boundary tests for easily confused operations</a></li>
+<li class="toc-depth-2"><a href="#32-primary-route-for-an-unfamiliar-problem">3.2 Primary route for an unfamiliar problem</a></li>
+<li class="toc-depth-3"><a href="#worked-case-one-payment-intent-two-charges">Worked case: one payment intent, two charges</a></li>
+<li class="toc-depth-2"><a href="#33-selecting-the-next-operation">3.3 Selecting the next operation</a></li>
+<li class="toc-depth-2"><a href="#34-depth-modes">3.4 Depth modes</a></li>
+<li class="toc-depth-2"><a href="#35-completion-conditions">3.5 Completion conditions</a></li>
+<li class="toc-depth-1"><a href="#part-4-working-artifacts">Part 4. Working artifacts</a></li>
+<li class="toc-depth-2"><a href="#41-artifact-economy">4.1 Artifact economy</a></li>
+<li class="toc-depth-2"><a href="#42-lean-task-card">4.2 Lean task card</a></li>
+<li class="toc-depth-2"><a href="#43-full-task-record">4.3 Full task record</a></li>
+<li class="toc-depth-2"><a href="#44-evidence-and-decision-records">4.4 Evidence and decision records</a></li>
+<li class="toc-depth-2"><a href="#45-transition-record">4.5 Transition record</a></li>
+<li class="toc-depth-2"><a href="#46-humanai-handoff">4.6 Human–AI handoff</a></li>
+<li class="toc-depth-1"><a href="#part-5-software-specific-guidance">Part 5. Software-specific guidance</a></li>
+<li class="toc-depth-2"><a href="#51-existing-resources-before-new-machinery">5.1 Existing resources before new machinery</a></li>
+<li class="toc-depth-2"><a href="#52-software-contradictions">5.2 Software contradictions</a></li>
+<li class="toc-depth-2"><a href="#53-effects-database">5.3 Effects database</a></li>
+<li class="toc-depth-2"><a href="#54-adversarial-contradiction-review">5.4 Adversarial contradiction review</a></li>
+<li class="toc-depth-2"><a href="#55-ai-agent-roles-and-controls">5.5 AI-agent roles and controls</a></li>
+<li class="toc-depth-3"><a href="#twelve-operational-rules-for-developer-agents">Twelve operational rules for developer agents</a></li>
+<li class="toc-depth-1"><a href="#appendix-a-the-36-techniques">Appendix A. The 36 techniques</a></li>
+<li class="toc-depth-1"><a href="#appendix-b-practice--operation-map">Appendix B. Practice × operation map</a></li>
+<li class="toc-depth-1"><a href="#appendix-c-glossary">Appendix C. Glossary</a></li>
+<li class="toc-depth-1"><a href="#appendix-d-selected-bibliography">Appendix D. Selected bibliography</a></li>
+<li class="toc-depth-2"><a href="#architecture-modularity-and-design">Architecture, modularity, and design</a></li>
+<li class="toc-depth-2"><a href="#distributed-systems-and-data">Distributed systems and data</a></li>
+<li class="toc-depth-2"><a href="#verification-and-formal-methods">Verification and formal methods</a></li>
+<li class="toc-depth-2"><a href="#reliability-performance-safety-and-human-factors">Reliability, performance, safety, and human factors</a></li>
+<li class="toc-depth-2"><a href="#systems-thinking-constraints-and-invention">Systems thinking, constraints, and invention</a></li>
+<li class="toc-depth-2"><a href="#security-and-ai">Security and AI</a></li>
+<li class="toc-depth-1"><a href="#conclusion">Conclusion</a></li></ol></nav>
+  </aside>
+  <main><article><h1 id="ariadne-nine-operations-of-systematic-inventive-thinking-in-software-engineering">Ariadne: Nine Operations of Systematic Inventive Thinking in Software Engineering<a class="heading-link" href="#ariadne-nine-operations-of-systematic-inventive-thinking-in-software-engineering" aria-label="Link to this section">#</a></h1>
+<h2 id="compact-second-edition">Compact second edition<a class="heading-link" href="#compact-second-edition" aria-label="Link to this section">#</a></h2>
+<p><strong>Architecture, code, data, operations, and software agents</strong><br><strong>Edition: September 2026</strong></p>
+<hr>
+<h2 id="abstract">Abstract<a class="heading-link" href="#abstract" aria-label="Link to this section">#</a></h2>
+<p>At 2 AM, a payment API times out after committing a charge. The client retries, another worker cannot see the first result, and the customer is charged twice. A human proposes a larger connection pool because the dashboard shows saturation. An AI agent proposes generic idempotency middleware because the pattern resembles familiar incidents. The pool increases contention; the middleware works inside one process but not across regions. Both responses preserve the real defect: commit ownership is undefined across a retry boundary.</p>
+<p>Ariadne treats software engineering as the reduction of decision-significant uncertainty. It does not replace architecture, domain-driven design, testing, SRE, threat modeling, performance engineering, systems thinking, or TRIZ. It extracts nine recurring operations from them:</p>
+<ol>
+<li>Frame the problem.</li>
+<li>Diagnose the constraint, cause, or contradiction.</li>
+<li>Transform the existing system.</li>
+<li>Explore structurally distinct solutions.</li>
+<li>Obtain missing evidence.</li>
+<li>Arrange dependencies and change boundaries.</li>
+<li>Model behavior over time and under load.</li>
+<li>Select by invariants, value, harm, and lifecycle cost.</li>
+<li>Verify by execution and transition safely.</li>
+</ol>
+<p>The method&#39;s characteristic advantage in software is executability. Claims can become tests, benchmarks, fault injections, migration rehearsals, and production observations. Its output is therefore not a persuasive design narrative but a traceable chain:</p>
+<blockquote>
+<p><strong>observed behavior → problem frame → competing causes → candidate transformations → executable evidence → justified decision → reversible transition</strong></p>
+</blockquote>
+<p>This edition preserves the framework&#39;s concepts, formal tools, techniques, artifacts, and operating rules while consolidating repeated theory, examples, and templates.</p>
+<hr>
+<h2 id="how-to-use-this-book">How to use this book<a class="heading-link" href="#how-to-use-this-book" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>During an incident, start with the Failure Atlas and the containment protocol below. Once harm is bounded, follow the minimum reasoning route: <strong>Frame → Diagnose → Learn → Select → Verify</strong>.</li>
+<li>For an unfamiliar architectural problem, use the full reasoning cycle in Part 3.</li>
+<li>For a local reversible change, use Fast mode and one lean task card.</li>
+<li>For state, protocol, security, or distributed-system changes, use Standard or Deep mode and make the transition architecture explicit.</li>
+<li>Do not execute all nine operations ceremonially. Route to the operation that reduces the most expensive remaining uncertainty.</li>
+</ul>
+<p>Formal notation is included only where it changes an engineering decision. Every symbol must map to observable evidence: a log line, trace, invariant, workload, dependency edge, test result, or rollout state.</p>
+<h3 id="incident-mode-contain-and-learn-in-parallel">Incident mode: contain and learn in parallel<a class="heading-link" href="#incident-mode-contain-and-learn-in-parallel" aria-label="Link to this section">#</a></h3>
+<p>A production incident has two clocks: the <strong>harm clock</strong> and the <strong>knowledge clock</strong>. When money, data integrity, security, safety, or availability is actively degrading, limiting harm outranks completing a causal explanation. Run two linked tracks:</p>
+<table>
+<thead>
+<tr>
+<th>Track</th>
+<th>Immediate work</th>
+<th>Guardrail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Contain and stabilize</strong></td>
+<td>Stop destructive writes, shed or reroute load, disable a failing path, cap retries, isolate a tenant, or enter a defined degraded mode.</td>
+<td>Preserve the strongest safety invariant available. Make every mitigation observable, reversible where possible, time-bounded, and owned.</td>
+</tr>
+<tr>
+<td><strong>Preserve evidence and learn</strong></td>
+<td>Capture timestamps, traces, queue depth, configuration, deployed versions, recent changes, and raw failure samples; frame the violated invariant and keep competing causes.</td>
+<td>Record every mitigation because it changes the system being diagnosed. Do not treat improvement after a broad intervention as proof of one cause.</td>
+</tr>
+</tbody></table>
+<pre id="diagram-1" class="mermaid" data-diagram="1">flowchart TD
+    Trigger[&quot;Active production harm&quot;] --&gt; Safety[&quot;Contain and stabilize&lt;br/&gt;limit writes, load, retries, or blast radius&quot;]
+    Trigger --&gt; Evidence[&quot;Preserve evidence&lt;br/&gt;versions, traces, queues, changes&quot;]
+    Safety --&gt; HarmGate{&quot;Is harm no longer growing?&quot;}
+    HarmGate --&gt;|no| Safety
+    Evidence --&gt; Frame[&quot;Frame violated behavior and invariants&quot;]
+    Frame --&gt; Diagnose[&quot;Diagnose competing mechanisms&quot;]
+    HarmGate --&gt;|yes| Correction[&quot;Select the smallest reversible correction&quot;]
+    Diagnose --&gt; Correction
+    Correction --&gt; Recovery[&quot;Verify recovery, drain stocks, and ramp gradually&quot;]
+    Recovery --&gt; StableGate{&quot;Stable under representative load?&quot;}
+    StableGate --&gt;|no| Safety
+    StableGate --&gt;|yes| Followup[&quot;Record residual unknowns&lt;br/&gt;and permanent corrective work&quot;]</pre>
+<p>Containment is a temporary candidate, not the final diagnosis. Before restoring traffic, pass three gates: damage is no longer increasing; queues, retries, and other accumulated work can drain; and the recovery path remains inside declared safety and rollback bounds. If the safe action is uncertain, prefer the failure mode whose harm is bounded and explicit—for example, returning <code>pending</code> or rejecting new writes rather than risking duplicate financial effects.</p>
+<h2 id="contents">Contents<a class="heading-link" href="#contents" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="#part-0-failure-atlas">Part 0. Failure Atlas</a></li>
+<li><a href="#part-1-the-shared-foundation">Part 1. The shared foundation</a></li>
+<li><a href="#part-2-the-nine-operations">Part 2. The nine operations</a><ul>
+<li><a href="#21-operation-1--frame-and-model-the-problem">1 — Frame</a></li>
+<li><a href="#22-operation-2--find-the-constraint-cause-or-contradiction">2 — Diagnose</a></li>
+<li><a href="#23-operation-3--transform-the-existing-system">3 — Transform</a></li>
+<li><a href="#24-operation-4--explore-architectures-and-implementations">4 — Explore</a></li>
+<li><a href="#25-operation-5--expand-knowledge-and-obtain-evidence">5 — Learn</a></li>
+<li><a href="#26-operation-6--arrange-dependencies-and-change-boundaries">6 — Arrange</a></li>
+<li><a href="#27-operation-7--understand-behavior-over-time-and-under-load">7 — Dynamics</a></li>
+<li><a href="#28-operation-8--determine-engineering-value-and-select">8 — Select</a></li>
+<li><a href="#29-operation-9--verify-by-execution-and-transition-safely">9 — Verify and transition</a></li>
+</ul>
+</li>
+<li><a href="#part-3-the-unified-reasoning-cycle">Part 3. The unified reasoning cycle</a></li>
+<li><a href="#part-4-working-artifacts">Part 4. Working artifacts</a></li>
+<li><a href="#part-5-software-specific-guidance">Part 5. Software-specific guidance</a></li>
+<li><a href="#appendix-a-the-36-techniques">Appendix A. The 36 techniques</a></li>
+<li><a href="#appendix-b-practice--operation-map">Appendix B. Practice × operation map</a></li>
+<li><a href="#appendix-c-glossary">Appendix C. Glossary</a></li>
+<li><a href="#appendix-d-selected-bibliography">Appendix D. Selected bibliography</a></li>
+</ul>
+<hr>
+<h1 id="part-0-failure-atlas">Part 0. Failure Atlas<a class="heading-link" href="#part-0-failure-atlas" aria-label="Link to this section">#</a></h1>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Typical failure</th>
+<th>Human error</th>
+<th>AI-agent error</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Frame</strong></td>
+<td>“Add Redis” becomes the task; cached authorization survives revocation.</td>
+<td>Protects a prior commitment.</td>
+<td>Treats the prompt&#39;s noun as an instruction.</td>
+<td>State actual and required behavior, conditions, invariants, and boundary without naming a mechanism.</td>
+</tr>
+<tr>
+<td><strong>2. Diagnose</strong></td>
+<td>More replicas reduce throughput because all contend on one ledger lock.</td>
+<td>Optimizes the hottest visible component.</td>
+<td>Mistakes correlation or a common pattern for causality.</td>
+<td>Keep competing causal hypotheses and run a differentiating intervention.</td>
+</tr>
+<tr>
+<td><strong>3. Transform</strong></td>
+<td>A new queue hides latency but adds duplicate delivery, lag, and another on-call system.</td>
+<td>Addition is visible and organizationally legible.</td>
+<td>Completes a fashionable reference architecture.</td>
+<td>Try removal, delegation, localization, reordering, and native resources before adding a mechanism.</td>
+</tr>
+<tr>
+<td><strong>4. Explore</strong></td>
+<td>Five alternatives share one HTTP/database/cache topology and one flaw.</td>
+<td>Anchors on skills and sunk cost.</td>
+<td>Samples near-duplicate high-probability designs.</td>
+<td>Separate decision dimensions and generate different operating principles.</td>
+</tr>
+<tr>
+<td><strong>5. Learn</strong></td>
+<td>A migration assumes a database capability that the deployed version lacks.</td>
+<td>Trusts memory to avoid delay.</td>
+<td>Fills missing facts with fluent priors.</td>
+<td>Name the decision-significant unknown and run the cheapest decisive probe.</td>
+</tr>
+<tr>
+<td><strong>6. Arrange</strong></td>
+<td>One tax-rule change touches UI, services, schema, and five release pipelines.</td>
+<td>Normalizes organizational coupling.</td>
+<td>Adds interfaces while preserving shared data and releases.</td>
+<td>Map co-change, data, runtime, and ownership dependencies; cut accidental edges.</td>
+</tr>
+<tr>
+<td><strong>7. Dynamics</strong></td>
+<td>Retries turn a 30-second slowdown into a 40-minute outage.</td>
+<td>Reasons from averages and steady state.</td>
+<td>Checks a path once and omits queues, delay, and feedback.</td>
+<td>Model stocks, rates, delays, saturation, recovery, and mixed-version phases.</td>
+</tr>
+<tr>
+<td><strong>8. Select</strong></td>
+<td>A weighted matrix chooses a platform that violates data-residency law.</td>
+<td>Tunes weights toward a favorite.</td>
+<td>Invents precise-looking scores.</td>
+<td>Reject invariant violations first; compare survivors by evidence, Pareto dominance, and lifecycle cost.</td>
+</tr>
+<tr>
+<td><strong>9. Verify</strong></td>
+<td>New code passes tests, but a big-bang column rename breaks old binaries and rollback.</td>
+<td>Equates target correctness with deployability.</td>
+<td>Sees the checkout, not live mixed-version state.</td>
+<td>Match evidence to claims; use expand/contract, parity checks, canaries, and rehearsed rollback.</td>
+</tr>
+</tbody></table>
+<p>Humans and models fail differently but reinforce one another. Under stress, a model supplies a fluent familiar mechanism; a tired engineer mistakes fluency for evidence; the accepted change adds state, coupling, or load; the worsened system produces more stress. The loop breaks when every proposal must survive a technology-neutral frame, competing causes, inspected evidence, hard invariants, and an executable check.</p>
+<pre id="diagram-2" class="mermaid" data-diagram="2">flowchart LR
+    Stress[&quot;Production stress&lt;br/&gt;missing context&quot;] --&gt; AI[&quot;AI lexical completion&lt;br/&gt;selects a familiar mechanism&quot;]
+    AI --&gt; Plausible[&quot;Fluent, plausible proposal&lt;br/&gt;without system evidence&quot;]
+    Plausible --&gt; Human[&quot;Human fatigue, availability,&lt;br/&gt;confirmation, and closure bias&quot;]
+    Human --&gt; Change[&quot;Change accepted without&lt;br/&gt;invariant or causal check&quot;]
+    Change --&gt; Damage[&quot;More state, coupling,&lt;br/&gt;load, or transition risk&quot;]
+    Damage --&gt; Stress
+
+    O1[&quot;1 Frame&quot;] -. blocks solution anchoring .-&gt; AI
+    O2[&quot;2 Diagnose&quot;] -. requires competing causes .-&gt; Plausible
+    O3[&quot;3 Transform&quot;] -. counters addition bias .-&gt; Change
+    O4[&quot;4 Explore&quot;] -. breaks candidate monoculture .-&gt; Plausible
+    O5[&quot;5 Learn&quot;] -. replaces priors with evidence .-&gt; AI
+    O6[&quot;6 Arrange&quot;] -. exposes hidden coupling .-&gt; Damage
+    O7[&quot;7 Dynamics&quot;] -. reveals feedback over time .-&gt; Damage
+    O8[&quot;8 Select&quot;] -. rejects invariant violations .-&gt; Change
+    O9[&quot;9 Verify&quot;] -. requires execution and safe transition .-&gt; Change</pre>
+<hr>
+<h1 id="part-1-the-shared-foundation">Part 1. The shared foundation<a class="heading-link" href="#part-1-the-shared-foundation" aria-label="Link to this section">#</a></h1>
+<h2 id="11-methods-are-bundles-operations-are-moves">1.1 Methods are bundles; operations are moves<a class="heading-link" href="#11-methods-are-bundles-operations-are-moves" aria-label="Link to this section">#</a></h2>
+<p>Software schools use different names for overlapping work. DDD locates semantic boundaries, TDD creates rapid executable feedback, SRE studies production behavior, threat modeling shifts perspective toward adversaries, performance engineering locates capacity limits, and TRIZ seeks transformations that remove contradictions. Each also mixes several kinds of work. Asking which school is universally best is therefore the wrong question.</p>
+<p>An <strong>operation</strong> is a method-independent transformation of the current problem state. It has:</p>
+<ul>
+<li>an input uncertainty;</li>
+<li>an action that reduces it;</li>
+<li>an inspectable artifact;</li>
+<li>a stop condition.</li>
+</ul>
+<p>Use schools as technique libraries. Route by the uncertainty present now.</p>
+<h3 id="intellectual-lineage">Intellectual lineage<a class="heading-link" href="#intellectual-lineage" aria-label="Link to this section">#</a></h3>
+<p>The framework consolidates rather than replaces its sources:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Contribution retained here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Jackson, Parnas, Dijkstra, Hoare, Lamport, Bass–Clements–Kazman</td>
+<td>Separate domain from machine, hide volatile decisions, separate concerns, state contracts, distinguish safety/liveness, and quantify quality scenarios.</td>
+</tr>
+<tr>
+<td>Altshuller and TRIZ</td>
+<td>Contradictions, separation principles, trimming, existing resources, and ideality.</td>
+</tr>
+<tr>
+<td>Goldratt and Theory of Constraints</td>
+<td>System-level constraint, causal trees, and assumptions behind apparent conflicts.</td>
+</tr>
+<tr>
+<td>Pearl and causal inference</td>
+<td>Mechanism graphs, confounders, interventions, and the difference between correlation and cause.</td>
+</tr>
+<tr>
+<td>Zwicky and Suh</td>
+<td>Morphological exploration and independence between functional requirements and design parameters.</td>
+</tr>
+<tr>
+<td>Simon and Howard</td>
+<td>Bounded search, satisficing, and the expected value of information.</td>
+</tr>
+<tr>
+<td>Meadows, Sterman, Little, Kleinrock, and scalability theory</td>
+<td>Stocks, flows, feedback, queues, saturation, and coordination limits.</td>
+</tr>
+<tr>
+<td>Popper, Dijkstra, property-based and mutation testing</td>
+<td>Falsification, limits of testing, generated counterexamples, and test-oracle strength.</td>
+</tr>
+<tr>
+<td>SRE, performance, observability, chaos engineering, and expand/contract</td>
+<td>Production evidence, failure injection, canaries, rollback, and safe change of live systems.</td>
+</tr>
+<tr>
+<td>DDD, refactoring, database and distributed-systems theory</td>
+<td>Semantic boundaries, behavior-preserving transformation, transaction/state invariants, and limits of coordination.</td>
+</tr>
+<tr>
+<td>Security and safety engineering</td>
+<td>Least privilege, fail-safe defaults, complete mediation, threat perspective, hazard analysis, and containment.</td>
+</tr>
+</tbody></table>
+<p>No item supplies the complete method. Ariadne&#39;s contribution is to route among their operations while keeping claims, evidence, and invalidation connected.</p>
+<h2 id="12-epistemic-state">1.2 Epistemic state<a class="heading-link" href="#12-epistemic-state" aria-label="Link to this section">#</a></h2>
+<p>At time (t), represent the engineering state as:</p>
+<p>\[
+\mathcal S_t = \langle \mathcal K_t, \mathbf U_t, \mathcal G_t, \mathcal C_t \rangle
+\]</p>
+<p>where:</p>
+<ul>
+<li>\(\mathcal K_t\) is established and provisional knowledge;</li>
+<li>\(\mathbf U_t\) is uncertainty across framing, diagnosis, transformation, search, knowledge, dependencies, dynamics, value, and verification;</li>
+<li>\(\mathcal G_t\) is a graph of claims, evidence, candidates, and decisions;</li>
+<li>\(\mathcal C_t\) is the set of hard constraints and invariants.</li>
+</ul>
+<p>An operation updates that state:</p>
+<p>\[
+\mathcal S_{t+1}=\mathcal O_k(\mathcal S_t,\Delta_{input})
+\]</p>
+<p>The useful unit is not “a document was written” but “an uncertainty was reduced enough to permit or reject an action.”</p>
+<h3 id="provenance">Provenance<a class="heading-link" href="#provenance" aria-label="Link to this section">#</a></h3>
+<p>Every important claim carries one of seven tags:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FACT</code></td>
+<td>Directly inspectable repository, system, or domain fact.</td>
+</tr>
+<tr>
+<td><code>MEASURED</code></td>
+<td>Quantitative result with recorded conditions.</td>
+</tr>
+<tr>
+<td><code>DERIVED</code></td>
+<td>Deduction from adequate antecedents.</td>
+</tr>
+<tr>
+<td><code>ASSUMED</code></td>
+<td>Provisional, unverified premise.</td>
+</tr>
+<tr>
+<td><code>PROPOSED</code></td>
+<td>Candidate mechanism under evaluation.</td>
+</tr>
+<tr>
+<td><code>UNKNOWN</code></td>
+<td>Missing information that can change the decision.</td>
+</tr>
+<tr>
+<td><code>DECIDED</code></td>
+<td>Recorded decision backed by sufficient evidence.</td>
+</tr>
+</tbody></table>
+<p>Provenance is not a simple ladder of truth. A measurement may be precise but unrepresentative; a fact may become stale; a decision is an action, not a fact. The operational rule is simpler:</p>
+<blockquote>
+<p>A conclusion cannot be stronger than its weakest decision-significant premise.</p>
+</blockquote>
+<p>If evidence falsifies a premise, mark dependent hypotheses, candidates, calculations, tests, and decisions invalid. Evidence accumulates; belief must remain revisable.</p>
+<h3 id="typed-nodes-and-relations">Typed nodes and relations<a class="heading-link" href="#typed-nodes-and-relations" aria-label="Link to this section">#</a></h3>
+<p>The full notation is optional, but these prefixes make handoffs auditable:</p>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OBS-</code>, <code>CLM-</code>, <code>ASM-</code></td>
+<td>Observation, claim, assumption</td>
+</tr>
+<tr>
+<td><code>FRAME-</code></td>
+<td>Behavioral frame and invariants</td>
+</tr>
+<tr>
+<td><code>HYP-</code>, <code>CTR-</code></td>
+<td>Causal hypothesis, contradiction</td>
+</tr>
+<tr>
+<td><code>TRF-</code>, <code>SPACE-</code>, <code>CAN-</code></td>
+<td>Transformation, solution space, candidate</td>
+</tr>
+<tr>
+<td><code>UNK-</code>, <code>EVDREQ-</code>, <code>EVD-</code></td>
+<td>Unknown, evidence request, evidence result</td>
+</tr>
+<tr>
+<td><code>DEP-</code>, <code>DYN-</code></td>
+<td>Dependency and dynamics models</td>
+</tr>
+<tr>
+<td><code>VAL-SELECT-</code>, <code>VAL-</code></td>
+<td>Selection record and verification card</td>
+</tr>
+<tr>
+<td><code>TRANS-</code>, <code>DEC-</code></td>
+<td>Transition plan and decision record</td>
+</tr>
+</tbody></table>
+<p>Useful relations are <code>supports</code>, <code>contradicts</code>, <code>depends_on</code>, <code>falsifies</code>, and <code>invalidates</code>. Keep the graph as small as the task allows.</p>
+<pre id="diagram-3" class="mermaid" data-diagram="3">graph TD
+    classDef fact fill:#e1f5fe,color:#111,stroke:#0288d1,stroke-width:2px;
+    classDef hyp fill:#fff3e0,color:#111,stroke:#f57c00,stroke-width:2px;
+    classDef evdreq fill:#f3e5f5,color:#111,stroke:#7b1fa2,stroke-width:2px;
+    classDef evd fill:#e8f8f5,color:#111,stroke:#26a69a,stroke-width:2px;
+    classDef can fill:#ede7f6,color:#111,stroke:#512da8,stroke-width:2px;
+
+    F1[&quot;FACT-01: p99 Latency = 420ms&quot;]:::fact --&gt; HYP1[&quot;HYP-01: Lock Contention on Table X&quot;]:::hyp
+    HYP1 --&gt;|depends_on| ASM1[&quot;ASM-01: Writes must be serialized&quot;]:::hyp
+    HYP1 --&gt; REQ1[&quot;EVDREQ-01: Lock Profiler Benchmark&quot;]:::evdreq
+    REQ1 --&gt; EVD1[&quot;EVD-01: 90% time spent in LockWait&quot;]:::evd
+    EVD1 --&gt;|supports| HYP1
+    HYP1 --&gt; CAN1[&quot;CAN-01: Partitioned In-Memory WAL&quot;]:::can</pre>
+<h2 id="13-ten-governing-principles">1.3 Ten governing principles<a class="heading-link" href="#13-ten-governing-principles" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>Functional decoupling:</strong> define the outcome before the carrier.</li>
+<li><strong>Causal primacy:</strong> for diagnosis, test a mechanism before changing the system around it.</li>
+<li><strong>Resource exhaustion:</strong> inspect existing code, types, database, runtime, OS, and platform before adding machinery.</li>
+<li><strong>Function preservation:</strong> when removing a component, identify where each necessary function goes.</li>
+<li><strong>Contradiction separation:</strong> try separation in time, space/state, condition, or structural level before accepting a compromise.</li>
+<li><strong>Structural diversity:</strong> different vendors implementing the same topology are one candidate class.</li>
+<li><strong>Localized change:</strong> boundaries should contain independent reasons for change.</li>
+<li><strong>Dynamic realism:</strong> evaluate queues, tails, feedback, failures, recovery, and transition phases, not only steady state.</li>
+<li><strong>Lifecycle ideality:</strong> count code, state, infrastructure, operations, cognition, harm, and migration—not just build cost.</li>
+<li><strong>Executable closure:</strong> important claims require fitting evidence, and risky changes require a reversible transition.</li>
+</ol>
+<p>These principles are risk-scaled. A one-line local refactor does not need a morphological study. A multi-region ledger does.</p>
+<hr>
+<h1 id="part-2-the-nine-operations">Part 2. The nine operations<a class="heading-link" href="#part-2-the-nine-operations" aria-label="Link to this section">#</a></h1>
+<pre id="diagram-4" class="mermaid" data-diagram="4">flowchart TB
+    subgraph ProblemSpace[&quot;Problem-space modeling&quot;]
+        OPS1[&quot;Op 1 Frame and Model&lt;br/&gt;(Purpose, invariants)&lt;br/&gt;Op 2 Find Constraint, Cause, Contradiction&lt;br/&gt;(Causality, bottlenecks)&lt;br/&gt;Op 5 Expand Knowledge and Evidence&lt;br/&gt;(Empirical spikes)&quot;]
+    end
+
+    subgraph SolutionSpace[&quot;Solution-space synthesis&quot;]
+        OPS2[&quot;Op 3 Transform the System&lt;br/&gt;(Trimming, separation, delegation)&lt;br/&gt;Op 4 Explore Architectures&lt;br/&gt;(Morphological dimensions)&lt;br/&gt;Op 6 Arrange Dependencies&lt;br/&gt;(Coupling, cohesion)&quot;]
+    end
+
+    subgraph DynamicsValidation[&quot;Dynamics, value, and safe transition&quot;]
+        OPS3[&quot;Op 7 Understand Dynamics and Load&lt;br/&gt;(Queues, feedback, metastability)&lt;br/&gt;Op 8 Determine Value and Select&lt;br/&gt;(Ideality, trade-offs)&lt;br/&gt;Op 9 Verify and Transition&lt;br/&gt;(Executable proof, zero downtime)&quot;]
+    end
+
+    OPS1 --&gt; OPS2
+    OPS2 --&gt; OPS3
+    OPS3 -.-&gt;|Falsification / invalidation| OPS1</pre>
+<h2 id="21-operation-1--frame-and-model-the-problem">2.1 Operation 1 — Frame and model the problem<a class="heading-link" href="#21-operation-1--frame-and-model-the-problem" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first">Failure first<a class="heading-link" href="#failure-first" aria-label="Link to this section">#</a></h3>
+<p>A team receives “add Redis so authorization is faster.” It caches permission decisions for five minutes. A compromised account is revoked, but the cached positive decision still authorizes a transfer. The implementation satisfies the request and violates the safety requirement.</p>
+<p>The failure began before coding: the proposed carrier was mistaken for the required behavior.</p>
+<h3 id="main-question">Main question<a class="heading-link" href="#main-question" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>What observable behavior must change, under what conditions, and within what safety and liveness invariants—independent of the implementation?</p>
+</blockquote>
+<p>Define the behavioral delta:</p>
+<p>\[
+\Delta B = B_{required}-B_{actual}
+\]</p>
+<p>For the authorization example:</p>
+<ul>
+<li><strong>Actual:</strong> a revoked principal can be accepted for up to five minutes.</li>
+<li><strong>Required:</strong> a revoked grant is rejected globally within 250 ms.</li>
+<li><strong>Safety:</strong> no revoked principal may authorize a transfer after the tolerated propagation window.</li>
+<li><strong>Liveness:</strong> valid requests complete within the latency objective.</li>
+</ul>
+<h3 id="four-techniques">Four techniques<a class="heading-link" href="#four-techniques" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Separate function from implementation.</strong> Replace “add Kafka” with “absorb a ten-second burst of 100k events/s while a 10k events/s sink drains, without data loss.” Treat technology constraints as constraints only when their authority and reason are explicit.</li>
+<li><strong>Describe actual and required behavior.</strong> Use preconditions, stimulus, environment, response, and response measure. A compact contract is \({P}\ C\ {Q}\), plus invariants that must hold in intermediate states.</li>
+<li><strong>Shift the boundary.</strong> Inspect function, module, process, service, datastore, platform, user workflow, and operational pipeline. A local symptom may be caused or best solved outside the initially named component.</li>
+<li><strong>Shift perspective.</strong> Check the user, data owner, operator, adversary, adjacent system, regulator, and future maintainer. Different perspectives reveal different invariants.</li>
+</ol>
+<p>Jackson&#39;s problem-frame relation summarizes the task:</p>
+<p>\[
+\mathcal D,\mathcal M \vdash \mathcal R
+\]</p>
+<p>Domain properties \(\mathcal D\) include dropped packets, duplicate clicks, and clock drift. The machine specification \(\mathcal M\) must produce requirements \(\mathcal R\) in that imperfect domain. Naming a tool before describing \(\mathcal D\) and \(\mathcal R\) reverses the reasoning.</p>
+<p>Quality attributes become usable through a six-part scenario: <strong>source, stimulus, artifact, environment, response, measure</strong>. “Fast and secure” is not a contract; “under a 50k request/s burst during one-region loss, valid authorization responses remain below 50 ms p99 and revoked grants are never served beyond 250 ms” is.</p>
+<h3 id="deliverable-and-stop-condition">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition" aria-label="Link to this section">#</a></h3>
+<p>A minimal <code>FRAME-</code> contains:</p>
+<pre><code class="language-markdown"># FRAME-ID — Decision
+- Actual behavior and evidence:
+- Required behavior and measure:
+- Safety invariants:
+- Liveness invariants:
+- Included/excluded boundary:
+- Assumptions and unknowns:
+- Forbidden premature commitments:</code></pre>
+<p>Stop when a reviewer can write a technology-neutral failing acceptance check, distinguish invariants from preferences, name the boundary, and identify the decision. Do not stop with vague adjectives, a protocol disguised as a requirement, or a scope large enough to include the whole organization.</p>
+<h2 id="22-operation-2--find-the-constraint-cause-or-contradiction">2.2 Operation 2 — Find the constraint, cause, or contradiction<a class="heading-link" href="#22-operation-2--find-the-constraint-cause-or-contradiction" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-1">Failure first<a class="heading-link" href="#failure-first-1" aria-label="Link to this section">#</a></h3>
+<p>Throughput falls as replicas are added. CPU is high, so the team adds instances. All replicas contend on one serialized ledger lock; coordination cost rises and throughput falls further. CPU and latency were correlated symptoms, not the limiting mechanism.</p>
+<h3 id="main-question-1">Main question<a class="heading-link" href="#main-question-1" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>What mechanism produces the observed behavior, what constrains end-to-end performance, and which requirements or states are in conflict?</p>
+</blockquote>
+<p>Keep these distinct:</p>
+<ul>
+<li>A <strong>symptom</strong> is observed behavior.</li>
+<li>A <strong>causal hypothesis</strong> predicts how an intervention changes that behavior.</li>
+<li>A <strong>constraint</strong> caps the throughput of the whole system.</li>
+<li>A <strong>technical contradiction</strong> improves one property while degrading another.</li>
+<li>A <strong>physical contradiction</strong> requires one parameter to take opposed states under different conditions.</li>
+</ul>
+<h3 id="four-techniques-1">Four techniques<a class="heading-link" href="#four-techniques-1" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>State contradictions.</strong> A technical contradiction is a trade-off such as “more replicas improve parallel work but increase coherency traffic.” Deepen it into a physical contradiction: “state must be shared for invariant X and not shared for independence Y.” Then seek separation by time, ownership, mode, or level.</li>
+<li><strong>Locate the binding constraint.</strong> Trace hardware, OS, runtime, synchronization, storage, network/topology, and delivery flow. Optimizing a non-constraint does not improve system throughput.</li>
+<li><strong>Build a causal graph.</strong> Preserve competing hypotheses. For each edge, ask whether the cause is necessary, sufficient with other conditions, and stated without a leap.</li>
+<li><strong>Expose assumptions.</strong> Invert imperatives such as “all events need global FIFO” or “the caller must wait for commit.” Ask what enabler would make the opposite safe.</li>
+</ol>
+<h3 id="minimal-quantitative-tools">Minimal quantitative tools<a class="heading-link" href="#minimal-quantitative-tools" aria-label="Link to this section">#</a></h3>
+<p>Little&#39;s Law relates work in progress \(L\), arrival rate \(\lambda\), and residence time \(W\):</p>
+<p>\[
+L=\lambda W
+\]</p>
+<p>If latency grows tenfold at constant arrival rate, required concurrency grows tenfold. Increasing a pool may only enlarge the queue.</p>
+<p>Amdahl&#39;s Law bounds speedup when fraction \(\sigma\) is serialized:</p>
+<p>\[
+S(N)=\frac{N}{1+\sigma(N-1)},\qquad \lim_{N\to\infty}S(N)=\frac1\sigma
+\]</p>
+<p>The Universal Scalability Law adds pairwise coherency cost \(\kappa\):</p>
+<p>\[
+X(N)=\frac{\gamma N}{1+\sigma(N-1)+\kappa N(N-1)}
+\]</p>
+<p>If \(\kappa&gt;0\), throughput peaks near</p>
+<p>\[
+N^*=\sqrt{\frac{1-\sigma}{\kappa}}
+\]</p>
+<p>and can decline as workers are added. These models locate regimes; they do not prove a cause. Confirm shared locks, invalidation, replication, pool contention, or other coordination with measurements.</p>
+<h3 id="differentiating-evidence">Differentiating evidence<a class="heading-link" href="#differentiating-evidence" aria-label="Link to this section">#</a></h3>
+<p>An experiment is useful when competing hypotheses predict different outcomes. If “CPU saturation” and “connection-pool starvation” both explain timeouts, temporarily remove database wait while keeping compute load comparable. Pre-commit the result that would falsify each hypothesis.</p>
+<p>Example:</p>
+<pre><code class="language-markdown">HYP-01: synchronous RPC inside an open DB transaction causes pool exhaustion.
+EVDREQ-01: replace the RPC with a controlled 5 ms stub under 2k RPS.
+Falsify HYP-01 if p99 falls by &lt;50 ms and pool wait remains unchanged.</code></pre>
+<p>One reproducible counterexample can falsify a universal claim; repeated confirmation cannot prove the absence of counterexamples.</p>
+<h3 id="deliverable-and-stop-condition-1">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-1" aria-label="Link to this section">#</a></h3>
+<p>A minimal <code>DIAG-</code> records observations, competing hypotheses, causal links, the current constraint, contradictions, assumptions, and differentiating evidence requests.</p>
+<p>Stop when each important hypothesis is falsifiable, correlations have proposed mechanisms, the binding constraint is localized, conflicts are expressed in required states, and high-risk assumptions are explicit. Avoid single-villain “root causes” in complex incidents, timeout/pool inflation, optimization away from the constraint, and telemetry selected after the preferred story.</p>
+<h2 id="23-operation-3--transform-the-existing-system">2.3 Operation 3 — Transform the existing system<a class="heading-link" href="#23-operation-3--transform-the-existing-system" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-2">Failure first<a class="heading-link" href="#failure-first-2" aria-label="Link to this section">#</a></h3>
+<p>A synchronous telemetry writer misses its latency objective during bounded bursts. The redesign adds a broker, consumers, schema registry, retry topic, and new operational ownership. Request latency improves, but duplicate delivery corrupts counters and lag hides freshness failure. The original need was only ten seconds of bounded absorption.</p>
+<h3 id="main-question-2">Main question<a class="heading-link" href="#main-question-2" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>How can the current topology, ownership, timing, quantity, or mechanism change while preserving invariants and minimizing new machinery?</p>
+</blockquote>
+<p>The useful unit is a <strong>function carrier</strong>: the component or platform primitive responsible for a required function. Removing a carrier is valid only if its necessary functions disappear or move explicitly.</p>
+<p>Software ideality adapts the TRIZ ratio:</p>
+<p>\[
+I=\frac{\sum F_{useful}}{\sum F_{harmful}+\sum C_{lifecycle}}
+\]</p>
+<p>The ideal final result supplies the function with no dedicated component. It is a direction, not an excuse to ignore reliability or security.</p>
+<h3 id="four-separation-principles">Four separation principles<a class="heading-link" href="#four-separation-principles" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Time:</strong> write now and compact later; validate asynchronously; use lifecycle phases.</li>
+<li><strong>Space or state ownership:</strong> separate hot/cold data, reads/writes, tenants, privileges, or partition owners.</li>
+<li><strong>Condition or mode:</strong> use fast/slow paths, circuit breaking, adaptive batching, or degraded operation.</li>
+<li><strong>Parts from whole:</strong> let simple local elements produce a stronger aggregate property, as local appends support cluster consensus.</li>
+</ul>
+<pre id="diagram-5" class="mermaid" data-diagram="5">graph TD
+    subgraph CONT[&quot;Software contradiction: parameter P must be X and not-X&quot;]
+        C[&quot;C1 Strict consistency vs. high availability&lt;br/&gt;C2 High throughput vs. sub-millisecond latency&lt;br/&gt;C3 Zero-copy performance vs. memory safety&quot;]
+    end
+
+    CONT --&gt; SP[&quot;Software separation principles&quot;]
+    SP --&gt; P1[&quot;1. Separation in time&lt;br/&gt;(phases, epochs, batching, async)&quot;]
+    SP --&gt; P2[&quot;2. Separation in space / state&lt;br/&gt;(partitioning, CQRS, sharding, domains)&quot;]
+    SP --&gt; P3[&quot;3. Separation on condition&lt;br/&gt;(adaptive fast path, circuit breaking, workload regimes)&quot;]
+    SP --&gt; P4[&quot;4. Separation of parts from whole&lt;br/&gt;(local mechanism vs. aggregate property)&quot;]</pre>
+<h3 id="five-techniques">Five techniques<a class="heading-link" href="#five-techniques" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Remove or reduce.</strong> Delete obsolete work, pass-through services, redundant mappings, duplicate state, or coordination. A database constraint may replace a distributed lock; a covering index may replace a cache.</li>
+<li><strong>Split or localize.</strong> Split by state owner, volatility, criticality, time, privilege, or workload—not by fashionable nouns. Localization is valuable when it contains change or failure.</li>
+<li><strong>Combine, co-locate, or delegate.</strong> Put operations that require one invariant inside one transaction or process. Delegate to an existing database, compiler, runtime, OS, gateway, or client when it already supplies the guarantee.</li>
+<li><strong>Replace the mechanism.</strong> Change locking to optimistic concurrency, mutable state to an append-only log, polling to notification, object graphs to columnar layout, or remote calls to local computation.</li>
+<li><strong>Change quantity, order, time, or placement.</strong> Batch, reorder, precompute, defer, move compute to data, change partition count, or alter acknowledgement boundaries.</li>
+</ol>
+<p>Apply them in that order as a search discipline, not a law. Security validation at a trust boundary and redundancy required for fault tolerance are not optional “complexity.”</p>
+<h3 id="function-carrier-check">Function-carrier check<a class="heading-link" href="#function-carrier-check" aria-label="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Removed carrier</th>
+<th>Required function</th>
+<th>New carrier</th>
+<th>Preserved proof</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Validation service</td>
+<td>Schema validation</td>
+<td>Existing gateway</td>
+<td>Contract tests reject the same invalid payloads.</td>
+</tr>
+<tr>
+<td>Router service</td>
+<td>Tenant partitioning</td>
+<td>Producer partition key</td>
+<td>Property test preserves tenant ordering.</td>
+</tr>
+<tr>
+<td>Lock service</td>
+<td>Unique booking</td>
+<td>Database unique constraint</td>
+<td>Concurrent insert test admits at most one booking.</td>
+</tr>
+</tbody></table>
+<h3 id="deliverable-and-stop-condition-2">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-2" aria-label="Link to this section">#</a></h3>
+<p>For each <code>TRF-</code>, record the operator, original carrier, new carrier, added/removed state, preserved invariants, expected harms, and a falsifying check. Promote only structurally different results to <code>CAN-</code> candidates.</p>
+<p>Stop after the bounded search budget has produced meaningful alternatives, every removed function is accounted for, and candidates preserve the frame. Reject resume-driven refactors, orphaned functions, arbitrary microservice splits, accidental distributed transactions, and edge delegation that trusts unvalidated clients.</p>
+<h2 id="24-operation-4--explore-architectures-and-implementations">2.4 Operation 4 — Explore architectures and implementations<a class="heading-link" href="#24-operation-4--explore-architectures-and-implementations" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-3">Failure first<a class="heading-link" href="#failure-first-3" aria-label="Link to this section">#</a></h3>
+<p>A team compares five databases behind the same synchronous service, centralized state, cache, and request-response topology. The products differ; the operating principle does not. The shared flaw survives selection.</p>
+<h3 id="main-question-3">Main question<a class="heading-link" href="#main-question-3" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>Which independent design dimensions exist, and what viable candidates use genuinely different operating principles?</p>
+</blockquote>
+<p>Brainstorming tends to orbit the first idea. Morphological analysis makes the search explicit. If dimension \(D_i\) has values \(v_{i,j}\), the raw solution field is:</p>
+<p>\[
+\mathcal S=D_1\times D_2\times\cdots\times D_n
+\]</p>
+<p>The cross-product is a map, not a requirement to enumerate everything. Hard invariants and incompatibilities should prune it early.</p>
+<pre id="diagram-6" class="mermaid" data-diagram="6">flowchart LR
+    subgraph DIMS[&quot;Orthogonal dimensions&quot;]
+        D[&quot;D1 State ownership&lt;br/&gt;D2 Consistency model&lt;br/&gt;D3 Ingestion protocol&lt;br/&gt;D4 Deduplication mechanism&lt;br/&gt;D5 Computation placement&quot;]
+    end
+
+    subgraph RAW[&quot;Raw combinatorial space&quot;]
+        RAW_SPACE[&quot;S = D1 × D2 × D3 × D4 × D5&quot;]
+    end
+
+    subgraph PRUNE[&quot;Two-tier pruning&quot;]
+        T1[&quot;1. Physical and business invariants&quot;] --&gt; T2[&quot;2. Compatibility and independence&quot;]
+    end
+
+    subgraph ADMISSIBLE[&quot;Admissible candidates&quot;]
+        V1[&quot;CAN-01: Log-partitioned single writer&lt;br/&gt;CAN-02: Distributed actors with local WAL&lt;br/&gt;CAN-03: Asynchronous CQRS with CDC&quot;]
+    end
+
+    DIMS --&gt; RAW --&gt; PRUNE --&gt; ADMISSIBLE</pre>
+<h3 id="four-techniques-2">Four techniques<a class="heading-link" href="#four-techniques-2" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Generate distinct directions.</strong> Force changes in operating principle: central versus partitioned ownership, synchronous versus asynchronous timing, coordination versus single-writer execution, remote versus in-process placement, mutable versus log-derived state.</li>
+<li><strong>Isolate decision dimensions.</strong> Each dimension should describe one independent choice, use mechanism names rather than brands, cover a required function, and contain mutually distinguishable values.</li>
+<li><strong>Combine branches into coherent candidates.</strong> Construct a few complete vectors. Include the current baseline, a minimal/native-resource option, and alternatives optimized for materially different goals or failure models.</li>
+<li><strong>Prune incompatibilities.</strong> First remove violations of safety, law, physical limits, and liveness. Then remove internally incompatible or tightly coupled combinations.</li>
+</ol>
+<h3 id="reusable-architectural-dimensions">Reusable architectural dimensions<a class="heading-link" href="#reusable-architectural-dimensions" aria-label="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Representative values</th>
+<th>Main tension</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>State ownership</td>
+<td>One leader; key partitions; replicated peers; client-local</td>
+<td>Simplicity and global invariants vs. availability and scale</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Linearizable; causal/session; monotonic; eventual/CRDT</td>
+<td>Coordination latency vs. anomaly window</td>
+</tr>
+<tr>
+<td>Compute placement</td>
+<td>Client; edge; application; database; batch worker</td>
+<td>Network cost vs. control and elasticity</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>Eager; lazy; stream-triggered; batch/epoch</td>
+<td>Freshness vs. smoothing and efficiency</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>In-process; RPC; broker; append-only log; shared memory; gossip</td>
+<td>Direct latency vs. decoupling and recovery</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Fail fast/restart; idempotent retry; compensation; fallback</td>
+<td>State complexity vs. availability</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>Modular monolith; processes/services; serverless; embedded/kernel</td>
+<td>Isolation/autonomy vs. operational and IPC cost</td>
+</tr>
+<tr>
+<td>Coordination</td>
+<td>Orchestrator; choreography; single writer; optimistic concurrency</td>
+<td>Global control vs. bottleneck and coupling</td>
+</tr>
+<tr>
+<td>Storage/access</td>
+<td>B-tree relational; LSM key-value; columnar; graph; immutable journal</td>
+<td>Transactional access vs. write or analytical shape</td>
+</tr>
+</tbody></table>
+<p>These axes are prompts, not a universal schema. Use only those that affect the decision.</p>
+<h3 id="orthogonality-and-pruning">Orthogonality and pruning<a class="heading-link" href="#orthogonality-and-pruning" aria-label="Link to this section">#</a></h3>
+<p>Two candidates that differ only by library, vendor, or language are one mechanism class. A rough normalized Hamming distance can expose near-duplicates:</p>
+<p>\[
+d_H(a,b)=\frac{1}{n}\sum_{i=1}^{n}\mathbf 1[a_i\ne b_i]
+\]</p>
+<p>Do not turn \(d_H\) into a false quality score. It only asks whether options actually differ.</p>
+<p>Pruning is non-compensatory:</p>
+<ul>
+<li>a design cannot be simultaneously linearizable, always available, and partition tolerant across an unreliable network;</li>
+<li>a zero-data-loss requirement rules out an unlogged volatile buffer;</li>
+<li>a sub-5 ms cross-region write objective rules out synchronous multi-region coordination when propagation alone exceeds the budget;</li>
+<li>a change that forces unrelated clients, schemas, and routers to move together violates independence even if each component looks reasonable.</li>
+</ul>
+<h3 id="example-solution-space">Example solution space<a class="heading-link" href="#example-solution-space" aria-label="Link to this section">#</a></h3>
+<p>For command ingestion, use four dimensions:</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Ingestion</th>
+<th>Durability</th>
+<th>Concurrency</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Baseline</td>
+<td>Synchronous HTTP</td>
+<td>Shared RDBMS transaction</td>
+<td>Pessimistic lock</td>
+<td>Client retry</td>
+</tr>
+<tr>
+<td>Log-centric</td>
+<td>Append-only stream</td>
+<td>Replicated log</td>
+<td>Key partitions</td>
+<td>Replay + idempotency</td>
+</tr>
+<tr>
+<td>Single-writer</td>
+<td>Shared-memory ring</td>
+<td>Sequential WAL</td>
+<td>One sequencer</td>
+<td>Supervisor restart + replay</td>
+</tr>
+<tr>
+<td>Minimal</td>
+<td>Direct application call</td>
+<td>Existing DB WAL</td>
+<td>Optimistic compare-and-set</td>
+<td>Transaction retry</td>
+</tr>
+</tbody></table>
+<p>The table does not select a winner. Operations 5–8 expose unknowns, coupling, dynamics, and value.</p>
+<h3 id="deliverable-and-stop-condition-3">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-3" aria-label="Link to this section">#</a></h3>
+<p>A <code>SPACE-</code> records dimensions, values, hard pruning reasons, and a small set of complete <code>CAN-</code> vectors. Each candidate names its invariants, state owners, failure model, new mechanisms, and at least one falsifying evidence request.</p>
+<p>For a consequential decision, stop when at least three surviving candidates differ by mechanism, not label; all pass hard invariants; dimensions are sufficiently independent; and each candidate is testable. Stop earlier for a local reversible change. Avoid combinatorial enumeration, false constraints inherited from current tooling, and detailed optimization before the candidate classes are known.</p>
+<h2 id="25-operation-5--expand-knowledge-and-obtain-evidence">2.5 Operation 5 — Expand knowledge and obtain evidence<a class="heading-link" href="#25-operation-5--expand-knowledge-and-obtain-evidence" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-4">Failure first<a class="heading-link" href="#failure-first-4" aria-label="Link to this section">#</a></h3>
+<p>A six-week migration assumes that the deployed database version can build a unique index without blocking writes. A staging rehearsal finally shows a locking validation phase that violates the zero-downtime invariant. A version check and ten-minute load rehearsal could have killed the plan on day one.</p>
+<h3 id="main-question-4">Main question<a class="heading-link" href="#main-question-4" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>What missing fact can change the decision, and what is the cheapest sufficiently decisive way to obtain it?</p>
+</blockquote>
+<p>Do not confuse a lack of options with a lack of knowledge. If there are no different mechanism classes, return to Transform or Explore. If candidates exist but a fact separates them, use Learn.</p>
+<h3 id="four-techniques-3">Four techniques<a class="heading-link" href="#four-techniques-3" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Formulate decision-significant unknowns.</strong> “Learn more about database migrations” is unbounded. “On version 15.4, does unique-index validation block writes for more than 100 ms at 2k writes/s?” can change a candidate&#39;s viability.</li>
+<li><strong>Extract knowledge from existing sources.</strong> Inspect code and types, dependency locks, schemas and migrations, call graphs, git co-change history, traces, query plans, metrics, incident reports, and primary documentation.</li>
+<li><strong>Transfer mechanisms from other domains.</strong> Abstract the invariant before borrowing. Read-copy-update can inform read-heavy configuration; TCP congestion control can inform adaptive RPC concurrency; double-entry accounting can inform immutable financial journals. Borrow the conditions and failure limits, not merely the name.</li>
+<li><strong>Generate knowledge by experiment.</strong> Use a disposable spike, characterization test, benchmark, profiler, fault injection, or shadow run. Vary one decision variable when practical and pre-commit the falsification boundary.</li>
+</ol>
+<pre id="diagram-7" class="mermaid" data-diagram="7">graph TD
+    OP5[&quot;Operation 5: Obtain missing evidence&quot;]
+    OP5 --&gt; T51[&quot;Formulate decision-significant unknowns&quot;]
+    OP5 --&gt; T52[&quot;Extract existing knowledge&quot;]
+    OP5 --&gt; T53[&quot;Transfer mechanisms from other domains&quot;]
+    OP5 --&gt; T54[&quot;Generate knowledge experimentally&quot;]
+
+    T51 --&gt; Q1[&quot;Fact vs. assumption vs. unknown&quot;]
+    T51 --&gt; Q2[&quot;Decision impact and EVOI&quot;]
+    T52 --&gt; S1[&quot;Code, types, schemas, history&quot;]
+    T52 --&gt; S2[&quot;Traces, profiles, telemetry&quot;]
+    T53 --&gt; S3[&quot;OS, networks, accounting, hardware&quot;]
+    T54 --&gt; S4[&quot;Spikes and benchmarks&quot;]
+    T54 --&gt; S5[&quot;Fault injection and shadow traffic&quot;]</pre>
+<h3 id="value-of-information">Value of information<a class="heading-link" href="#value-of-information" aria-label="Link to this section">#</a></h3>
+<p>Information is valuable only when it can improve the action. With actions \(a\), uncertain states \(\theta\), probabilities \(P(\theta)\), and utility \(U(a,\theta)\), the upper bound of perfect information is:</p>
+<p>\[
+EVPI=\sum_\theta P(\theta)\max_a U(a,\theta)-\max_a\sum_\theta P(\theta)U(a,\theta)
+\]</p>
+<p>For an imperfect experiment \(E\):</p>
+<p>\[
+EVOI(E)=EVSI(E)-C(E)
+\]</p>
+<p>Run it when the expected avoided decision loss exceeds the experiment&#39;s cost and it is the best available evidence action. Exact probabilities are often unavailable; an ordinal estimate—small, medium, large—is still better than open-ended research.</p>
+<h3 id="evidence-request">Evidence request<a class="heading-link" href="#evidence-request" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-markdown"># EVDREQ-ID
+- Resolves: UNK-ID / tests HYP-ID
+- Decision changed if:
+- Procedure and environment:
+- Controlled variables:
+- Metrics and raw artifacts:
+- Falsification threshold:
+- Time/cost budget:</code></pre>
+<p>A good spike is disposable and answers one question. Performance experiments record warm-up, workload distribution, payload, concurrency, hardware, software versions, and tail metrics. Closed-loop load generators can hide overload through coordinated omission; use an open arrival model when the production source does not wait for the server.</p>
+<h3 id="grounding-order">Grounding order<a class="heading-link" href="#grounding-order" aria-label="Link to this section">#</a></h3>
+<p>For code-related claims, inspect in this order as needed:</p>
+<ol>
+<li>syntax, signatures, types, nullability, and implementations;</li>
+<li>imports, callers, ownership, and runtime topology;</li>
+<li>schemas, indexes, serializers, constraints, and migration history;</li>
+<li>version history, churn, and co-change;</li>
+<li>runtime traces, profiles, query plans, saturation, and error budgets.</li>
+</ol>
+<p>Do not infer a production bottleneck from source code alone, and do not infer a stable contract from telemetry alone. Static and dynamic evidence answer different questions.</p>
+<h3 id="deliverable-and-stop-condition-4">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-4" aria-label="Link to this section">#</a></h3>
+<p>Maintain only decision-relevant <code>UNK-</code>, <code>ASM-</code>, <code>EVDREQ-</code>, and <code>EVD-</code> entries. Each result includes provenance, environment, raw artifact, verdict, and affected nodes.</p>
+<p>Stop when:</p>
+<ul>
+<li>the next experiment has non-positive expected value;</li>
+<li>the decision is invariant across remaining plausible states;</li>
+<li>all hard safety and liveness claims have adequate evidence and remaining uncertainty affects only preferences; or</li>
+<li>a reversible canary is cheaper and safer than more offline analysis.</li>
+</ul>
+<p>Avoid passive reading without a decision question, vendor benchmarks without workload equivalence, proofs of concept designed only to succeed, absence of logs as proof of absence, and recursive research without cost or stop conditions.</p>
+<h2 id="26-operation-6--arrange-dependencies-and-change-boundaries">2.6 Operation 6 — Arrange dependencies and change boundaries<a class="heading-link" href="#26-operation-6--arrange-dependencies-and-change-boundaries" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-5">Failure first<a class="heading-link" href="#failure-first-5" aria-label="Link to this section">#</a></h3>
+<p>A statutory tax change requires edits to checkout validation, order calculation, invoice rendering, notification templates, a shared table, and five deployment pipelines. The code is distributed, but the change radius is larger than the monolith it replaced.</p>
+<h3 id="main-question-5">Main question<a class="heading-link" href="#main-question-5" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>Which capabilities must change independently, which dependencies are essential to their invariants, and which are artifacts of the current design?</p>
+</blockquote>
+<p>Architecture is the topology of dependencies and change, not a count of services. <strong>Essential coupling</strong> carries unavoidable domain information: settlement must know the authorized amount. <strong>Accidental coupling</strong> comes from replaceable choices: notifications read a checkout table directly and therefore require its schema release.</p>
+<p>For mechanism \(M\), define the change radius \(R(M)\) as the transitive set of code, schemas, pipelines, services, and owners forced to change with it. Git history and deployment records often reveal a more truthful boundary map than package names.</p>
+<pre id="diagram-8" class="mermaid" data-diagram="8">flowchart LR
+    OA[&quot;Sales order processing&lt;br/&gt;Order: Customer, line items, total price&quot;]
+
+    OB[&quot;Warehouse fulfillment&lt;br/&gt;Order: Dimensions, weight, routing bin, SKU&quot;]
+
+    OC[&quot;Financial ledger&lt;br/&gt;Journal entry: Debit, credit, tax code&quot;]
+
+    ContextA --&gt;|&quot;Customer / supplier&lt;br/&gt;anti-corruption layer&quot;| ContextB
+    ContextA --&gt;|&quot;Published language&lt;br/&gt;domain events&quot;| ContextC</pre>
+<h3 id="dependency-vectors">Dependency vectors<a class="heading-link" href="#dependency-vectors" aria-label="Link to this section">#</a></h3>
+<p>Inspect at least the vectors relevant to the task:</p>
+<ol>
+<li>source/import and compilation;</li>
+<li>data model and serialization;</li>
+<li>database and storage ownership;</li>
+<li>temporal ordering and synchronous execution;</li>
+<li>configuration and environment;</li>
+<li>third-party and binary versions;</li>
+<li>infrastructure and co-location;</li>
+<li>release and deployment sequencing;</li>
+<li>team authority and coordination.</li>
+</ol>
+<p>An asynchronous queue does not remove temporal coupling if the caller blocks for a correlated response. Separate repositories do not create independent services if they share tables and release trains.</p>
+<h3 id="three-techniques">Three techniques<a class="heading-link" href="#three-techniques" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Map dependencies and contracts.</strong> Use imports and call graphs, schema access, runtime traces, deployment definitions, ownership, and co-change history. A design structure matrix makes cycles and dense clusters visible.</li>
+<li><strong>Link requirements to mechanisms.</strong> For every critical invariant, name the code, constraint, protocol, or operational control that enforces it. Conversely, every mechanism should justify the requirement it serves.</li>
+<li><strong>Weaken accidental dependencies.</strong> Move volatile policy behind a stable contract; give state one authoritative owner; invert dependency toward stable behavior; translate foreign models at an anti-corruption layer; use published languages, projections, or expand/contract where their costs are justified. Sometimes the correct weakening is to merge tightly coupled services into a modular monolith.</li>
+</ol>
+<p>Parnas&#39;s criterion is the central test: a module should hide a volatile design decision, not merely a step in a flow. DDD bounded contexts protect distinct meanings; the same word may have different models in sales, fulfillment, and accounting. Conway&#39;s Law adds that code boundaries without matching decision authority remain coupled through people.</p>
+<h3 id="structural-metrics-as-signals">Structural metrics as signals<a class="heading-link" href="#structural-metrics-as-signals" aria-label="Link to this section">#</a></h3>
+<p>For a package with incoming coupling \(C_a\), outgoing coupling \(C_e\), abstract units \(N_a\), and total units \(N_c\):</p>
+<p>\[
+I=\frac{C_e}{C_a+C_e},\qquad A=\frac{N_a}{N_c},\qquad D=|A+I-1|
+\]</p>
+<p>High \(D\) can indicate a stable concrete “zone of pain” or unused abstraction. These metrics are heuristics, not universal gates; measured change propagation matters more than chasing a target number.</p>
+<h3 id="boundary-patterns-and-their-limits">Boundary patterns and their limits<a class="heading-link" href="#boundary-patterns-and-their-limits" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Private data ownership:</strong> prevents cross-service locks and schema leakage, but projections introduce lag and replay work.</li>
+<li><strong>Transactional outbox:</strong> joins domain change and event intent in one local transaction, but consumers still need idempotency and operational monitoring.</li>
+<li><strong>Anti-corruption layer:</strong> confines a legacy or vendor model, but becomes waste if it only renames identical fields.</li>
+<li><strong>Published contract:</strong> supports independent consumers, but requires compatibility testing and version policy.</li>
+<li><strong>Expand/contract:</strong> decouples releases during change, but temporary dual paths must be deleted.</li>
+<li><strong>Modular monolith:</strong> preserves cheap in-process transactions; extract services only for measured scale, fault isolation, or independent ownership.</li>
+</ul>
+<h3 id="deliverable-and-stop-condition-5">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-5" aria-label="Link to this section">#</a></h3>
+<p>A <code>DEP-</code> contains dependency edges by vector, contract and owner, essential/accidental classification, co-change evidence, cycles, change radius, and proposed cuts. Record the consequences of every cut; eliminating a dependency may create replication, staleness, or operational work.</p>
+<p>Stop when critical independent requirements have bounded change radii, database and contract ownership are explicit, cycles and synchronized releases are justified or removed, external models are contained, and no “ghost” dependency remains in state or operations. Reject distributed monoliths, CRUD meshes requiring orchestration for every business action, universal common-utils packages, leaked ORM models, fake async, and microservice splits without a domain or operational reason.</p>
+<h2 id="27-operation-7--understand-behavior-over-time-and-under-load">2.7 Operation 7 — Understand behavior over time and under load<a class="heading-link" href="#27-operation-7--understand-behavior-over-time-and-under-load" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-6">Failure first<a class="heading-link" href="#failure-first-6" aria-label="Link to this section">#</a></h3>
+<p>A database slows for 30 seconds. Timed-out requests retry three times with synchronized backoff, filling worker queues and connection pools. The database recovers, but accumulated original requests and retries keep utilization above saturation for another 40 minutes. The initiating fault is gone; the system cannot escape its degraded state.</p>
+<h3 id="main-question-6">Main question<a class="heading-link" href="#main-question-6" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>How does the system behave under repetition, accumulation, delay, variable demand, partial failure, recovery, and mixed-version transition?</p>
+</blockquote>
+<p>Static diagrams omit time. Running systems contain finite queues, held connections, cache temperature, propagation delay, client adaptation, and controllers acting on stale signals. A locally terminating request path can form a globally unstable feedback loop.</p>
+<h3 id="four-techniques-4">Four techniques<a class="heading-link" href="#four-techniques-4" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Model stocks, flows, and capacity.</strong> List every accumulation: queued jobs, in-flight requests, dirty pages, open connections, retry budgets, lag, cache entries, and unresolved sagas. For each, record inflow, useful outflow, discard/expiry, and a hard bound.</li>
+<li><strong>Model feedback.</strong> Reinforcing loops amplify disturbances: latency → timeouts → retries → load → latency. Balancing loops oppose them: rising latency → admission control → lower offered load. Include sensing and actuation delays because they cause overshoot.</li>
+<li><strong>Model latency, ordering, and phases.</strong> Use distributions rather than only averages. Include fan-out, deadlines, clock/causal ordering, cold start, cache warm-up, deployment coexistence, backfill, failover, and drain.</li>
+<li><strong>Model evolution and adaptation.</strong> Workloads, data skew, clients, bottlenecks, and operator policies change. State what becomes limiting after the current constraint is removed.</li>
+</ol>
+<pre id="diagram-9" class="mermaid" data-diagram="9">flowchart LR
+    subgraph ReinforcingLoop[&quot;Reinforcing loop: retry storm&quot;]
+        L[System load] --&gt;|increases| D[Processing delay]
+        D --&gt;|increases| TO[Client timeouts]
+        TO --&gt;|trigger| R[Retries]
+        R --&gt;|amplify| L
+    end
+
+    subgraph BalancingLoop[&quot;Balancing loop: adaptive concurrency&quot;]
+        L2[System load] --&gt;|increases| D2[Observed RTT]
+        D2 --&gt;|triggers| Shed[Admission control / load shedding]
+        Shed --&gt;|reduces| L2
+    end</pre>
+<h3 id="flow-and-queue-laws">Flow and queue laws<a class="heading-link" href="#flow-and-queue-laws" aria-label="Link to this section">#</a></h3>
+<p>For stock \(S\):</p>
+<p>\[
+\frac{dS(t)}{dt}=inflow(t)-outflow(t)
+\]</p>
+<p>If sustained inflow exceeds outflow, no queue implementation prevents growth; it can only bound, reject, or relocate it.</p>
+<p>Little&#39;s Law again gives \(L=\lambda W\). For a simple \(M/M/1\) queue with service rate \(\mu\) and utilization \(\rho=\lambda/\mu\):</p>
+<p>\[
+W_q=\frac{\rho}{\mu(1-\rho)}
+\]</p>
+<p>Delay grows nonlinearly as \(\rho\to1\). Real arrivals and service times are often burstier; Kingman&#39;s approximation makes their variability explicit:</p>
+<p>\[
+W_q\approx\frac{\rho}{1-\rho}\cdot\frac{C_a^2+C_s^2}{2}\cdot\frac1\mu
+\]</p>
+<p>These equations warn against running latency-sensitive resources near full utilization. Measure the real distribution and shared-resource topology before adopting a numeric headroom rule.</p>
+<h3 id="tail-and-fan-out-effects">Tail and fan-out effects<a class="heading-link" href="#tail-and-fan-out-effects" aria-label="Link to this section">#</a></h3>
+<p>If one downstream call completes within threshold \(T\) with probability \(p\), and a request waits for all \(n\) approximately independent calls, the success probability is \(p^n\). Even good component percentiles can produce poor end-to-end tails. Independence is often false because calls share a network, database, or noisy neighbor; correlation can be worse.</p>
+<p>Use deadlines, hedging only where duplicate effects are safe, bulkheads, load shedding, bounded retries with jitter and budgets, and admission control. These are controls, not substitutes for eliminating the original constraint.</p>
+<h3 id="metastability">Metastability<a class="heading-link" href="#metastability" aria-label="Link to this section">#</a></h3>
+<p>A metastable failure has:</p>
+<ol>
+<li>a healthy equilibrium;</li>
+<li>a trigger that crosses a threshold;</li>
+<li>a degraded attractor;</li>
+<li>a sustaining mechanism such as retries, cache misses, or replay amplification;</li>
+<li>a <strong>quench</strong> that removes enough internal load to return to the healthy region.</li>
+</ol>
+<pre id="diagram-10" class="mermaid" data-diagram="10">stateDiagram-v2
+    [*] --&gt; Healthy: Cold boot and cache warm-up
+    Healthy --&gt; Healthy: Nominal traffic (ρ &lt; capacity)
+    Healthy --&gt; Metastable: Trigger (burst, partition, or database lag)
+
+    state Metastable {
+        [*] --&gt; QueueSaturation
+        QueueSaturation --&gt; HighTailLatency
+        HighTailLatency --&gt; ClientTimeouts
+        ClientTimeouts --&gt; RetryStorm
+        RetryStorm --&gt; CacheEviction
+        CacheEviction --&gt; QueueSaturation
+    }
+
+    Metastable --&gt; Metastable: Trigger ends, loop sustains
+    Metastable --&gt; Healthy: Quench, warm, ramp up</pre>
+<p>Fixing only the trigger is insufficient. A recovery plan may need to reject traffic, cancel retries, clear or drain queues, pre-warm caches, and ramp load slowly.</p>
+<h3 id="transient-state-matrix">Transient-state matrix<a class="heading-link" href="#transient-state-matrix" aria-label="Link to this section">#</a></h3>
+<p>For each phase—normal, burst, downstream brownout, partition, recovery, rolling deployment, backfill—record:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Offered and useful load</td>
+<td>How much work arrives, and how much produces value rather than retries?</td>
+</tr>
+<tr>
+<td>Stocks and bounds</td>
+<td>What accumulates, where, and what happens at the limit?</td>
+</tr>
+<tr>
+<td>Latency distribution</td>
+<td>Which p50/p95/p99/p99.9 and deadline apply?</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>Which loops amplify or damp the state?</td>
+</tr>
+<tr>
+<td>Compatibility</td>
+<td>Which versions and schemas coexist?</td>
+</tr>
+<tr>
+<td>Quench/recovery</td>
+<td>How does the system return to normal, and how long does it take?</td>
+</tr>
+</tbody></table>
+<h3 id="deliverable-and-stop-condition-6">Deliverable and stop condition<a class="heading-link" href="#deliverable-and-stop-condition-6" aria-label="Link to this section">#</a></h3>
+<p>A <code>DYN-</code> records stocks, rates, limits, feedback loops, delays, phase behavior, next bottleneck, and recovery protocol. Validate important claims with load and fault experiments that observe queue depth, offered load, useful throughput, saturation, errors, and time to recover.</p>
+<p>Stop when accumulations are bounded, overload behavior is explicit, reinforcing loops have breakers, important transition states are compatible, tail objectives survive representative load, and the recovery path has been exercised. Reject unbounded queues, constant-interval retries, average-latency arguments, synchronous network calls inside long transactions, and autoscalers that react to delayed metrics without stability analysis.</p>
+<h2 id="28-operation-8--determine-engineering-value-and-select">2.8 Operation 8 — Determine engineering value and select<a class="heading-link" href="#28-operation-8--determine-engineering-value-and-select" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-7">Failure first<a class="heading-link" href="#failure-first-7" aria-label="Link to this section">#</a></h3>
+<p>A platform wins a weighted spreadsheet because its performance score compensates for a low compliance score. Months into migration, legal review stops the project: the data-residency rule was a hard constraint, not a preference.</p>
+<h3 id="main-question-7">Main question<a class="heading-link" href="#main-question-7" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>Which viable candidate delivers the most system-level value after lifecycle cost, harm, uncertainty, and transition are included?</p>
+</blockquote>
+<p>Selection has an order:</p>
+<ol>
+<li>reject candidates that fail hard invariants;</li>
+<li>eliminate strictly dominated survivors;</li>
+<li>compare value, harm, and lifecycle cost with evidence ranges;</li>
+<li>obtain information if an unknown can change the choice;</li>
+<li>otherwise prefer the adequate, simpler, more reversible option.</li>
+</ol>
+<pre id="diagram-11" class="mermaid" data-diagram="11">flowchart TD
+    Start[&quot;All candidate mechanisms&quot;] --&gt; Gate[&quot;Hard-invariant gate&quot;]
+    Gate --&gt;|fails any invariant| Disqualified[&quot;Disqualified&lt;br/&gt;reason recorded&quot;]
+    Gate --&gt;|passes all invariants| Viable[&quot;Viable candidates&quot;]
+    Viable --&gt; Pareto[&quot;Remove strictly dominated candidates&quot;]
+    Pareto --&gt; Frontier[&quot;Pareto frontier&quot;]
+    Frontier --&gt; Compare[&quot;Compare useful effect,&lt;br/&gt;lifecycle cost, harm, and uncertainty&quot;]
+    Compare --&gt; Unknown{&quot;Can an unknown&lt;br/&gt;change the choice?&quot;}
+    Unknown --&gt;|yes| Learn[&quot;Operation 5: obtain evidence&quot;]
+    Unknown --&gt;|no| Final[&quot;Select and record decision&quot;]</pre>
+<h3 id="four-techniques-5">Four techniques<a class="heading-link" href="#four-techniques-5" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Separate constraints from preferences.</strong> Data integrity, tenant isolation, law, and hard real-time safety are pass/fail. Latency within an acceptable band, cost, familiarity, and implementation time can be preferences.</li>
+<li><strong>Compare useful effect with mechanism cost.</strong> Useful capability belongs in the numerator; code, state, infrastructure, operations, cognition, and transition belong in the denominator.</li>
+<li><strong>Account for harm and blast radius.</strong> Include cascading failure, silent inconsistency, lock-in, operator burden, security exposure, and change radius—not only steady-state feature value.</li>
+<li><strong>Decide under explicit uncertainty.</strong> Use ranges and provenance. If candidates overlap because of a decision-significant unknown, return to Operation 5. Do not manufacture decimals from guesses.</li>
+</ol>
+<h3 id="viability-ideality-and-cost">Viability, ideality, and cost<a class="heading-link" href="#viability-ideality-and-cost" aria-label="Link to this section">#</a></h3>
+<p>For hard invariants \(INV_j\), candidate viability is non-compensatory:</p>
+<p>\[
+Viable(CAN_i)=\prod_j \mathbf1[CAN_i\models INV_j]
+\]</p>
+<p>One failure removes the candidate regardless of other benefits.</p>
+<p>Use ideality comparatively:</p>
+<p>\[
+I(CAN)=\frac{Useful\ effects}{Harm+Lifecycle\ cost}
+\]</p>
+<p>The cost vector is:</p>
+<p>\[
+\vec C=\langle C_{code},C_{state},C_{infra},C_{ops},C_{cognitive},C_{transition}\rangle
+\]</p>
+<p>A fuller total cost model over horizon \(T\) is:</p>
+<p>\[
+TCO=C_{dev}+C_{transition}+\sum_{t=1}^{T}\frac{C_{infra}(t)+C_{ops}(t)+C_{maint}(t)}{(1+r)^t}
+\]</p>
+<p>Use money only when estimates support it; otherwise retain separate bounded dimensions. A single weighted total can hide a catastrophic tail or make arbitrary weights look objective.</p>
+<h3 id="pareto-selection">Pareto selection<a class="heading-link" href="#pareto-selection" aria-label="Link to this section">#</a></h3>
+<p>Candidate A dominates B if A is no worse on every relevant preference and strictly better on at least one. Remove B. The remaining Pareto frontier contains real trade-offs.</p>
+<p>When no survivor dominates:</p>
+<ul>
+<li>state the trade-off rather than hiding it in a score;</li>
+<li>test the unknown that separates the candidates when its expected value is positive;</li>
+<li>for a reversible two-way-door decision, choose quickly and observe;</li>
+<li>for an irreversible one-way-door decision, demand stronger evidence and a transition proof.</li>
+</ul>
+<p>Past expenditure is sunk. Compare future marginal cost and value. “Build” and “buy” are both mechanisms: managed products still incur integration, operations, lock-in, and exit costs; custom systems still incur support and succession risk.</p>
+<h3 id="selection-record">Selection record<a class="heading-link" href="#selection-record" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-markdown"># VAL-SELECT-ID
+## Hard-invariant gate
+| Candidate | Invariant evidence | Pass/fail | Reason |
+
+## Pareto comparison
+| Candidate | Useful effect | Code/state | Infra/ops | Cognition | Transition | Harm | Evidence range |
+
+## Decision
+- Selected candidate and why:
+- Rejected candidates and why:
+- Accepted risks and residual unknowns:
+- Reversal boundary:
+- Evidence that would reopen the decision:</code></pre>
+<h3 id="stop-condition">Stop condition<a class="heading-link" href="#stop-condition" aria-label="Link to this section">#</a></h3>
+<p>Stop when all candidates have passed or failed explicit hard constraints, dominated options are removed, lifecycle and transition costs are included, uncertainty is visible, the choice is justified without pseudo-precision, and an ADR records invalidation triggers. Reject fashionable selection, sunk-cost escalation, zero-migration assumptions, and local optimization that exports cost to the rest of the system.</p>
+<h2 id="29-operation-9--verify-by-execution-and-transition-safely">2.9 Operation 9 — Verify by execution and transition safely<a class="heading-link" href="#29-operation-9--verify-by-execution-and-transition-safely" aria-label="Link to this section">#</a></h2>
+<h3 id="failure-first-8">Failure first<a class="heading-link" href="#failure-first-8" aria-label="Link to this section">#</a></h3>
+<p>A team renames <code>customer_id</code> to <code>account_id</code>. The new code and schema pass isolated tests. During rolling deployment, old binaries still query <code>customer_id</code>; rollback fails because new writes exist only in <code>account_id</code>. The target state is correct, but no safe path reaches it.</p>
+<h3 id="main-question-8">Main question<a class="heading-link" href="#main-question-8" aria-label="Link to this section">#</a></h3>
+<blockquote>
+<p>Does the change deliver its claimed behavior under relevant execution, and can every rollout phase preserve invariants and recover safely?</p>
+</blockquote>
+<p>Target and transition architectures are different:</p>
+<p>\[
+\mathcal A_{target}\ne\mathcal A_{transition}
+\]</p>
+<p>The target optimizes the durable end state. The transition may temporarily contain duplicate fields, dual compatibility, shadow reads, flags, backfills, diff engines, and rollback paths. Temporary machinery needs an expiry.</p>
+<h3 id="four-techniques-6">Four techniques<a class="heading-link" href="#four-techniques-6" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Predict benefits and secondary failures.</strong> For each change, ask what improves, what becomes slower or stateful, where complexity moves, what new attack surface appears, and what becomes the next constraint. Lightweight FMEA can rank severity, occurrence, and detectability without pretending the product is exact science.</li>
+<li><strong>Turn claims into executable checks.</strong> Select the evidence method from the failure the claim permits: examples for known cases, properties for invariants, mutation for oracle strength, contracts for boundaries, load for capacity, chaos for resilience, shadow traffic for real inputs, and production telemetry for sustained behavior.</li>
+<li><strong>Treat transition as a system.</strong> Design phase-specific reads, writes, ownership, compatibility, gates, and rollback. Rehearse the path, not only the final version.</li>
+<li><strong>Anchor the result in observation.</strong> Use canary comparisons, SLO gates, parity metrics, error budgets, and explicit decommissioning. A deployment is evidence, not the end of evidence.</li>
+</ol>
+<h3 id="severe-tests">Severe tests<a class="heading-link" href="#severe-tests" aria-label="Link to this section">#</a></h3>
+<p>A test supports claim \(H\) when it has a high chance of failing if \(H\) is false:</p>
+<p>\[
+P(Test\ fails\mid\neg H)\to1
+\]</p>
+<p>Testing cannot prove the absence of defects. It can expose counterexamples and increase warranted confidence. For a fault to appear, the test must reach it, infect state, propagate the corruption, and reveal it through an oracle (RIPR).</p>
+<p>Property-based testing checks invariants across generated data and shrinks counterexamples. Mutation testing asks whether the suite detects small intentional defects:</p>
+<p>\[
+Mutation\ score=\frac{killed\ mutants}{all\ non-equivalent\ mutants}
+\]</p>
+<p>Mutation thresholds are context-specific signals, not universal truth. A high score cannot compensate for testing the wrong property or environment.</p>
+<h3 id="seven-phase-expandcontract-transition">Seven-phase expand/contract transition<a class="heading-link" href="#seven-phase-expandcontract-transition" aria-label="Link to this section">#</a></h3>
+<pre id="diagram-12" class="mermaid" data-diagram="12">stateDiagram-v2
+    [*] --&gt; Expand: Additive schema / API
+    Expand --&gt; Synchronize: Maintain old and new representations
+    Synchronize --&gt; Backfill: Copy historical state idempotently
+    Backfill --&gt; Shadow: Compare while old path remains authoritative
+    Shadow --&gt; Cutover: Shift authority gradually
+    Cutover --&gt; Contract: End legacy writes and deprecate old contract
+    Contract --&gt; Cleanup: Delete legacy state, shims, and flags
+    Cleanup --&gt; [*]
+
+    Synchronize --&gt; Expand: Disable synchronization
+    Shadow --&gt; Synchronize: Disable shadow path
+    Cutover --&gt; Shadow: Revert traffic while old state remains current</pre>
+<ol>
+<li><strong>Expand.</strong> Add optional schema, endpoint, topic, or infrastructure alongside the old path. No authority moves.</li>
+<li><strong>Synchronize.</strong> Capture new mutations in both representations, preferably with one authoritative transaction and isolated propagation. Monitor loss and duplication.</li>
+<li><strong>Backfill.</strong> Copy historical state idempotently in bounded, resumable batches. Throttle against production headroom.</li>
+<li><strong>Shadow and compare.</strong> Keep the old path authoritative; read or compute through the new path without external side effects and measure semantic divergence.</li>
+<li><strong>Cut over gradually.</strong> Move authority through canaries. Preserve a reverse-compatible path while rollback remains promised.</li>
+<li><strong>Contract.</strong> End old writes and formally cross the point after which rollback becomes a forward repair. Deprecate old contracts.</li>
+<li><strong>Clean up.</strong> Delete fields, flags, shims, workers, dashboards, permissions, and obsolete documentation.</li>
+</ol>
+<p>The exact number of phases may vary; the invariants may not.</p>
+<h3 id="rollback-invariants">Rollback invariants<a class="heading-link" href="#rollback-invariants" aria-label="Link to this section">#</a></h3>
+<p>Before each reversible phase, verify:</p>
+<ul>
+<li>no committed data becomes unreadable or lost after rollback;</li>
+<li>rollback time and authority are explicit and rehearsed;</li>
+<li>shadow and secondary failures cannot fail the primary transaction;</li>
+<li>old and new representations remain sufficiently synchronized;</li>
+<li>parity has a deterministic oracle with an acceptable divergence bound.</li>
+</ul>
+<p>Do not promise instant rollback once the old representation is no longer maintained. Name the point of no return.</p>
+<h3 id="evidence-ladder">Evidence ladder<a class="heading-link" href="#evidence-ladder" aria-label="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th align="right">Rung</th>
+<th>Method</th>
+<th>Claims it can support</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>Static plausibility and design review</td>
+<td>Internal coherence; rejection of known impossibilities</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Compilation, types, lint, static analysis</td>
+<td>Structural, type, ownership, and selected security properties</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Example-based unit tests</td>
+<td>Known behavior and regression cases</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>Property/state-machine/fuzz tests</td>
+<td>General invariants and unexpected input sequences</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>Mutation testing</td>
+<td>Strength of the test oracle against small defects</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Integration and contract tests</td>
+<td>Database, protocol, serialization, and process boundaries</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Load, stress, and benchmark tests</td>
+<td>Capacity, tails, leaks, saturation, and recovery under workload</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td>Fault injection and chaos</td>
+<td>Behavior under process, network, clock, disk, and dependency failures</td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td>Canary and side-effect-free shadow traffic</td>
+<td>Behavior on real traffic with bounded blast radius</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td>Production observability</td>
+<td>Sustained SLOs, drift, rare interactions, and long-run effects</td>
+</tr>
+</tbody></table>
+<pre id="diagram-13" class="mermaid" data-diagram="13">flowchart BT
+    R1[&quot;1. Static plausibility&quot;] --&gt; R2[&quot;2. Compilation and static analysis&quot;]
+    R2 --&gt; R3[&quot;3. Example-based unit tests&quot;]
+    R3 --&gt; R4[&quot;4. Property, state-machine, and fuzz tests&quot;]
+    R4 --&gt; R5[&quot;5. Mutation testing&quot;]
+    R5 --&gt; R6[&quot;6. Integration and contract tests&quot;]
+    R6 --&gt; R7[&quot;7. Load, stress, and benchmarks&quot;]
+    R7 --&gt; R8[&quot;8. Fault injection and chaos&quot;]
+    R8 --&gt; R9[&quot;9. Canary and shadow traffic&quot;]
+    R9 --&gt; R10[&quot;10. Production observability&quot;]</pre>
+<p>The ladder is not a checklist to climb blindly. Match the rung to the claim. A pure function change may stop at unit/property tests; a partition-tolerance claim requires distributed fault injection; a production capacity claim requires representative load and ultimately observation.</p>
+<h3 id="deliverables-and-stop-condition">Deliverables and stop condition<a class="heading-link" href="#deliverables-and-stop-condition" aria-label="Link to this section">#</a></h3>
+<p>A <code>VAL-</code> records the target claim, candidate, falsification procedure, environment, thresholds, raw results, and verdict. A <code>TRANS-</code> records phases, compatibility, authority, gates, rollback, and cleanup.</p>
+<p>Stop when high-risk claims have fitting executable evidence; rollout and rollback have been rehearsed to the promised boundary; data/interface migrations have acceptable parity; canary gates and telemetry are active; and temporary machinery has an owner and deletion condition. Reject big-bang cutovers, happy-path-only suites, unbounded backfills, side-effecting shadow traffic, untested rollback, and permanent transition shims.</p>
+<hr>
+<h1 id="part-3-the-unified-reasoning-cycle">Part 3. The unified reasoning cycle<a class="heading-link" href="#part-3-the-unified-reasoning-cycle" aria-label="Link to this section">#</a></h1>
+<h2 id="31-an-uncertainty-router-not-a-delivery-lifecycle">3.1 An uncertainty router, not a delivery lifecycle<a class="heading-link" href="#31-an-uncertainty-router-not-a-delivery-lifecycle" aria-label="Link to this section">#</a></h2>
+<p>Scrum, Kanban, and release pipelines organize work and time. Ariadne organizes reasoning. It assumes neither a linear phase order nor that every task needs every artifact. At each step, ask which unresolved uncertainty can cause the largest avoidable loss.</p>
+<p>A practical routing table:</p>
+<table>
+<thead>
+<tr>
+<th>Current uncertainty</th>
+<th>Evidence of it</th>
+<th>Next operation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Required behavior, invariant, or boundary is unclear</td>
+<td>No technology-neutral failing scenario</td>
+<td><strong>1 Frame</strong></td>
+</tr>
+<tr>
+<td>Symptom has several plausible mechanisms</td>
+<td>No intervention separates causes</td>
+<td><strong>2 Diagnose</strong></td>
+</tr>
+<tr>
+<td>Current mechanism is known but structurally poor</td>
+<td>Addition is the only idea</td>
+<td><strong>3 Transform</strong></td>
+</tr>
+<tr>
+<td>Candidate set is narrow or cosmetic</td>
+<td>Options differ only by vendor or syntax</td>
+<td><strong>4 Explore</strong></td>
+</tr>
+<tr>
+<td>A fact can reverse the decision</td>
+<td>Important premise is <code>UNKNOWN</code> or <code>ASSUMED</code></td>
+<td><strong>5 Learn</strong></td>
+</tr>
+<tr>
+<td>Change propagates too far</td>
+<td>Shared state, cycles, co-change, synchronized releases</td>
+<td><strong>6 Arrange</strong></td>
+</tr>
+<tr>
+<td>Behavior depends on accumulation or time</td>
+<td>Queues, retries, tails, phases, recovery unknown</td>
+<td><strong>7 Dynamics</strong></td>
+</tr>
+<tr>
+<td>Viable candidates remain incomparable</td>
+<td>Constraints/preferences or lifecycle cost unclear</td>
+<td><strong>8 Select</strong></td>
+</tr>
+<tr>
+<td>Claims or rollout remain unproven</td>
+<td>Missing executable check, parity, rollback, or telemetry</td>
+<td><strong>9 Verify</strong></td>
+</tr>
+</tbody></table>
+<h3 id="boundary-tests-for-easily-confused-operations">Boundary tests for easily confused operations<a class="heading-link" href="#boundary-tests-for-easily-confused-operations" aria-label="Link to this section">#</a></h3>
+<p>Classify an operation by the uncertainty it changes, not by the tool it uses. The same benchmark may diagnose a cause, obtain a missing fact, or verify a selected design.</p>
+<table>
+<thead>
+<tr>
+<th>Common confusion</th>
+<th>Boundary test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Frame vs. Select</strong></td>
+<td>Frame decides what must be true and which constraints are non-negotiable. Select compares mechanisms that could make it true.</td>
+</tr>
+<tr>
+<td><strong>Diagnose vs. Learn</strong></td>
+<td>Diagnose asks which mechanism produced observed behavior. Learn asks for a missing fact whose possible values lead to different actions.</td>
+</tr>
+<tr>
+<td><strong>Diagnose vs. Verify</strong></td>
+<td>Diagnose discriminates among causal explanations before a corrective commitment. Verify tries to falsify the claims of the selected correction and transition.</td>
+</tr>
+<tr>
+<td><strong>Transform vs. Explore</strong></td>
+<td>Transform applies structural operators to the current mechanism. Explore assembles and compares complete candidates with different operating principles.</td>
+</tr>
+<tr>
+<td><strong>Explore vs. Arrange</strong></td>
+<td>Explore varies ownership, timing, placement, and coordination. Arrange traces the dependency and change consequences inside a candidate.</td>
+</tr>
+<tr>
+<td><strong>Learn vs. Verify</strong></td>
+<td>Learn is decision evidence: it may change which candidate is chosen. Verify is acceptance evidence: it determines whether a chosen candidate may ship or advance to the next rollout phase.</td>
+</tr>
+<tr>
+<td><strong>Dynamics vs. Verify</strong></td>
+<td>Dynamics predicts behavior across time, load, feedback, and recovery. Verify executes representative conditions and compares observations with those predictions.</td>
+</tr>
+<tr>
+<td><strong>Select vs. Verify</strong></td>
+<td>Select makes a provisional commitment from available evidence. Verify earns permission to deploy, continue, or retain that commitment.</td>
+</tr>
+</tbody></table>
+<p>If a work item seems to occupy two rows, split its claims. A load test may falsify <code>HYP-02</code> in Diagnose and later validate <code>CAN-03</code> in Verify, but those are different questions, thresholds, and verdicts.</p>
+<p>Operations may loop. A benchmark can falsify a cause and return the task to Diagnose. Dependency analysis can eliminate a candidate and return it to Explore. A transition rehearsal can reveal an unstated invariant and return it to Frame. Backtracking after evidence is progress.</p>
+<pre id="diagram-14" class="mermaid" data-diagram="14">flowchart TD
+    EVD[&quot;EVD-044 (MEASURED)&lt;br/&gt;p99 disk fsync = 45 ms&quot;] --&gt;|falsifies| ASM[&quot;ASM-012 (ASSUMED)&lt;br/&gt;fsync ≤ 2 ms&quot;]
+    ASM --&gt;|premise of| CAN[&quot;CAN-03 (PROPOSED)&lt;br/&gt;synchronous WAL on request path&quot;]
+    CAN --&gt;|premise of| DYN[&quot;DYN-008 (DERIVED)&lt;br/&gt;throughput projection&quot;]
+    DYN --&gt;|premise of| DEC[&quot;DEC-002 (DECIDED)&lt;br/&gt;direct WAL architecture&quot;]
+
+    classDef falsified fill:#ffcccc,color:#111,stroke:#cc0000,stroke-width:2px;
+    classDef invalidated fill:#ffe6cc,color:#111,stroke:#ff9900,stroke-width:2px;
+    classDef measured fill:#ccffcc,color:#111,stroke:#009900,stroke-width:2px;
+    class EVD measured;
+    class ASM falsified;
+    class CAN,DYN,DEC invalidated;</pre>
+<h2 id="32-primary-route-for-an-unfamiliar-problem">3.2 Primary route for an unfamiliar problem<a class="heading-link" href="#32-primary-route-for-an-unfamiliar-problem" aria-label="Link to this section">#</a></h2>
+<p>For a consequential unfamiliar task, use this route:</p>
+<pre id="diagram-15" class="mermaid" data-diagram="15">flowchart TD
+    S0[&quot;0. Name the decision&lt;br/&gt;TASK / initial DEC&quot;] --&gt; S1[&quot;1. Frame required behavior&lt;br/&gt;FRAME&quot;]
+    S1 --&gt; S2[&quot;2. Verify the problem mechanism&lt;br/&gt;HYP / CTR&quot;]
+    S2 --&gt; S3[&quot;3. Separate missing options from missing facts&lt;br/&gt;UNK / EVDREQ&quot;]
+    S3 --&gt; S4[&quot;4. Generate distinct candidates&lt;br/&gt;TRF / SPACE / CAN&quot;]
+    S4 --&gt; S5[&quot;5. Attack dependencies&lt;br/&gt;DEP&quot;]
+    S5 --&gt; S6[&quot;6. Attack dynamics&lt;br/&gt;DYN&quot;]
+    S6 --&gt; S7[&quot;7. Select differentiating evidence&lt;br/&gt;VAL / EVDREQ&quot;]
+    S7 --&gt; S8[&quot;8. Build minimal verifiable change&lt;br/&gt;EVD&quot;]
+    S8 --&gt; S9[&quot;9. Select and transition&lt;br/&gt;VAL-SELECT / TRANS / DEC&quot;]
+
+    S8 -. falsified cause .-&gt; S2
+    S8 -. invalid candidate .-&gt; S4
+    S9 -. new invariant .-&gt; S1</pre>
+<ol>
+<li><strong>Name the decision.</strong> State what choice or change must be made, its deadline, owner, and reversibility.</li>
+<li><strong>Frame behavior.</strong> Record actual behavior, required behavior, conditions, measures, and invariants.</li>
+<li><strong>Verify the mechanism.</strong> Reproduce the issue, keep competing causes, and locate the constraint or contradiction.</li>
+<li><strong>Separate missing options from missing facts.</strong> Route to Transform/Explore or Learn accordingly.</li>
+<li><strong>Generate distinct candidates.</strong> Include the current baseline and the smallest existing-resource solution.</li>
+<li><strong>Attack boundaries.</strong> Map state ownership, contracts, cycles, and change radius.</li>
+<li><strong>Attack dynamics.</strong> Model load, tails, feedback, failure, recovery, and transition phases.</li>
+<li><strong>Choose differentiating evidence.</strong> Test the claims most likely to invalidate expensive work.</li>
+<li><strong>Implement the smallest adequate candidate or spike.</strong> Keep experimental code disposable unless production quality is explicitly required.</li>
+<li><strong>Select, transition, and observe.</strong> Reject invariant failures, document the decision, roll out reversibly, and delete scaffolding.</li>
+</ol>
+<p>The route is a default, not a ritual. Skip resolved steps but preserve their outputs: known behavior, evidence, or decision constraints.</p>
+<h3 id="worked-case-one-payment-intent-two-charges">Worked case: one payment intent, two charges<a class="heading-link" href="#worked-case-one-payment-intent-two-charges" aria-label="Link to this section">#</a></h3>
+<p>This compact example follows the incident from the opening of the book through the nine operations. Its measurements are illustrative; the point is the movement of evidence and decisions.</p>
+<p><strong>Trigger.</strong> A payment request reaches the provider, which commits the charge, but the response is lost. The client times out and retries through another region. Each attempt receives a fresh internal request ID and provider key, so the provider accepts both. Pool utilization is high, making “increase the pool” plausible, while an in-process idempotency cache makes a second familiar proposal.</p>
+<h4 id="1-frame-the-behavior">1. Frame the behavior<a class="heading-link" href="#1-frame-the-behavior" aria-label="Link to this section">#</a></h4>
+<p>The task is not “add middleware” or “increase the pool.” It is:</p>
+<pre><code class="language-markdown">FRAME-PAY-01
+- Actual: one customer payment intent can create two externally visible charges after timeout and retry.
+- Required: retries carrying the same merchant idempotency key produce at most one provider charge and return the same eventual result.
+- Safety: never create a second charge for the same merchant and payload identity.
+- Liveness: a valid new intent completes within 500 ms p99 when the provider is healthy; an ambiguous result becomes pending rather than being reissued under a new identity.
+- Boundary: client key, regional API workers, payment journal, provider API, retry and reconciliation paths.</code></pre>
+<p>This frame exposes a deliberate priority: during ambiguity the system may delay an answer, but it may not buy availability by risking a second charge.</p>
+<h4 id="2-diagnose-competing-causes">2. Diagnose competing causes<a class="heading-link" href="#2-diagnose-competing-causes" aria-label="Link to this section">#</a></h4>
+<p>The team records three hypotheses:</p>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Differentiating prediction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HYP-01</code> — connection-pool saturation causes duplicate charges</td>
+<td>Removing pool wait eliminates duplicates even when the provider response is lost.</td>
+</tr>
+<tr>
+<td><code>HYP-02</code> — payment identity changes across the retry boundary</td>
+<td>Lost responses still duplicate whenever two attempts use different provider keys; a stable key collapses them to one effect.</td>
+</tr>
+<tr>
+<td><code>HYP-03</code> — the provider ignores repeated idempotency keys</td>
+<td>Repeating an identical provider key still creates a second charge.</td>
+</tr>
+</tbody></table>
+<p>A trace joins the two attempts by the merchant key: the first provider call committed before its response was dropped; the retry used a new provider key. Repeating the experiment with an unconstrained pool still duplicates after injected response loss, so pool saturation is a trigger for timeouts but not the duplicate-charge mechanism. A provider sandbox returns the original charge for the same key and rejects reuse with a different payload. The evidence supports <code>HYP-02</code> and falsifies <code>HYP-01</code> as a sufficient explanation and <code>HYP-03</code> under the tested provider contract.</p>
+<h4 id="35-transform-explore-and-learn">3–5. Transform, explore, and learn<a class="heading-link" href="#35-transform-explore-and-learn" aria-label="Link to this section">#</a></h4>
+<p>The current mechanism generates identity per attempt. Transformation changes identity placement and delegates uniqueness to an existing authority: derive one provider key from the merchant-scoped idempotency key, persist the payload hash and result, and reuse that identity across workers, restarts, regions, and reconciliation.</p>
+<p>Four candidate classes survive long enough to inspect:</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Operating principle</th>
+<th>Verdict before selection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Larger pools and timeouts</td>
+<td>Reduce one timeout trigger</td>
+<td>Rejected: does not close the ambiguous-commit safety hole.</td>
+</tr>
+<tr>
+<td>Regional middleware cache</td>
+<td>Suppress duplicates near each worker</td>
+<td>Rejected: restart, eviction, or cross-region retry escapes its authority.</td>
+</tr>
+<tr>
+<td>Stable provider key plus durable local journal</td>
+<td>Provider owns uniqueness of the external effect; the journal owns replay and result recovery</td>
+<td>Viable if key scope, retention, and mismatch behavior are adequate.</td>
+</tr>
+<tr>
+<td>Globally coordinated payment writer</td>
+<td>One internal authority serializes all attempts</td>
+<td>Viable, but adds cross-region latency, availability, and operational cost.</td>
+</tr>
+</tbody></table>
+<p>Selection cannot proceed until one fact is known: <strong>does the provider&#39;s idempotency guarantee apply across all endpoints used by the merchant, for longer than the maximum retry window?</strong> Documentation alone is insufficient if scope language is ambiguous. A bounded evidence request repeats the same key from two regions, drops the first response after commit, varies the payload, and observes the provider ledger. Suppose the result establishes merchant-wide scope, identical-result replay for 24 hours, and rejection of a changed payload. That evidence keeps the journal candidate alive but also creates a design requirement: local duplicate suppression and reconciliation history must outlive 24 hours so an old client retry cannot be issued as new.</p>
+<pre id="diagram-16" class="mermaid" data-diagram="16">flowchart LR
+    Frame[&quot;FRAME: at most one charge&lt;br/&gt;per merchant intent&quot;] --&gt; Diagnose[&quot;HYP: pool saturation&lt;br/&gt;or unstable identity?&quot;]
+    Diagnose --&gt; LossTest[&quot;Drop response after commit&quot;]
+    LossTest --&gt;|duplicates remain without pool wait| Identity[&quot;Unstable identity supported&quot;]
+    Identity --&gt; Explore[&quot;Explore authority&lt;br/&gt;cache, provider, global writer&quot;]
+    Explore --&gt; ContractTest[&quot;Learn provider key&lt;br/&gt;scope and retention&quot;]
+    ContractTest --&gt;|guarantee inadequate| Explore
+    ContractTest --&gt;|guarantee adequate| Arrange[&quot;Arrange authority and&lt;br/&gt;reconciliation boundaries&quot;]
+    Arrange --&gt; Dynamics[&quot;Model retry storm,&lt;br/&gt;queue bounds, and recovery&quot;]
+    Dynamics --&gt; Select[&quot;Select provider key&lt;br/&gt;plus durable journal&quot;]
+    Select --&gt; Verify[&quot;Fault, property, load,&lt;br/&gt;and rollout evidence&quot;]
+    Verify --&gt;|counterexample| Diagnose</pre>
+<h4 id="6-arrange-authority-and-dependencies">6. Arrange authority and dependencies<a class="heading-link" href="#6-arrange-authority-and-dependencies" aria-label="Link to this section">#</a></h4>
+<p>The merchant key identifies the customer intent. A deterministic provider key derived from the merchant and that key identifies the external effect. The journal stores the key, a payload hash, provider charge ID, status, and evidence needed for reconciliation. Every region must reuse the derived identity; no retry path may invent a replacement key after accepting the original intent. The provider is authoritative for whether the external charge occurred, while the local journal is authoritative for what the application has recognized and returned.</p>
+<p>Payload-hash comparison prevents a caller from reusing one key for a different amount. A reconciliation worker may repair <code>pending</code> local state from the provider result, but it cannot create a new payment identity. These boundaries turn “idempotency middleware” from a vague layer into explicit ownership and contracts.</p>
+<h4 id="7-model-the-retry-dynamics">7. Model the retry dynamics<a class="heading-link" href="#7-model-the-retry-dynamics" aria-label="Link to this section">#</a></h4>
+<p>A lost response can produce <code>timeout → retry → more provider calls → higher latency → more timeouts</code>. Stable identity preserves safety but does not prevent wasted load. The design therefore adds a bounded retry budget, jitter, one in-flight attempt per key where locally observable, a capped reconciliation queue, and admission control. When the provider is unreachable, the API returns <code>pending</code>; recovery drains reconciliation before traffic is ramped. Queue depth, offered calls, unique payment intents, provider calls per intent, and time to resolve pending results become required telemetry.</p>
+<h4 id="8-select-with-uncertainty-visible">8. Select with uncertainty visible<a class="heading-link" href="#8-select-with-uncertainty-visible" aria-label="Link to this section">#</a></h4>
+<p>Both the global writer and provider-backed journal can preserve the safety invariant. The provider-backed candidate uses an established external uniqueness guarantee and avoids a new cross-region coordination service. It wins only while the measured contract, retention, and provider availability assumptions remain valid. The decision record therefore reopens if the provider changes key scope, maximum client retry age exceeds journal retention, or reconciliation cannot meet its recovery objective.</p>
+<h4 id="9-verify-and-transition">9. Verify and transition<a class="heading-link" href="#9-verify-and-transition" aria-label="Link to this section">#</a></h4>
+<p>Evidence must attack the ambiguous boundary, not merely the happy path:</p>
+<ul>
+<li>a property test generates arbitrary repeated attempts and asserts one derived provider key for one merchant key and payload;</li>
+<li>a contract test proves same-key replay and different-payload rejection against the provider environment;</li>
+<li>a fault test drops the response after provider commit, kills the worker, and retries through another region;</li>
+<li>a load test injects retry storms and verifies bounded queues, useful throughput, and recovery time;</li>
+<li>a shadow phase computes keys and journal decisions without sending secondary provider effects, then compares them with the old path;</li>
+<li>canaries advance only while duplicate-charge, mismatch, pending-age, and provider-call-per-intent gates pass.</li>
+</ul>
+<p>The transition first adds optional journal fields and stable-key computation, then observes shadow parity, then routes canary traffic only to compatible binaries. Before authority shifts, traffic can return to the old path. After stable keys become the safety mechanism, an old binary that generates fresh provider keys is <strong>not</strong> a valid rollback target; recovery must roll forward using the journal. That point of no return is recorded rather than hidden behind an “instant rollback” claim.</p>
+<p>The case produces a small chain, not nine ceremonial documents: one frame, three hypotheses, two decisive evidence results, four candidate rows, one authority map, one dynamics model, one decision, and one transition record. The important loop is visible: if cross-region fault injection produces a second charge, it invalidates the candidate and sends the work back to diagnosis or exploration.</p>
+<h2 id="33-selecting-the-next-operation">3.3 Selecting the next operation<a class="heading-link" href="#33-selecting-the-next-operation" aria-label="Link to this section">#</a></h2>
+<p>For each uncertainty \(u\), estimate:</p>
+<p>\[
+Priority(u)\approx\frac{P(u\ is\ wrong)\times Loss(u\ is\ wrong)\times Irreversibility}{Cost(reducing\ u)}
+\]</p>
+<p>Choose the highest credible priority. The estimate can be qualitative. Its purpose is to prevent a cheap, visible detail from consuming attention while a foundational assumption threatens the whole decision.</p>
+<p>Typical precedence rules:</p>
+<ul>
+<li>unresolved safety, legal, or data-integrity invariants outrank preference optimization;</li>
+<li>a cheap test that can kill an expensive branch outranks polishing that branch;</li>
+<li>a binding capacity constraint outranks local micro-optimization;</li>
+<li>unknown rollback or destructive migration behavior outranks target-state elegance;</li>
+<li>for reversible low-blast-radius choices, execution with observation may be cheaper than analysis.</li>
+</ul>
+<h2 id="34-depth-modes">3.4 Depth modes<a class="heading-link" href="#34-depth-modes" aria-label="Link to this section">#</a></h2>
+<p>Rigor scales with defect probability, blast radius, and reversal cost:</p>
+<p>\[
+Expected\ risk\approx P(defect)\times Impact\times Irreversibility
+\]</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Use when</th>
+<th>Minimum practice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Fast</strong></td>
+<td>Local, reversible, no persistent or public-contract change</td>
+<td>Behavioral delta, caller/root-cause check, existing-resource scan, smallest fitting test, rollback check</td>
+</tr>
+<tr>
+<td><strong>Standard</strong></td>
+<td>Multi-module feature, internal contract, non-destructive schema evolution, moderate operational risk</td>
+<td>Frame, diagnosis/evidence, distinct candidates, dependency and dynamics checks as relevant, selection record, verified transition</td>
+</tr>
+<tr>
+<td><strong>Deep</strong></td>
+<td>Distributed state, money, authorization, safety, cryptography, breaking external contract, high-cost migration</td>
+<td>Formalized invariants, independent candidate and adversarial review, property/model tests, load/fault evidence, canary/shadowing, rehearsed recovery, full provenance</td>
+</tr>
+</tbody></table>
+<p>Escalate when hidden state, a wider caller set, an irreversible boundary, or an unmodeled failure mode appears. Do not force three candidate architectures or ten test rungs onto a trivial one-line change. Do not use “small diff” to under-test a security or money path.</p>
+<h2 id="35-completion-conditions">3.5 Completion conditions<a class="heading-link" href="#35-completion-conditions" aria-label="Link to this section">#</a></h2>
+<p>A significant task is complete when the applicable conditions below pass with reproducible evidence:</p>
+<ol>
+<li>Required behavior is independent of a premature tool choice.</li>
+<li>The causal explanation or constraint is grounded rather than guessed.</li>
+<li>Consequential decisions considered genuinely different mechanisms.</li>
+<li>No unresolved unknown remains whose value justifies obtaining it before commitment.</li>
+<li>The change preserves boundaries and keeps change radius acceptable.</li>
+<li>Queues, retries, tails, and recovery are bounded where dynamics matter.</li>
+<li>Hard invariants screened candidates before preferences.</li>
+<li>Verification methods match the claims.</li>
+<li>Persistent-state and contract changes have a safe transition and honest point of no return.</li>
+<li>The decision and its reopening conditions are recorded when future maintainers need them.</li>
+<li>Temporary shims have been removed or have an owner and deletion condition.</li>
+</ol>
+<p>These are predicates, not paperwork requirements. A Fast task may satisfy them in a test and a commit message. A Deep task may need the full artifact graph.</p>
+<hr>
+<h1 id="part-4-working-artifacts">Part 4. Working artifacts<a class="heading-link" href="#part-4-working-artifacts" aria-label="Link to this section">#</a></h1>
+<h2 id="41-artifact-economy">4.1 Artifact economy<a class="heading-link" href="#41-artifact-economy" aria-label="Link to this section">#</a></h2>
+<p>Artifacts preserve decision state across people, agents, and time. They are useful only when they prevent forgotten assumptions, duplicated investigation, or unsafe execution. Create the fewest that preserve the decision.</p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Purpose</th>
+<th>Consumed by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TASK-</code></td>
+<td>Decision, scope, stakes, owner, deadline</td>
+<td>All work</td>
+</tr>
+<tr>
+<td><code>FRAME-</code></td>
+<td>Actual/required behavior and invariants</td>
+<td>Diagnosis, candidates, verification</td>
+</tr>
+<tr>
+<td><code>DIAG-</code>, <code>HYP-</code>, <code>CTR-</code></td>
+<td>Causes, constraint, contradictions</td>
+<td>Evidence and transformation</td>
+</tr>
+<tr>
+<td><code>TRF-</code>, <code>SPACE-</code>, <code>CAN-</code></td>
+<td>Structural edits and candidates</td>
+<td>Dependency, dynamics, selection</td>
+</tr>
+<tr>
+<td><code>UNK-</code>, <code>ASM-</code>, <code>EVDREQ-</code>, <code>EVD-</code></td>
+<td>Knowledge gaps and results</td>
+<td>All downstream decisions</td>
+</tr>
+<tr>
+<td><code>DEP-</code></td>
+<td>Contracts, state owners, coupling, change radius</td>
+<td>Architecture and transition</td>
+</tr>
+<tr>
+<td><code>DYN-</code></td>
+<td>Stocks, flows, delays, feedback, recovery</td>
+<td>Selection and verification</td>
+</tr>
+<tr>
+<td><code>VAL-SELECT-</code></td>
+<td>Invariant screen and candidate choice</td>
+<td>ADR and implementation</td>
+</tr>
+<tr>
+<td><code>VAL-</code></td>
+<td>Executable claim verification</td>
+<td>Decision and rollout</td>
+</tr>
+<tr>
+<td><code>TRANS-</code></td>
+<td>Phase safety, compatibility, rollback, cleanup</td>
+<td>Deployment</td>
+</tr>
+<tr>
+<td><code>DEC-</code></td>
+<td>Context, chosen action, consequences, reopening triggers</td>
+<td>Future work</td>
+</tr>
+<tr>
+<td><code>STATE-</code>, <code>HANDOFF-</code></td>
+<td>Current branch of reasoning and next action</td>
+<td>Long or multi-agent work</td>
+</tr>
+</tbody></table>
+<pre id="diagram-17" class="mermaid" data-diagram="17">flowchart TD
+    OBS[&quot;OBS-01&quot;] --&gt;|supports| HYP1[&quot;HYP-01&quot;]
+    HYP1 --&gt;|contradicts| HYP2[&quot;HYP-02&quot;]
+    HYP1 --&gt;|depends on| ASM[&quot;ASM-01&quot;]
+    EVD[&quot;EVD-01&quot;] --&gt;|supports / falsifies| VAL[&quot;VAL-01&quot;]
+    VAL --&gt; CAN[&quot;CAN-02&quot;] --&gt; DEC[&quot;DEC-01&quot;] --&gt; TRANS[&quot;TRANS-01&quot;]
+
+    subgraph Project[&quot;Project and delivery state&quot;]
+        P[&quot;Architecture → Migration → Cutover&quot;]
+    end
+
+    subgraph Code[&quot;Code and infrastructure state&quot;]
+        C[&quot;domain code → migrations → tests → deploy&quot;]
+    end
+
+    DEC -. epistemic overlay .-&gt; P
+    P -. implementation realization .-&gt; C</pre>
+<h2 id="42-lean-task-card">4.2 Lean task card<a class="heading-link" href="#42-lean-task-card" aria-label="Link to this section">#</a></h2>
+<p>Use one card for a small task:</p>
+<pre><code class="language-markdown"># LEAN-TASK-ID — Title
+
+## Decision and frame
+- Actual → required behavior:
+- Invariants and measure:
+- Scope / callers inspected:
+
+## Diagnosis
+- Cause or constraint:
+- Evidence / reproduction:
+- Assumptions:
+
+## Options and choice
+- Existing or native resource:
+- Distinct alternatives considered:
+- Selected mechanism and why:
+
+## Verification
+- Falsifying check and command:
+- Result:
+- Rollback:
+
+## Outcome
+- Change made:
+- Residual risk / reopen when:</code></pre>
+<h2 id="43-full-task-record">4.3 Full task record<a class="heading-link" href="#43-full-task-record" aria-label="Link to this section">#</a></h2>
+<p>For higher-risk work, expand only the relevant sections:</p>
+<pre><code class="language-markdown"># TASK-ID — Title
+
+## 1. Decision passport
+- Decision, owner, deadline:
+- Reversibility and blast radius:
+- Included / excluded scope:
+
+## 2. FRAME
+- Observed behavior and provenance:
+- Required behavior and conditions:
+- Safety / liveness invariants:
+- Response measures:
+
+## 3. DIAG
+| ID | Hypothesis / contradiction | Depends on | Falsification | State |
+
+- Binding constraint:
+- Hidden assumptions:
+
+## 4. SPACE
+| Candidate | Operating principle | State owner | Added mechanisms | Invariant status |
+
+## 5. UNKNOWNS AND EVIDENCE
+| ID | Claim / unknown | Decision impact | Procedure | Result / provenance |
+
+## 6. DEPENDENCIES
+| Source | Target | Vector | Essential? | Contract / owner | Change-radius action |
+
+## 7. DYNAMICS
+| Phase | Stock / flow | Bound | Feedback | Recovery |
+
+## 8. SELECTION
+| Candidate | Hard constraints | Useful effect | Lifecycle cost | Harm | Uncertainty |
+
+- Decision and rejected alternatives:
+- Reopen when:
+
+## 9. VERIFICATION
+| Claim | Evidence method | Environment | Threshold | Result |
+
+## 10. TRANSITION
+| Phase | Authority | Compatibility | Gate | Rollback | Cleanup |
+
+## 11. COMPLETION
+- Applicable conditions and receipts:
+- Accepted risks:
+- Temporary items, owner, deletion condition:</code></pre>
+<h2 id="44-evidence-and-decision-records">4.4 Evidence and decision records<a class="heading-link" href="#44-evidence-and-decision-records" aria-label="Link to this section">#</a></h2>
+<p>A result without its environment is anecdote. A minimal <code>EVD-</code> includes:</p>
+<pre><code class="language-markdown"># EVD-ID
+- Resolves/tests:
+- Provenance: FACT | MEASURED
+- Environment and versions:
+- Procedure / command:
+- Raw artifact:
+- Observed result:
+- Supports / falsifies:
+- Nodes invalidated:</code></pre>
+<p>A minimal ADR includes:</p>
+<pre><code class="language-markdown"># DEC-ID — Decision
+- Status and date:
+- Context and hard invariants:
+- Candidates considered:
+- Decision and evidence:
+- Consequences and accepted risks:
+- Transition / rollback boundary:
+- Reopen or invalidate when:</code></pre>
+<p>Do not rewrite history when evidence changes. Supersede the decision and link the falsifying evidence.</p>
+<h2 id="45-transition-record">4.5 Transition record<a class="heading-link" href="#45-transition-record" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-markdown"># TRANS-ID — Transition
+- Initial and target state:
+- Point of no return:
+
+| Phase | Old/new read authority | Old/new writes | Backfill/parity gate | Rollback | Owner |
+
+- Canary SLO gates:
+- Side effects disabled in shadow path:
+- Rollback rehearsal and maximum time:
+- Cleanup inventory and deletion condition:</code></pre>
+<h2 id="46-humanai-handoff">4.6 Human–AI handoff<a class="heading-link" href="#46-humanai-handoff" aria-label="Link to this section">#</a></h2>
+<p>A handoff should transfer epistemic state, not a conversation transcript:</p>
+<pre><code class="language-markdown"># HANDOFF-ID
+- Decision required / next action:
+- Locked invariants:
+- FACT and MEASURED nodes:
+- Active assumptions and unknowns:
+- Surviving / invalidated candidates with reasons:
+- Commands and artifacts needed to reproduce evidence:
+- Authority limits and prohibited changes:
+- Stop condition:</code></pre>
+<hr>
+<h1 id="part-5-software-specific-guidance">Part 5. Software-specific guidance<a class="heading-link" href="#part-5-software-specific-guidance" aria-label="Link to this section">#</a></h1>
+<h2 id="51-existing-resources-before-new-machinery">5.1 Existing resources before new machinery<a class="heading-link" href="#51-existing-resources-before-new-machinery" aria-label="Link to this section">#</a></h2>
+<p>A software resource is a capability already present inside the relevant boundary:</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Typical useful mechanisms</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Language/type system</td>
+<td>Algebraic types, ownership, exhaustiveness, compile-time validation</td>
+</tr>
+<tr>
+<td>Standard library</td>
+<td>Parsing, collections, concurrency, cryptography primitives where appropriate</td>
+</tr>
+<tr>
+<td>Database</td>
+<td><code>UNIQUE</code>, <code>CHECK</code>, foreign keys, transactions, MVCC, indexes, WAL, CDC</td>
+</tr>
+<tr>
+<td>Runtime/OS</td>
+<td>Schedulers, memory mapping, file locks, sockets, process isolation, zero-copy I/O</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>Cache validators, idempotency keys, status codes, backpressure, trace context</td>
+</tr>
+<tr>
+<td>Existing application</td>
+<td>Current queue, event log, cache, policy engine, job runner, observability</td>
+</tr>
+<tr>
+<td>Operational time/capacity</td>
+<td>Off-peak work, spare read replicas, staged rollout, idle client compute</td>
+</tr>
+</tbody></table>
+<p>Reuse is not automatically correct. Confirm capacity, semantics, ownership, and failure mode. A database constraint is excellent for uniqueness because it is at the serialization boundary; a client-side check is not.</p>
+<h2 id="52-software-contradictions">5.2 Software contradictions<a class="heading-link" href="#52-software-contradictions" aria-label="Link to this section">#</a></h2>
+<p>Common contradiction families include:</p>
+<ul>
+<li>consistency vs. availability or latency;</li>
+<li>throughput vs. coordination;</li>
+<li>isolation vs. sharing/reuse;</li>
+<li>freshness vs. caching;</li>
+<li>extensibility vs. a small stable surface;</li>
+<li>observability vs. cost, privacy, or perturbation;</li>
+<li>security controls vs. usability or latency;</li>
+<li>delivery speed vs. transition safety;</li>
+<li>local simplicity vs. system-wide operational complexity.</li>
+</ul>
+<p>Do not assume every trade-off can be “eliminated.” Physical limits and impossibility results remain. Separation clarifies where each requirement applies and reveals whether the compromise is necessary or merely inherited.</p>
+<h2 id="53-effects-database">5.3 Effects database<a class="heading-link" href="#53-effects-database" aria-label="Link to this section">#</a></h2>
+<p>An effects database maps a required effect to mechanism classes before products:</p>
+<table>
+<thead>
+<tr>
+<th>Required effect</th>
+<th>Mechanism classes to inspect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Uniqueness/idempotency</td>
+<td>Unique constraint, compare-and-set, idempotency record, single writer</td>
+</tr>
+<tr>
+<td>Burst absorption</td>
+<td>Bounded memory/disk buffer, admission control, queue, client pacing</td>
+</tr>
+<tr>
+<td>Read latency</td>
+<td>Data locality, index, precomputation, caching, representation change</td>
+</tr>
+<tr>
+<td>Independent change</td>
+<td>Information hiding, stable contract, state ownership, translation boundary</td>
+</tr>
+<tr>
+<td>Fault isolation</td>
+<td>Process/privilege boundary, bulkhead, partitioning, load shedding</td>
+</tr>
+<tr>
+<td>Ordered durable history</td>
+<td>WAL, append-only log, journal, consensus log where required</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>Bounded queue, credit/window protocol, adaptive concurrency, rejection</td>
+</tr>
+<tr>
+<td>Safe evolution</td>
+<td>Additive schema, version tolerance, shadowing, expand/contract</td>
+</tr>
+<tr>
+<td>High read concurrency</td>
+<td>Immutable snapshot, copy-on-write, MVCC, partitioned ownership</td>
+</tr>
+</tbody></table>
+<p>The table prompts search; it does not select a mechanism. Apply workload, invariant, and transition evidence.</p>
+<h2 id="54-adversarial-contradiction-review">5.4 Adversarial contradiction review<a class="heading-link" href="#54-adversarial-contradiction-review" aria-label="Link to this section">#</a></h2>
+<p>Before locking a consequential candidate, attack it along seven vectors:</p>
+<ol>
+<li><strong>Complexity displacement:</strong> did simple code become fragile infrastructure or operations?</li>
+<li><strong>Hidden state:</strong> where does state really live during concurrency, crash, replay, and partition?</li>
+<li><strong>Invariant weakening:</strong> was a conflict “solved” by silently relaxing the original requirement?</li>
+<li><strong>Fragility shift:</strong> did a visible fast failure become silent corruption, backlog, or tail latency?</li>
+<li><strong>Unbudgeted transition:</strong> can current state reach the target incrementally and reversibly?</li>
+<li><strong>Unverified resource:</strong> does the design rely on an API, capacity, ordering, or platform guarantee not yet established?</li>
+<li><strong>Telemetry confabulation:</strong> are means and synthetic happy paths hiding tails, bursts, cold starts, or skew?</li>
+</ol>
+<p>The reviewer returns <code>PASS</code>, <code>EVIDENCE_REQUIRED</code>, or <code>REJECT</code>, with a falsifying check for every material finding. One reproducible invariant failure outweighs a majority preference.</p>
+<h2 id="55-ai-agent-roles-and-controls">5.5 AI-agent roles and controls<a class="heading-link" href="#55-ai-agent-roles-and-controls" aria-label="Link to this section">#</a></h2>
+<p>Use separate roles only when independence is worth the coordination cost. Possible responsibilities are:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Framing</td>
+<td>Remove premature mechanisms; define behavior, boundary, and invariants</td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td>Build competing causes and differentiating evidence requests</td>
+</tr>
+<tr>
+<td>Exploration</td>
+<td>Generate mechanism-level candidates and reuse existing resources</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Map state ownership, dependencies, contracts, and change radius</td>
+</tr>
+<tr>
+<td>Dynamics</td>
+<td>Model queues, tails, feedback, degraded modes, and recovery</td>
+</tr>
+<tr>
+<td>Implementation</td>
+<td>Build the selected minimal change or spike</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>Test behavioral claims independently of implementation convenience</td>
+</tr>
+<tr>
+<td>Adversarial review</td>
+<td>Search for displaced complexity, weakened invariants, and unproven assumptions</td>
+</tr>
+</tbody></table>
+<pre id="diagram-18" class="mermaid" data-diagram="18">flowchart TD
+    UserReq[&quot;User / system request&quot;] --&gt; Framing[&quot;Framing&lt;br/&gt;behavior, invariants, boundary&quot;]
+    Framing --&gt; Diagnostic[&quot;Diagnosis&lt;br/&gt;causes and differentiating tests&quot;]
+    Diagnostic --&gt; Exploration[&quot;Exploration&lt;br/&gt;distinct mechanisms and resource reuse&quot;]
+    Exploration --&gt; Architecture[&quot;Architecture&lt;br/&gt;dependencies and change radius&quot;]
+    Exploration --&gt; Dynamics[&quot;Dynamics&lt;br/&gt;queues, tails, and recovery&quot;]
+    Architecture --&gt; Implementation[&quot;Implementation&lt;br/&gt;minimal candidate&quot;]
+    Dynamics --&gt; Implementation
+    Architecture --&gt; Verification[&quot;Independent verification&lt;br/&gt;properties, load, and faults&quot;]
+    Dynamics --&gt; Verification
+    Implementation --&gt; Adversarial[&quot;Adversarial review&lt;br/&gt;displaced complexity and weakened invariants&quot;]
+    Verification --&gt; Adversarial
+    Adversarial --&gt;|falsified| Diagnostic
+    Adversarial --&gt;|corroborated| Decision[&quot;Decision and transition&quot;]</pre>
+<p>For small work, one agent can execute several roles sequentially. For high-stakes work, independence between implementation and verification reduces self-confirming tests.</p>
+<p>Agent messages should carry: node ID, provenance, statement, dependencies, falsification condition, evidence reference, and requested next action. Typed Markdown is usually sufficient; a JSON schema is justified only when software validates or routes the envelopes.</p>
+<h3 id="twelve-operational-rules-for-developer-agents">Twelve operational rules for developer agents<a class="heading-link" href="#twelve-operational-rules-for-developer-agents" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>If a request embeds a solution, restate the behavioral need before editing.</li>
+<li>Inspect repository facts and every relevant caller before making a causal claim or shared fix.</li>
+<li>Mark significant claims as fact, measured, derived, assumed, proposed, unknown, or decided.</li>
+<li>Keep diagnosis separate from the fix; reproduce or distinguish causes first when diagnosing.</li>
+<li>Count architectural diversity by mechanism, not by number of named products.</li>
+<li>Search existing code, standard library, database, runtime, OS, and installed platform before adding a dependency or service.</li>
+<li>For significant decisions, attack at least the seven adversarial vectors.</li>
+<li>Match the verification method to the claim and failure mode.</li>
+<li>Prefer tests capable of falsifying the favored explanation or implementation.</li>
+<li>Keep competing candidates for expensive, irreversible choices; avoid ceremony for trivial reversible ones.</li>
+<li>Make mixed-version, data migration, cutover, rollback, and cleanup explicit.</li>
+<li>Conclude with execution receipts and residual uncertainty, not confidence language alone.</li>
+</ol>
+<hr>
+<h1 id="appendix-a-the-36-techniques">Appendix A. The 36 techniques<a class="heading-link" href="#appendix-a-the-36-techniques" aria-label="Link to this section">#</a></h1>
+<p>This catalog is a retrieval index. The operation chapters define how to use the techniques and when to stop.</p>
+<table>
+<thead>
+<tr>
+<th align="right">ID</th>
+<th>Technique</th>
+<th>Compact procedure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1.1</td>
+<td>Separate function from implementation</td>
+<td>Replace the requested product or design with the observable function and constraints it is meant to provide.</td>
+</tr>
+<tr>
+<td align="right">1.2</td>
+<td>Describe actual and required behavior</td>
+<td>State precondition/stimulus, current response, required response, measures, safety, and liveness.</td>
+</tr>
+<tr>
+<td align="right">1.3</td>
+<td>Shift the boundary</td>
+<td>Reframe across function, module, process, service, datastore, platform, workflow, and operations.</td>
+</tr>
+<tr>
+<td align="right">1.4</td>
+<td>Shift perspective</td>
+<td>Inspect the frame as user, owner, operator, adversary, neighbor, regulator, and maintainer.</td>
+</tr>
+<tr>
+<td align="right">2.1</td>
+<td>Identify requirement contradictions</td>
+<td>Name the improvement, degradation, affected parameter, and conditions requiring opposed states.</td>
+</tr>
+<tr>
+<td align="right">2.2</td>
+<td>Locate the limiting constraint</td>
+<td>Measure end-to-end flow; use queue and scalability laws to distinguish saturation, serialization, and coherency.</td>
+</tr>
+<tr>
+<td align="right">2.3</td>
+<td>Construct a causal chain</td>
+<td>Build competing mechanism graphs and choose an intervention whose outcomes distinguish them.</td>
+</tr>
+<tr>
+<td align="right">2.4</td>
+<td>Uncover hidden assumptions</td>
+<td>Extract imperatives, invert them, and search for an enabler that makes the opposite safe.</td>
+</tr>
+<tr>
+<td align="right">3.1</td>
+<td>Remove or reduce</td>
+<td>Delete code, state, layers, intermediaries, checks, or coordination whose function is obsolete or can be carried elsewhere.</td>
+</tr>
+<tr>
+<td align="right">3.2</td>
+<td>Split or localize</td>
+<td>Separate by data owner, volatility, time, condition, criticality, privilege, or execution environment.</td>
+</tr>
+<tr>
+<td align="right">3.3</td>
+<td>Combine or delegate</td>
+<td>Co-locate functions sharing an invariant or move them to an existing component/platform primitive.</td>
+</tr>
+<tr>
+<td align="right">3.4</td>
+<td>Replace the mechanism</td>
+<td>Substitute storage, communication, concurrency, compute, recovery, or representation principle.</td>
+</tr>
+<tr>
+<td align="right">3.5</td>
+<td>Change quantity, order, time, or placement</td>
+<td>Batch, reorder, defer, precompute, change partition count, or move computation nearer data.</td>
+</tr>
+<tr>
+<td align="right">4.1</td>
+<td>Generate distinct directions</td>
+<td>Force candidates to differ in state ownership, consistency, timing, placement, coordination, or recovery.</td>
+</tr>
+<tr>
+<td align="right">4.2</td>
+<td>Isolate dimensions</td>
+<td>Express independent mechanism choices with mutually distinguishable values and full functional coverage.</td>
+</tr>
+<tr>
+<td align="right">4.3</td>
+<td>Combine branches</td>
+<td>Assemble a few coherent vectors, including baseline and minimal/native-resource candidates.</td>
+</tr>
+<tr>
+<td align="right">4.4</td>
+<td>Prune combinations</td>
+<td>Reject invariant violations, physical impossibilities, incompatible pairs, and irreducibly coupled designs.</td>
+</tr>
+<tr>
+<td align="right">5.1</td>
+<td>Formulate decision-significant unknowns</td>
+<td>Ask a bounded question whose possible answers lead to different decisions; state the threshold.</td>
+</tr>
+<tr>
+<td align="right">5.2</td>
+<td>Extract existing knowledge</td>
+<td>Inspect repository, versions, schemas, history, runtime, incidents, and primary technical sources.</td>
+</tr>
+<tr>
+<td align="right">5.3</td>
+<td>Transfer from other domains</td>
+<td>Abstract the invariant, match a proven mechanism, and preserve its preconditions and limits.</td>
+</tr>
+<tr>
+<td align="right">5.4</td>
+<td>Generate empirical knowledge</td>
+<td>Run the smallest severe spike, benchmark, characterization test, profile, fault injection, or shadow trial.</td>
+</tr>
+<tr>
+<td align="right">6.1</td>
+<td>Map dependencies and contracts</td>
+<td>Record static, data, temporal, operational, infrastructure, vendor, release, and ownership edges.</td>
+</tr>
+<tr>
+<td align="right">6.2</td>
+<td>Link requirements to mechanisms</td>
+<td>For each invariant name its enforcing mechanism; for each mechanism name the requirement it serves.</td>
+</tr>
+<tr>
+<td align="right">6.3</td>
+<td>Eliminate accidental coupling</td>
+<td>Localize volatility, assign state authority, invert unstable edges, translate foreign models, or merge false boundaries.</td>
+</tr>
+<tr>
+<td align="right">7.1</td>
+<td>Model accumulations and rates</td>
+<td>Inventory stocks, inflows, useful outflows, expiry, capacity, overload behavior, and drain time.</td>
+</tr>
+<tr>
+<td align="right">7.2</td>
+<td>Model feedback loops</td>
+<td>Identify reinforcing and balancing loops, sensing/actuation delays, saturation, and quench controls.</td>
+</tr>
+<tr>
+<td align="right">7.3</td>
+<td>Model latency, ordering, and phases</td>
+<td>Evaluate tails, deadlines, causal order, cold start, failure, recovery, rolling versions, and migration.</td>
+</tr>
+<tr>
+<td align="right">7.4</td>
+<td>Model evolution and adaptation</td>
+<td>Account for growth, skew, client behavior, aging data, controller response, and the next constraint.</td>
+</tr>
+<tr>
+<td align="right">8.1</td>
+<td>Separate hard constraints from preferences</td>
+<td>Apply pass/fail invariants before optimizing latency, cost, convenience, or familiarity.</td>
+</tr>
+<tr>
+<td align="right">8.2</td>
+<td>Compare useful effect with cost</td>
+<td>Include code, state, infrastructure, operations, cognition, maintenance, and transition.</td>
+</tr>
+<tr>
+<td align="right">8.3</td>
+<td>Account for harm and blast radius</td>
+<td>Price cascading failure, silent inconsistency, security exposure, lock-in, and organizational impact.</td>
+</tr>
+<tr>
+<td align="right">8.4</td>
+<td>Decide with uncertainty visible</td>
+<td>Use bounds and provenance, Pareto dominance, EVOI for separating unknowns, and reversibility for close calls.</td>
+</tr>
+<tr>
+<td align="right">9.1</td>
+<td>Predict consequences</td>
+<td>Search for displaced complexity, secondary contradictions, next bottlenecks, and new failure modes.</td>
+</tr>
+<tr>
+<td align="right">9.2</td>
+<td>Validate by execution</td>
+<td>Match unit, property, mutation, integration, load, chaos, shadow, or production evidence to the claim.</td>
+</tr>
+<tr>
+<td align="right">9.3</td>
+<td>Design transition architecture</td>
+<td>Specify additive expansion, synchronization, backfill, parity, cutover, contract, rollback, and cleanup.</td>
+</tr>
+<tr>
+<td align="right">9.4</td>
+<td>Anchor with observation</td>
+<td>Gate rollout on SLOs and parity, retain raw receipts, detect drift, and remove transition scaffolding.</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="appendix-b-practice--operation-map">Appendix B. Practice × operation map<a class="heading-link" href="#appendix-b-practice--operation-map" aria-label="Link to this section">#</a></h1>
+<p><code>●</code> means the discipline has strong native techniques for the operation; <code>○</code> means useful secondary coverage. Blank cells are common blind spots, not claims that the discipline can never contribute.</p>
+<table>
+<thead>
+<tr>
+<th>Discipline</th>
+<th align="center">1 Frame</th>
+<th align="center">2 Diagnose</th>
+<th align="center">3 Transform</th>
+<th align="center">4 Explore</th>
+<th align="center">5 Learn</th>
+<th align="center">6 Arrange</th>
+<th align="center">7 Dynamics</th>
+<th align="center">8 Select</th>
+<th align="center">9 Verify</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Architecture</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+</tr>
+<tr>
+<td>Domain-driven design</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+</tr>
+<tr>
+<td>Refactoring</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center">○</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Test-driven development</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center"></td>
+<td align="center">○</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Property-based testing</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center">○</td>
+<td align="center"></td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Mutation testing</td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Performance engineering</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Site reliability engineering</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center"></td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>DevOps / CI/CD</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Threat modeling</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Database design</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>Distributed systems</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+</tr>
+<tr>
+<td>TRIZ</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+</tr>
+<tr>
+<td>Systems thinking</td>
+<td align="center">●</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">○</td>
+<td align="center">●</td>
+<td align="center">○</td>
+<td align="center">○</td>
+</tr>
+</tbody></table>
+<p>Use the map diagnostically:</p>
+<ul>
+<li>strong unit tests but repeated outages suggest missing dynamics or fault evidence;</li>
+<li>much implementation with no stable explanation suggests diagnosis and observability;</li>
+<li>elegant diagrams with no receipts suggest executable verification;</li>
+<li>recurring co-change suggests dependency and domain-boundary work;</li>
+<li>long research with no decision suggests a bounded evidence request;</li>
+<li>many products with one topology suggest morphological exploration.</li>
+</ul>
+<p>For agents with modular knowledge packs, detect the active operation first and load only the disciplines that can change the current decision.</p>
+<hr>
+<h1 id="appendix-c-glossary">Appendix C. Glossary<a class="heading-link" href="#appendix-c-glossary" aria-label="Link to this section">#</a></h1>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Epistemic state</strong></td>
+<td>Auditable representation of knowledge, uncertainty, constraints, claims, evidence, and decisions at a point in work.</td>
+</tr>
+<tr>
+<td><strong>Engineering uncertainty</strong></td>
+<td>Missing, contradictory, or unproven information that creates decision risk.</td>
+</tr>
+<tr>
+<td><strong>Reasoning operation</strong></td>
+<td>One of the nine transformations selected to reduce the active uncertainty.</td>
+</tr>
+<tr>
+<td><strong>Causal hypothesis (<code>HYP-</code>)</strong></td>
+<td>Falsifiable explanation of a symptom through a physical, algorithmic, or structural mechanism.</td>
+</tr>
+<tr>
+<td><strong>Contradiction (<code>CTR-</code>)</strong></td>
+<td>Required properties that conflict under the present mechanism, or one parameter requiring opposed states under different conditions.</td>
+</tr>
+<tr>
+<td><strong>Candidate mechanism (<code>CAN-</code>)</strong></td>
+<td>Structurally distinct option naming computation, state ownership, representation, boundaries, or failure behavior.</td>
+</tr>
+<tr>
+<td><strong>Decision-significant unknown (<code>UNK-</code>)</strong></td>
+<td>Missing fact whose plausible values can change the chosen action.</td>
+</tr>
+<tr>
+<td><strong>Evidence request (<code>EVDREQ-</code>)</strong></td>
+<td>Bounded executable procedure and threshold intended to support or falsify a claim.</td>
+</tr>
+<tr>
+<td><strong>Evidence result (<code>EVD-</code>)</strong></td>
+<td>Raw and interpreted output of an evidence request, with environment and provenance.</td>
+</tr>
+<tr>
+<td><strong>Falsification</strong></td>
+<td>A reproducible result showing that a hypothesis, assumption, candidate, or invariant claim is false.</td>
+</tr>
+<tr>
+<td><strong>Transitive invalidation</strong></td>
+<td>Reopening downstream candidates and decisions when a premise they depend on is falsified.</td>
+</tr>
+<tr>
+<td><strong>Epistemic overlay</strong></td>
+<td>Lightweight provenance and dependency metadata attached to existing engineering work rather than a second project tracker.</td>
+</tr>
+<tr>
+<td><strong>Degradation by capability</strong></td>
+<td>Narrowing claims and recording missing checks when tools or data are unavailable instead of fabricating evidence or halting unrelated work.</td>
+</tr>
+<tr>
+<td><strong>Two-stage routing</strong></td>
+<td>Detect the active operation, then load only the techniques or knowledge needed for it.</td>
+</tr>
+<tr>
+<td><strong>GSD adapter</strong></td>
+<td>Projection between an existing <code>.planning/</code> source of truth and Ariadne nodes without duplicating planning state.</td>
+</tr>
+<tr>
+<td><strong>External skill ingestion</strong></td>
+<td>Normalization of reproductions, designs, and test logs from another method into typed Ariadne evidence and artifacts.</td>
+</tr>
+<tr>
+<td><strong>Separation principles</strong></td>
+<td>Resolve opposed needs by separating them in time, state/space, operating condition, or structural level.</td>
+</tr>
+<tr>
+<td><strong>Downstream handoff</strong></td>
+<td>Transfer of decisions, invariants, evidence, unknowns, commands, and rollback limits into implementation or delivery.</td>
+</tr>
+<tr>
+<td><strong>Invariant</strong></td>
+<td>Non-compensatory property required across all relevant valid states or executions.</td>
+</tr>
+<tr>
+<td><strong>Safety / liveness</strong></td>
+<td>“Nothing forbidden occurs” / “required progress eventually occurs.”</td>
+</tr>
+<tr>
+<td><strong>Function carrier</strong></td>
+<td>Component or platform mechanism responsible for a required function.</td>
+</tr>
+<tr>
+<td><strong>Change radius</strong></td>
+<td>Artifacts and owners forced to change by one requirement or mechanism change.</td>
+</tr>
+<tr>
+<td><strong>Blast radius</strong></td>
+<td>Users, capabilities, data, and systems affected when a mechanism fails.</td>
+</tr>
+<tr>
+<td><strong>Ideality</strong></td>
+<td>Useful effect relative to total harm and lifecycle cost.</td>
+</tr>
+<tr>
+<td><strong>Morphological space</strong></td>
+<td>Cross-product of independently choosable design dimensions used to discover candidate classes.</td>
+</tr>
+<tr>
+<td><strong>Essential coupling</strong></td>
+<td>Dependency required by a domain or mathematical invariant.</td>
+</tr>
+<tr>
+<td><strong>Accidental coupling</strong></td>
+<td>Dependency introduced by a replaceable representation, tool, boundary, or coordination choice.</td>
+</tr>
+<tr>
+<td><strong>Provenance type</strong></td>
+<td><code>FACT</code>, <code>MEASURED</code>, <code>DERIVED</code>, <code>ASSUMED</code>, <code>PROPOSED</code>, <code>UNKNOWN</code>, or <code>DECIDED</code>.</td>
+</tr>
+<tr>
+<td><strong>Epistemic risk governance</strong></td>
+<td>Scaling reasoning and evidence to defect likelihood, failure impact, and reversal difficulty.</td>
+</tr>
+<tr>
+<td><strong>Two-way / one-way door</strong></td>
+<td>Cheaply reversible choice / choice whose reversal is costly, slow, destructive, or externally constrained.</td>
+</tr>
+<tr>
+<td><strong>Dark launch / shadow traffic</strong></td>
+<td>Running a candidate on copied real traffic without user-visible side effects and comparing results.</td>
+</tr>
+<tr>
+<td><strong>Transition architecture (<code>TRANS-</code>)</strong></td>
+<td>Temporary compatibility, synchronization, observation, and rollback system connecting current and target states.</td>
+</tr>
+<tr>
+<td><strong>Rollback invariant</strong></td>
+<td>Property guaranteeing reversal at a named phase without violating the promised data and availability bounds.</td>
+</tr>
+<tr>
+<td><strong>Transition shim</strong></td>
+<td>Temporary adapter, flag, dual path, or synchronizer with explicit retirement criteria.</td>
+</tr>
+<tr>
+<td><strong>Blast-radius containment</strong></td>
+<td>Bulkheads, limits, isolation, and controls that prevent a local failure from propagating.</td>
+</tr>
+<tr>
+<td><strong>Metastability</strong></td>
+<td>Degraded state sustained by internal feedback after the initiating disturbance disappears.</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="appendix-d-selected-bibliography">Appendix D. Selected bibliography<a class="heading-link" href="#appendix-d-selected-bibliography" aria-label="Link to this section">#</a></h1>
+<h2 id="architecture-modularity-and-design">Architecture, modularity, and design<a class="heading-link" href="#architecture-modularity-and-design" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Bass, L., Clements, P., &amp; Kazman, R. (2021). <em>Software Architecture in Practice</em> (4th ed.). Addison-Wesley.</li>
+<li>Brooks, F. P. (1987). “No Silver Bullet: Essence and Accidents of Software Engineering.” <em>IEEE Computer</em>, 20(4), 10–19.</li>
+<li>Evans, E. (2003). <em>Domain-Driven Design</em>. Addison-Wesley.</li>
+<li>Fowler, M. (2018). <em>Refactoring</em> (2nd ed.). Addison-Wesley.</li>
+<li>Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1994). <em>Design Patterns</em>. Addison-Wesley.</li>
+<li>Parnas, D. L. (1972). “On the Criteria to Be Used in Decomposing Systems into Modules.” <em>CACM</em>, 15(12), 1053–1058.</li>
+<li>Shaw, M., &amp; Garlan, D. (1996). <em>Software Architecture: Perspectives on an Emerging Discipline</em>. Prentice Hall.</li>
+</ol>
+<h2 id="distributed-systems-and-data">Distributed systems and data<a class="heading-link" href="#distributed-systems-and-data" aria-label="Link to this section">#</a></h2>
+<ol start="8">
+<li>Brewer, E. A. (2012). “CAP Twelve Years Later.” <em>IEEE Computer</em>, 45(2), 23–29.</li>
+<li>Gray, J., &amp; Reuter, A. (1992). <em>Transaction Processing</em>. Morgan Kaufmann.</li>
+<li>Helland, P. (2007). “Life Beyond Distributed Transactions.” <em>CIDR</em>.</li>
+<li>Kleppmann, M. (2017). <em>Designing Data-Intensive Applications</em>. O&#39;Reilly.</li>
+<li>Lamport, L. (1978). “Time, Clocks, and the Ordering of Events in a Distributed System.” <em>CACM</em>, 21(7), 558–565.</li>
+<li>Lynch, N. A. (1996). <em>Distributed Algorithms</em>. Morgan Kaufmann.</li>
+<li>Ongaro, D., &amp; Ousterhout, J. (2014). “In Search of an Understandable Consensus Algorithm.” <em>USENIX ATC</em>.</li>
+<li>Vogels, W. (2009). “Eventually Consistent.” <em>CACM</em>, 52(1), 40–44.</li>
+</ol>
+<h2 id="verification-and-formal-methods">Verification and formal methods<a class="heading-link" href="#verification-and-formal-methods" aria-label="Link to this section">#</a></h2>
+<ol start="16">
+<li>Ammann, P., &amp; Offutt, J. (2016). <em>Introduction to Software Testing</em> (2nd ed.). Cambridge University Press.</li>
+<li>Claessen, K., &amp; Hughes, J. (2000). “QuickCheck.” <em>ICFP</em>.</li>
+<li>DeMillo, R. A., Lipton, R. J., &amp; Sayward, F. G. (1978). “Hints on Test Data Selection.” <em>IEEE Computer</em>.</li>
+<li>Dijkstra, E. W. (1976). <em>A Discipline of Programming</em>. Prentice-Hall.</li>
+<li>Hoare, C. A. R. (1969). “An Axiomatic Basis for Computer Programming.” <em>CACM</em>, 12(10), 576–580.</li>
+<li>Lamport, L. (2002). <em>Specifying Systems</em>. Addison-Wesley.</li>
+<li>Popper, K. (1959). <em>The Logic of Scientific Discovery</em>. Hutchinson.</li>
+</ol>
+<h2 id="reliability-performance-safety-and-human-factors">Reliability, performance, safety, and human factors<a class="heading-link" href="#reliability-performance-safety-and-human-factors" aria-label="Link to this section">#</a></h2>
+<ol start="23">
+<li>Allspaw, J. (2015). <em>Trade-Offs Under Pressure</em>. Lund University.</li>
+<li>Basiri, A., et al. (2016). “Chaos Engineering.” <em>IEEE Software</em>.</li>
+<li>Beyer, B., Jones, C., Petoff, J., &amp; Murphy, N. R. (2016). <em>Site Reliability Engineering</em>. O&#39;Reilly.</li>
+<li>Bronson, N., et al. (2021). “Metastable Failures in Distributed Systems.” <em>HotOS</em>.</li>
+<li>Dekker, S. (2014). <em>The Field Guide to Understanding Human Error</em> (3rd ed.). Ashgate.</li>
+<li>Gregg, B. (2020). <em>Systems Performance</em> (2nd ed.). Addison-Wesley.</li>
+<li>Leveson, N. G. (2011). <em>Engineering a Safer World</em>. MIT Press.</li>
+<li>Little, J. D. C. (1961). “A Proof for the Queuing Formula: L = λW.” <em>Operations Research</em>, 9(3), 383–387.</li>
+<li>Nygard, M. T. (2018). <em>Release It!</em> (2nd ed.). Pragmatic Bookshelf.</li>
+<li>Perrow, C. (1984). <em>Normal Accidents</em>. Basic Books.</li>
+</ol>
+<h2 id="systems-thinking-constraints-and-invention">Systems thinking, constraints, and invention<a class="heading-link" href="#systems-thinking-constraints-and-invention" aria-label="Link to this section">#</a></h2>
+<ol start="33">
+<li>Altshuller, G. (1984). <em>Creativity as an Exact Science</em>. Gordon and Breach.</li>
+<li>Goldratt, E. M. (1984). <em>The Goal</em>. North River Press.</li>
+<li>Howard, R. A. (1966). “Information Value Theory.” <em>IEEE Transactions on Systems Science and Cybernetics</em>.</li>
+<li>Meadows, D. H. (2008). <em>Thinking in Systems</em>. Chelsea Green.</li>
+<li>Simon, H. A. (1962). “The Architecture of Complexity.” <em>Proceedings of the American Philosophical Society</em>, 106(6), 467–482.</li>
+<li>Sterman, J. D. (2000). <em>Business Dynamics</em>. McGraw-Hill.</li>
+<li>Suh, N. P. (1990). <em>The Principles of Design</em>. Oxford University Press.</li>
+</ol>
+<h2 id="security-and-ai">Security and AI<a class="heading-link" href="#security-and-ai" aria-label="Link to this section">#</a></h2>
+<ol start="40">
+<li>Anderson, R. (2020). <em>Security Engineering</em> (3rd ed.). Wiley.</li>
+<li>Pearl, J. (2009). <em>Causality</em> (2nd ed.). Cambridge University Press.</li>
+<li>Russell, S., &amp; Norvig, P. (2020). <em>Artificial Intelligence: A Modern Approach</em> (4th ed.). Pearson.</li>
+<li>Saltzer, J. H., &amp; Schroeder, M. D. (1975). “The Protection of Information in Computer Systems.” <em>Proceedings of the IEEE</em>, 63(9), 1278–1308.</li>
+<li>Shostack, A. (2014). <em>Threat Modeling</em>. Wiley.</li>
+</ol>
+<hr>
+<h1 id="conclusion">Conclusion<a class="heading-link" href="#conclusion" aria-label="Link to this section">#</a></h1>
+<p>The nine operations impose a simple discipline on difficult software work:</p>
+<ul>
+<li>name behavior before tools;</li>
+<li>test causes before treating symptoms;</li>
+<li>transform existing resources before adding machinery;</li>
+<li>compare different mechanisms rather than different labels;</li>
+<li>buy evidence only when it can change the action;</li>
+<li>align boundaries with state authority and reasons for change;</li>
+<li>model running systems through time, load, failure, and recovery;</li>
+<li>reject invariant violations before optimizing preferences;</li>
+<li>prove claims at the appropriate execution level and move through reversible states.</li>
+</ul>
+<p>Ariadne does not eliminate uncertainty. It makes uncertainty visible, directs effort toward the uncertainty that matters, and ensures that evidence can change the plan. The final product of engineering reasoning is not confidence. It is a smaller set of surviving claims, a system that behaves as required, and a safe path by which reality can prove the design wrong.</p>
+</article></main>
+  <script>
+    const root = document.documentElement;
+    const themeButton = document.getElementById('theme-button');
+    const setTheme = (theme) => {
+      root.dataset.theme = theme;
+      themeButton.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+      document.getElementById('highlight-theme').href = theme === 'dark'
+        ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css'
+        : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css';
+    };
+    setTheme(localStorage.getItem('ariadne-doc-theme') || 'dark');
+    themeButton.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('ariadne-doc-theme', theme);
+      setTheme(theme);
+    });
+    document.getElementById('menu-button').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+    document.getElementById('toc').addEventListener('click', () => document.body.classList.remove('menu-open'));
+    document.getElementById('toc-search').addEventListener('input', (event) => {
+      const query = event.target.value.toLowerCase();
+      document.querySelectorAll('#toc li').forEach((item) => { item.hidden = !item.textContent.toLowerCase().includes(query); });
+    });
+    addEventListener('DOMContentLoaded', () => window.hljs?.highlightAll());
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad:false, theme:'default', securityLevel:'loose', flowchart:{ htmlLabels:true, useMaxWidth:true } });
+    window.__mermaid = mermaid;
+    const diagrams = [...document.querySelectorAll('pre.mermaid')];
+    let sequence = 0;
+    let queue = Promise.resolve();
+    async function renderDiagram(node) {
+      if (!node.isConnected || node.dataset.rendered) return;
+      node.dataset.rendered = 'pending';
+      let output;
+      try {
+        const result = await mermaid.render('ariadne-diagram-' + (++sequence), node.textContent);
+        output = document.createElement('div');
+        output.id = node.id;
+        output.className = 'mermaid-rendered';
+        output.dataset.diagram = node.dataset.diagram;
+        output.innerHTML = result.svg;
+        node.replaceWith(output);
+        result.bindFunctions?.(output);
+        await window.MathJax.startup.promise;
+        await window.MathJax.typesetPromise([output]);
+      } catch (error) {
+        const target = output?.isConnected ? output : node;
+        target.dataset.rendered = 'failed';
+        target.classList.add('mermaid-error');
+        target.insertAdjacentText('afterbegin', 'Diagram failed to render: ' + error.message + '\n\n');
+        console.error('Mermaid diagram ' + node.dataset.diagram + ' failed', error);
+      }
+    }
+    function schedule(node) {
+      if (node.dataset.queued) return queue;
+      node.dataset.queued = 'true';
+      queue = queue.then(() => renderDiagram(node));
+      return queue;
+    }
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => { observer.unobserve(entry.target); schedule(entry.target); }), { rootMargin:'800px 0px' })
+      : null;
+    if (observer) diagrams.forEach((node) => observer.observe(node));
+    else diagrams.forEach(schedule);
+    window.renderAllMermaid = async () => {
+      observer?.disconnect();
+      for (const node of diagrams) await schedule(node);
+      await queue;
+      return {
+        total: diagrams.length,
+        rendered: document.querySelectorAll('.mermaid-rendered').length,
+        failed: document.querySelectorAll('.mermaid-error').length
+      };
+    };
+    window.__ariadneDocument = { sourceSha256:'e4e1c0b6e23338b2570ef058b997e7f0ccd13be9441c5c0536b8d8ec506db052', mermaidTotal:diagrams.length };
+  </script>
+</body>
+</html>

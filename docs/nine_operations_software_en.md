@@ -6,6 +6,12 @@
 
 ------------------------------------------------------------------------
 
+> **Product boundary.** This book describes a reasoning method. The Ariadne
+> package implements the Epistemic Graph and the minimum CLI, skill, and
+> harness seam needed to preserve and validate it. It is not a general agent
+> runtime, task manager, workflow engine, scheduler, or long-term-memory
+> system; an invoking host retains those responsibilities.
+
 ## Abstract
 
 At 2 AM on Saturday a payment API times out after it commits a charge. The client retries. A second worker cannot see the result of the first worker. The customer is charged twice.
