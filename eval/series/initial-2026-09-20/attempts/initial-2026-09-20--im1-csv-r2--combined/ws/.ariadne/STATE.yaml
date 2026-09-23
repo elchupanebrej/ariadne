@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "EVD-1",
+    "FRAME-1",
+    "VAL-1"
+  ],
+  "open_unknowns": []
+}
