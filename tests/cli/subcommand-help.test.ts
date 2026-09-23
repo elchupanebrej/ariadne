@@ -100,8 +100,8 @@ describe("subcommand and option help", () => {
 
   describe("other command families help", () => {
     it.each([
-      [["status", "--help"], "Usage: ariadne status [--format json]"],
-      [["status", "-h"], "Usage: ariadne status [--format json]"],
+      [["status", "--help"], "Usage: ariadne status [FRAME-id] [--format json]"],
+      [["status", "-h"], "Usage: ariadne status [FRAME-id] [--format json]"],
       [["gate", "--help"], "Usage: ariadne gate <name> [--format json]"],
       [["gate", "-h"], "Usage: ariadne gate <name> [--format json]"],
       [["verify", "--help"], "Usage: ariadne verify [--format json]"],
@@ -153,7 +153,7 @@ describe("subcommand and option help", () => {
       [["node", "add", "--unknown-flag"], "Unknown option: --unknown-flag", 2],
       [["edge", "unknown-subcommand"], "Usage: ariadne edge (add|remove|list) [options]", 2],
       [["edge", "list", "--unknown-flag"], "Unknown option: --unknown-flag", 2],
-      [["status", "--unknown-flag"], "Usage: ariadne status [--format json]", 2],
+      [["status", "--unknown-flag"], "Usage: ariadne status [FRAME-id] [--format json]", 2],
       [["init", "--unknown-flag"], "Usage: ariadne init [--root <path>]", 2],
       [["unknown-command"], "Unknown command: unknown-command", 2],
     ])("returns error code with message on stderr for %j", async (args, expectedError, expectedCode) => {

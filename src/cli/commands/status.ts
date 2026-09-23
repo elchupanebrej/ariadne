@@ -583,7 +583,7 @@ export function buildContinuation(
   return null;
 }
 
-const STATUS_USAGE = "Usage: ariadne status [--format json]\n";
+const STATUS_USAGE = "Usage: ariadne status [FRAME-id] [--format json]\n";
 
 export async function runStatus(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {

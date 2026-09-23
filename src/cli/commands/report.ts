@@ -28,7 +28,7 @@ export {
   type ReportSummary,
 };
 
-const REPORT_USAGE = "Usage: ariadne report [--format (json|markdown)] [--out <path>]\n";
+const REPORT_USAGE = "Usage: ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]\n";
 
 export async function runReport(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {

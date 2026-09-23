@@ -10,7 +10,7 @@ export const CLI_HELP = `Ariadne ${CLI_VERSION}
 
 Usage:
   ariadne init [--root <path>]
-  ariadne status [--format json]
+  ariadne status [FRAME-id] [--format json]
   ariadne node (add|update|get|list|remove) [options]
   ariadne edge (add|remove|list) [options]
   ariadne waive <node-id> --by <decision-id>
@@ -21,7 +21,7 @@ Usage:
   ariadne ingest <file> [--type <type>]
   ariadne submit-evidence <artifact-file> [--storage <path>]
   ariadne freshness <FRAME-id> [--storage <path>] [--format json]
-  ariadne report [--format (json|markdown)] [--out <path>]
+  ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
   ariadne viz [--format (dot|svg|mermaid)]
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]

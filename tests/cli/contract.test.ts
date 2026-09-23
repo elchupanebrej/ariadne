@@ -37,7 +37,7 @@ describe("canonical CLI contract", () => {
     expect(help.stderr).toBe("");
     for (const usage of [
       "ariadne init [--root <path>]",
-      "ariadne status [--format json]",
+      "ariadne status [FRAME-id] [--format json]",
       "ariadne node (add|update|get|list|remove) [options]",
       "ariadne edge (add|remove|list) [options]",
       "ariadne waive <node-id> --by <decision-id>",
@@ -46,7 +46,7 @@ describe("canonical CLI contract", () => {
       "ariadne gate <name> [--format json]",
       "ariadne verify [--format json]",
       "ariadne ingest <file> [--type <type>]",
-      "ariadne report [--format (json|markdown)] [--out <path>]",
+      "ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]",
       "ariadne viz [--format (dot|svg|mermaid)]",
       "ariadne template (init|apply|list) [options]",
       "ariadne migrate [--dry-run] [--rollback <id>]",
@@ -64,7 +64,6 @@ describe("canonical CLI contract", () => {
       "--json",
       "ingest matt",
       "ingest gsd",
-      "[FRAME-id]",
       "--mode",
       "--force",
       "--protocol-version",
