@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-REQ-1",
+    "CLM-REQ-2",
+    "CLM-REQ-3",
+    "EVD-REQ-1",
+    "EVD-REQ-2",
+    "EVD-REQ-3",
+    "FRAME-REVIEW"
+  ],
+  "open_unknowns": []
+}

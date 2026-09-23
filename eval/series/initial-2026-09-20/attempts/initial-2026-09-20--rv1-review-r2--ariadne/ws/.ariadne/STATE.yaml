@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "depth_mode": "Standard",
+  "frontier": [
+    "CLM-REQ1",
+    "CLM-REQ2",
+    "CLM-REQ3",
+    "DEC-VERDICT",
+    "FRAME-REVIEW",
+    "OBS-CONTRIB",
+    "OBS-REQ1",
+    "OBS-REQ2",
+    "OBS-REQ3"
+  ],
+  "open_unknowns": []
+}
