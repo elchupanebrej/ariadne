@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ariadne Incremental Extraction & Supersession Lifecycle Prototype</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    h1 { font-size: 1.75rem; color: var(--accent); margin-bottom: 0.5rem; }
+    .subtitle { color: var(--text-muted); font-size: 1rem; }
+    .question-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 1rem;
+      border-radius: 4px;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .card h2 { font-size: 1.2rem; color: #e2e8f0; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+
+    /* State display */
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+    }
+    .field-label { color: var(--text-muted); }
+    .field-val { font-family: var(--font-mono); color: #cbd5e1; }
+
+    /* Nodes display */
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+    .node-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .node-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+    }
+    .node-id { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+    .node-status { font-family: var(--font-mono); font-size: 0.75rem; }
+    .status-ACTIVE { color: var(--success); }
+    .status-SUPERSEDED { color: var(--text-muted); text-decoration: line-through; }
+    .status-STALE { color: var(--warning); }
+    .node-stmt { color: #e2e8f0; margin-bottom: 0.35rem; }
+    .node-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Buttons and controls */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    button {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #475569; border-color: #64748b; }
+    button.btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    button.btn-primary:hover { background: var(--accent-hover); }
+    button.btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border-color: var(--danger); }
+    button.btn-danger:hover { background: rgba(239, 68, 68, 0.4); }
+
+    /* Walkthrough tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+    .tab {
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      font-size: 0.9rem;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .scenario-desc { color: #cbd5e1; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    .step-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
+    .step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+    }
+    .step-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+    .step-num { color: var(--accent); font-weight: bold; margin-right: 0.75rem; }
+
+    /* Log console */
+    .log-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      max-height: 180px;
+      overflow-y: auto;
+      color: #94a3b8;
+    }
+    .log-entry { margin-bottom: 0.25rem; }
+    .log-entry.info { color: #38bdf8; }
+    .log-entry.warn { color: #f59e0b; }
+    .log-entry.error { color: #ef4444; }
+    .log-entry.success { color: #22c55e; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ariadne Incremental Extraction & Supersession Lifecycle</h1>
+    <div class="subtitle">Interactive Logic Prototype (Ticket 04) &bull; Verified Epistemic Evolution Simulation</div>
+    <div class="question-box">
+      <strong>Core Question:</strong> How should the extraction model track <code>source_revision</code> across runs to support incremental evolution, detecting when new commits supersede (<code>SUPERSEDED</code>) or waive (<code>WAIVED</code>) earlier decisions, and under what divergence conditions must the pipeline mandate a full graph rebuild instead of an incremental delta?
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Left column: State & Graph View -->
+    <div>
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2>
+          <span>Extraction Engine State</span>
+          <span id="state-badge" class="badge badge-ok">Synchronized</span>
+        </h2>
+        <div class="field-row">
+          <span class="field-label">Current Git HEAD:</span>
+          <span id="git-head" class="field-val">c0ffee1 (Commit 1)</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">Last Extracted Revision:</span>
+          <span id="last-extracted" class="field-val">c0ffee1</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">Ancestry Status:</span>
+          <span id="ancestry-status" class="field-val">Linear Ancestor (&ge; OK)</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">Pending Unextracted Commits:</span>
+          <span id="pending-commits-count" class="field-val">0</span>
+        </div>
+        <div class="field-row">
+          <span class="field-label">Active Action Mode:</span>
+          <span id="action-mode" class="field-val">Incremental Delta</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Ariadne Epistemic Graph</span>
+          <span id="node-count" class="field-val" style="font-size: 0.85rem;">2 Nodes</span>
+        </h2>
+        <div id="node-list" class="node-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Interactive Scenarios & Controls -->
+    <div>
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2>Interactive Guided Scenarios</h2>
+        <div class="tabs">
+          <div class="tab active" onclick="setScenario(0)">1. Happy Path & Supersession</div>
+          <div class="tab" onclick="setScenario(1)">2. Test Deletion & Stale Evd</div>
+          <div class="tab" onclick="setScenario(2)">3. Git Rebase / Divergence</div>
+        </div>
+
+        <div id="scenario-content">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Free-Play Actions</h2>
+        <div class="btn-group">
+          <button onclick="commitNewFeature()">+ Commit: New Feature</button>
+          <button onclick="commitRefactorSupersede()">+ Commit: Refactor (Supersedes)</button>
+          <button onclick="commitDeleteTest()">+ Commit: Delete / Break Test</button>
+          <button class="btn-danger" onclick="simulateGitRebase()">Simulate Git Rebase / Force-Push</button>
+          <button class="btn-primary" onclick="runIncrementalIngest()">Run Incremental Ingest</button>
+          <button onclick="triggerFullRebuild()">Force Full Rebuild</button>
+          <button onclick="resetToInitialState()">Reset Simulation</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <h2>Operation Event Log</h2>
+        <div id="log-box" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- PURE LOGIC REDUCER & STATE MODEL ---
+
+    const INITIAL_STATE = {
+      gitHead: "c0ffee1",
+      commits: [
+        { sha: "c0ffee1", parent: null, msg: "feat(storage): introduce GraphStorage engine", type: "feat" }
+      ],
+      lastExtractedRevision: "c0ffee1",
+      isDiverged: false,
+      nodes: [
+        {
+          id: "FRAME-storage",
+          type: "FRAME",
+          statement: "Durable epistemic graph persistence",
+          status: "ACTIVE",
+          provenance: "PROPOSED",
+          sourceCommit: "c0ffee1"
+        },
+        {
+          id: "DEC-001-storage-driver",
+          type: "DEC",
+          statement: "Use GraphStorage with separate driver handle",
+          status: "ACTIVE",
+          provenance: "DECIDED",
+          sourceCommit: "c0ffee1",
+          supersededBy: null
+        }
+      ],
+      evidence: [
+        {
+          id: "EVD-storage-test",
+          claimId: "DEC-001-storage-driver",
+          filePath: "test/graph/storage.test.ts",
+          status: "ACTIVE",
+          rung: 3
+        }
+      ],
+      logs: [
+        { level: "info", text: "Simulation initialized at commit c0ffee1. Epistemic graph contains DEC-001-storage-driver." }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE));
+
+    // Pure state reducer operations
+    function logEvent(level, text) {
+      state.logs.unshift({ level, text, time: new Date().toLocaleTimeString() });
+      if (state.logs.length > 50) state.logs.pop();
+    }
+
+    function checkAncestry(lastSha, currentCommits) {
+      // In a real git engine: git merge-base --is-ancestor <lastSha> HEAD
+      return currentCommits.some(c => c.sha === lastSha);
+    }
+
+    function computePendingCommits() {
+      if (state.isDiverged) return [];
+      const idx = state.commits.findIndex(c => c.sha === state.lastExtractedRevision);
+      if (idx === -1) return [];
+      return state.commits.slice(idx + 1);
+    }
+
+    // Actions
+    function commitNewFeature() {
+      const newSha = "feat" + Math.random().toString(16).slice(2, 6);
+      const parent = state.gitHead;
+      state.gitHead = newSha;
+      state.commits.push({
+        sha: newSha,
+        parent,
+        msg: `feat(api): expose query endpoint [${newSha}]`,
+        type: "feat"
+      });
+      logEvent("info", `Git committed ${newSha}: feat(api): expose query endpoint.`);
+      render();
+    }
+
+    function commitRefactorSupersede() {
+      const newSha = "refactor" + Math.random().toString(16).slice(2, 6);
+      const parent = state.gitHead;
+      state.gitHead = newSha;
+      state.commits.push({
+        sha: newSha,
+        parent,
+        msg: `refactor(storage): replace GraphStorage with unified EpistemicGraph interface [${newSha}]`,
+        type: "refactor",
+        supersedes: "DEC-001-storage-driver"
+      });
+      logEvent("warn", `Git committed ${newSha}: refactor replacing DEC-001-storage-driver with unified EpistemicGraph.`);
+      render();
+    }
+
+    function commitDeleteTest() {
+      const newSha = "testdel" + Math.random().toString(16).slice(2, 6);
+      const parent = state.gitHead;
+      state.gitHead = newSha;
+      state.commits.push({
+        sha: newSha,
+        parent,
+        msg: `test(cleanup): remove legacy storage test fixtures [${newSha}]`,
+        type: "test_removal",
+        deletedFile: "test/graph/storage.test.ts"
+      });
+      logEvent("warn", `Git committed ${newSha}: deleted test/graph/storage.test.ts fixture.`);
+      render();
+    }
+
+    function simulateGitRebase() {
+      // History rewrite: commits are rebased onto a different parent tree
+      state.isDiverged = true;
+      state.gitHead = "rebased" + Math.random().toString(16).slice(2, 6);
+      state.commits = [
+        { sha: "base001", parent: null, msg: "chore: rebased root commit", type: "chore" },
+        { sha: state.gitHead, parent: "base001", msg: "squashed: rewrite whole storage layer", type: "squash" }
+      ];
+      logEvent("error", `ALERT: Git history diverged! lastExtracted (${state.lastExtractedRevision}) is no longer an ancestor of HEAD (${state.gitHead}). Incremental update blocked.`);
+      render();
+    }
+
+    function runIncrementalIngest() {
+      if (state.isDiverged) {
+        logEvent("error", "CANNOT RUN INCREMENTAL INGEST: History diverged (last_extracted_revision is not in git history). Run Full Rebuild instead.");
+        render();
+        return;
+      }
+
+      const pending = computePendingCommits();
+      if (pending.length === 0) {
+        logEvent("info", "Incremental Ingest: Already up to date. No new commits to process.");
+        return;
+      }
+
+      logEvent("info", `Processing ${pending.length} new commits between ${state.lastExtractedRevision}..${state.gitHead}...`);
+
+      pending.forEach(commit => {
+        if (commit.type === "refactor" && commit.supersedes) {
+          // Find target decision
+          const target = state.nodes.find(n => n.id === commit.supersedes);
+          if (target && target.status !== "SUPERSEDED") {
+            const newDecId = "DEC-002-unified-epistemic-graph";
+            target.status = "SUPERSEDED";
+            target.supersededBy = newDecId;
+            state.nodes.push({
+              id: newDecId,
+              type: "DEC",
+              statement: "EpistemicGraph as sole public interface of Epistemic Engine (ADR-0017)",
+              status: "ACTIVE",
+              provenance: "DECIDED",
+              sourceCommit: commit.sha,
+              supersedes: target.id
+            });
+            logEvent("warn", `ariadne supersede: ${target.id} marked SUPERSEDED by ${newDecId} (edge: supersedes).`);
+          }
+        } else if (commit.type === "test_removal") {
+          // Invalidate evidence
+          state.evidence.forEach(evd => {
+            if (evd.filePath === commit.deletedFile) {
+              evd.status = "POTENTIALLY_STALE";
+              const boundNode = state.nodes.find(n => n.id === evd.claimId);
+              if (boundNode) {
+                boundNode.status = "STALE";
+                logEvent("warn", `Potentially Stale Support: ${evd.id} backing ${boundNode.id} lost source test file. Marked STALE for revalidation.`);
+              }
+            }
+          });
+        } else if (commit.type === "feat") {
+          const newId = "CAN-" + commit.sha.slice(0, 7);
+          state.nodes.push({
+            id: newId,
+            type: "CAN",
+            statement: commit.msg,
+            status: "ACTIVE",
+            provenance: "PROPOSED",
+            sourceCommit: commit.sha
+          });
+          logEvent("success", `Created new active candidate mechanism ${newId}.`);
+        }
+      });
+
+      state.lastExtractedRevision = state.gitHead;
+      logEvent("success", `Incremental Ingest Complete: last_extracted_revision updated to ${state.gitHead}.`);
+      render();
+    }
+
+    function triggerFullRebuild() {
+      logEvent("warn", "Triggering Full Rebuild: Discarding incremental cursor, rebuilding epistemic graph from current HEAD state and commit history...");
+      state.isDiverged = false;
+      state.lastExtractedRevision = state.gitHead;
+      state.nodes = [
+        {
+          id: "FRAME-current",
+          type: "FRAME",
+          statement: "Consolidated product architecture at " + state.gitHead,
+          status: "ACTIVE",
+          provenance: "PROPOSED",
+          sourceCommit: state.gitHead
+        },
+        {
+          id: "DEC-consolidated",
+          type: "DEC",
+          statement: "Current architectural baseline at HEAD",
+          status: "ACTIVE",
+          provenance: "DECIDED",
+          sourceCommit: state.gitHead
+        }
+      ];
+      state.evidence = [];
+      logEvent("success", "Full Rebuild Complete: State synchronized at " + state.gitHead);
+      render();
+    }
+
+    function resetToInitialState() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      render();
+    }
+
+    // --- SCENARIO TAB DEFINITIONS ---
+    const SCENARIOS = [
+      {
+        title: "1. Linear Fast-Forward with Architectural Supersession",
+        desc: "Simulates normal iterative engineering where an earlier decision (<code>DEC-001</code>) is replaced by a newer refactor commit (<code>ADR-0017</code>). Demonstrates how <code>ariadne supersede</code> preserves history without deleting the old record.",
+        steps: [
+          { text: "1. Developer commits an architectural refactor", action: commitRefactorSupersede },
+          { text: "2. Run Incremental Ingest (detects refactor, supersedes DEC-001)", action: runIncrementalIngest }
+        ]
+      },
+      {
+        title: "2. Test File Deletion & Potentially Stale Support",
+        desc: "A developer deletes or modifies test suites backing existing empirical claims. Ariadne marks the evidence as <code>POTENTIALLY_STALE</code> under ADR-0014 rather than silently continuing or crashing.",
+        steps: [
+          { text: "1. Developer removes legacy test fixture in git", action: commitDeleteTest },
+          { text: "2. Run Incremental Ingest (flags stale evidence & claim for verification)", action: runIncrementalIngest }
+        ]
+      },
+      {
+        title: "3. Git Rebase / Squashed Divergence",
+        desc: "A git rebase or squash rewrite breaks commit SHA ancestry. The extractor detects <code>DIVERGED_HISTORY</code>, blocks corrupt deltas, and requires a full rebuild.",
+        steps: [
+          { text: "1. Git rebase or force-push occurs", action: simulateGitRebase },
+          { text: "2. Attempt Incremental Ingest (blocked by ancestry check)", action: runIncrementalIngest },
+          { text: "3. Execute Full Rebuild (recovers clean synchronized state)", action: triggerFullRebuild }
+        ]
+      }
+    ];
+
+    let currentScenario = 0;
+
+    function setScenario(idx) {
+      currentScenario = idx;
+      document.querySelectorAll(".tab").forEach((t, i) => {
+        t.classList.toggle("active", i === idx);
+      });
+      renderScenarioContent();
+    }
+
+    function renderScenarioContent() {
+      const sc = SCENARIOS[currentScenario];
+      const container = document.getElementById("scenario-content");
+      let html = `<div class="scenario-desc">${sc.desc}</div><div class="step-buttons">`;
+      sc.steps.forEach((step, i) => {
+        html += `<button class="step-btn" onclick="SCENARIOS[${currentScenario}].steps[${i}].action()">
+          <span><span class="step-num">Step ${i+1}:</span> ${step.text}</span>
+          <span style="color: var(--accent); font-weight: bold;">Run &rarr;</span>
+        </button>`;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    // --- UI RENDERING ---
+
+    function render() {
+      // Badge and ancestry
+      const isAncestor = checkAncestry(state.lastExtractedRevision, state.commits) && !state.isDiverged;
+      const pending = computePendingCommits();
+
+      const badge = document.getElementById("state-badge");
+      const ancestryEl = document.getElementById("ancestry-status");
+      const modeEl = document.getElementById("action-mode");
+
+      if (state.isDiverged || !isAncestor) {
+        badge.className = "badge badge-danger";
+        badge.textContent = "Diverged History";
+        ancestryEl.innerHTML = "<span style='color: var(--danger);'>Non-linear / Disconnected</span>";
+        modeEl.innerHTML = "<span style='color: var(--danger); font-weight: bold;'>Full Rebuild Mandated</span>";
+      } else if (pending.length > 0) {
+        badge.className = "badge badge-warn";
+        badge.textContent = `${pending.length} Commits Pending`;
+        ancestryEl.innerHTML = "<span style='color: var(--success);'>Linear Ancestor (OK)</span>";
+        modeEl.innerHTML = "<span style='color: var(--warning);'>Incremental Delta Ready</span>";
+      } else {
+        badge.className = "badge badge-ok";
+        badge.textContent = "Synchronized";
+        ancestryEl.innerHTML = "<span style='color: var(--success);'>Linear Ancestor (OK)</span>";
+        modeEl.innerHTML = "<span>Idle (Up to date)</span>";
+      }
+
+      document.getElementById("git-head").textContent = state.gitHead;
+      document.getElementById("last-extracted").textContent = state.lastExtractedRevision;
+      document.getElementById("pending-commits-count").textContent = pending.length;
+      document.getElementById("node-count").textContent = `${state.nodes.length} Nodes`;
+
+      // Render Nodes
+      const nodeList = document.getElementById("node-list");
+      nodeList.innerHTML = state.nodes.map(n => {
+        const isSuperseded = n.status === "SUPERSEDED";
+        const isStale = n.status === "STALE";
+        let statusClass = "status-ACTIVE";
+        if (isSuperseded) statusClass = "status-SUPERSEDED";
+        if (isStale) statusClass = "status-STALE";
+
+        return `
+          <div class="node-item">
+            <div class="node-header">
+              <span class="node-id">${n.id}</span>
+              <span class="node-status ${statusClass}">${n.status}</span>
+            </div>
+            <div class="node-stmt">${n.statement}</div>
+            <div class="node-meta">
+              Type: <strong>${n.type}</strong> &bull; Prov: <strong>${n.provenance}</strong> &bull; Commit: <code>${n.sourceCommit}</code>
+              ${n.supersededBy ? `<br><span style="color: var(--text-muted);">&rarr; Superseded by <strong>${n.supersededBy}</strong></span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Logs
+      const logBox = document.getElementById("log-box");
+      logBox.innerHTML = state.logs.map(l => `
+        <div class="log-entry ${l.level}">
+          [${l.time || ""}] ${l.text}
+        </div>
+      `).join("");
+    }
+
+    // Init
+    renderScenarioContent();
+    render();
+  </script>
+</body>
+</html>
