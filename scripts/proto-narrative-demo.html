@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ariadne Deliberative Narrative Prototype</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --danger: #f87171;
+      --success: #4ade80;
+      --warning: #fbbf24;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      color: var(--text);
+      font-size: 1.75rem;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    .selector-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    select {
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      flex-grow: 1;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .step-beat {
+      margin-bottom: 16px;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+    }
+    .step-beat.dead_end {
+      border-left-color: var(--danger);
+    }
+    .step-beat.decision {
+      border-left-color: var(--success);
+    }
+    .step-beat.contradiction {
+      border-left-color: var(--warning);
+    }
+    .step-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      background: var(--border);
+      color: var(--text);
+    }
+    .badge.dead_end { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+    .badge.decision { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+    .badge.contradiction { background: rgba(251, 191, 36, 0.2); color: var(--warning); }
+    .narrative-text {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+    }
+    .dead-end-callout {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid var(--danger);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #fca5a5;
+    }
+    pre {
+      background: #090d16;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #38bdf8;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ariadne Deliberative First-Person Narrative</h1>
+      <div class="subtitle">Linearized reflective reasoning trace prototype from .ariadne/GRAPH.jsonl</div>
+    </header>
+
+    <div class="selector-bar">
+      <label for="frame-select"><strong>Choose Frame:</strong></label>
+      <select id="frame-select"></select>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('narrative')">Reflective Narrative</button>
+      <button class="tab-btn" onclick="switchTab('steps')">Structured JSON Steps</button>
+      <button class="tab-btn" onclick="switchTab('edgecases')">Edge Case Walkthrough</button>
+    </div>
+
+    <div id="narrative-view" class="card"></div>
+    <div id="steps-view" class="card" style="display:none;">
+      <pre><code id="json-code"></code></pre>
+    </div>
+    <div id="edgecases-view" class="card" style="display:none;">
+      <h3>Epistemic Edge Cases Handled</h3>
+      <ul>
+        <li><strong>1. Dead Ends & Falsifications</strong>: Explored alternatives that failed (e.g. <code>REJECTED</code> or <code>FALSIFIED</code> candidates) are not pruned. They are presented with their exact rejection reason or falsifying evidence before the winning decision.</li>
+        <li><strong>2. Multi-Parent DAG Nodes</strong>: Nodes referenced across multiple branches (shared evidence, shared unknowns) are introduced in full on first encounter and cited compactly on revisits.</li>
+        <li><strong>3. Waived Unknowns</strong>: Open questions that were explicitly waived or deferred are framed as deliberate scope concessions rather than omitted.</li>
+        <li><strong>4. Cyclic Contradictions</strong>: Circular or mutual edges between hypotheses and tests are guarded with active stack detection, contrasting competing claims without infinite loops.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+  "FRAME-uncertainty-substrate": {
+    "frameId": "FRAME-uncertainty-substrate",
+    "title": "Uncertainty-first Ariadne substrate",
+    "statement": "For work with decision-significant uncertainty, Ariadne detects the uncertainty, records an epistemic substrate, and hands that substrate to the next reasoning skill before grilling, specification, ticketing, or implementation.",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "framing",
+        "nodeId": "FRAME-uncertainty-substrate",
+        "nodeType": "FRAME",
+        "status": "OPEN",
+        "title": "Uncertainty-first Ariadne substrate",
+        "relation": "root",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-uncertainty-substrate.md",
+        "statement": "For work with decision-significant uncertainty, Ariadne detects the uncertainty, records an epistemic substrate, and hands that substrate to the next reasoning skill before grilling, specification, ticketing, or implementation.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I began with the objective: \"Uncertainty-first Ariadne substrate\". My premise was: For work with decision-significant uncertainty, Ariadne detects the uncertainty, records an epistemic substrate, and hands that substrate to the next reasoning skill before grilling, specification, ticketing, or implementation..",
+        "meta": {
+          "context": "The root Ariadne skill must interoperate with grill-me/grill-with-docs and Matt delivery skills without duplicating their ownership.",
+          "required_behavior": "Detect decision-significant uncertainty and produce linked epistemic artifacts that preserve facts, unknowns, assumptions, contradictions, candidate mechanisms, provenance, and the current decision frontier."
+        }
+      },
+      {
+        "stepIndex": 2,
+        "phase": "framing",
+        "nodeId": "OBS-ariadne-flow-missed",
+        "nodeType": "OBS",
+        "status": "ACTIVE",
+        "title": "Observed missed Ariadne flow",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-ariadne-flow-missed.md",
+        "statement": "In the prior session, the agent edited Ariadne documentation but did not run the requested Ariadne reasoning flow before asking frontier questions.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Observed missed Ariadne flow\": In the prior session, the agent edited Ariadne documentation but did not run the requested Ariadne reasoning flow before asking frontier questions..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 3,
+        "phase": "framing",
+        "nodeId": "OBS-ariadne-tooling-failures",
+        "nodeType": "OBS",
+        "status": "ACTIVE",
+        "title": "Ariadne tooling issues encountered during this run",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-ariadne-tooling-failures.md",
+        "statement": "The Ariadne CLI and graph workflow exposed five operational/tooling problems during artifact creation.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Ariadne tooling issues encountered during this run\": The Ariadne CLI and graph workflow exposed five operational/tooling problems during artifact creation..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 4,
+        "phase": "framing",
+        "nodeId": "ASM-matt-ownership-boundary",
+        "nodeType": "ASM",
+        "status": "OPEN",
+        "title": "Matt skills do not own epistemic graph state",
+        "relation": "baseline_assumption",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/ASM-matt-ownership-boundary.md",
+        "statement": "Matt skills own interviewing, specification, ticketing, and implementation workflows, while Ariadne owns claims, assumptions, unknowns, hypotheses, evidence, provenance, and invalidation.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I anchored on baseline assumption \"Matt skills do not own epistemic graph state\": Matt skills own interviewing, specification, ticketing, and implementation workflows, while Ariadne owns claims, assumptions, unknowns, hypotheses, evidence, provenance, and invalidation..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 5,
+        "phase": "framing",
+        "nodeId": "UNK-uncertainty-trigger-boundary",
+        "nodeType": "UNK",
+        "status": "OPEN",
+        "title": "Uncertainty trigger boundary",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-uncertainty-trigger-boundary.md",
+        "statement": "Which observable task signals are sufficient to activate Ariadne before downstream work?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Uncertainty trigger boundary\": Which observable task signals are sufficient to activate Ariadne before downstream work?.",
+        "meta": {
+          "question": "Should the signal be limited to decision-significant uncertainty or include every expression of doubt?",
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 6,
+        "phase": "framing",
+        "nodeId": "UNK-grill-handoff-shape",
+        "nodeType": "UNK",
+        "status": "OPEN",
+        "title": "Grill substrate shape",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-grill-handoff-shape.md",
+        "statement": "Which minimum Ariadne artifact set gives grill-me/grill-with-docs enough epistemic substrate without duplicating its interview tree?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Grill substrate shape\": Which minimum Ariadne artifact set gives grill-me/grill-with-docs enough epistemic substrate without duplicating its interview tree?.",
+        "meta": {
+          "question": "Should handoff contain only linked cards or also a rendered frontier summary?",
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 7,
+        "phase": "framing",
+        "nodeId": "UNK-auto-handoff-policy",
+        "nodeType": "UNK",
+        "status": "OPEN",
+        "title": "Automatic grill handoff policy",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-auto-handoff-policy.md",
+        "statement": "Whether Ariadne should automatically prepare a substrate whenever grill-me/grill-with-docs is requested, while leaving to-spec, to-tickets, and implement human-controlled.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Automatic grill handoff policy\": Whether Ariadne should automatically prepare a substrate whenever grill-me/grill-with-docs is requested, while leaving to-spec, to-tickets, and implement human-controlled..",
+        "meta": {
+          "question": "Should an explicit grill request force an Ariadne preflight?",
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 8,
+        "phase": "contradiction",
+        "nodeId": "CTR-recall-vs-context-load",
+        "nodeType": "CTR",
+        "status": "OPEN",
+        "title": "Recall versus context load",
+        "relation": "core_tension",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CTR-recall-vs-context-load.md",
+        "statement": "A broader Ariadne uncertainty signal improves recall of genuinely uncertain work but increases context load and false-positive activation for routine work.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I recognized the core contradiction \"Recall versus context load\" resolved via operating condition: A broader Ariadne uncertainty signal improves recall of genuinely uncertain work but increases context load and false-positive activation for routine work.. Tensions between [activation recall] and [context load and false positives]. Target: Use a two-stage signal: concise canonical triggers in the root description, then a targeted uncertainty rule that confirms decision significance before loading deeper rules..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 9,
+        "phase": "exploration",
+        "nodeId": "HYP-narrow-root-trigger",
+        "nodeType": "HYP",
+        "status": "PROPOSED",
+        "title": "Specialized root trigger misses general uncertainty",
+        "relation": "hypothesis",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/HYP-narrow-root-trigger.md",
+        "statement": "The current Ariadne root description emphasizes specialized mechanisms and does not provide a strong semantic trigger for general decision-significant uncertainty.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I formulated explanatory hypothesis \"Specialized root trigger misses general uncertainty\": The current Ariadne root description emphasizes specialized mechanisms and does not provide a strong semantic trigger for general decision-significant uncertainty.. Prediction: An ambiguous design request without explicit Ariadne vocabulary is handled by a downstream skill or ordinary editing before Ariadne artifacts appear..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 10,
+        "phase": "exploration",
+        "nodeId": "HYP-missing-epistemic-handoff",
+        "nodeType": "HYP",
+        "status": "PROPOSED",
+        "title": "Missing substrate contract loses Ariadne value",
+        "relation": "hypothesis",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/HYP-missing-epistemic-handoff.md",
+        "statement": "Even when Ariadne activates, the absence of a defined substrate handoff lets grill/specification/delivery work proceed without explicit facts, open unknowns, provenance, and decision frontier.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I formulated explanatory hypothesis \"Missing substrate contract loses Ariadne value\": Even when Ariadne activates, the absence of a defined substrate handoff lets grill/specification/delivery work proceed without explicit facts, open unknowns, provenance, and decision frontier.. Prediction: A downstream skill receives a prose summary but cannot identify which questions are decision-significant or which claims remain unresolved..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 11,
+        "phase": "exploration",
+        "nodeId": "TRF-uncertainty-first-ingress",
+        "nodeType": "TRF",
+        "status": "PROPOSED",
+        "title": "Replace implicit routing with uncertainty-first ingress",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/TRF-uncertainty-first-ingress.md",
+        "statement": "Replace specialized-only Ariadne routing with a two-stage uncertainty ingress that recognizes decision-significant uncertainty, loads one targeted uncertainty rule, and emits a substrate for the downstream skill.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Replace implicit routing with uncertainty-first ingress\" (PROPOSED): Replace specialized-only Ariadne routing with a two-stage uncertainty ingress that recognizes decision-significant uncertainty, loads one targeted uncertainty rule, and emits a substrate for the downstream skill.. Useful effect: advances capability.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 12,
+        "phase": "exploration",
+        "nodeId": "CAN-root-uncertainty-vocabulary",
+        "nodeType": "CAN",
+        "status": "PROPOSED",
+        "title": "Canonical uncertainty vocabulary in root trigger",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-root-uncertainty-vocabulary.md",
+        "statement": "Add a concise root trigger vocabulary for decision-significant uncertainty, ambiguous requirements, assumptions, contradictions, competing hypotheses or candidates, unknown facts, and risky transitions.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Canonical uncertainty vocabulary in root trigger\" (PROPOSED): Add a concise root trigger vocabulary for decision-significant uncertainty, ambiguous requirements, assumptions, contradictions, competing hypotheses or candidates, unknown facts, and risky transitions.. Useful effect: Improves recall with the smallest change..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 13,
+        "phase": "exploration",
+        "nodeId": "CAN-cross-skill-wrapper",
+        "nodeType": "CAN",
+        "status": "PROPOSED",
+        "title": "Cross-skill uncertainty wrapper",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-cross-skill-wrapper.md",
+        "statement": "Add an integration wrapper that invokes Ariadne preflight before grill-me/grill-with-docs and serializes a handoff packet at the skill boundary.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Cross-skill uncertainty wrapper\" (PROPOSED): Add an integration wrapper that invokes Ariadne preflight before grill-me/grill-with-docs and serializes a handoff packet at the skill boundary.. Useful effect: Makes explicit grill handoff deterministic when the host supports adapters..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 14,
+        "phase": "evidence",
+        "nodeId": "EVDREQ-static-uncertainty-coverage",
+        "nodeType": "EVDREQ",
+        "status": "OPEN",
+        "title": "Inspect uncertainty ingress and handoff coverage",
+        "relation": "evidence_inquiry",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/EVDREQ-static-uncertainty-coverage.md",
+        "statement": "Inspect the root Ariadne skill, uncertainty rules, project specification, and downstream Matt skill contracts to determine whether general uncertainty activation and epistemic handoff are explicitly defined.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "To discriminate between candidates, I established evidence inquiry \"Inspect uncertainty ingress and handoff coverage\": Inspect the root Ariadne skill, uncertainty rules, project specification, and downstream Matt skill contracts to determine whether general uncertainty activation and epistemic handoff are explicitly defined.. Method: Read-only repository inspection.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 15,
+        "phase": "evidence",
+        "nodeId": "EVD-static-uncertainty-coverage",
+        "nodeType": "EVD",
+        "status": "SUPPORTED",
+        "title": "Static inspection of uncertainty coverage",
+        "relation": "supporting_evidence",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/EVD-static-uncertainty-coverage.md",
+        "statement": "The repository defines Ariadne semantics for engineering uncertainty and decision-significant unknowns, but the current root skill routes specialized operations and lacks an explicit general-uncertainty ingress plus a cross-skill substrate contract.",
+        "evidenceVerdict": "SUPPORTED",
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Empirical evidence arrived for \"Static inspection of uncertainty coverage\" with verdict [SUPPORTED]: The repository defines Ariadne semantics for engineering uncertainty and decision-significant unknowns, but the current root skill routes specialized operations and lacks an explicit general-uncertainty ingress plus a cross-skill substrate contract.. Methodology: Compare root skill routing, Ariadne uncertainty rules, project specification, and Matt skill contracts..",
+        "meta": {
+          "verdict": "SUPPORTED"
+        }
+      },
+      {
+        "stepIndex": 16,
+        "phase": "candidate_selected",
+        "nodeId": "CAN-root-uncertainty-preflight",
+        "nodeType": "CAN",
+        "status": "PROPOSED",
+        "title": "Dedicated uncertainty preflight rule",
+        "relation": "winning_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-root-uncertainty-preflight.md",
+        "statement": "Add a targeted rules/05-uncertainty.md preflight that confirms decision significance, records FRAME-linked unknowns/assumptions/contradictions, selects the next Ariadne operation, and emits a compact grill substrate.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "With evidence in hand, the winning mechanism emerged: \"Dedicated uncertainty preflight rule\" (PROPOSED): Add a targeted rules/05-uncertainty.md preflight that confirms decision significance, records FRAME-linked unknowns/assumptions/contradictions, selects the next Ariadne operation, and emits a compact grill substrate.. Useful effect: Separates detection from confirmation and keeps the handoff contract in one source of truth..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 17,
+        "phase": "evidence",
+        "nodeId": "VAL-SELECT-uncertainty-ingress",
+        "nodeType": "VAL-SELECT",
+        "status": "OPEN",
+        "title": "Select uncertainty ingress and grill substrate",
+        "relation": "validation_selection",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/VAL-SELECT-uncertainty-ingress.md",
+        "statement": "Recommend the dedicated uncertainty preflight as Ariadne's core mechanism, preceded by a concise canonical trigger vocabulary; keep a cross-skill wrapper optional and host-specific.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I verified the candidate selection via \"Select uncertainty ingress and grill substrate\": Recommend the dedicated uncertainty preflight as Ariadne's core mechanism, preceded by a concise canonical trigger vocabulary; keep a cross-skill wrapper optional and host-specific..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 18,
+        "phase": "decision",
+        "nodeId": "DEC-uncertainty-interaction-contract",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Decide uncertainty-first Ariadne interaction",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-uncertainty-interaction-contract.md",
+        "statement": "Ariadne is the uncertainty ingress and epistemic substrate provider. It activates for decision-significant uncertainty, runs a targeted preflight, records linked epistemic cards, and gives grill-me/grill-with-docs a frontier summary with inline artifact links. The user-confirmed policy keeps to-spec, to-tickets, and implement human-controlled.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Decide uncertainty-first Ariadne interaction\": \"Ariadne is the uncertainty ingress and epistemic substrate provider. It activates for decision-significant uncertainty, runs a targeted preflight, records linked epistemic cards, and gives grill-me/grill-with-docs a frontier summary with inline artifact links. The user-confirmed policy keeps to-spec, to-tickets, and implement human-controlled.\". Basis: VAL-SELECT-uncertainty-ingress, EVD-static-uncertainty-coverage, User-confirmed recommended answers. Adversarial critique addressed: \"The preflight keeps the substrate in Ariadne, avoids host-specific wrapper coupling, and preserves downstream ownership. Fixture validation must still falsify false-positive activation, incomplete handoff, and accidental delivery-skill auto-invocation.\". Accepted unresolved risks carried forward: UNK-uncertainty-trigger-boundary, UNK-grill-handoff-shape, UNK-auto-handoff-policy.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 19,
+        "phase": "decision",
+        "nodeId": "DEC-artifact-links-target-files",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Link artifact references to actual documents",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-artifact-links-target-files.md",
+        "statement": "Every artifact reference shown to the user must link to the actual persisted document path that can be opened from the dialog. The visible label may be a card ID, but the href must target the real Markdown, YAML, JSONL, or other artifact file; an ID-only reference or invented card path is invalid.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Link artifact references to actual documents\": \"Every artifact reference shown to the user must link to the actual persisted document path that can be opened from the dialog. The visible label may be a card ID, but the href must target the real Markdown, YAML, JSONL, or other artifact file; an ID-only reference or invented card path is invalid.\". Basis: DEC-uncertainty-interaction-contract, User clarification. Adversarial critique addressed: \"A label-only link looks clickable but does not provide direct document access; linking to a shared graph file preserves truth and direct access, while invented per-card paths violate artifact integrity.\". Accepted unresolved risks carried forward: Card-level line anchors may be unavailable when many cards share one append-only graph file..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 20,
+        "phase": "decision",
+        "nodeId": "DEC-semantic-gate-preflight-contract",
+        "nodeType": "DEC",
+        "status": "ACTIVE",
+        "title": "Semantic-gate preflight contract",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-semantic-gate-preflight-contract.md",
+        "statement": "Use a pure candidate-breadth preflight helper invoked by the CLI before the strict semantic gate; report all four canonical separation principles with the active depth-mode threshold, covered principles, uncovered principles, and additional principles needed.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Semantic-gate preflight contract\": \"Use a pure candidate-breadth preflight helper invoked by the CLI before the strict semantic gate; report all four canonical separation principles with the active depth-mode threshold, covered principles, uncovered principles, and additional principles needed.\". Basis: FRAME-semantic-gate-preflight-diagnostics, UNK-semantic-preflight-placement, UNK-semantic-principle-contract, /mnt/c/Users/bulky/Projects/ariadne/docs/adr/0006-contradiction-resolution-via-separation-principles.md. Adversarial critique addressed: \"Attack: \"A read-only preflight beside the strict gate could drift from gate rules and report stale or contradictory breadth guidance.\" -> Defense: \"The helper is pure and derives thresholds and principles from the same constants as the gate; the strict gate remains authoritative and blocking.\"; Attack: \"Callers might treat preflight output as a license to skip the strict gate.\" -> Defense: \"Preflight is diagnostic-only by contract; preserved invariants keep a completed three-candidate graph passing, so preflight cannot false-positive on valid graphs.\"\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 21,
+        "phase": "continuation",
+        "nodeId": "FRAME-semantic-gate-preflight-diagnostics",
+        "nodeType": "FRAME",
+        "status": "ACTIVE",
+        "title": "Semantic-gate candidate-breadth preflight",
+        "relation": "child_frame",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-semantic-gate-preflight-diagnostics.md",
+        "statement": "Before the semantic gate evaluates an active contradiction, it must explain insufficient candidate breadth and uncovered separation principles without mutating the graph, while a complete candidate set must still pass the unchanged hard gate.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "This decision opened child exploration \"Semantic-gate candidate-breadth preflight\" (OPEN): Before the semantic gate evaluates an active contradiction, it must explain insufficient candidate breadth and uncovered separation principles without mutating the graph, while a complete candidate set must still pass the unchanged hard gate..",
+        "meta": {}
+      }
+    ]
+  },
+  "FRAME-epistemic-branch-merge": {
+    "frameId": "FRAME-epistemic-branch-merge",
+    "title": "Merge divergent branch epistemic models",
+    "statement": "Ariadne must merge divergent Git-branch epistemic models without silent overwrite, keep the active Epistemic Graph valid, and allow Git integration when disagreement is representable.",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "framing",
+        "nodeId": "FRAME-epistemic-branch-merge",
+        "nodeType": "FRAME",
+        "status": "RESOLVED",
+        "title": "Merge divergent branch epistemic models",
+        "relation": "root",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-epistemic-branch-merge.md",
+        "statement": "Ariadne must merge divergent Git-branch epistemic models without silent overwrite, keep the active Epistemic Graph valid, and allow Git integration when disagreement is representable.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I began with the objective: \"Merge divergent branch epistemic models\". My premise was: Ariadne must merge divergent Git-branch epistemic models without silent overwrite, keep the active Epistemic Graph valid, and allow Git integration when disagreement is representable..",
+        "meta": {
+          "required_behavior": "Given a common ancestor and two branch models, preserve compatible knowledge, expose incompatible knowledge for later reconciliation, and distinguish epistemic divergence from technical corruption."
+        }
+      },
+      {
+        "stepIndex": 2,
+        "phase": "framing",
+        "nodeId": "OBS-graph-last-write-wins",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Current materializer replaces node revisions by ID",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-graph-last-write-wins.md",
+        "statement": "The current graph materializer applies node events with map replacement by node ID, so concatenation order selects the active revision.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Current materializer replaces node revisions by ID\": The current graph materializer applies node events with map replacement by node ID, so concatenation order selects the active revision..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 3,
+        "phase": "framing",
+        "nodeId": "OBS-git-three-way-driver",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Git merge driver owns the three-way file merge",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-git-three-way-driver.md",
+        "statement": "Git custom merge drivers receive ancestor, current/result, and incoming files, whereas pre-merge-commit runs only after a successful automatic merge.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Git merge driver owns the three-way file merge\": Git custom merge drivers receive ancestor, current/result, and incoming files, whereas pre-merge-commit runs only after a successful automatic merge..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 4,
+        "phase": "framing",
+        "nodeId": "OBS-merge-causal-relations",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Invalidation and gate dependency relations differ",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-causal-relations.md",
+        "statement": "Current invalidation influence traverses reversed depends_on and derived_from relations, forward supports and invalidates relations, and does not include node.dependencies; the epistemic gate separately reads depends_on, derived_from, and node.dependencies.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Invalidation and gate dependency relations differ\": Current invalidation influence traverses reversed depends_on and derived_from relations, forward supports and invalidates relations, and does not include node.dependencies; the epistemic gate separately reads depends_on, derived_from, and node.dependencies..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 5,
+        "phase": "framing",
+        "nodeId": "OBS-merge-gate-status-gap",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Existing gates do not enforce merge-conflict policy",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-gate-status-gap.md",
+        "statement": "Current structural validation does not reject unresolved status, the semantic gate skips a contradiction in NEEDS_REVIEW, and the epistemic gate does not globally reject every unresolved merge contradiction.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Existing gates do not enforce merge-conflict policy\": Current structural validation does not reject unresolved status, the semantic gate skips a contradiction in NEEDS_REVIEW, and the epistemic gate does not globally reject every unresolved merge contradiction..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 6,
+        "phase": "framing",
+        "nodeId": "OBS-merge-derived-projection-transaction",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Git merge bypasses graph projection synchronization",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-derived-projection-transaction.md",
+        "statement": "The Graph Engine transaction regenerates INDEX and cards and synchronizes graph-owned frontier fields, but Git merge drivers replace a temporary graph file outside that transaction.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Git merge bypasses graph projection synchronization\": The Graph Engine transaction regenerates INDEX and cards and synchronizes graph-owned frontier fields, but Git merge drivers replace a temporary graph file outside that transaction..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 7,
+        "phase": "framing",
+        "nodeId": "OBS-git-merge-installation-local",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Custom merge execution requires local installation",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-git-merge-installation-local.md",
+        "statement": "Repository attributes select a named custom merge driver, while the driver command and hook integration are configured locally; cloning the repository does not by itself complete executable merge integration.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Custom merge execution requires local installation\": Repository attributes select a named custom merge driver, while the driver command and hook integration are configured locally; cloning the repository does not by itself complete executable merge integration..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 8,
+        "phase": "framing",
+        "nodeId": "OBS-merge-no-revision-binding",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Evidence has no executable Git revision binding",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-no-revision-binding.md",
+        "statement": "Current evidence schemas and gates do not bind general FACT or MEASURED claims to Git paths and content digests and do not detect claim staleness after a code merge.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Evidence has no executable Git revision binding\": Current evidence schemas and gates do not bind general FACT or MEASURED claims to Git paths and content digests and do not detect claim staleness after a code merge..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 9,
+        "phase": "framing",
+        "nodeId": "OBS-merge-no-protocol-version",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "No merge protocol version exists",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-no-protocol-version.md",
+        "statement": "Current graph state has an optional schema_version and the CLI has a package version, but no independent merge protocol or merge contradiction payload version exists.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"No merge protocol version exists\": Current graph state has an optional schema_version and the CLI has a package version, but no independent merge protocol or merge contradiction payload version exists..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 10,
+        "phase": "framing",
+        "nodeId": "OBS-merge-no-staging",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Projection regeneration has no Git staging contract",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-merge-no-staging.md",
+        "statement": "Current GraphStorage regenerates INDEX and cards and synchronizes graph-owned STATE fields during graph transactions, but regenerateIndex does not sync STATE and no Ariadne command stages Git files.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Projection regeneration has no Git staging contract\": Current GraphStorage regenerates INDEX and cards and synchronizes graph-owned STATE fields during graph transactions, but regenerateIndex does not sync STATE and no Ariadne command stages Git files..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 11,
+        "phase": "framing",
+        "nodeId": "UNK-merge-preservation-target",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Preservation target",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-preservation-target.md",
+        "statement": "Does no-overwrite require preserving complete branch event suffixes in the merged artifact, or only each branch materialized semantic variant with Git revisions as historical evidence?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Preservation target\": Does no-overwrite require preserving complete branch event suffixes in the merged artifact, or only each branch materialized semantic variant with Git revisions as historical evidence?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 12,
+        "phase": "framing",
+        "nodeId": "UNK-merge-artifact-scope",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Canonical merge scope",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-artifact-scope.md",
+        "statement": "Is the epistemic model merged by Ariadne only the canonical graph event log, or also state, notices, cards, indexes, reports, and visualizations as one semantic unit?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Canonical merge scope\": Is the epistemic model merged by Ariadne only the canonical graph event log, or also state, notices, cards, indexes, reports, and visualizations as one semantic unit?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 13,
+        "phase": "framing",
+        "nodeId": "UNK-merge-topology-policy",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Topology divergence policy",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-topology-policy.md",
+        "statement": "When two valid branch deltas jointly create a cycle or dangling reference, should Ariadne quarantine the conflicting delta and complete Git merge, or surface a hard Git conflict?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Topology divergence policy\": When two valid branch deltas jointly create a cycle or dangling reference, should Ariadne quarantine the conflicting delta and complete Git merge, or surface a hard Git conflict?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 14,
+        "phase": "framing",
+        "nodeId": "UNK-merge-active-subject",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Active subject during divergence",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-active-subject.md",
+        "statement": "Which active value represents a same-ID conflict before reconciliation: the common-ancestor node, a synthetic placeholder, or no subject node?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Active subject during divergence\": Which active value represents a same-ID conflict before reconciliation: the common-ancestor node, a synthetic placeholder, or no subject node?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 15,
+        "phase": "framing",
+        "nodeId": "UNK-merge-quarantine-closure",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Quarantine closure",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-quarantine-closure.md",
+        "statement": "Which causal dependency closure must be quarantined or marked for review when a conflicting node revision affects branch-local downstream knowledge?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Quarantine closure\": Which causal dependency closure must be quarantined or marked for review when a conflicting node revision affects branch-local downstream knowledge?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 16,
+        "phase": "framing",
+        "nodeId": "UNK-merge-semantic-identity",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Cross-ID semantic identity",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-semantic-identity.md",
+        "statement": "How does deterministic merge identify conflicts between semantically related nodes that use different IDs?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Cross-ID semantic identity\": How does deterministic merge identify conflicts between semantically related nodes that use different IDs?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 17,
+        "phase": "framing",
+        "nodeId": "UNK-merge-reconciliation-authority",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Reconciliation authority",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-reconciliation-authority.md",
+        "statement": "Which merge contradictions may an autonomous agent resolve, and which require decision-owner authorization?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Reconciliation authority\": Which merge contradictions may an autonomous agent resolve, and which require decision-owner authorization?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 18,
+        "phase": "framing",
+        "nodeId": "UNK-merge-policy-blocking",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Divergence blocking policy",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-policy-blocking.md",
+        "statement": "Should the first release include an optional strict hook that blocks commits with merge contradictions, or always permit valid DIVERGED results and leave blocking to an explicit CI check?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Divergence blocking policy\": Should the first release include an optional strict hook that blocks commits with merge contradictions, or always permit valid DIVERGED results and leave blocking to an explicit CI check?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 19,
+        "phase": "framing",
+        "nodeId": "UNK-merge-outcome-vocabulary",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge outcome vocabulary",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-outcome-vocabulary.md",
+        "statement": "What outcome name truthfully describes a valid merge with no deterministic ID, decision-scope, or topology conflict when arbitrary cross-ID semantic contradictions are not detected?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge outcome vocabulary\": What outcome name truthfully describes a valid merge with no deterministic ID, decision-scope, or topology conflict when arbitrary cross-ID semantic contradictions are not detected?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 20,
+        "phase": "framing",
+        "nodeId": "UNK-merge-contradiction-status",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge contradiction lifecycle status",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-contradiction-status.md",
+        "statement": "Which status and gate treatment keeps a graph-native merge contradiction visible without incorrectly requiring three inventive candidates or hiding it as NEEDS_REVIEW?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge contradiction lifecycle status\": Which status and gate treatment keeps a graph-native merge contradiction visible without incorrectly requiring three inventive candidates or hiding it as NEEDS_REVIEW?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 21,
+        "phase": "framing",
+        "nodeId": "UNK-merge-projection-sync",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Derived projection synchronization",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-projection-sync.md",
+        "statement": "How are derived indexes, cards, and graph-owned state projections kept consistent when Git invokes a file-level merge driver outside the Graph Engine transaction?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Derived projection synchronization\": How are derived indexes, cards, and graph-owned state projections kept consistent when Git invokes a file-level merge driver outside the Graph Engine transaction?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 22,
+        "phase": "framing",
+        "nodeId": "UNK-merge-resolution-transaction",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Atomic reconciliation command",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-resolution-transaction.md",
+        "statement": "Should reconciliation use one dedicated compare-and-swap graph transaction or a sequence of generic node and edge commands?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Atomic reconciliation command\": Should reconciliation use one dedicated compare-and-swap graph transaction or a sequence of generic node and edge commands?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 23,
+        "phase": "framing",
+        "nodeId": "UNK-merge-conflict-identity",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge contradiction identity",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-conflict-identity.md",
+        "statement": "How are identical repeated merge contradictions deduplicated and changed conflict incidents related without branch-order dependence?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge contradiction identity\": How are identical repeated merge contradictions deduplicated and changed conflict incidents related without branch-order dependence?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 24,
+        "phase": "framing",
+        "nodeId": "UNK-merge-installation-contract",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Repository merge integration installation",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-installation-contract.md",
+        "statement": "How should a cloned repository install and verify the local custom merge driver and non-blocking hooks without silent network execution or overwriting existing Git integration?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Repository merge integration installation\": How should a cloned repository install and verify the local custom merge driver and non-blocking hooks without silent network execution or overwriting existing Git integration?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 25,
+        "phase": "framing",
+        "nodeId": "UNK-merge-output-history-shape",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merged event-log shape",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-output-history-shape.md",
+        "statement": "Which event-log shape should encode the merged materialized model after raw branch suffixes were deliberately excluded?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merged event-log shape\": Which event-log shape should encode the merged materialized model after raw branch suffixes were deliberately excluded?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 26,
+        "phase": "framing",
+        "nodeId": "UNK-merge-delete-semantics",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Three-way deletion semantics",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-delete-semantics.md",
+        "statement": "How should node removals and edge tombstones compose against unchanged, modified, or independently removed branch values?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Three-way deletion semantics\": How should node removals and edge tombstones compose against unchanged, modified, or independently removed branch values?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 27,
+        "phase": "framing",
+        "nodeId": "UNK-merge-git-operation-scope",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Supported Git operation scope",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-git-operation-scope.md",
+        "statement": "Does the first supported contract cover only git merge, or also rebase, cherry-pick, revert, and recursive virtual merge-base operations?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Supported Git operation scope\": Does the first supported contract cover only git merge, or also rebase, cherry-pick, revert, and recursive virtual merge-base operations?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 28,
+        "phase": "framing",
+        "nodeId": "UNK-merge-receipt-persistence",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge receipt persistence",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-receipt-persistence.md",
+        "statement": "Which merge outcomes require durable graph records, and should clean or failed attempt receipts be persisted by Ariadne?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge receipt persistence\": Which merge outcomes require durable graph records, and should clean or failed attempt receipts be persisted by Ariadne?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 29,
+        "phase": "framing",
+        "nodeId": "UNK-merge-agent-handoff",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Post-merge agent handoff",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-agent-handoff.md",
+        "statement": "How does a DIVERGED result become agent work without launching nondeterministic reasoning from a Git driver or hook?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Post-merge agent handoff\": How does a DIVERGED result become agent work without launching nondeterministic reasoning from a Git driver or hook?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 30,
+        "phase": "framing",
+        "nodeId": "UNK-merge-protocol-version",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge protocol versioning",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-protocol-version.md",
+        "statement": "How does a repository pin a deterministic merge protocol and conflict payload schema independently of the package release version?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge protocol versioning\": How does a repository pin a deterministic merge protocol and conflict payload schema independently of the package release version?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 31,
+        "phase": "framing",
+        "nodeId": "UNK-merge-evidence-freshness",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Post-merge evidence freshness",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-evidence-freshness.md",
+        "statement": "What should post-merge integration do with FACT and MEASURED claims when code changed but current evidence nodes have no executable repository revision binding?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Post-merge evidence freshness\": What should post-merge integration do with FACT and MEASURED claims when code changed but current evidence nodes have no executable repository revision binding?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 32,
+        "phase": "framing",
+        "nodeId": "UNK-merge-projection-staging",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Projection staging boundary",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-projection-staging.md",
+        "statement": "Which regenerated projection changes may a hook stage automatically without accidentally staging host-owned STATE metadata?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Projection staging boundary\": Which regenerated projection changes may a hook stage automatically without accidentally staging host-owned STATE metadata?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 33,
+        "phase": "framing",
+        "nodeId": "UNK-merge-resolve-input",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Reconciliation input contract",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-resolve-input.md",
+        "statement": "Which explicit input forms may the atomic merge resolve command accept for choosing an existing variant or synthesizing a canonical model?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Reconciliation input contract\": Which explicit input forms may the atomic merge resolve command accept for choosing an existing variant or synthesizing a canonical model?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 34,
+        "phase": "framing",
+        "nodeId": "UNK-merge-resource-limits",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Merge resource limits",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-merge-resource-limits.md",
+        "statement": "Which deterministic resource limits protect the merge driver from repository-controlled oversized inputs without truncating branch knowledge?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Merge resource limits\": Which deterministic resource limits protect the merge driver from repository-controlled oversized inputs without truncating branch knowledge?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 35,
+        "phase": "contradiction",
+        "nodeId": "CTR-merge-lossless-validity",
+        "nodeType": "CTR",
+        "status": "RESOLVED",
+        "title": "Lossless divergence versus single valid graph",
+        "relation": "core_tension",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CTR-merge-lossless-validity.md",
+        "statement": "Both branch models must remain available while the active Epistemic Graph permits one materialized revision per node ID and requires a valid deductive DAG.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I recognized the core contradiction \"Lossless divergence versus single valid graph\": Both branch models must remain available while the active Epistemic Graph permits one materialized revision per node ID and requires a valid deductive DAG.. Target: synthesize without compromise.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 36,
+        "phase": "exploration",
+        "nodeId": "SPACE-epistemic-branch-merge",
+        "nodeType": "SPACE",
+        "status": "RESOLVED",
+        "title": "Branch epistemic merge mechanism space",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/SPACE-epistemic-branch-merge.md",
+        "statement": "Compare conflict-record representations that separate incompatible branch knowledge from the single active graph.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Branch epistemic merge mechanism space\" (RESOLVED): Compare conflict-record representations that separate incompatible branch knowledge from the single active graph.. Useful effect: advances capability.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 37,
+        "phase": "exploration",
+        "nodeId": "CAN-merge-materialized-variants",
+        "nodeType": "CAN",
+        "status": "RESOLVED",
+        "title": "Materialized variants with Git-backed history",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-merge-materialized-variants.md",
+        "statement": "Store each incompatible materialized branch variant in a graph-native contradiction and rely on referenced Git commits for raw event history.",
+        "evidenceVerdict": null,
+        "rejectionReason": "Reconciliation needs Git history to inspect intermediate branch events",
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Materialized variants with Git-backed history\" (RESOLVED): Store each incompatible materialized branch variant in a graph-native contradiction and rely on referenced Git commits for raw event history.. Useful effect: advances capability.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 38,
+        "phase": "dead_end",
+        "nodeId": "CAN-merge-event-suffixes",
+        "nodeType": "CAN",
+        "status": "REJECTED",
+        "title": "Complete event suffix quarantine",
+        "relation": "falsified_or_rejected",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-merge-event-suffixes.md",
+        "statement": "Store complete incompatible branch event suffixes inside a graph-native contradiction until reconciliation releases a valid canonical sequence.",
+        "evidenceVerdict": null,
+        "rejectionReason": "Duplicates event history retained by Git.",
+        "waivedBy": null,
+        "narrativeBeat": "I evaluated and ruled out candidate \"Complete event suffix quarantine\" (REJECTED). Dead end rationale: Duplicates event history retained by Git.. Statement: Store complete incompatible branch event suffixes inside a graph-native contradiction until reconciliation releases a valid canonical sequence..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 39,
+        "phase": "dead_end",
+        "nodeId": "CAN-merge-sidecar-variants",
+        "nodeType": "CAN",
+        "status": "REJECTED",
+        "title": "Sidecar conflict ledger",
+        "relation": "falsified_or_rejected",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-merge-sidecar-variants.md",
+        "statement": "Keep the active graph at a safe common state and preserve incompatible variants in a separate deterministic merge-conflict ledger.",
+        "evidenceVerdict": null,
+        "rejectionReason": "Creates a second conflict state surface outside the Epistemic Graph.",
+        "waivedBy": null,
+        "narrativeBeat": "I evaluated and ruled out candidate \"Sidecar conflict ledger\" (REJECTED). Dead end rationale: Creates a second conflict state surface outside the Epistemic Graph.. Statement: Keep the active graph at a safe common state and preserve incompatible variants in a separate deterministic merge-conflict ledger..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 40,
+        "phase": "decision",
+        "nodeId": "DEC-merge-materialized-variants",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Preserve materialized variants, not copied history",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-materialized-variants.md",
+        "statement": "Preserve each incompatible materialized branch variant in the merge contradiction and use Git parent revisions plus normalized input digests for raw event history instead of duplicating event suffixes.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Preserve materialized variants, not copied history\": \"Preserve each incompatible materialized branch variant in the merge contradiction and use Git parent revisions plus normalized input digests for raw event history instead of duplicating event suffixes.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-materialized-variants: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 41,
+        "phase": "decision",
+        "nodeId": "DEC-merge-graph-boundary",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Merge the Epistemic Graph as the canonical model",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-graph-boundary.md",
+        "statement": "Define the Branch Epistemic Model as the materialized Epistemic Graph at one Git revision; derived projections and operational artifacts are outside the semantic merge boundary.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Merge the Epistemic Graph as the canonical model\": \"Define the Branch Epistemic Model as the materialized Epistemic Graph at one Git revision; derived projections and operational artifacts are outside the semantic merge boundary.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-graph-boundary: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 42,
+        "phase": "decision",
+        "nodeId": "DEC-merge-topology-divergence",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Treat combined topology violations as divergence",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-topology-divergence.md",
+        "statement": "When individually valid branch models form an invalid topology only in combination, quarantine the conflicting semantic changes in a graph-native merge contradiction and complete Git merge with DIVERGED; malformed individual inputs remain FAILED.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Treat combined topology violations as divergence\": \"When individually valid branch models form an invalid topology only in combination, quarantine the conflicting semantic changes in a graph-native merge contradiction and complete Git merge with DIVERGED; malformed individual inputs remain FAILED.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-topology-divergence: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 43,
+        "phase": "decision",
+        "nodeId": "DEC-merge-active-ancestor",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Keep the ancestor value active during divergence",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-active-ancestor.md",
+        "statement": "For a conflicting existing node, keep the common-ancestor value active and expose the merge contradiction as its shadow; for add/add without an ancestor, keep the subject ID absent until reconciliation.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Keep the ancestor value active during divergence\": \"For a conflicting existing node, keep the common-ancestor value active and expose the merge contradiction as its shadow; for add/add without an ancestor, keep the subject ID absent until reconciliation.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-active-ancestor: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 44,
+        "phase": "decision",
+        "nodeId": "DEC-merge-causal-quarantine",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Quarantine the causal branch-change closure",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-causal-quarantine.md",
+        "statement": "Quarantine only branch-added or branch-modified materialized values in the transitive causal influence closure of a conflict, using deductive, support, invalidation, and node dependency relations but not non-causal references.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Quarantine the causal branch-change closure\": \"Quarantine only branch-added or branch-modified materialized values in the transitive causal influence closure of a conflict, using deductive, support, invalidation, and node dependency relations but not non-causal references.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-causal-quarantine: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 45,
+        "phase": "decision",
+        "nodeId": "DEC-merge-explicit-identity",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Use explicit identity for deterministic conflict detection",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-explicit-identity.md",
+        "statement": "Deterministic merge matches ordinary nodes only by node ID and matches decisions additionally by explicit decision_scope; cross-ID semantic contradictions outside that scope are deferred to post-merge agent reasoning.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Use explicit identity for deterministic conflict detection\": \"Deterministic merge matches ordinary nodes only by node ID and matches decisions additionally by explicit decision_scope; cross-ID semantic contradictions outside that scope are deferred to post-merge agent reasoning.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-explicit-identity: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 46,
+        "phase": "decision",
+        "nodeId": "DEC-merge-reconciliation-authority",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Separate agent reconciliation from decision authority",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-reconciliation-authority.md",
+        "statement": "An agent may reconcile non-decision merge contradictions when normal validation and evidence rules pass, but changing or replacing locked decisions requires decision-owner authorization.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Separate agent reconciliation from decision authority\": \"An agent may reconcile non-decision merge contradictions when normal validation and evidence rules pass, but changing or replacing locked decisions requires decision-owner authorization.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-reconciliation-authority: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 47,
+        "phase": "decision",
+        "nodeId": "DEC-merge-nonblocking-local-policy",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Keep valid local divergence non-blocking",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-nonblocking-local-policy.md",
+        "statement": "Every valid DIVERGED result permits local merge and commit; the first release has no strict blocking hook, and repositories that require convergence use an explicit CI check.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Keep valid local divergence non-blocking\": \"Every valid DIVERGED result permits local merge and commit; the first release has no strict blocking hook, and repositories that require convergence use an explicit CI check.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-nonblocking-local-policy: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 48,
+        "phase": "decision",
+        "nodeId": "DEC-merge-clean-vocabulary",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Use honest three-way merge outcome vocabulary",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-clean-vocabulary.md",
+        "statement": "Use CLEAN, DIVERGED, and FAILED outcomes; CLEAN means only that no deterministic conflict was detected under explicit identity and topology rules, not that arbitrary semantic convergence was proven.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Use honest three-way merge outcome vocabulary\": \"Use CLEAN, DIVERGED, and FAILED outcomes; CLEAN means only that no deterministic conflict was detected under explicit identity and topology rules, not that arbitrary semantic convergence was proven.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-clean-vocabulary: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 49,
+        "phase": "decision",
+        "nodeId": "DEC-merge-conflict-status",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Give merge contradictions an explicit lifecycle",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-conflict-status.md",
+        "statement": "Represent an unresolved graph-native merge contradiction as CTR with status MERGE_CONFLICT and conflict_kind branch_merge; exempt it explicitly from Separation Diversity and let merge-specific checks own its unresolved policy.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Give merge contradictions an explicit lifecycle\": \"Represent an unresolved graph-native merge contradiction as CTR with status MERGE_CONFLICT and conflict_kind branch_merge; exempt it explicitly from Separation Diversity and let merge-specific checks own its unresolved policy.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-conflict-status: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 50,
+        "phase": "decision",
+        "nodeId": "DEC-merge-projection-sync",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Synchronize generated projections after graph merge",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-projection-sync.md",
+        "statement": "Treat index and cards as generated merge outputs, accept a temporary current-side projection during Git merge, and run non-blocking projection synchronization from merge and commit hooks with an explicit repair command when hooks are absent.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Synchronize generated projections after graph merge\": \"Treat index and cards as generated merge outputs, accept a temporary current-side projection during Git merge, and run non-blocking projection synchronization from merge and commit hooks with an explicit repair command when hooks are absent.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-projection-sync: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 51,
+        "phase": "decision",
+        "nodeId": "DEC-merge-atomic-reconciliation",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Resolve merge contradictions atomically",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-atomic-reconciliation.md",
+        "statement": "Reconcile through one dedicated compare-and-swap merge resolve transaction that validates the expected conflict digest, canonical changes, authorization, released quarantine, final graph, and conflict closure atomically.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Resolve merge contradictions atomically\": \"Reconcile through one dedicated compare-and-swap merge resolve transaction that validates the expected conflict digest, canonical changes, authorization, released quarantine, final graph, and conflict closure atomically.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-atomic-reconciliation: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 52,
+        "phase": "decision",
+        "nodeId": "DEC-merge-conflict-identity",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Use content-addressed merge contradiction incidents",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-conflict-identity.md",
+        "statement": "Derive a merge contradiction incident ID from conflict kind, subject, base digest, and sorted variant digests; deduplicate identical incidents and link a changed incident to the prior one with supersedes.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Use content-addressed merge contradiction incidents\": \"Derive a merge contradiction incident ID from conflict kind, subject, base digest, and sorted variant digests; deduplicate identical incidents and link a changed incident to the prior one with supersedes.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-conflict-identity: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 53,
+        "phase": "decision",
+        "nodeId": "DEC-merge-local-install",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Install merge integration locally and fail closed",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-local-install.md",
+        "statement": "Commit repository attributes, install the merge driver and non-blocking hooks only in repository-local Git configuration through an idempotent command, verify them with a doctor command, fail closed when missing or incompatible, and never download code during merge.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Install merge integration locally and fail closed\": \"Commit repository attributes, install the merge driver and non-blocking hooks only in repository-local Git configuration through an idempotent command, verify them with a doctor command, fail closed when missing or incompatible, and never download code during merge.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-local-install: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 54,
+        "phase": "decision",
+        "nodeId": "DEC-merge-base-plus-delta-log",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Write common history plus canonical semantic delta",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-base-plus-delta-log.md",
+        "statement": "Serialize the merged graph as the exact common-ancestor event log followed by a minimal canonical semantic delta containing final node revisions, edge changes, tombstones, and merge contradictions.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Write common history plus canonical semantic delta\": \"Serialize the merged graph as the exact common-ancestor event log followed by a minimal canonical semantic delta containing final node revisions, edge changes, tombstones, and merge contradictions.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-base-plus-delta-log: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 55,
+        "phase": "decision",
+        "nodeId": "DEC-merge-delete-three-way",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Apply standard three-way deletion semantics",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-delete-three-way.md",
+        "statement": "Treat node removals and edge tombstones as materialized values under standard three-way rules: delete versus unchanged applies, identical deletes deduplicate, and delete versus modification diverges with the ancestor active.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Apply standard three-way deletion semantics\": \"Treat node removals and edge tombstones as materialized values under standard three-way rules: delete versus unchanged applies, identical deletes deduplicate, and delete versus modification diverges with the ancestor active.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-delete-three-way: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 56,
+        "phase": "decision",
+        "nodeId": "DEC-merge-v1-operation-scope",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Limit the v1 contract to git merge",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-v1-operation-scope.md",
+        "statement": "Guarantee and test the first protocol only for ordinary git merge; rebase, cherry-pick, revert, and unsupported recursive cases fail closed until operation-specific fixtures establish support.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Limit the v1 contract to git merge\": \"Guarantee and test the first protocol only for ordinary git merge; rebase, cherry-pick, revert, and unsupported recursive cases fail closed until operation-specific fixtures establish support.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-v1-operation-scope: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 57,
+        "phase": "decision",
+        "nodeId": "DEC-merge-receipt-persistence",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Persist only unresolved merge knowledge",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-receipt-persistence.md",
+        "statement": "Persist unresolved DIVERGED knowledge only through merge contradictions; return CLEAN and FAILED receipts to the caller without adding graph nodes or another merge ledger.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Persist only unresolved merge knowledge\": \"Persist unresolved DIVERGED knowledge only through merge contradictions; return CLEAN and FAILED receipts to the caller without adding graph nodes or another merge ledger.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-receipt-persistence: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 58,
+        "phase": "decision",
+        "nodeId": "DEC-merge-agent-handoff",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Hand off divergence through the normal graph frontier",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-agent-handoff.md",
+        "statement": "Never launch or enqueue an agent from the driver or hook; print links and reconciliation guidance, keep merge contradictions on the graph frontier, and let the next ordinary Ariadne invocation own reasoning.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Hand off divergence through the normal graph frontier\": \"Never launch or enqueue an agent from the driver or hook; print links and reconciliation guidance, keep merge contradictions on the graph frontier, and let the next ordinary Ariadne invocation own reasoning.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-agent-handoff: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 59,
+        "phase": "decision",
+        "nodeId": "DEC-merge-protocol-v1",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Version the merge protocol independently",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-protocol-v1.md",
+        "statement": "Define merge_protocol_version 1 independently of the package version, include it in the driver identity, merge contradictions, and receipts, and make the doctor reject an incompatible installed CLI.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Version the merge protocol independently\": \"Define merge_protocol_version 1 independently of the package version, include it in the driver identity, merge contradictions, and receipts, and make the doctor reject an incompatible installed CLI.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-protocol-v1: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 60,
+        "phase": "decision",
+        "nodeId": "DEC-merge-postmerge-verification",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Require explicit post-merge evidence verification",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-postmerge-verification.md",
+        "statement": "Never change provenance solely because of merge; when non-graph files change, emit POST_MERGE_VERIFICATION_REQUIRED in the receipt because general evidence revision binding does not yet exist.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Require explicit post-merge evidence verification\": \"Never change provenance solely because of merge; when non-graph files change, emit POST_MERGE_VERIFICATION_REQUIRED in the receipt because general evidence revision binding does not yet exist.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-postmerge-verification: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 61,
+        "phase": "decision",
+        "nodeId": "DEC-merge-projection-staging-boundary",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Stage only fully derived projections",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-projection-staging-boundary.md",
+        "statement": "Hooks may automatically stage only fully derived index and card projections; synchronize graph-owned STATE fields in the working tree, leave STATE unstaged, and report that change explicitly.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Stage only fully derived projections\": \"Hooks may automatically stage only fully derived index and card projections; synchronize graph-owned STATE fields in the working tree, leave STATE unstaged, and report that change explicitly.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-projection-staging-boundary: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 62,
+        "phase": "decision",
+        "nodeId": "DEC-merge-resolve-input-contract",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Use two explicit reconciliation input modes",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-resolve-input-contract.md",
+        "statement": "The atomic merge resolve command accepts exactly one mode: choose the stored base or variant by digest, or submit a schema-validated ariadne-delta that synthesizes canonical changes.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Use two explicit reconciliation input modes\": \"The atomic merge resolve command accepts exactly one mode: choose the stored base or variant by digest, or submit a schema-validated ariadne-delta that synthesizes canonical changes.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-resolve-input-contract: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 63,
+        "phase": "decision",
+        "nodeId": "DEC-merge-resource-ceilings",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Fail closed at deterministic merge resource ceilings",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-resource-ceilings.md",
+        "statement": "Merge protocol v1 defines deterministic hard ceilings for input bytes, nodes, edges, and Causal Quarantine; repositories may lower but not raise them, and exceeding a ceiling fails without changing output.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Fail closed at deterministic merge resource ceilings\": \"Merge protocol v1 defines deterministic hard ceilings for input bytes, nodes, edges, and Causal Quarantine; repositories may lower but not raise them, and exceeding a ceiling fails without changing output.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-resource-ceilings: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 64,
+        "phase": "decision",
+        "nodeId": "DEC-merge-contract-confirmed",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Confirm the branch epistemic merge contract",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-merge-contract-confirmed.md",
+        "statement": "The user confirmed the three-way Branch Epistemic Model merge specification and ADR 0014 as the shared decision-complete contract; implementation remains a separate action.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Confirm the branch epistemic merge contract\": \"The user confirmed the three-way Branch Epistemic Model merge specification and ADR 0014 as the shared decision-complete contract; implementation remains a separate action.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Adversarial review of DEC-merge-contract-confirmed: revisit this decision if a supported merge scenario falsifies its stated contract or violates the merge invariants for preservation, authority, or deterministic resolution.\".",
+        "meta": {}
+      }
+    ]
+  },
+  "FRAME-RPT-001": {
+    "frameId": "FRAME-RPT-001",
+    "title": "Research decision-tree report artifact",
+    "statement": "At the end of an investigation ariadne produces: a traversal tree from the posed problem, intermediate answers, a complete decision change log, an ASCII visualization of accepted decisions, and links to card files; all paths are project-root-relative.",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "framing",
+        "nodeId": "FRAME-RPT-001",
+        "nodeType": "FRAME",
+        "status": "ACTIVE",
+        "title": "Research decision-tree report artifact",
+        "relation": "root",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-RPT-001.md",
+        "statement": "At the end of an investigation ariadne produces: a traversal tree from the posed problem, intermediate answers, a complete decision change log, an ASCII visualization of accepted decisions, and links to card files; all paths are project-root-relative.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I began with the objective: \"Research decision-tree report artifact\". My premise was: At the end of an investigation ariadne produces: a traversal tree from the posed problem, intermediate answers, a complete decision change log, an ASCII visualization of accepted decisions, and links to card files; all paths are project-root-relative..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 2,
+        "phase": "framing",
+        "nodeId": "ASM-RPT-01",
+        "nodeType": "ASM",
+        "status": "ACTIVE",
+        "title": "Why-log reconstructable only if rationale is recorded",
+        "relation": "baseline_assumption",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/ASM-RPT-01.md",
+        "statement": "The why-log reconstructs why only if the rationale is recorded in the card at the moment of choice. Every DEC of this dialogue embeds its justification in the statement.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I anchored on baseline assumption \"Why-log reconstructable only if rationale is recorded\": The why-log reconstructs why only if the rationale is recorded in the card at the moment of choice. Every DEC of this dialogue embeds its justification in the statement..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 3,
+        "phase": "framing",
+        "nodeId": "ASM-RPT-02",
+        "nodeType": "ASM",
+        "status": "ACTIVE",
+        "title": "Full-graph ASCII readable at realistic scale",
+        "relation": "baseline_assumption",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/ASM-RPT-02.md",
+        "statement": "The full graph stays readable in ASCII at a realistic scale of dozens of active nodes, given sections and width limits.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I anchored on baseline assumption \"Full-graph ASCII readable at realistic scale\": The full graph stays readable in ASCII at a realistic scale of dozens of active nodes, given sections and width limits..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 4,
+        "phase": "contradiction",
+        "nodeId": "CTR-RPT-01",
+        "nodeType": "CTR",
+        "status": "RESOLVED",
+        "title": "Completeness versus readability of full-graph tree",
+        "relation": "core_tension",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CTR-RPT-01.md",
+        "statement": "Tree completeness versus ASCII readability on large graphs. Resolved by per-root sections, display limits like INDEX, and edge labels; confirmed by the ticket-T1 prototype.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I recognized the core contradiction \"Completeness versus readability of full-graph tree\": Tree completeness versus ASCII readability on large graphs. Resolved by per-root sections, display limits like INDEX, and edge labels; confirmed by the ticket-T1 prototype.. Target: synthesize without compromise.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 5,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-01",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Delivery: CLI renders, skill mandates embedding",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-01.md",
+        "statement": "Option c chosen: the ariadne report command renders the report deterministically from the graph, and a skill rule obliges the agent to invoke it and embed the output in its answer. Option a (agent renders alone) rejected as non-deterministic across sessions; option b (CLI only) rejected as not guaranteeing the user sees it.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Delivery: CLI renders, skill mandates embedding\": \"Option c chosen: the ariadne report command renders the report deterministically from the graph, and a skill rule obliges the agent to invoke it and embed the output in its answer. Option a (agent renders alone) rejected as non-deterministic across sessions; option b (CLI only) rejected as not guaranteeing the user sees it.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: in host mode without the CLI the report is unavailable; mitigation - rule 05 keeps a manual ASCII format as degradation.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 6,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-02",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Card files materialized per node",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-02.md",
+        "statement": "Option a chosen: every node write generates a .ariadne/cards/<ID>.md file (like INDEX.md) and links point to it; the ban on invented per-card paths in rule 05 is rewritten. Options b (line anchors into GRAPH.jsonl are fragile under compaction) and c (linking the shared graph gives no card path) rejected.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Card files materialized per node\": \"Option a chosen: every node write generates a .ariadne/cards/<ID>.md file (like INDEX.md) and links point to it; the ban on invented per-card paths in rule 05 is rewritten. Options b (line anchors into GRAPH.jsonl are fragile under compaction) and c (linking the shared graph gives no card path) rejected.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: file and journal desync on failure; mitigation - materialization inside the same storage transaction and regeneration like INDEX.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 7,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-03",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Tree shows full graph",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-03.md",
+        "statement": "Option c chosen: the tree shows the whole graph with all nodes, not just the selected path or a path with pruned branches. Options a (selected path only - context of alternatives lost) and b (pruned candidates as single lines - insufficient to re-walk the path) rejected.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Tree shows full graph\": \"Option c chosen: the tree shows the whole graph with all nodes, not just the selected path or a path with pruned branches. Options a (selected path only - context of alternatives lost) and b (pruned candidates as single lines - insufficient to re-walk the path) rejected.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: unreadability on a large graph - captured as CTR-RPT-01 and resolved by sections and limits; confirmed by the prototype.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 8,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-04",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Change log filtered to decision-relevant events",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-04.md",
+        "statement": "Option a with filter chosen: the change log includes events of decisive types CAN, DEC, EVD, UNK plus invalidations; each step = action, card link, reason. The unfiltered variant rejected as noisy.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Change log filtered to decision-relevant events\": \"Option a with filter chosen: the change log includes events of decisive types CAN, DEC, EVD, UNK plus invalidations; each step = action, card link, reason. The unfiltered variant rejected as noisy.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: the filter hides a causal chain through nodes outside the list; mitigation - filter types revisited by prototype T1.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 9,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-05",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Reports persisted as numbered history",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-05.md",
+        "statement": "Option b chosen: reports persist under .ariadne/reports/<NN>-<slug>.md as history. Options a (one overwritable file loses run history) and c (without persistence the path cannot be re-walked after the investigation) rejected.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Reports persisted as numbered history\": \"Option b chosen: reports persist under .ariadne/reports/<NN>-<slug>.md as history. Options a (one overwritable file loses run history) and c (without persistence the path cannot be re-walked after the investigation) rejected.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: unbounded directory growth; cleanup acknowledged out of scope for this effort.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 10,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-06",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Root-relative paths invariant for emitted artifacts",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-06.md",
+        "statement": "Option b repo-wide chosen: every artifact ariadne writes or prints normalizes paths relative to the project root. Option a (new report only) rejected as leaving old absolute paths in evidence and notices.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Root-relative paths invariant for emitted artifacts\": \"Option b repo-wide chosen: every artifact ariadne writes or prints normalizes paths relative to the project root. Option a (new report only) rejected as leaving old absolute paths in evidence and notices.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: internal fs operations stay absolute - the invariant covers only strings emitted outward, otherwise worktree resolve checks break.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 11,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-07",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Intermediate answers derived from existing nodes",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-07.md",
+        "statement": "Option a chosen: a step's intermediate answer is derived from existing nodes - a resolved UNK, an EVD verdict, a DEC rationale; no new ANS card type introduced. Option b (a new type) rejected as a duplicating entity breaking the canonical vocabulary.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Intermediate answers derived from existing nodes\": \"Option a chosen: a step's intermediate answer is derived from existing nodes - a resolved UNK, an EVD verdict, a DEC rationale; no new ANS card type introduced. Option b (a new type) rejected as a duplicating entity breaking the canonical vocabulary.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: the agent left an UNK unresolved - the step stays without an answer; honestly visible at the frontier rather than masked.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 12,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-08",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Forest by default, single tree by argument",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-08.md",
+        "statement": "Chosen: without an argument the report renders a forest of all root FRAMEs; with an argument - a single tree from the given root.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Forest by default, single tree by argument\": \"Chosen: without an argument the report renders a forest of all root FRAMEs; with an argument - a single tree from the given root.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: two FRAMEs claim one subtree; mitigation - root = node without incoming structural edges, ambiguity flagged in the report.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 13,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-09",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Tombstoned cards keep their file",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-09.md",
+        "statement": "Option a chosen: on removal or invalidation the card file is kept, its header updated to INVALIDATED or REMOVED. Option b (delete the file) rejected as breaking links from the change log.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Tombstoned cards keep their file\": \"Option a chosen: on removal or invalidation the card file is kept, its header updated to INVALIDATED or REMOVED. Option b (delete the file) rejected as breaking links from the change log.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: accumulation of dead files; accepted deliberately for link permanence.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 14,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-10",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Edge types rendered on tree edges",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-10.md",
+        "statement": "Yes chosen: each tree edge prints its relation type, e.g. derived_from or supersedes, because the edge type is the very reason the branch exists.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Edge types rendered on tree edges\": \"Yes chosen: each tree edge prints its relation type, e.g. derived_from or supersedes, because the edge type is the very reason the branch exists.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: noise on a dense graph; mitigation - abbreviated type glyphs, form fixed by prototype T1.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 15,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-11",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Report slug from root frame id",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-11.md",
+        "statement": "Option a chosen: the report slug derives from the root FRAME id, e.g. 001-frame-login-retry.md. Option b (date) rejected as saying nothing about which investigation is open.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Report slug from root frame id\": \"Option a chosen: the report slug derives from the root FRAME id, e.g. 001-frame-login-retry.md. Option b (date) rejected as saying nothing about which investigation is open.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: NN collision across parallel investigations of one root; mitigation - NN is a global directory counter.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 16,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-12",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "GSD mode mirrors cards and reports",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-12.md",
+        "statement": "Yes chosen: in gsd mode cards and reports live mirrored under .planning/ariadne/cards and .planning/ariadne/reports under the same rules.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"GSD mode mirrors cards and reports\": \"Yes chosen: in gsd mode cards and reports live mirrored under .planning/ariadne/cards and .planning/ariadne/reports under the same rules.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: duplicated path logic; mitigation - one root config in GraphStorage, modes differ only in base.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 17,
+        "phase": "decision",
+        "nodeId": "DEC-RPT-13",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "ASCII spiral wording replaced by defined artifact",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-RPT-13.md",
+        "statement": "Yes chosen: the mention of an undefined ASCII spiral in SKILL.md is replaced by a defined artifact - the decision tree and change log of this effort.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"ASCII spiral wording replaced by defined artifact\": \"Yes chosen: the mention of an undefined ASCII spiral in SKILL.md is replaced by a defined artifact - the decision tree and change log of this effort.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"Risk: external links to the old wording; none exist - the term was never defined elsewhere.\".",
+        "meta": {}
+      }
+    ]
+  },
+  "FRAME-ariadne-teaching-skill": {
+    "frameId": "FRAME-ariadne-teaching-skill",
+    "title": "Teach Ariadne through one progressive task",
+    "statement": "A fresh agent must learn to route only the current decision-significant branch, persist valid Ariadne artifacts, explain the decision, and verify one complete result without copying the Method Contract or preloading every rule.",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "framing",
+        "nodeId": "FRAME-ariadne-teaching-skill",
+        "nodeType": "FRAME",
+        "status": "ACTIVE",
+        "title": "Teach Ariadne through one progressive task",
+        "relation": "root",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-ariadne-teaching-skill.md",
+        "statement": "A fresh agent must learn to route only the current decision-significant branch, persist valid Ariadne artifacts, explain the decision, and verify one complete result without copying the Method Contract or preloading every rule.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I began with the objective: \"Teach Ariadne through one progressive task\". My premise was: A fresh agent must learn to route only the current decision-significant branch, persist valid Ariadne artifacts, explain the decision, and verify one complete result without copying the Method Contract or preloading every rule..",
+        "meta": {
+          "context": "The Ariadne teaching skill is a pedagogical entry point for a fresh agent session, not a normative reasoning engine.",
+          "required_behavior": "Given one meaningful repository task, the learner selects the matching Ariadne operation as each branch appears, loads only the router and triggered rules, writes linked graph artifacts, runs matched checks and gates, explains the route, completes a faded case, and transfers to a changed case."
+        }
+      },
+      {
+        "stepIndex": 2,
+        "phase": "framing",
+        "nodeId": "OBS-clean-session-verification-post-decision-gate",
+        "nodeType": "OBS",
+        "status": "OBSERVED",
+        "title": "Clean-session verification decision graph checks pass",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-clean-session-verification-post-decision-gate.md",
+        "statement": "Structural and semantic gates pass for the clean-session decision graph. Its only task-local epistemic diagnostics are the five deliberately open downstream evidence requests; one unrelated pre-existing decision still lacks adversarial critique.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Clean-session verification decision graph checks pass\": Structural and semantic gates pass for the clean-session decision graph. Its only task-local epistemic diagnostics are the five deliberately open downstream evidence requests; one unrelated pre-existing decision still lacks adversarial critique..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 3,
+        "phase": "exploration",
+        "nodeId": "SPACE-ariadne-teaching-skill",
+        "nodeType": "SPACE",
+        "status": "EVALUATED",
+        "title": "Ariadne teaching mechanism space",
+        "relation": "explored_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/SPACE-ariadne-teaching-skill.md",
+        "statement": "Compare a task-first progressive lesson, a comprehensive reference manual, and a Method Contract wrapper as distinct teaching mechanisms.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I explored candidate mechanism \"Ariadne teaching mechanism space\" (EVALUATED): Compare a task-first progressive lesson, a comprehensive reference manual, and a Method Contract wrapper as distinct teaching mechanisms.. Useful effect: advances capability.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 4,
+        "phase": "dead_end",
+        "nodeId": "CAN-reference-manual-teaching",
+        "nodeType": "CAN",
+        "status": "REJECTED",
+        "title": "Comprehensive Ariadne reference lesson",
+        "relation": "falsified_or_rejected",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-reference-manual-teaching.md",
+        "statement": "Teach Ariadne by loading and summarizing every operation and cross-cutting rule before the learner acts.",
+        "evidenceVerdict": null,
+        "rejectionReason": "Fails progressive disclosure and source ownership.",
+        "waivedBy": null,
+        "narrativeBeat": "I evaluated and ruled out candidate \"Comprehensive Ariadne reference lesson\" (REJECTED). Dead end rationale: Fails progressive disclosure and source ownership.. Statement: Teach Ariadne by loading and summarizing every operation and cross-cutting rule before the learner acts..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 5,
+        "phase": "dead_end",
+        "nodeId": "CAN-method-contract-wrapper-teaching",
+        "nodeType": "CAN",
+        "status": "REJECTED",
+        "title": "Method Contract wrapper lesson",
+        "relation": "falsified_or_rejected",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-method-contract-wrapper-teaching.md",
+        "statement": "Teach Ariadne by copying Method Contract records and Ariadne rule content into a self-contained wrapper skill.",
+        "evidenceVerdict": null,
+        "rejectionReason": "Fails the single-source ownership invariant.",
+        "waivedBy": null,
+        "narrativeBeat": "I evaluated and ruled out candidate \"Method Contract wrapper lesson\" (REJECTED). Dead end rationale: Fails the single-source ownership invariant.. Statement: Teach Ariadne by copying Method Contract records and Ariadne rule content into a self-contained wrapper skill..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 6,
+        "phase": "evidence",
+        "nodeId": "EVDREQ-ariadne-teaching-flow-prototype-r3",
+        "nodeType": "EVDREQ",
+        "status": "ANSWERED",
+        "title": "Check Ariadne teaching-flow completion logic",
+        "relation": "evidence_inquiry",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/EVDREQ-ariadne-teaching-flow-prototype-r3.md",
+        "statement": "The teaching flow must accept the complete progressive path and reject both bulk-rule loading and copied normative content.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "To discriminate between candidates, I established evidence inquiry \"Check Ariadne teaching-flow completion logic\": The teaching flow must accept the complete progressive path and reject both bulk-rule loading and copied normative content.. Method: Inspection/experiment.",
+        "meta": {}
+      },
+      {
+        "stepIndex": 7,
+        "phase": "evidence",
+        "nodeId": "EVD-ariadne-teaching-flow-prototype-r3",
+        "nodeType": "EVD",
+        "status": "SUPPORTED",
+        "title": "Ariadne teaching-flow prototype result",
+        "relation": "supporting_evidence",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/EVD-ariadne-teaching-flow-prototype-r3.md",
+        "statement": "Three deterministic paths passed: the progressive task-first path completed and both the bulk-rule and copied-contract paths were rejected.",
+        "evidenceVerdict": "SUPPORTED",
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Empirical evidence arrived for \"Ariadne teaching-flow prototype result\" with verdict [SUPPORTED]: Three deterministic paths passed: the progressive task-first path completed and both the bulk-rule and copied-contract paths were rejected.. Methodology: Rung 3 deterministic example scenarios over a pure reducer and completion predicate.",
+        "meta": {
+          "verdict": "SUPPORTED"
+        }
+      },
+      {
+        "stepIndex": 8,
+        "phase": "candidate_selected",
+        "nodeId": "CAN-task-first-progressive-teaching",
+        "nodeType": "CAN",
+        "status": "SELECTED",
+        "title": "Task-first progressive Ariadne lesson",
+        "relation": "winning_candidate",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CAN-task-first-progressive-teaching.md",
+        "statement": "Start with one small repository task, route each uncertainty through Ariadne SKILL.md, load only triggered operation and cross-cutting rules, persist a complete example, then use self-explanation, one faded case, one transfer case, and one runnable check.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "With evidence in hand, the winning mechanism emerged: \"Task-first progressive Ariadne lesson\" (SELECTED): Start with one small repository task, route each uncertainty through Ariadne SKILL.md, load only triggered operation and cross-cutting rules, persist a complete example, then use self-explanation, one faded case, one transfer case, and one runnable check.. Useful effect: One end-to-end path demonstrates actual Ariadne use before the learner generalizes..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 9,
+        "phase": "evidence",
+        "nodeId": "VAL-SELECT-ariadne-teaching-skill",
+        "nodeType": "VAL-SELECT",
+        "status": "SELECTED",
+        "title": "Select task-first progressive Ariadne teaching",
+        "relation": "validation_selection",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/VAL-SELECT-ariadne-teaching-skill.md",
+        "statement": "Select the task-first progressive worked example after the reference-manual and Method Contract wrapper candidates fail hard teaching and ownership requirements.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I verified the candidate selection via \"Select task-first progressive Ariadne teaching\": Select the task-first progressive worked example after the reference-manual and Method Contract wrapper candidates fail hard teaching and ownership requirements..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 10,
+        "phase": "decision",
+        "nodeId": "DEC-ariadne-teaching-skill-contract",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Teach Ariadne with one progressively routed worked example",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-ariadne-teaching-skill-contract.md",
+        "statement": "The Ariadne Teaching Skill is a thin task-first pedagogy layer: it sends a fresh agent through one complete progressively routed parser decision, then self-explanation, one faded case, one changed transfer case, and one runnable check; it links Ariadne rules and Method Contract IDs without copying either source.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Teach Ariadne with one progressively routed worked example\": \"The Ariadne Teaching Skill is a thin task-first pedagogy layer: it sends a fresh agent through one complete progressively routed parser decision, then self-explanation, one faded case, one changed transfer case, and one runnable check; it links Ariadne rules and Method Contract IDs without copying either source.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"The small parser example trades domain complexity for a complete executable local proof; the changed transfer case checks that the learner uses the router rather than memorizing the route.; Rule access cannot be physically unloaded from an agent context, so the enforceable requirement is no speculative preload, not forgetting already-read sources.; The Rung 3 prototype validates only the lesson state model; ticket 11 owns clean-session effectiveness.; Generated or copied normative prose is prohibited because it would make lesson updates look like method changes and create drift.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 11,
+        "phase": "decision",
+        "nodeId": "DEC-clean-session-verification-contract",
+        "nodeType": "DEC",
+        "status": "DECIDED",
+        "title": "Matched clean-session verification and evaluation contract",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-clean-session-verification-contract.md",
+        "statement": "Use matched, held-out, manifest-audited Clean-Session Runs with non-compensatory gates: two isolated runs for faded and changed-transfer tasks per tested environment, existing machine checks before blinded review, evidence at Rungs 2, 3, 5, 6, and 8 by claim class, independent safety-boundary fault injection, and mandatory deletion or inlining when a thinner baseline passes.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Matched clean-session verification and evaluation contract\": \"Use matched, held-out, manifest-audited Clean-Session Runs with non-compensatory gates: two isolated runs for faded and changed-transfer tasks per tested environment, existing machine checks before blinded review, evidence at Rungs 2, 3, 5, 6, and 8 by claim class, independent safety-boundary fault injection, and mandatory deletion or inlining when a thinner baseline passes.\". Basis: evaluated evidence and user confirmation. Adversarial critique addressed: \"The contract bounds claims instead of converting two runs into a universal pedagogy claim.; The held-out oracle stays outside the learner input while the task itself is complete and auditable.; Matched controls isolate the added layer and make deletion a first-class result.; Independent failure injections cover boundaries without a combinatorial fault matrix.; Existing package checks, Ariadne gates, and adapter contracts are reused; no evaluation runtime is specified.\".",
+        "meta": {}
+      },
+      {
+        "stepIndex": 12,
+        "phase": "continuation",
+        "nodeId": "FRAME-clean-session-verification-contract",
+        "nodeType": "FRAME",
+        "status": "AGREED",
+        "title": "Bound clean-session verification and evaluation",
+        "relation": "child_frame",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-clean-session-verification-contract.md",
+        "statement": "Evaluate teaching, orchestration, and absence of hidden author context as separate bounded claims using declared inputs, held-out tasks, matched baselines, non-compensatory gates, and evidence matched to each claim class.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "This decision opened child exploration \"Bound clean-session verification and evaluation\" (AGREED): Evaluate teaching, orchestration, and absence of hidden author context as separate bounded claims using declared inputs, held-out tasks, matched baselines, non-compensatory gates, and evidence matched to each claim class..",
+        "meta": {}
+      }
+    ]
+  },
+  "FRAME-semantic-gate-preflight-diagnostics": {
+    "frameId": "FRAME-semantic-gate-preflight-diagnostics",
+    "title": "Semantic-gate candidate-breadth preflight",
+    "statement": "Before the semantic gate evaluates an active contradiction, it must explain insufficient candidate breadth and uncovered separation principles without mutating the graph, while a complete candidate set must still pass the unchanged hard gate.",
+    "steps": [
+      {
+        "stepIndex": 1,
+        "phase": "framing",
+        "nodeId": "FRAME-semantic-gate-preflight-diagnostics",
+        "nodeType": "FRAME",
+        "status": "ACTIVE",
+        "title": "Semantic-gate candidate-breadth preflight",
+        "relation": "root",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/FRAME-semantic-gate-preflight-diagnostics.md",
+        "statement": "Before the semantic gate evaluates an active contradiction, it must explain insufficient candidate breadth and uncovered separation principles without mutating the graph, while a complete candidate set must still pass the unchanged hard gate.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I began with the objective: \"Semantic-gate candidate-breadth preflight\". My premise was: Before the semantic gate evaluates an active contradiction, it must explain insufficient candidate breadth and uncovered separation principles without mutating the graph, while a complete candidate set must still pass the unchanged hard gate..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 2,
+        "phase": "framing",
+        "nodeId": "OBS-ariadne-tooling-failures",
+        "nodeType": "OBS",
+        "status": "ACTIVE",
+        "title": "Ariadne tooling issues encountered during this run",
+        "relation": "observed_trigger",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/OBS-ariadne-tooling-failures.md",
+        "statement": "The Ariadne CLI and graph workflow exposed five operational/tooling problems during artifact creation.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "The trigger for this deliberation was observed behavior \"Ariadne tooling issues encountered during this run\": The Ariadne CLI and graph workflow exposed five operational/tooling problems during artifact creation..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 3,
+        "phase": "framing",
+        "nodeId": "UNK-semantic-preflight-placement",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Semantic preflight ownership seam",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-semantic-preflight-placement.md",
+        "statement": "Which seam should own candidate-breadth preflight diagnostics: a pure semantic-gate helper, the CLI gate command, or both?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Semantic preflight ownership seam\": Which seam should own candidate-breadth preflight diagnostics: a pure semantic-gate helper, the CLI gate command, or both?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 4,
+        "phase": "framing",
+        "nodeId": "UNK-semantic-principle-contract",
+        "nodeType": "UNK",
+        "status": "RESOLVED",
+        "title": "Semantic preflight principle contract",
+        "relation": "open_unknown",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/UNK-semantic-principle-contract.md",
+        "statement": "Should the diagnostic enumerate all four canonical separation principles and report missing dimensions, or only use the active gate threshold and observed principles?",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I faced key unknown \"Semantic preflight principle contract\": Should the diagnostic enumerate all four canonical separation principles and report missing dimensions, or only use the active gate threshold and observed principles?.",
+        "meta": {
+          "waived": false
+        }
+      },
+      {
+        "stepIndex": 5,
+        "phase": "contradiction",
+        "nodeId": "CTR-recall-vs-context-load",
+        "nodeType": "CTR",
+        "status": "OPEN",
+        "title": "Recall versus context load",
+        "relation": "core_tension",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/CTR-recall-vs-context-load.md",
+        "statement": "A broader Ariadne uncertainty signal improves recall of genuinely uncertain work but increases context load and false-positive activation for routine work.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "I recognized the core contradiction \"Recall versus context load\" resolved via operating condition: A broader Ariadne uncertainty signal improves recall of genuinely uncertain work but increases context load and false-positive activation for routine work.. Tensions between [activation recall] and [context load and false positives]. Target: Use a two-stage signal: concise canonical triggers in the root description, then a targeted uncertainty rule that confirms decision significance before loading deeper rules..",
+        "meta": {}
+      },
+      {
+        "stepIndex": 6,
+        "phase": "decision",
+        "nodeId": "DEC-semantic-gate-preflight-contract",
+        "nodeType": "DEC",
+        "status": "ACTIVE",
+        "title": "Semantic-gate preflight contract",
+        "relation": "locked_decision",
+        "isRevisit": false,
+        "primaryStepIndex": null,
+        "cardPath": ".ariadne/cards/DEC-semantic-gate-preflight-contract.md",
+        "statement": "Use a pure candidate-breadth preflight helper invoked by the CLI before the strict semantic gate; report all four canonical separation principles with the active depth-mode threshold, covered principles, uncovered principles, and additional principles needed.",
+        "evidenceVerdict": null,
+        "rejectionReason": null,
+        "waivedBy": null,
+        "narrativeBeat": "Therefore, I locked decision \"Semantic-gate preflight contract\": \"Use a pure candidate-breadth preflight helper invoked by the CLI before the strict semantic gate; report all four canonical separation principles with the active depth-mode threshold, covered principles, uncovered principles, and additional principles needed.\". Basis: FRAME-semantic-gate-preflight-diagnostics, UNK-semantic-preflight-placement, UNK-semantic-principle-contract, /mnt/c/Users/bulky/Projects/ariadne/docs/adr/0006-contradiction-resolution-via-separation-principles.md. Adversarial critique addressed: \"Attack: \"A read-only preflight beside the strict gate could drift from gate rules and report stale or contradictory breadth guidance.\" -> Defense: \"The helper is pure and derives thresholds and principles from the same constants as the gate; the strict gate remains authoritative and blocking.\"; Attack: \"Callers might treat preflight output as a license to skip the strict gate.\" -> Defense: \"Preflight is diagnostic-only by contract; preserved invariants keep a completed three-candidate graph passing, so preflight cannot false-positive on valid graphs.\"\".",
+        "meta": {}
+      }
+    ]
+  }
+};
+    const select = document.getElementById("frame-select");
+    const narrativeView = document.getElementById("narrative-view");
+    const jsonCode = document.getElementById("json-code");
+
+    Object.keys(data).forEach((id) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = id + " - " + data[id].title;
+      select.appendChild(opt);
+    });
+
+    function renderCurrent() {
+      const proj = data[select.value];
+      if (!proj) return;
+
+      jsonCode.textContent = JSON.stringify(proj.steps, null, 2);
+
+      let html = "<h2>" + proj.title + "</h2><p><em>" + proj.statement + "</em></p><hr style='border-color:var(--border);margin:16px 0;'/>";
+      for (const step of proj.steps) {
+        const badgeClass = step.phase === "dead_end" ? "dead_end" : step.phase === "decision" ? "decision" : step.phase === "contradiction" ? "contradiction" : "";
+        html += "<div class='step-beat " + badgeClass + "'>";
+        html += "<div class='step-meta'>";
+        html += "<span class='badge " + badgeClass + "'>" + step.phase.toUpperCase() + "</span>";
+        html += "<span>Step " + step.stepIndex + "</span>";
+        html += "<span>•</span>";
+        html += "<a href='../" + step.cardPath + "' target='_blank'><strong>" + step.nodeId + "</strong></a>";
+        html += "<span>[" + step.status + "]</span>";
+        if (step.isRevisit) html += "<span>(Revisited)</span>";
+        html += "</div>";
+        html += "<div class='narrative-text'>" + step.narrativeBeat + "</div>";
+        if (step.rejectionReason) {
+          html += "<div class='dead-end-callout'>⚠️ <strong>Dead End:</strong> " + step.rejectionReason + "</div>";
+        }
+        html += "</div>";
+      }
+      narrativeView.innerHTML = html;
+    }
+
+    select.addEventListener("change", renderCurrent);
+    renderCurrent();
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("narrative-view").style.display = tab === "narrative" ? "block" : "none";
+      document.getElementById("steps-view").style.display = tab === "steps" ? "block" : "none";
+      document.getElementById("edgecases-view").style.display = tab === "edgecases" ? "block" : "none";
+      event.target.classList.add("active");
+    }
+  </script>
+</body>
+</html>
