@@ -1,0 +1,108 @@
+{
+  "condition": "baseline",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "variant": "high",
+  "root": "/tmp/ariadne-opencode-preflight-mtzd_2b8",
+  "jailed": true,
+  "config": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "small_model": "opencode-go/deepseek-v4.1-flash",
+    "autoupdate": false,
+    "share": "disabled",
+    "plugin": [],
+    "enabled_providers": [
+      "opencode-go"
+    ],
+    "permission": {
+      "*": "deny",
+      "read": "allow"
+    },
+    "instructions": []
+  },
+  "skill_hashes": {},
+  "cli_sha256": "87bd160e053af86b5b409daabf71f8dc05bbc3a2a3a5f563f36011cdf706a999",
+  "probe_sha256": "9d12b90141523f69e3cf31b58c5ff2df191264db6840f4e44d5a27dd83187828",
+  "catalog_sha256": "16ce6dc332b2690497b75f857de4dafb092dc77287aac3e71bb93cc9b4d02e16",
+  "commands": [
+    {
+      "name": "version",
+      "exit_code": 0,
+      "elapsed_seconds": 3.971
+    },
+    {
+      "name": "skills",
+      "exit_code": 0,
+      "elapsed_seconds": 11.003
+    },
+    {
+      "name": "config",
+      "exit_code": 0,
+      "elapsed_seconds": 10.113
+    },
+    {
+      "name": "live",
+      "exit_code": 0,
+      "elapsed_seconds": 26.03
+    }
+  ],
+  "message_metadata": [
+    {
+      "role": "user",
+      "time": {
+        "created": 1789392267988
+      },
+      "agent": "build",
+      "model": {
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "variant": "high"
+      }
+    },
+    {
+      "role": "assistant",
+      "agent": "build",
+      "variant": "high",
+      "cost": 0.0005124,
+      "tokens": {
+        "total": 2870,
+        "input": 2688,
+        "output": 123,
+        "reasoning": 59,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "modelID": "deepseek-v4.1-flash",
+      "providerID": "opencode-go",
+      "time": {
+        "created": 1789392271697,
+        "completed": 1789392280224
+      },
+      "finish": "tool-calls"
+    },
+    {
+      "role": "assistant",
+      "agent": "build",
+      "variant": "high",
+      "cost": 8.8548e-05,
+      "tokens": {
+        "total": 3173,
+        "input": 298,
+        "output": 35,
+        "reasoning": 24,
+        "cache": {
+          "write": 0,
+          "read": 2816
+        }
+      },
+      "modelID": "deepseek-v4.1-flash",
+      "providerID": "opencode-go",
+      "time": {
+        "created": 1789392280266,
+        "completed": 1789392282528
+      },
+      "finish": "stop"
+    }
+  ]
+}

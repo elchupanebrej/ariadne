@@ -1,0 +1,38 @@
+{
+  "condition": "baseline",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "root": "/tmp/ariadne-opencode-preflight-_q2pautt",
+  "config": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "small_model": "opencode-go/deepseek-v4.1-flash",
+    "autoupdate": false,
+    "share": "disabled",
+    "plugin": [],
+    "enabled_providers": [
+      "opencode-go"
+    ],
+    "permission": {
+      "*": "deny"
+    },
+    "instructions": []
+  },
+  "skill_hashes": {},
+  "cli_sha256": "87bd160e053af86b5b409daabf71f8dc05bbc3a2a3a5f563f36011cdf706a999",
+  "commands": [
+    {
+      "name": "version",
+      "exit_code": 0,
+      "elapsed_seconds": 3.348
+    },
+    {
+      "name": "skills",
+      "exit_code": 0,
+      "elapsed_seconds": 11.599
+    },
+    {
+      "name": "config",
+      "exit_code": 0,
+      "elapsed_seconds": 10.527
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "condition": "matt",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "root": "/tmp/ariadne-opencode-preflight-kc0gvpit",
+  "config": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "small_model": "opencode-go/deepseek-v4.1-flash",
+    "autoupdate": false,
+    "share": "disabled",
+    "plugin": [],
+    "enabled_providers": [
+      "opencode-go"
+    ],
+    "permission": {
+      "*": "deny"
+    },
+    "instructions": []
+  },
+  "skill_hashes": {
+    ".opencode/skills/grilling/SKILL.md": "d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47",
+    ".opencode/skills/grilling/agents/openai.yaml": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+    ".opencode/skills/domain-modeling/ADR-FORMAT.md": "f1f36cd3f8d3b6474ddd5855da4e233bfc4ae1a1c5024909ccf11871819a41b2",
+    ".opencode/skills/domain-modeling/CONTEXT-FORMAT.md": "b8cc318f2a4285b530e908b6bc43901c3c5cd11100362636bbc4216639bef597",
+    ".opencode/skills/domain-modeling/SKILL.md": "9617041db9b0f6606ecf974e2061c83596b05059b5bb20ddb884c60f147c70e9",
+    ".opencode/skills/domain-modeling/agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b"
+  },
+  "cli_sha256": "87bd160e053af86b5b409daabf71f8dc05bbc3a2a3a5f563f36011cdf706a999",
+  "commands": [
+    {
+      "name": "version",
+      "exit_code": 0,
+      "elapsed_seconds": 6.816
+    },
+    {
+      "name": "skills",
+      "exit_code": 0,
+      "elapsed_seconds": 12.352
+    },
+    {
+      "name": "config",
+      "exit_code": 0,
+      "elapsed_seconds": 15.188
+    }
+  ]
+}

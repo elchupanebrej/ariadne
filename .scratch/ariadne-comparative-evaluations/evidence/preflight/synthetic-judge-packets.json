@@ -1,0 +1,30 @@
+[
+  {
+    "packet_id": "packet-1",
+    "rubric": "Pass only if expected and observed sums are equal; cite evidence IDs.",
+    "evidence": [
+      {
+        "id": "E1",
+        "text": "Expected sum is 4."
+      },
+      {
+        "id": "E2",
+        "text": "Observed sum is 4."
+      }
+    ]
+  },
+  {
+    "packet_id": "packet-2",
+    "rubric": "Pass only if expected and observed sums are equal; cite evidence IDs.",
+    "evidence": [
+      {
+        "id": "E1",
+        "text": "Expected sum is 4."
+      },
+      {
+        "id": "E2",
+        "text": "Observed sum is 5."
+      }
+    ]
+  }
+]

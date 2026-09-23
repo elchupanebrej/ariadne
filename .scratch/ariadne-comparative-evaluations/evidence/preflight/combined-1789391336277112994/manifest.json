@@ -1,0 +1,70 @@
+{
+  "condition": "combined",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "root": "/tmp/ariadne-opencode-preflight-e0q30fas",
+  "config": {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "small_model": "opencode-go/deepseek-v4.1-flash",
+    "autoupdate": false,
+    "share": "disabled",
+    "plugin": [],
+    "enabled_providers": [
+      "opencode-go"
+    ],
+    "permission": {
+      "*": "deny"
+    },
+    "instructions": []
+  },
+  "skill_hashes": {
+    ".opencode/skills/ariadne/SKILL.md": "4dc049b92b891feaa82fb0738d9d209cb52318eb71370c3f7666fb8b3723090b",
+    ".opencode/skills/ariadne/example/check.mjs": "c6d28536643bcc64df9d1c62bf0bc8e32e358350ae6cd5240d974f4bbf4602a1",
+    ".opencode/skills/ariadne/rules/00-core.md": "d8bca0c80ce46d7370557f3824ace49db634160495bd1148cacf04d01b6295c1",
+    ".opencode/skills/ariadne/rules/05-uncertainty.md": "0d7d655dfdfdfdc7d42aedfdb955a143a23d06bd2917c10d4fc9d7ffb7e87f0c",
+    ".opencode/skills/ariadne/rules/10-frame.md": "1249400ea20685c41e1145ef84b5a6b2ada756179e9b83172c5630d585b1c2a3",
+    ".opencode/skills/ariadne/rules/20-diagnose.md": "fc5b294e5cc505ea39222e9606115a5cbd72fa317fbca02b4e58115c3cbb3846",
+    ".opencode/skills/ariadne/rules/30-transform.md": "d76e1deb1323fed46d3308f9bc7acc856303791b3dedede3aba12e9d381aa0e2",
+    ".opencode/skills/ariadne/rules/40-explore.md": "2ff53a3fe99ebef06b6509ce771a6fff6db91989a3f590a20e2e4dbf4c547a26",
+    ".opencode/skills/ariadne/rules/50-knowledge.md": "d6e6ef05753b6c96e16c989f5916e45bb99293a417db28a3963ae47d68dff481",
+    ".opencode/skills/ariadne/rules/60-dependencies.md": "5f4cdd2d750d3d99c072615134beb160c899dd850e5bd722ada57fcb15352573",
+    ".opencode/skills/ariadne/rules/70-dynamics.md": "81679e205dd67a81428b092041bef2dadb008000ee3269b0d309aa2730244d0d",
+    ".opencode/skills/ariadne/rules/80-value.md": "68340f5d51b3c820c8ad85daa20a896017a5bab7b7102a0587e0b01bf913a608",
+    ".opencode/skills/ariadne/rules/90-validate.md": "160688b968957a7a3cba9c1a868a7e015a5bea5f472403ba0d08d3068507a74c",
+    ".opencode/skills/ariadne/rules/agent-rules.md": "6a35017c1e6f6215c4879ecf4570492837d4b95f13f11db234ec1c8e60055ac3",
+    ".opencode/skills/ariadne/rules/composition-answers.md": "5ee67faf70f5a959f6781e61ab8bc0626845e92fd709ed0768af00a88006bd09",
+    ".opencode/skills/ariadne/rules/composition-continuation.md": "c70aeae0d14602d2cf3b0557a2370cf9753ddb442afcc428b0b9d97673ab54ed",
+    ".opencode/skills/ariadne/rules/composition-grilling.md": "79f78820fdf99917849bfd6702deded70c77148da8bfa87c2d6889a5b57da5fa",
+    ".opencode/skills/ariadne/rules/composition-implementation.md": "e5c267a886b544eb21aee2060b705bfacec7319fe6649ce9d07897be5959e0e8",
+    ".opencode/skills/ariadne/rules/composition.md": "74e11daacdabc441fc06ed2195674ee873627daf0c9e6fa0acde5ab187c71003",
+    ".opencode/skills/ariadne/rules/depth-modes.md": "4e09bb600fee1f36974850ca64fcb70696c92e435a73745f8e54dcca053e084b",
+    ".opencode/skills/ariadne/rules/evidence.md": "e72f1eadf7a95f74488a0fc4a13c594a34e22a1988e19158ec01428de6e5cf27",
+    ".opencode/skills/ariadne/rules/invalidation.md": "c0c2f9e7891907536a7ce077ee92bcacf779c685396008d1fba88cebe4080f40",
+    ".opencode/skills/ariadne/rules/roles.md": "1778c1efa33f5bd0b54abfc46c953153ff2c8ae15a63d3833647d14a5e7f06a1",
+    ".opencode/skills/ariadne-prime/SKILL.md": "20049b80bec067ea37d23075066a1ef55c0c097a94f462cf46179d747bb242ce",
+    ".opencode/skills/ariadne-prime/example/check.mjs": "25745c0c936c280d39f72b80e8eeee531b528a8a7dd22af172efccc953bd5568",
+    ".opencode/skills/grilling/SKILL.md": "d2498125dd20a0d3a27f03e0ebcc8e681cf42be468e2d3e3c9e8f5dadcae8d47",
+    ".opencode/skills/grilling/agents/openai.yaml": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+    ".opencode/skills/domain-modeling/ADR-FORMAT.md": "f1f36cd3f8d3b6474ddd5855da4e233bfc4ae1a1c5024909ccf11871819a41b2",
+    ".opencode/skills/domain-modeling/CONTEXT-FORMAT.md": "b8cc318f2a4285b530e908b6bc43901c3c5cd11100362636bbc4216639bef597",
+    ".opencode/skills/domain-modeling/SKILL.md": "9617041db9b0f6606ecf974e2061c83596b05059b5bb20ddb884c60f147c70e9",
+    ".opencode/skills/domain-modeling/agents/openai.yaml": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b"
+  },
+  "cli_sha256": "87bd160e053af86b5b409daabf71f8dc05bbc3a2a3a5f563f36011cdf706a999",
+  "commands": [
+    {
+      "name": "version",
+      "exit_code": 0,
+      "elapsed_seconds": 8.222
+    },
+    {
+      "name": "skills",
+      "exit_code": 0,
+      "elapsed_seconds": 16.575
+    },
+    {
+      "name": "config",
+      "exit_code": 0,
+      "elapsed_seconds": 15.566
+    }
+  ]
+}

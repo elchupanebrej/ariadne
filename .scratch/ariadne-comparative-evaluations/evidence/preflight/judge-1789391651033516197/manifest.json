@@ -1,0 +1,43 @@
+{
+  "condition": "judge",
+  "model": "opencode-go/glm-5.3",
+  "root": "/tmp/ariadne-opencode-preflight-2he3gtyd",
+  "config": {
+    "model": "opencode-go/glm-5.3",
+    "small_model": "opencode-go/glm-5.3",
+    "autoupdate": false,
+    "share": "disabled",
+    "plugin": [],
+    "enabled_providers": [
+      "opencode-go"
+    ],
+    "permission": {
+      "*": "deny"
+    },
+    "instructions": []
+  },
+  "skill_hashes": {},
+  "cli_sha256": "87bd160e053af86b5b409daabf71f8dc05bbc3a2a3a5f563f36011cdf706a999",
+  "commands": [
+    {
+      "name": "version",
+      "exit_code": 0,
+      "elapsed_seconds": 2.726
+    },
+    {
+      "name": "skills",
+      "exit_code": 0,
+      "elapsed_seconds": 7.999
+    },
+    {
+      "name": "config",
+      "exit_code": 0,
+      "elapsed_seconds": 6.08
+    },
+    {
+      "name": "live",
+      "exit_code": 0,
+      "elapsed_seconds": 16.298
+    }
+  ]
+}

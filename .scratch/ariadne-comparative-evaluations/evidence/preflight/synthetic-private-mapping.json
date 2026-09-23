@@ -1,0 +1,10 @@
+{
+  "packet-1": {
+    "attempt": "synthetic-combined",
+    "condition": "combined"
+  },
+  "packet-2": {
+    "attempt": "synthetic-baseline",
+    "condition": "baseline"
+  }
+}

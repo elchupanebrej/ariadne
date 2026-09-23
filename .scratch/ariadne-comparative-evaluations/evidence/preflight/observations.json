@@ -1,0 +1,646 @@
+[
+  {
+    "evidence": "ariadne-1789391365688469457",
+    "condition": "ariadne",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 6.716
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 12.769
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 13.953
+      }
+    ],
+    "message_metadata": []
+  },
+  {
+    "evidence": "baseline-1789391272360236732",
+    "condition": "baseline",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 3.348
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 11.599
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 10.527
+      }
+    ],
+    "message_metadata": []
+  },
+  {
+    "evidence": "baseline-1789391320505777715",
+    "condition": "baseline",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 4.598
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 12.454
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 13.035
+      },
+      {
+        "name": "live",
+        "exit_code": "timeout",
+        "elapsed_seconds": 90.213
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash"
+        },
+        "time": {
+          "created": 1789391367502
+        }
+      },
+      {
+        "role": "assistant",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "cost": 0,
+        "time": {
+          "created": 1789391374999
+        }
+      }
+    ]
+  },
+  {
+    "evidence": "baseline-1789391494149104853",
+    "condition": "baseline",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 5.268
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 10.337
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 10.46
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 24.383
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash"
+        },
+        "time": {
+          "created": 1789391533413
+        }
+      },
+      {
+        "role": "assistant",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 1987,
+          "input": 1964,
+          "output": 5,
+          "reasoning": 18,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "cost": 0.0003084,
+        "time": {
+          "created": 1789391536983,
+          "completed": 1789391543696
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "baseline-1789391761266019300",
+    "condition": "baseline",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 4.156
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 7.135
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 9.599
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 23.695
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash",
+          "variant": "high"
+        },
+        "time": {
+          "created": 1789391796131
+        }
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 1986,
+          "input": 1964,
+          "output": 5,
+          "reasoning": 17,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "cost": 0.0003078,
+        "time": {
+          "created": 1789391800089,
+          "completed": 1789391805217
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "baseline-1789391983610329927",
+    "condition": "baseline",
+    "jailed": true,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 5.877
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 8.649
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 8.899
+      }
+    ],
+    "message_metadata": []
+  },
+  {
+    "evidence": "baseline-1789392038389418789",
+    "condition": "baseline",
+    "jailed": true,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 4.331
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 14.195
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 11.927
+      },
+      {
+        "name": "live",
+        "exit_code": 1,
+        "elapsed_seconds": 87.752
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash",
+          "variant": "high"
+        },
+        "time": {
+          "created": 1789392078565
+        }
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "input": 0,
+          "output": 0,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "cost": 0,
+        "time": {
+          "created": 1789392084003,
+          "completed": 1789392151288
+        }
+      }
+    ]
+  },
+  {
+    "evidence": "baseline-1789392233105461939",
+    "condition": "baseline",
+    "jailed": true,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 3.971
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 11.003
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 10.113
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 26.03
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash",
+          "variant": "high"
+        },
+        "time": {
+          "created": 1789392267988
+        }
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 2870,
+          "input": 2688,
+          "output": 123,
+          "reasoning": 59,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "cost": 0.0005124,
+        "time": {
+          "created": 1789392271697,
+          "completed": 1789392280224
+        },
+        "finish": "tool-calls"
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 3173,
+          "input": 298,
+          "output": 35,
+          "reasoning": 24,
+          "cache": {
+            "write": 0,
+            "read": 2816
+          }
+        },
+        "cost": 8.8548e-05,
+        "time": {
+          "created": 1789392280266,
+          "completed": 1789392282528
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "combined-1789391336277112994",
+    "condition": "combined",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 8.222
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 16.575
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 15.566
+      }
+    ],
+    "message_metadata": []
+  },
+  {
+    "evidence": "combined-1789392305029717009",
+    "condition": "combined",
+    "jailed": true,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 7.934
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 11.239
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 10.849
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 26.201
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "deepseek-v4.1-flash",
+          "variant": "high"
+        },
+        "time": {
+          "created": 1789392352439
+        }
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 3461,
+          "input": 3352,
+          "output": 69,
+          "reasoning": 40,
+          "cache": {
+            "write": 0,
+            "read": 0
+          }
+        },
+        "cost": 0.0005682,
+        "time": {
+          "created": 1789392356648,
+          "completed": 1789392363970
+        },
+        "finish": "tool-calls"
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash",
+        "tokens": {
+          "total": 5062,
+          "input": 1504,
+          "output": 16,
+          "reasoning": 86,
+          "cache": {
+            "write": 0,
+            "read": 3456
+          }
+        },
+        "cost": 0.000297168,
+        "time": {
+          "created": 1789392363995,
+          "completed": 1789392367685
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "judge-1789391651033516197",
+    "condition": "judge",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 2.726
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 7.999
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 6.08
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 16.298
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "glm-5.3"
+        },
+        "time": {
+          "created": 1789391675623
+        }
+      },
+      {
+        "role": "assistant",
+        "providerID": "opencode-go",
+        "modelID": "glm-5.3",
+        "tokens": {
+          "total": 2088,
+          "input": 1924,
+          "output": 56,
+          "reasoning": 96,
+          "cache": {
+            "write": 0,
+            "read": 12
+          }
+        },
+        "cost": 0.00336552,
+        "time": {
+          "created": 1789391678296,
+          "completed": 1789391682586
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "judge-1789391969816287395",
+    "condition": "judge",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 4.494
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 9.733
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 9.198
+      },
+      {
+        "name": "live",
+        "exit_code": 0,
+        "elapsed_seconds": 20.512
+      }
+    ],
+    "message_metadata": [
+      {
+        "role": "user",
+        "model": {
+          "providerID": "opencode-go",
+          "modelID": "glm-5.3",
+          "variant": "high"
+        },
+        "time": {
+          "created": 1789392001577
+        }
+      },
+      {
+        "role": "assistant",
+        "variant": "high",
+        "providerID": "opencode-go",
+        "modelID": "glm-5.3",
+        "tokens": {
+          "total": 2075,
+          "input": 1924,
+          "output": 57,
+          "reasoning": 84,
+          "cache": {
+            "write": 0,
+            "read": 10
+          }
+        },
+        "cost": 0.0033166,
+        "time": {
+          "created": 1789392005908,
+          "completed": 1789392011579
+        },
+        "finish": "stop"
+      }
+    ]
+  },
+  {
+    "evidence": "matt-1789391366275462426",
+    "condition": "matt",
+    "jailed": false,
+    "commands": [
+      {
+        "name": "version",
+        "exit_code": 0,
+        "elapsed_seconds": 6.816
+      },
+      {
+        "name": "skills",
+        "exit_code": 0,
+        "elapsed_seconds": 12.352
+      },
+      {
+        "name": "config",
+        "exit_code": 0,
+        "elapsed_seconds": 15.188
+      }
+    ],
+    "message_metadata": []
+  }
+]
