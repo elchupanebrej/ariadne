@@ -1,5 +1,10 @@
 # 0004. Repository Layout and Ecosystem Adapters
 
+**Status: superseded in scope by [ADR 0018](./0018-epistemic-focus-and-host-owned-operations.md).**
+This retained historical decision records an integration proposal; it is not a
+promise that Ariadne owns, detects, or implements a workflow runtime for GSD,
+Matt Skills, or any other host.
+
 ## Context and Decision
 Ariadne must maintain tight integration with GSD and Matt Pocock Skills while remaining standalone-capable. We decided on:
 1. **Single Root Project Layout**: `src/` for TypeScript core & CLI, `skills/ariadne/` (and `.agents/skills/ariadne/`) for markdown skills and rules, `docs/` for specifications and ADRs.

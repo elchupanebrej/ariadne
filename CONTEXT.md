@@ -1,6 +1,8 @@
-# Ariadne Software Reasoning Layer
+# Ariadne Epistemic Graph
 
-Ariadne is a software reasoning skill, CLI, and epistemic layer that models engineering uncertainty, causal hypotheses, contradictions, and systematic inventive transformations for autonomous agents and software engineers.
+Ariadne is an epistemic graph and reasoning layer for engineering uncertainty,
+causal hypotheses, contradictions, evidence, and decisions. Its vocabulary
+keeps that graph separate from the host that plans and executes work.
 
 ## Language
 
@@ -11,6 +13,13 @@ The explicit allowlist of installed Ariadne interfaces whose names, behavior, da
 _Avoid_: Package surface, accidental API, all exported code
 
 ### Boundaries & Trust
+
+**Epistemic Focus Boundary**:
+The product boundary under which Ariadne owns the validity of an Epistemic
+Graph and only the operational seam required to preserve, project, or validate
+that graph; its host owns task management, workflow execution, sessions,
+permissions, retries, compaction, snapshots, and general-purpose memory.
+_Avoid_: Agent runtime, workflow engine, task manager, general memory system
 
 **Trusted-Host Model**:
 Ariadne runs with the invoking host's permissions and protects its own invariants and designated filesystem boundaries; it is not a sandbox.
@@ -140,7 +149,10 @@ An agent instruction entry point that reloads a method's triggers, rules, worked
 _Avoid_: Methodological guide, orchestration harness, runtime
 
 **Orchestration Harness**:
-A host-neutral operational boundary that lets a fresh session continue from repository-visible owner receipts while leaving workflow semantics, epistemic state, human decisions, and host permissions with their existing owners. A dedicated runtime is only one candidate implementation.
+A narrow host-neutral hand-off used only when a fresh session must continue
+validating or projecting the Epistemic Graph from repository-visible owner
+receipts; workflow semantics, human decisions, and host permissions remain with
+their existing owners. A dedicated runtime is only one candidate implementation.
 _Avoid_: Ariadne, teaching skill, methodology, wrapper, necessarily a separate process
 
 **Orchestration Kernel**:
@@ -190,6 +202,18 @@ _Avoid_: Open question, research topic, todo item
 **Falsification**:
 The empirical demonstration that a causal hypothesis, assumption, or candidate mechanism fails an observed invariant or executable test.
 _Avoid_: Disproof, bug finding, failure, rejection
+
+**Waiver**:
+The decision-based closure of a Decision-Significant Unknown that a decision made moot; the unknown is not resolved, and no evidence is implied. Recorded as the `WAIVED` status with a `waived_by` reference to the closing decision.
+_Avoid_: Resolution, resolve, decision closure
+
+**Supersession**:
+The replacement of one decision by a later decision settling the same question, recorded as a `supersedes` edge plus the `SUPERSEDED` status with a `superseded_by` reference; superseded decisions stay in history.
+_Avoid_: Invalidation, replacement, deletion
+
+**Evidentiary Re-open**:
+The automatic return to the frontier of waived or superseded nodes whose closing decision was re-opened by a falsification cascade; a live superseding decision does not unwind the chain.
+_Avoid_: Revert, undo, reopen by default
 
 ### Problem Modeling & Contradictions
 
@@ -262,8 +286,40 @@ A concrete specification of an automated test, benchmark, trace capture, or repo
 _Avoid_: Task, ticket, test ticket, spike request
 
 **Evidence Result (`EVD-`)**:
-The empirical outcome, quantitative measurement, or execution log produced by fulfilling an Evidence Request.
+The empirical outcome of one Evidence Request execution, including its measurements, provenance, validity, and verdict.
 _Avoid_: Test log, benchmark note, result report
+
+**Potentially Stale Support**:
+Support whose Evidence Result names a source observed at a revision that differs from the currently observed source revision. The mismatch requires explicit revalidation and does not alone invalidate dependent epistemic state.
+_Avoid_: Invalid support, stale decision, current evidence
+
+**Capacity Envelope**:
+The declared quantitative boundary of a supported Ariadne workload, including graph entities, canonical events, derived artifacts, concurrency, and captured command output.
+_Avoid_: Performance budget, release baseline
+
+**Performance Budget**:
+The maximum permitted duration or attributable memory for a workload under a release contract.
+_Avoid_: Capacity envelope, test timeout
+
+**Benchmark Corpus**:
+A deterministic workload fixture at a declared capacity and seed used to produce comparable Evidence Results.
+_Avoid_: Production workload, benchmark result
+
+**High-Water RSS**:
+The maximum resident memory reached by the measured process during a workload after the measurement baseline.
+_Avoid_: Final RSS, average RSS
+
+**Attributable RSS**:
+The valid increase in high-water resident memory attributable to the measured Ariadne process during a workload, excluding its established baseline and unrelated child processes.
+_Avoid_: Final RSS, total machine memory, Node heap
+
+**Release Baseline**:
+The explicitly approved set of capacity and performance thresholds enforced by a release gate.
+_Avoid_: Observed maximum, benchmark result, test timeout
+
+**Rebaseline**:
+An explicit decision to change a release baseline after reviewing repeated Evidence Results; it is not automatic threshold drift.
+_Avoid_: Threshold tuning, automatic adjustment
 
 ### Transition Architecture & Governance
 
@@ -329,3 +385,15 @@ _Avoid_: ASCII spiral, session transcript, freeform summary
 **Decision Change Log**:
 The replayable ordered trace of decision-relevant graph events, where each step cites the action taken, the reason recorded on the card, and a link to the card file.
 _Avoid_: Commit log, event dump, debug trace
+
+**Deliberative Linearization**:
+The deterministic topological projection that sequences an epistemic graph into an ordered progression of deliberation phases (framing, contradictions, candidate exploration, dead ends, empirical evidence, candidate selection, locked decisions, and continuations).
+_Avoid_: Story generation, LLM linearization, narrative hallucination, arbitrary ordering
+
+**Narrative Projection**:
+A rebuildable sequential representation of epistemic inquiry that exposes both chosen paths and falsified dead ends with their causal rationale; it cannot authorize replacement of canonical history or invoke external generation models.
+_Avoid_: Agent autobiography, summary log, execution transcript, chat history
+
+**First-Person Deliberation Trace**:
+A structured deliberation step sequence (or its deterministic templated markdown rendering) structured from the perspective of an inquiring agent ("I began with...", "I considered Candidate A, but evidence showed..."), providing an epistemic substrate for host agents without embedding model inference inside Ariadne.
+_Avoid_: First-person LLM output, agent diary, freeform narrative

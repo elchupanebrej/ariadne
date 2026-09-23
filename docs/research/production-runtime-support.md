@@ -1,10 +1,16 @@
 # Production runtime support
 
 Research date: 2026-09-06
+Policy update: 2026-09-10
 
 ## Decision
 
-Ariadne should support the latest patched releases of the maintained Node.js LTS lines on GNU/Linux, Windows, and macOS. Today that means Node.js 22 and 24. The package should declare:
+Ariadne supports the latest patched releases of the maintained Node.js LTS
+lines on GNU/Linux, Windows, and macOS. The production contract currently
+supports Node.js 22 and 24. Node.js 26 now runs in a non-blocking Linux
+early-warning CI lane, but remains outside the supported package engine range
+and authoritative benchmark matrix until its LTS transition is explicitly
+adopted. The package declares:
 
 ```json
 "engines": {
@@ -14,7 +20,9 @@ Ariadne should support the latest patched releases of the maintained Node.js LTS
 
 This replaces the current unbounded `>=20` declaration in [package.json](../../package.json). `>=20` promises EOL Node 20, odd-numbered releases, pre-LTS Node 26, and unknown future majors. npm documents `engines` as the package's compatibility declaration and notes that it is advisory unless the installer enables `engine-strict` ([npm package.json documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)).
 
-Support should move with Node's schedule: add Node 26 when it becomes LTS, currently planned for 2026-10-28, and remove Node 22 after 2027-04-30. This is a release-policy update, not an evergreen range that silently expands.
+Support should move with Node's schedule: adopt Node 26 when it becomes LTS and
+the project has reviewed its evidence, then remove Node 22 after 2027-04-30.
+This is a release-policy update, not an evergreen range that silently expands.
 
 ## Node.js lifecycle
 
@@ -23,7 +31,7 @@ Support should move with Node's schedule: add Node 26 when it becomes LTS, curre
 | 20 | EOL | 2024-10-22 | 2026-04-30 | Do not support |
 | 22 | Maintenance LTS | 2025-10-21 | 2027-04-30 | Support |
 | 24 | Active LTS | 2026-10-20 | 2028-04-30 | Support |
-| 26 | Current | 2027-10-20 | 2029-04-30 | Do not promise until its planned LTS transition on 2026-10-28 |
+| 26 | Current; early-warning CI only | 2027-10-20 | 2029-04-30 | Do not promise until its planned LTS transition on 2026-10-28 and explicit evidence review |
 
 Dates and states come from the [Node.js Release Working Group schedule](https://github.com/nodejs/Release/blob/main/schedule.json); the project explicitly warns that future dates may change. Release CI should therefore select major aliases (`22`, `24`) so it tests the latest security patch of each supported line, and the support table should be reviewed at every Node LTS transition.
 
@@ -78,5 +86,9 @@ Every job should run clean lockfile installation, typecheck, tests, and an insta
 
 The current [pack smoke script](../../scripts/pack-smoke.mjs) must be made portable before it can serve this matrix: it invokes Unix `mkdir -p`, invokes `npm` by a name that is not portable to native Windows with `shell: false`, and hard-codes the `0.1.0` tarball filename. These are release-readiness tasks, not reasons to weaken Windows support.
 
-Node 26 can run as a non-blocking early-warning job if CI capacity is free, but it is not required to prove the current LTS-only contract. No browsers, multiple Linux distributions, musl, x86, or duplicate arm64 runners are needed until Ariadne adds a native dependency or receives a reproducible platform-specific defect.
-
+Node 26 runs as the non-blocking `linux-x64-node26-early-warning` job in
+`.github/workflows/ci.yml`. It is not required to prove the current LTS-only
+contract and is excluded from authoritative ceiling benchmark evidence. No
+browsers, multiple Linux distributions, musl, x86, or duplicate arm64 runners
+are needed until Ariadne adds a native dependency or receives a reproducible
+platform-specific defect.

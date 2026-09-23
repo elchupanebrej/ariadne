@@ -1,7 +1,7 @@
 {
   "name": "ariadne-reasoning",
   "version": "0.2.0",
-  "description": "Software reasoning layer and epistemic substrate for autonomous agents and engineers",
+  "description": "Focused epistemic graph and reasoning layer for engineering agents and engineers",
   "license": "MIT",
   "type": "module",
   "types": "./dist/index.d.ts",

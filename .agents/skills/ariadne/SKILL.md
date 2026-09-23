@@ -5,6 +5,14 @@ description: Model-invoked reasoning for decision-significant uncertainty, ambig
 
 # Ariadne
 
+## Boundary
+
+Ariadne owns the epistemic graph and the operations needed to keep it valid. It
+does not plan delivery, schedule work, run a general agent loop, or own task
+queues, sessions, permissions, retries, compaction, snapshots, or long-term
+memory. When a host needs those functions, return graph artifacts or a
+continuation for that host to consume.
+
 Route each task branch in order; load only the matching rule:
 
 0. Decision-significant uncertainty or ambiguity: `rules/05-uncertainty.md`.

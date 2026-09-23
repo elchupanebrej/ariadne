@@ -5,7 +5,9 @@
 Ariadne is an Epistemic Overlay. It records engineering claims, assumptions,
 hypotheses, contradictions, unknowns, candidate mechanisms, evidence, and
 decisions. It does not manage delivery work or replace an external project
-orchestrator.
+orchestrator. The host owns task queues, workflow semantics, sessions,
+permissions, retries, compaction, snapshots, and general-purpose memory;
+Ariadne may only supply the graph artifact or continuation that the host uses.
 
 Every operation MUST preserve the Problem State Tuple:
 `<Behavioral Requirements, Invariants, Contradictions, Candidate Mechanisms,

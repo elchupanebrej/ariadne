@@ -1,6 +1,7 @@
 # Developer Agent Operational Standard
 
-An autonomous agent MUST apply these invariant rules:
+The invoking agent MUST apply these invariant rules; they do not create or
+require an Ariadne agent runtime:
 
 1. **Rule 1: No Code Before Framing.** The agent MUST frame behavioral requirements and invariants before code when a request names a mechanism.
 2. **Rule 2: Inspect Repository Before Causal Claims.** The agent MUST inspect exact files and cite paths before stating a code-structure cause.

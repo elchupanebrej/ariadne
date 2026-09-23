@@ -1,5 +1,10 @@
 # 0003. CLI Command Architecture and Adversarial Critique
 
+**Status: superseded.** This retained historical decision does not describe the
+current public CLI. In particular, `ariadne op ...` and direct manipulation of
+`.ariadne/STATE.yaml` are not current interfaces; use the root CLI help and
+README for the supported grammar.
+
 ## Context and Decision
 Ariadne must provide seamless interaction for both autonomous agents and human developers, while strictly enforcing Agent Rule 7 (Adversarial Critique before locking decisions) and ensuring zero-crash degradation across host environments.
 
