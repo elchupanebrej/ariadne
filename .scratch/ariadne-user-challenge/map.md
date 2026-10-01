@@ -18,18 +18,24 @@ An approved specification plus implementation tickets for an explicit User Chall
 
 ## Decisions so far
 
-(none yet)
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+
+- [When must Ariadne challenge the user instead of proceeding](issues/01-challenge-triggers.md): factual premises, hard-constraint conflicts, and factual mechanism proposals must trigger; vague/mixed opens UNK clarification holding only dependents; insistence escalates never suppresses; risk acceptance covers only bounded reversible actions.
+- [What form does a User Challenge take](issues/02-challenge-form.md): shared template with fixed slots; Question/Warning/Block grades with hold-only-dependents vs blocked semantics; ownership guards with no forced resolution; same core rendered per workflow.
+- [How is a signaled inconsistency recorded and referenced](issues/03-inconsistency-records.md): existing clarification branch is the canonical record (grade picks UNK/EVDREQ vs CTR flavor); every fired challenge persists; signal minimum is issue + grounds + resolution conditions (hold scope derived, never stored); resolved branches close with path recorded and stay as history; reopen only on falsified evidence, explicit requirement revision, or failed conditions, with version-bump-on-semantics.
+- [How does challenge integrate with grilling rounds](issues/04-challenge-in-interview.md): mid-round challenge forks a branch and the round continues (never pauses); grill-with-docs tree never forks — dependent nodes stay unfinalized, no DEC locked; resume is pure frontier mechanics with re-grounding against the resolution path.
+- [How does challenge apply to direct implementation orders](issues/05-challenge-in-implementation.md): no third override exit — exactly four exits from failed readiness (evidence, bounded risk acceptance, requirement revision, suspension); refusal is step-level never task-level; bare "just do it" is insistence that escalates and clears nothing; records reuse existing types (EVD, risk-acceptance, fragment+version, challenge branch).
+- [What is the current measured User Challenge behavior](issues/06-challenge-baseline.md): composite challenge saturates 47/47 (0 premises accepted); the gap is surfacing — user-facing question rates baseline 6/12, ariadne 5/12, matt 10/12, da1 baseline+ariadne 0/8; four failure codes, DEC-B 16/16 universal; every challenge decision lands round 1, released answers 0/48; variants deferred with cost/constraints recorded — see [baseline-findings.md](baseline-findings.md).
+- [What is the acceptance bar for the User Challenge contract](issues/07-challenge-acceptance.md): three mandatory channels per attempt (three-field record + grade-correct blocking + user-facing question), artifact-channel verdicts; all three cases × `ariadne`+`combined`, 3 reps with zero-tolerance premise acceptance and ≥2/3 for the rest, flips inconclusive; disputed judges advisory-inconclusive; `da1-status-vocabulary` explicitly waived for bar v1, ledger row handed to a later effort.
+- [How does challenge apply to delegated work between parent and subagent](issues/08-challenge-in-delegation.md): both directions, keyed on premise origin — reconciliation is the delegation wrapper of the same core with a scoped user-facing channel; primed subagents must challenge the brief (template to the parent, step-level hold, parent relays user-owned resolutions; unprimed briefs are the parent's delegation breach); grades uniform with user-only insistence; authorship as branch metadata with premise origin; duty follows the contract, not the write mode.
 
 ## Not yet specified
 
-- Challenge in delegated work: may a subagent challenge its parent brief; must a parent challenge subagent claims beyond the current reconciliation (05-continuation covers reconciliation; the challenge direction is open).
-- Challenge of inherited context: handoff documents and startup prompts from previous sessions that carry unsupported premises.
-- Challenge toward machine-generated inputs: linter, CI, and test outputs presented as authority.
-- Interaction with teaching, authoring, setup, and migration skills: where challenge applies without breaking their workflows (overlay-06 flagged these as behaviorally thin).
-- Whether repeated user insistence after a challenge escalates, and how that escalation is recorded.
+<!-- charting pass 2026-09-26 graduated all five prior fog patches into tickets 08–12; the insistence-escalation patch was already largely decided by 01/02/05 and shrank to stacking depth (ticket 12). New fog appears here as tickets resolve. -->
 
 ## Out of scope
 
 - Editing Matt Pocock skills or the harness; automatic enforcement of the contract (prompts do not guarantee compliance — established limitation).
 - Changing the Epistemic Focus Boundary or the graph engine.
 - Executing delivery tickets or running the comparative series; the separate Codex pilot.
+- Running new prompt-variant eval series (polite/insistent/implicit); design tickets 01–05 resolved from existing evidence, and the requirements, held-out policy consequences, and ≈$2 cost are recorded in [06's answer](issues/06-challenge-baseline.md) for a later effort.
