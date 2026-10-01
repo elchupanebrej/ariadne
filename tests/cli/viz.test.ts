@@ -1,12 +1,20 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { Writable } from "node:stream";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { type GraphEvent } from "../../src/graph/domain.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
 import { buildViz } from "../../src/cli/commands/viz.js";
+import { executeCommand } from "../../src/core/exec.js";
+
+vi.mock("../../src/core/exec.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/core/exec.js")>();
+  return { ...actual, executeCommand: vi.fn() };
+});
+
+const graphifyExec = vi.mocked(executeCommand);
 
 const capture = () => {
   let output = "";
@@ -138,6 +146,8 @@ describe("buildViz (pure HTML renderer)", () => {
 });
 
 describe("ariadne viz command", () => {
+  afterEach(() => graphifyExec.mockReset());
+
   const seed = async (cwd: string) => {
     const graph = EpistemicGraph.open(join(cwd, ".ariadne"));
     await graph.batch((batch) => {
@@ -244,6 +254,91 @@ describe("ariadne viz command", () => {
     expect(existsSync(join(cwd, ".ariadne", "reports"))).toBe(false);
   });
 
+  it("fails fast with install instructions when graphify is missing from PATH", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-graphify-missing-"));
+    await seed(cwd);
+    graphifyExec.mockRejectedValue(new Error("spawn graphify ENOENT"));
+    const stdout = capture();
+    const stderr = capture();
+
+    const code = await runCli(["viz", "--format", "graphify"], {
+      cwd,
+      stdout: stdout.stream,
+      stderr: stderr.stream,
+    });
+
+    expect(code).toBe(1);
+    expect(stdout.text()).toBe("");
+    expect(stderr.text()).toContain("graphify CLI is not installed or not found in PATH");
+    expect(stderr.text()).toContain("uv tool install graphifyy");
+    expect(stderr.text()).toContain("pip install graphifyy");
+    expect(stderr.text()).toContain("ariadne viz --format graphify-json");
+    expect(existsSync(join(cwd, ".ariadne", "reports"))).toBe(false);
+  });
+
+  const mockGraphifyBinary = () => {
+    graphifyExec.mockImplementation(async (options) => {
+      const args = options.args ?? [];
+      const graphIndex = args.indexOf("--graph");
+      if (graphIndex >= 0) {
+        writeFileSync(join(dirname(args[graphIndex + 1]!), "graph.html"), "<html>graphify</html>");
+      }
+      return { exitCode: 0, stdout: "", stderr: "", combinedOutput: "", truncated: false };
+    });
+  };
+
+  it("generates .ariadne/reports/graphify/graph.json and graph.html when graphify runs", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-graphify-ok-"));
+    await seed(cwd);
+    mockGraphifyBinary();
+    const stdout = capture();
+    const stderr = capture();
+
+    const code = await runCli(["viz", "--format", "graphify"], {
+      cwd,
+      stdout: stdout.stream,
+      stderr: stderr.stream,
+    });
+
+    expect(code).toBe(0);
+    expect(stderr.text()).toBe("");
+    expect(stdout.text()).toContain("wrote .ariadne/reports/graphify/graph.html");
+    const graphifyDir = join(cwd, ".ariadne", "reports", "graphify");
+    expect(readdirSync(graphifyDir).sort()).toEqual(["graph.html", "graph.json"]);
+    const data = JSON.parse(readFileSync(join(graphifyDir, "graph.json"), "utf8")) as {
+      directed: boolean;
+      nodes: Array<{ id: string; source_file: string }>;
+    };
+    expect(data.directed).toBe(true);
+    expect(data.nodes.map((node) => node.id)).toEqual(["DEC-viz-choice", "FRAME-viz-work"]);
+    expect(data.nodes[0]!.source_file).toBe(".ariadne/cards/DEC-viz-choice.md");
+    expect(graphifyExec).toHaveBeenCalledTimes(2);
+    expect(graphifyExec).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        command: "graphify",
+        args: ["export", "html", "--graph", join(graphifyDir, "graph.json")],
+      }),
+    );
+    expect(existsSync(join(cwd, "graphify-out"))).toBe(false);
+  });
+
+  it("supports --format interactive as an alias of graphify", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-graphify-alias-"));
+    await seed(cwd);
+    mockGraphifyBinary();
+    const stdout = capture();
+
+    const code = await runCli(["viz", "--format", "interactive"], {
+      cwd,
+      stdout: stdout.stream,
+      stderr: capture().stream,
+    });
+
+    expect(code).toBe(0);
+    expect(stdout.text()).toContain("wrote .ariadne/reports/graphify/graph.html");
+    expect(existsSync(join(cwd, ".ariadne", "reports", "graphify", "graph.html"))).toBe(true);
+  });
+
   it("supports --json output and a single FRAME-id", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-json-"));
     await seed(cwd);
@@ -267,7 +362,9 @@ describe("ariadne viz command", () => {
     const code = await runCli(["viz", "--help"], { cwd, stdout: stdout.stream, stderr: capture().stream });
 
     expect(code).toBe(0);
-    expect(stdout.text().trim()).toBe("Usage: ariadne viz [--format (dot|svg|mermaid|graphify-json)]");
+    expect(stdout.text().trim()).toBe(
+      "Usage: ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
+    );
     expect(readdirSync(cwd)).toEqual([]);
   });
 

@@ -1,5 +1,8 @@
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
+import { AriadneError } from "../../core/errors.js";
+import { executeCommand } from "../../core/exec.js";
 import type { Node } from "../../core/schemas/nodes.js";
 import { toRootRelative } from "../../core/root-relative.js";
 import type { GraphEvent } from "../../graph/domain.js";
@@ -401,19 +404,63 @@ ${logRows.join("\n")}
   };
 }
 
-const VIZ_USAGE = "Usage: ariadne viz [--format (dot|svg|mermaid|graphify-json)]\n";
+/** Non-throwing host PATH probe for the external `graphify` binary. */
+export async function hasGraphify(): Promise<boolean> {
+  try {
+    await executeCommand({ command: "graphify", args: ["--help"], rejectOnError: false });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Writes the node-link projection to `.ariadne/reports/graphify/graph.json` and
+ * runs `graphify export html`, producing `graph.html` beside it. Assumes the
+ * binary is present (probe with `hasGraphify` first for fail-fast behavior).
+ */
+export async function generateGraphifyHtml(
+  events: readonly GraphEvent[],
+  environment: { rootPath: string; storageRoot: string },
+): Promise<string> {
+  const graphifyDirectory = join(environment.storageRoot, "reports", "graphify");
+  await mkdir(graphifyDirectory, { recursive: true });
+  const graphPath = join(graphifyDirectory, "graph.json");
+  await writeFile(
+    graphPath,
+    JSON.stringify(
+      buildGraphifyJson(events, {
+        cardsPrefix: toRootRelative(environment.rootPath, join(environment.storageRoot, "cards")),
+      }),
+    ),
+    "utf8",
+  );
+  await executeCommand({
+    command: "graphify",
+    args: ["export", "html", "--graph", graphPath],
+    cwd: graphifyDirectory,
+  });
+  const htmlPath = join(graphifyDirectory, "graph.html");
+  if (!existsSync(htmlPath)) {
+    throw new AriadneError({
+      code: "COMMAND_FAILED",
+      message: "graphify export html did not produce graph.html",
+      repair: "Run `graphify export html --graph <graph.json>` manually to inspect the failure.",
+    });
+  }
+  return htmlPath;
+}
+
+const VIZ_USAGE = "Usage: ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]\n";
 
 export async function runViz(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {
     io.stdout.write(VIZ_USAGE);
     return 0;
   }
-  const output = parseOutputFormat<"dot" | "svg" | "mermaid" | "html" | "graphify-json">(
-    args,
-    ["dot", "svg", "mermaid", "graphify-json"],
-    "html",
-    VIZ_USAGE.trim(),
-  );
+  const output = parseOutputFormat<
+    "dot" | "svg" | "mermaid" | "html" | "graphify" | "interactive" | "graphify-json"
+  >(args, ["dot", "svg", "mermaid", "graphify", "interactive", "graphify-json"], "html", VIZ_USAGE.trim());
   const parsed = parseOptions(output.rest, [{ name: "json" }], VIZ_USAGE.trim());
   if (parsed.positionals.length > 1) {
     throw syntaxError(VIZ_USAGE.trim());
@@ -431,6 +478,19 @@ export async function runViz(args: readonly string[], io: CliIO): Promise<number
         }),
       )}\n`,
     );
+    return 0;
+  }
+  if (output.format === "graphify" || output.format === "interactive") {
+    if (!(await hasGraphify())) {
+      throw new AriadneError({
+        code: "COMMAND_FAILED",
+        message: "graphify CLI is not installed or not found in PATH.",
+        repair:
+          "Install graphify via:\n  uv tool install graphifyy\n  or\n  pip install graphifyy\nOr export raw graph data with:\n  ariadne viz --format graphify-json",
+      });
+    }
+    const htmlPath = await generateGraphifyHtml(events, environment);
+    io.stdout.write(`wrote ${toRootRelative(environment.rootPath, htmlPath)}\n`);
     return 0;
   }
   if (!legacyJson && output.format === "dot") {

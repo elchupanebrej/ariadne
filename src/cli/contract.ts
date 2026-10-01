@@ -23,7 +23,7 @@ Usage:
   ariadne freshness <FRAME-id> [--storage <path>] [--format json]
   ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
   ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]
-  ariadne viz [--format (dot|svg|mermaid|graphify-json)]
+  ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]
   ariadne merge-driver <ancestor> <current> <other> <result>
