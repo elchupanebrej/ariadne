@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import type { Node } from "../../core/schemas/nodes.js";
 import { toRootRelative } from "../../core/root-relative.js";
 import type { GraphEvent } from "../../graph/domain.js";
+import { buildGraphifyJson, typeGroup } from "../../graph/graphify.js";
 import {
   childEdges,
   computeForest,
@@ -31,33 +32,6 @@ const TERMINAL_STATUSES = new Set([
   "WAIVED",
   "SUPERSEDED",
 ]);
-
-const TYPE_GROUPS: Record<string, string> = {
-  FRAME: "structure",
-  OBS: "structure",
-  TASK: "structure",
-  STATE: "structure",
-  HANDOFF: "structure",
-  "LEAN-TASK": "structure",
-  CLM: "claims",
-  ASM: "claims",
-  HYP: "claims",
-  UNK: "claims",
-  CTR: "conflict",
-  TRF: "conflict",
-  SPACE: "conflict",
-  CAN: "mechanism",
-  DEP: "mechanism",
-  DYN: "mechanism",
-  VAL: "mechanism",
-  "VAL-SELECT": "mechanism",
-  EVDREQ: "evidence",
-  EVD: "evidence",
-  TRANS: "transition",
-  DEC: "decision",
-};
-
-const typeGroup = (type: string): string => TYPE_GROUPS[type] ?? "other";
 
 const HELP_DIAGRAMS: Record<string, number> = {
   TASK: 22,
@@ -427,16 +401,16 @@ ${logRows.join("\n")}
   };
 }
 
-const VIZ_USAGE = "Usage: ariadne viz [--format (dot|svg|mermaid)]\n";
+const VIZ_USAGE = "Usage: ariadne viz [--format (dot|svg|mermaid|graphify-json)]\n";
 
 export async function runViz(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {
     io.stdout.write(VIZ_USAGE);
     return 0;
   }
-  const output = parseOutputFormat<"dot" | "svg" | "mermaid" | "html">(
+  const output = parseOutputFormat<"dot" | "svg" | "mermaid" | "html" | "graphify-json">(
     args,
-    ["dot", "svg", "mermaid"],
+    ["dot", "svg", "mermaid", "graphify-json"],
     "html",
     VIZ_USAGE.trim(),
   );
@@ -449,6 +423,16 @@ export async function runViz(args: readonly string[], io: CliIO): Promise<number
 
   const { environment, graph } = await resolveCliWorkspace(io);
   const events = await graph.readEvents();
+  if (output.format === "graphify-json") {
+    io.stdout.write(
+      `${JSON.stringify(
+        buildGraphifyJson(events, {
+          cardsPrefix: toRootRelative(environment.rootPath, join(environment.storageRoot, "cards")),
+        }),
+      )}\n`,
+    );
+    return 0;
+  }
   if (!legacyJson && output.format === "dot") {
     io.stdout.write(buildDot(events));
     return 0;

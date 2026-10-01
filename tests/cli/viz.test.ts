@@ -205,6 +205,45 @@ describe("ariadne viz command", () => {
     expect(files).toEqual(["001-frame-viz-work.html", "002-frame-viz-work.md"]);
   });
 
+  it("exports NetworkX node-link JSON to stdout with --format graphify-json", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-graphify-json-"));
+    await seed(cwd);
+    const stdout = capture();
+    const code = await runCli(["viz", "--format", "graphify-json"], {
+      cwd,
+      stdout: stdout.stream,
+      stderr: capture().stream,
+    });
+
+    expect(code).toBe(0);
+    const parsed = JSON.parse(stdout.text()) as {
+      directed: boolean;
+      multigraph: boolean;
+      graph: { name: string };
+      nodes: Array<{ id: string; community: number; source_file: string; status: string }>;
+      links: Array<{ source: string; target: string; relation: string; confidence: string }>;
+    };
+    expect(parsed.directed).toBe(true);
+    expect(parsed.multigraph).toBe(false);
+    expect(parsed.graph.name).toBe("Ariadne Epistemic Graph");
+    expect(parsed.nodes.map((node) => node.id)).toEqual(["DEC-viz-choice", "FRAME-viz-work"]);
+    expect(parsed.nodes[0]).toMatchObject({
+      community: 6,
+      community_name: "Decisions",
+      source_file: ".ariadne/cards/DEC-viz-choice.md",
+      status: "ACTIVE",
+    });
+    expect(parsed.links).toEqual([
+      {
+        source: "DEC-viz-choice",
+        target: "FRAME-viz-work",
+        relation: "derived_from",
+        confidence: "INFERRED",
+      },
+    ]);
+    expect(existsSync(join(cwd, ".ariadne", "reports"))).toBe(false);
+  });
+
   it("supports --json output and a single FRAME-id", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-json-"));
     await seed(cwd);
@@ -228,7 +267,7 @@ describe("ariadne viz command", () => {
     const code = await runCli(["viz", "--help"], { cwd, stdout: stdout.stream, stderr: capture().stream });
 
     expect(code).toBe(0);
-    expect(stdout.text().trim()).toBe("Usage: ariadne viz [--format (dot|svg|mermaid)]");
+    expect(stdout.text().trim()).toBe("Usage: ariadne viz [--format (dot|svg|mermaid|graphify-json)]");
     expect(readdirSync(cwd)).toEqual([]);
   });
 
