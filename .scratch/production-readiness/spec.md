@@ -751,3 +751,7 @@ Ariadne `0.2.0` is officially accepted for production release when and only when
 5. **Capacity Compliance**: The 10,000-node / 25,000-edge / 50,000-event benchmark meets all latency tiers (<100ms / <1.5s / <10s) and stays under 640 MB attributable RSS.
 6. **Supply Chain Security**: No dependencies with vulnerabilities $\ge$ `moderate`; GitHub Actions workflows use 40-character SHA pinning; npm package publishes with SLSA provenance via OIDC.
 7. **Multi-Manager Support**: Tarball installs and runs cleanly in isolated consumer projects across npm 10-12, pnpm 10-12, and Yarn 4 (node-modules).
+
+## Verification (2026-09-30)
+
+PARTIAL 2026-09-30 (revised after re-verification): scenario and benchmark test layers exist and pass (`tests/scenarios/`, `tests/benchmarks/` — tickets 13/14 resolved; an earlier note claiming they were absent was wrong). Remaining gaps live in the open/claimed tickets: 17 (v0.2.0 cut), 23 (capacity/CI evidence), 24 (packaging and release gates), 25 (verification gaps and worktree curation — including `eval/**` workspace test files that vitest collects with zero tests and flaky pack-smoke timeouts on slow filesystems), plus parity questions 26 (CLI ships `waive`/`supersede`/`submit-evidence`/`freshness` absent from the spec grammar) and 27 (packaged skills exceed "exactly 4").

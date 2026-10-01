@@ -1,7 +1,6 @@
 # Comparative evaluations for Ariadne
 
-Status: ready-for-agent
-Labels: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -109,3 +108,5 @@ Respect [Epistemic focus and host-owned operations](../../docs/adr/0018-epistemi
 The normal Ariadne interface and isolated host-side execution were accepted during wayfinding. The test design applies those decisions at the highest public entry points; it does not add a new graph seam or require renewed approval of the accepted boundary. Detailed fixture contents, command spelling, implementation language, module placement, and request-boundary enforcement mechanism belong to implementation planning under these constraints.
 
 Publication as ready-for-agent means ready for implementation planning, not implemented or empirically accepted. Delivery tickets should link back to these requirements while keeping the resolved wayfinding tickets intact.
+
+Verified DONE 2026-09-30: 96/96-attempt judged series executed and reported (`eval/series/initial-2026-09-20/evals/v1/report.md`), 24/24 stability rerun done, delivery issues 01–08 resolved.

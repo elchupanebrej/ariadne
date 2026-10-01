@@ -1,6 +1,6 @@
 # Graph-grounded composition of Ariadne and Matt Pocock skills
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -184,3 +184,5 @@ This is the consolidated implementation specification. The completed [decision m
 The [instruction research](../../docs/research/matt-pocock-remaining-skills-compatibility.md) inventories 35 on-disk entries: 18 engineering, 7 productivity, 4 misc, and 6 in-progress. It reports 17 remaining or partially covered entries plus 18 baseline entries. The in-progress sources describe exclusion from normal plugin distribution; filesystem presence does not establish active host availability. Its additional transport question is now resolved. Instruction inspection is not behavioral verification.
 
 Primer naming, packaging placement, and the evaluation runner remain bounded implementation choices under existing repository conventions. The contract introduces no new schema or public API requirement. Existing delivery tickets should be reconciled against this consolidated specification before implementation. No behavioral evaluations or implementation completion are claimed by this document.
+
+Verified DONE 2026-09-30: all normative artifacts exist (ariadne-prime primer, composition/grilling/answers/implementation/continuation rules), overlay issues 01–06 resolved, 06-verify-composition evals passing (134/134 per variant, 29/32 matrix with 3 disclosed environment limits).

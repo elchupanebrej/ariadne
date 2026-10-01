@@ -1,6 +1,6 @@
 # Source-Bound Evidence Freshness and Minimal Codex Pilot
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -237,3 +237,5 @@ binding. The [candidate backlog](../epistemic-focus-improvements/spec.md) is
 historical input, not authorization to implement every candidate. The maintainer confirmed the test boundaries, and this spec is
 `ready-for-agent`. `/to-tickets` can derive implementation work from this
 selected route.
+
+Verified DONE 2026-09-30: source-binding/freshness/submission contract in code (`src/graph/evidence.ts`, `freshness.ts`, `submit-evidence` + `freshness` CLI, domain + CLI tests, tickets 01–04 landed); pilot artifacts were usage traces atop shipped code.

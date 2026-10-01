@@ -131,6 +131,10 @@ migrated to the public interface. Recorded as ADR-0017.
 - The CLI argument-parsing consolidation and node-type unification surfaced by the same
   architecture review (independent candidates).
 
+## Verification (2026-09-30)
+
+Core implemented (domain split, atomic batch, single-handle workspace). Remaining: close the package boundary — `src/graph/index.ts` still re-exports storage internals (increment (b) closure predicate unmet), and `src/cli/commands/init.ts` still imports lock/journal/legacy directly — though note init.ts is a *sanctioned* bootstrap exception in the ADR-0017 architecture-test allowlist, so closing it may mean amending ADR-0017 rather than deleting the exception. Confirmed real by `tests/architecture/engine-only-imports.test.ts` (a narrate.ts barrel import violation was found and fixed 2026-09-30; the allowlist itself remains).
+
 ## Further Notes
 
 - Decisions were reached through a validated grilling session and recorded in

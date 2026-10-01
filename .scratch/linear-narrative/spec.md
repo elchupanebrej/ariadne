@@ -406,3 +406,7 @@ Under the **Trusted-Host Model**:
 
 ### 8.3 Ticket 06 Verification: Skill Rules Integration
 - Ensure `.agents/skills/ariadne/` and rules instruct reasoning agents to run `ariadne narrate --json` when concluding an inquiry or presenting a first-person decision summary.
+
+## Verification (2026-09-30)
+
+Verified READY 2026-09-30: tickets 04–06 open (04 unblocked), no linearizer/narrate implementation in `src/`/`skills/`.

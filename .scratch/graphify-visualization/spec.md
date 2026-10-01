@@ -156,3 +156,7 @@ Its decision provenance is preserved in the resolved tickets:
 
 [ADR 0018](../../docs/adr/0018-epistemic-focus-and-host-owned-operations.md) remains binding.
 The spec has status `ready-for-agent` and is ready for `/to-tickets`.
+
+## Verification (2026-09-30)
+
+Verified READY 2026-09-30: nothing demanded exists in code yet (`buildGraphifyJson`, graphify CLI modes, containment pipeline all absent; `src/graphify-out/` holds only a cache file).

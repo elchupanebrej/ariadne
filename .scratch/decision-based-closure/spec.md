@@ -1,6 +1,6 @@
 # Spec: Decision-based closure and supersession lifecycle
 
-Status: ready-for-agent
+Status: resolved
 
 Implements ADR 0016 (decision-based closure and supersession). Uses the domain
 vocabulary from CONTEXT.md: Waiver, Supersession, Evidentiary re-open,
@@ -171,3 +171,5 @@ terminal.
   source.
 - Live graphs already place decisions in the dependency topology, so the
   `NEEDS_REVIEW` sweep is reachable in practice, not dead code.
+
+Verified DONE 2026-09-30: `waive`/`supersede`/`invalidate` CLI + graph guards + falsification cascade + tests landed (commits 5358b4e3, 8146044a, a7943d3, 62b492e, 09d0e88).
