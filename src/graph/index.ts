@@ -1,5 +1,3 @@
-export * from "./storage.js";
-export * from "./storage-driver.js";
 export * from "./domain.js";
 export * from "./epistemic-graph.js";
 export * from "./integrity.js";
@@ -8,9 +6,5 @@ export * from "./invalidation.js";
 export * from "./traversal.js";
 export * from "./report-engine.js";
 export * from "./narrative-engine.js";
-export * from "./lock.js";
-export * from "./journal.js";
-export * from "./recovery.js";
-export * from "./legacy.js";
 export * from "./migration.js";
 export * from "./capacity.js";

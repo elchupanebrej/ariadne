@@ -11,6 +11,18 @@ const PROTECTED_FILES = [
   "src/graph/index.ts",
 ];
 
+// ADR-0017: the GraphStorage facade, storage driver, raw lock/transaction
+// primitives, journal write cycle, legacy gate, and journal recovery stay
+// private implementation modules and are not re-exported from the graph barrel.
+const BARREL_FORBIDDEN_REEXPORTS = [
+  "storage",
+  "storage-driver",
+  "lock",
+  "journal",
+  "legacy",
+  "recovery",
+];
+
 const ALLOWED_IMPORTERS: ReadonlyArray<{ file: string; reason: string }> = [
   {
     file: "src/cli/commands/init.ts",
@@ -86,6 +98,20 @@ describe("engine-only import invariant (ADR-0017)", () => {
     expect(
       violations,
       `Storage internals must stay inside src/graph/. Allowed exceptions:\n${allowlistSummary}`,
+    ).toEqual([]);
+  });
+
+  it("keeps the graph barrel free of storage-internals re-exports (ADR-0017)", () => {
+    const barrel = readFileSync(join(repoRoot, "src/graph/index.ts"), "utf8");
+    const reExportedModules = [...barrel.matchAll(/from\s*["']\.\/([^"']+)["']/g)].map((match) =>
+      match[1].replace(/\.js$/, ""),
+    );
+    const leaked = reExportedModules.filter((moduleName) =>
+      BARREL_FORBIDDEN_REEXPORTS.includes(moduleName),
+    );
+    expect(
+      leaked,
+      "src/graph/index.ts must not re-export storage internals; consumers use EpistemicGraph, the domain module, or the curated deep modules",
     ).toEqual([]);
   });
 });
