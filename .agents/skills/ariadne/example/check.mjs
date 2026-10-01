@@ -48,6 +48,7 @@ const expectedRules = [
   "depth-modes.md",
   "evidence.md",
   "invalidation.md",
+  "narrative.md",
   "roles.md",
 ];
 

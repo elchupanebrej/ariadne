@@ -7,6 +7,7 @@ export * from "./derivation.js";
 export * from "./invalidation.js";
 export * from "./traversal.js";
 export * from "./report-engine.js";
+export * from "./narrative-engine.js";
 export * from "./lock.js";
 export * from "./journal.js";
 export * from "./recovery.js";

@@ -39,8 +39,8 @@ premise, load `rules/composition-answers.md`; for implementation steps, load
 `rules/composition-continuation.md`. Load value/validation only after
 discriminating evidence; otherwise use knowledge first.
 
-Artifact operations must embed the decision tree and change log produced by
-`ariadne report`, plus the actual-file Markdown links required by
-`rules/05-uncertainty.md`; never expose a bare card ID as a document. A visual
-HTML projection of the same tree is produced by `ariadne viz` when a rendering
-is requested.
+Artifact operations must embed the decision tree and change log from
+`ariadne report` with the actual-file Markdown links required by
+`rules/05-uncertainty.md`; never expose a bare card ID. `ariadne viz`
+renders the HTML tree when requested; `rules/narrative.md` governs the
+requested or concluding first-person narrative (`ariadne narrate`).
