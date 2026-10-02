@@ -97,6 +97,7 @@ details.node > summary { cursor: pointer; padding: .25rem .4rem; border-radius: 
 details.node > summary:hover { background: #334155; }
 summary { list-style-position: inside; }
 .badge { display: inline-block; font-family: ui-monospace, ui-monospace, monospace; font-size: .72rem; padding: 1px 6px; border-radius: 4px; margin-right: .4rem; vertical-align: middle; }
+.graphify-link { background: #14532d; color: #86efac; text-decoration: none; }
 .id-badge { background: #0f172a; color: #cbd5e1; border: 1px solid #475569; }
 .type-badge { color: #020617; font-weight: 700; }
 .tg-structure .type-badge { background: #14b8a6; }
@@ -213,12 +214,19 @@ export function buildSvg(events: readonly GraphEvent[]): string {
 
 export function buildViz(
   events: readonly GraphEvent[],
-  options: { cardsPrefix: string; bookHref?: string; graphPath?: string; rootId?: string },
+  options: {
+    cardsPrefix: string;
+    bookHref?: string;
+    graphPath?: string;
+    graphifyHref?: string;
+    rootId?: string;
+  },
 ): VizOutput {
   const {
     cardsPrefix,
     bookHref = "../../docs/nine_operations_software_en.html",
     graphPath,
+    graphifyHref,
     rootId,
   } = options;
   const graph = fold(events);
@@ -376,6 +384,7 @@ export function buildViz(
 <header>
 <h1>Ariadne Decision Tree Report</h1>
 <p class="meta">graph: ${esc(graphPath ?? "-")} | mode: ${mode} | ${graph.nodes.size} nodes | ${graph.edges.length} edges</p>
+${graphifyHref ? `<p><a class="badge graphify-link" href="${esc(graphifyHref)}">Interactive Graphify View</a></p>` : ""}
 </header>
 ${frontierHeader.join("\n")}
 <main>
@@ -511,16 +520,27 @@ export async function runViz(args: readonly string[], io: CliIO): Promise<number
   // relative to it (../cards) rather than project-relative.
   const cardsDirectory = join(environment.storageRoot, "cards");
   const cardsHref = relative(reportsDirectory, cardsDirectory).replaceAll("\\", "/") || ".";
+  const bookHrefPath = relative(
+    reportsDirectory,
+    join(environment.rootPath, "docs", "nine_operations_software_en.html"),
+  ).replaceAll("\\", "/");
+  let graphifyHref: string | undefined;
+  if (await hasGraphify()) {
+    graphifyHref = relative(reportsDirectory, await generateGraphifyHtml(events, environment)).replaceAll(
+      "\\",
+      "/",
+    );
+  } else {
+    io.stderr.write("note: interactive graph generation skipped (graphify is not installed)\n");
+  }
   const viz = buildViz(events, {
     cardsPrefix: cardsHref,
-    bookHref: relative(
-      reportsDirectory,
-      join(environment.rootPath, "docs", "nine_operations_software_en.html"),
-    ).replaceAll("\\", "/"),
+    bookHref: bookHrefPath,
     graphPath: toRootRelative(
       environment.rootPath,
       join(environment.storageRoot, "GRAPH.jsonl"),
     ),
+    graphifyHref,
     rootId: frameArg,
   });
   const ordinal = await nextReportOrdinal(reportsDirectory);

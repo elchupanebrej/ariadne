@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { Writable } from "node:stream";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { type GraphEvent } from "../../src/graph/domain.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
@@ -143,10 +143,29 @@ describe("buildViz (pure HTML renderer)", () => {
       "Unknown FRAME",
     );
   });
+
+  it("embeds an Interactive Graphify View badge in the header only when linked", () => {
+    const linked = buildViz(events, {
+      cardsPrefix: "../cards",
+      graphPath: ".ariadne/GRAPH.jsonl",
+      graphifyHref: "graphify/graph.html",
+    });
+    expect(linked.html).toContain(
+      '<a class="badge graphify-link" href="graphify/graph.html">Interactive Graphify View</a>',
+    );
+    expect(html.html).not.toContain("Interactive Graphify View");
+  });
 });
 
 describe("ariadne viz command", () => {
-  afterEach(() => graphifyExec.mockReset());
+  // NOTE: hook bodies must not return the mock — vitest treats a function
+  // returned from beforeEach as a cleanup hook and would invoke it bare.
+  beforeEach(() => {
+    graphifyExec.mockRejectedValue(new Error("spawn graphify ENOENT"));
+  });
+  afterEach(() => {
+    graphifyExec.mockReset();
+  });
 
   const seed = async (cwd: string) => {
     const graph = EpistemicGraph.open(join(cwd, ".ariadne"));
@@ -193,7 +212,7 @@ describe("ariadne viz command", () => {
     const code = await runCli(["viz"], { cwd, stdout: stdout.stream, stderr: stderr.stream });
 
     expect(code).toBe(0);
-    expect(stderr.text()).toBe("");
+    expect(stderr.text()).toContain("interactive graph generation skipped");
     expect(stdout.text()).toContain("wrote .ariadne/reports/001-frame-viz-work.html");
     const files = readdirSync(join(cwd, ".ariadne", "reports"));
     expect(files).toEqual(["001-frame-viz-work.html"]);
@@ -213,6 +232,51 @@ describe("ariadne viz command", () => {
 
     const files = readdirSync(join(cwd, ".ariadne", "reports")).sort();
     expect(files).toEqual(["001-frame-viz-work.html", "002-frame-viz-work.md"]);
+  });
+
+  it("auto-builds graphify/graph.html and links it from the report header when graphify is present", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-auto-graphify-"));
+    await seed(cwd);
+    mockGraphifyBinary();
+    const stdout = capture();
+    const stderr = capture();
+
+    const code = await runCli(["viz"], { cwd, stdout: stdout.stream, stderr: stderr.stream });
+
+    expect(code).toBe(0);
+    expect(stderr.text()).toBe("");
+    expect(stdout.text()).toContain("wrote .ariadne/reports/001-frame-viz-work.html");
+    const graphifyDir = join(cwd, ".ariadne", "reports", "graphify");
+    expect(readdirSync(graphifyDir).sort()).toEqual(["graph.html", "graph.json"]);
+    const report = readFileSync(
+      join(cwd, ".ariadne", "reports", "001-frame-viz-work.html"),
+      "utf8",
+    );
+    expect(report).toContain(
+      '<a class="badge graphify-link" href="graphify/graph.html">Interactive Graphify View</a>',
+    );
+    expect(existsSync(join(cwd, "graphify-out"))).toBe(false);
+  });
+
+  it("quietly skips interactive generation when graphify is absent and still writes the report", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "ariadne-cli-viz-auto-skip-"));
+    await seed(cwd);
+    const stdout = capture();
+    const stderr = capture();
+
+    const code = await runCli(["viz"], { cwd, stdout: stdout.stream, stderr: stderr.stream });
+
+    expect(code).toBe(0);
+    expect(stdout.text()).toContain("wrote .ariadne/reports/001-frame-viz-work.html");
+    expect(stderr.text()).toContain("interactive graph generation skipped");
+    const report = readFileSync(
+      join(cwd, ".ariadne", "reports", "001-frame-viz-work.html"),
+      "utf8",
+    );
+    expect(report).toContain("<!DOCTYPE html>");
+    expect(report).not.toContain("Interactive Graphify View");
+    expect(existsSync(join(cwd, ".ariadne", "reports", "graphify"))).toBe(false);
+    expect(existsSync(join(cwd, "graphify-out"))).toBe(false);
   });
 
   it("exports NetworkX node-link JSON to stdout with --format graphify-json", async () => {
@@ -312,6 +376,7 @@ describe("ariadne viz command", () => {
     expect(data.directed).toBe(true);
     expect(data.nodes.map((node) => node.id)).toEqual(["DEC-viz-choice", "FRAME-viz-work"]);
     expect(data.nodes[0]!.source_file).toBe(".ariadne/cards/DEC-viz-choice.md");
+    // eslint-disable-next-line no-console
     expect(graphifyExec).toHaveBeenCalledTimes(2);
     expect(graphifyExec).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -410,7 +475,7 @@ describe("ariadne viz command", () => {
     const code = await runCli(["viz"], { cwd, stdout: stdout.stream, stderr: stderr.stream });
 
     expect(code).toBe(0);
-    expect(stderr.text()).toBe("");
+    expect(stderr.text()).toContain("interactive graph generation skipped");
     expect(existsSync(join(cwd, ".planning", "ariadne", "reports", "001-frame-gsd-viz.html"))).toBe(
       true,
     );
