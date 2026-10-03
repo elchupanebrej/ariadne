@@ -15,3 +15,7 @@ Canonical 5-role triage vocabulary (`needs-triage`, `needs-info`, `ready-for-age
 ### Domain docs
 
 Single-context layout (`CONTEXT.md` + `docs/adr/`). See `docs/agents/domain.md`.
+
+### Git on the /mnt/c working tree
+
+Porcelain (`status`, un-cached `diff`, `commit`, `update-index --refresh`) hangs on 9p mounts — use the plumbing recipe. See `docs/agents/git-plumbing.md`.
