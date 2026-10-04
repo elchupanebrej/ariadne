@@ -3,17 +3,16 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  EXTERNAL_SKILLS,
+  SKILL_BUNDLE,
+  bundlePackageFiles,
+} from "../../src/skills/skill-bundle.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "../..");
 
-const CANONICAL_SKILLS = [
-  "ariadne",
-  "ariadne-prime",
-  "codebase-design",
-  "grilling",
-  "domain-modeling",
-] as const;
+const CANONICAL_SKILLS = SKILL_BUNDLE;
 
 describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
   const pkgPath = join(repoRoot, "package.json");
@@ -34,17 +33,14 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       });
     });
 
-    it("explicitly enumerates dist, the 5 canonical skills, README.md, and LICENSE in files", () => {
-      expect(pkg.files).toEqual([
-        "dist",
-        ".agents/skills/ariadne",
-        ".agents/skills/ariadne-prime",
-        ".agents/skills/codebase-design",
-        ".agents/skills/grilling",
-        ".agents/skills/domain-modeling",
-        "README.md",
-        "LICENSE",
-      ]);
+    it("explicitly enumerates dist, the Skill Bundle, README.md, and LICENSE in files", () => {
+      expect(pkg.files).toEqual(["dist", ...bundlePackageFiles(), "README.md", "LICENSE"]);
+    });
+
+    it("keeps external skills out of the published package", () => {
+      for (const skill of EXTERNAL_SKILLS) {
+        expect(pkg.files).not.toContain(`.agents/skills/${skill}`);
+      }
     });
   });
 
@@ -52,6 +48,12 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
     it("ensures .agents/skills/methodize-harness/ is completely absent", () => {
       const harnessPath = join(repoRoot, ".agents/skills/methodize-harness");
       expect(existsSync(harnessPath)).toBe(false);
+    });
+
+    it("detects external skills and leaves them unmodified", () => {
+      for (const skill of EXTERNAL_SKILLS) {
+        expect(existsSync(join(repoRoot, ".agents/skills", skill)), `${skill} must stay in tree`).toBe(true);
+      }
     });
 
     for (const skill of CANONICAL_SKILLS) {

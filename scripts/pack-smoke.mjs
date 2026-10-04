@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { npmRunner } from "./lib/npm-runner.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,16 +72,6 @@ const REQUIRED_FILES = [
   "package/dist/index.js",
   "package/dist/index.d.ts",
   "package/dist/cli/index.js",
-  "package/.agents/skills/ariadne/SKILL.md",
-  "package/.agents/skills/ariadne/example/check.mjs",
-  "package/.agents/skills/ariadne-prime/SKILL.md",
-  "package/.agents/skills/ariadne-prime/example/check.mjs",
-  "package/.agents/skills/codebase-design/SKILL.md",
-  "package/.agents/skills/codebase-design/example/check.mjs",
-  "package/.agents/skills/grilling/SKILL.md",
-  "package/.agents/skills/grilling/example/check.mjs",
-  "package/.agents/skills/domain-modeling/SKILL.md",
-  "package/.agents/skills/domain-modeling/example/check.mjs",
 ];
 
 const DISALLOWED_PATTERNS = [
@@ -101,11 +91,6 @@ const ALLOWED_PATTERNS = [
   /^package\/README\.md$/,
   /^package\/LICENSE$/,
   /^package\/dist\//,
-  /^package\/\.agents\/skills\/ariadne\//,
-  /^package\/\.agents\/skills\/ariadne-prime\//,
-  /^package\/\.agents\/skills\/codebase-design\//,
-  /^package\/\.agents\/skills\/grilling\//,
-  /^package\/\.agents\/skills\/domain-modeling\//,
 ];
 
 const tmpBase = mkdtempSync(join(tmpdir(), "ariadne-pack-smoke-"));
@@ -125,6 +110,16 @@ try {
     }
     tarball = tgz;
   });
+
+  // Skill Bundle membership comes from the single inventory
+  // (src/skills/skill-bundle.ts), read from the fresh build above so the
+  // tarball under test and these expectations cannot drift apart.
+  const skillBundle = await import(
+    pathToFileURL(join(repoRoot, "dist", "skills", "skill-bundle.js")).href
+  );
+  REQUIRED_FILES.push(...skillBundle.bundleTarballRequiredFiles());
+  DISALLOWED_PATTERNS.push(...skillBundle.externalTarballDisallowedEntries());
+  ALLOWED_PATTERNS.push(...skillBundle.bundleTarballAllowedPatterns());
 
   // 2. Tarball Allowlist & Zero-Leakage Validator
   step("tarball allowlist and zero-leakage validator", () => {
@@ -182,8 +177,8 @@ try {
     writeFileSync(testImportScript, readFileSync(join(publicConsumerFixture, "index.mjs")));
     run(process.execPath, [testImportScript], consumerNpm);
 
-    // 5 canonical skills test
-    const canonicalSkills = ["ariadne", "ariadne-prime", "codebase-design", "grilling", "domain-modeling"];
+    // Skill Bundle test
+    const canonicalSkills = [...skillBundle.SKILL_BUNDLE];
     for (const skill of canonicalSkills) {
       const checker = join(
         consumerNpm,

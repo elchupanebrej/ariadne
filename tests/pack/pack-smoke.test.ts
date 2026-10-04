@@ -3,6 +3,10 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  bundleTarballAllowedPatterns,
+  externalTarballDisallowedEntries,
+} from "../../src/skills/skill-bundle.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "../..");
@@ -24,9 +28,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       { pattern: /^package\/\.planning(\/|$)/, label: "package/.planning/**" },
       { pattern: /^package\/scripts(\/|$)/, label: "package/scripts/**" },
       { pattern: /^package\/\.agents\/skills\/methodize-harness(\/|$)/, label: "package/.agents/skills/methodize-harness/**" },
-      { pattern: /^package\/\.agents\/skills\/codebase-design(\/|$)/, label: "package/.agents/skills/codebase-design/**" },
-      { pattern: /^package\/\.agents\/skills\/grilling(\/|$)/, label: "package/.agents/skills/grilling/**" },
-      { pattern: /^package\/\.agents\/skills\/domain-modeling(\/|$)/, label: "package/.agents/skills/domain-modeling/**" },
+      ...externalTarballDisallowedEntries(),
     ];
 
     const leakedSamples = [
@@ -60,8 +62,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       /^package\/README\.md$/,
       /^package\/LICENSE$/,
       /^package\/dist\//,
-      /^package\/\.agents\/skills\/ariadne\//,
-      /^package\/\.agents\/skills\/ariadne-prime\//,
+      ...bundleTarballAllowedPatterns(),
     ];
 
     const validFiles = [
