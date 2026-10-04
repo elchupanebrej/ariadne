@@ -18,9 +18,6 @@
     "dist",
     ".agents/skills/ariadne",
     ".agents/skills/ariadne-prime",
-    ".agents/skills/codebase-design",
-    ".agents/skills/grilling",
-    ".agents/skills/domain-modeling",
     "README.md",
     "LICENSE"
   ],
@@ -50,6 +47,7 @@
     "pretest": "npm run build",
     "test": "vitest run --testTimeout 15000",
     "verify": "npm run typecheck && npm test",
+    "test:arch": "vitest run tests/architecture --testTimeout 15000",
     "docs:build": "node scripts/build-nine-operations-html.mjs",
     "docs:check": "node scripts/build-nine-operations-html.mjs --check",
     "docs:test": "npm run docs:check && node scripts/test-nine-operations-html.mjs",
