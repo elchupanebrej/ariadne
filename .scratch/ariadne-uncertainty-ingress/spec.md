@@ -1,6 +1,6 @@
 # Specification: Ariadne Uncertainty Ingress and Epistemic Handoff
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 **Triage:** ready-for-agent
 **Decision basis:** `DEC-uncertainty-interaction-contract`
 

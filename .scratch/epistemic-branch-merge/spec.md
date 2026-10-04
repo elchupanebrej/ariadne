@@ -1,6 +1,6 @@
 # Specification: Three-Way Epistemic Model Merge for Git Branches
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 **Triage:** ready-for-agent
 **Decision basis:** ADR 0014; `DEC-merge-contract-confirmed`
 

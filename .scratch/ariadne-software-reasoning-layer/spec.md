@@ -1,6 +1,6 @@
 # Specification: Ariadne Software Reasoning Layer
 
-**Status:** Ready for Agent  
+Status: Ready for Agent
 **Triage Label:** `ready-for-agent`  
 **Input Source:** `ariadne_software_reasoning_harness_spec_v4.md`  
 **Writing Standard:** ASD-STE100 Simplified Technical English / RFC 2119  

@@ -4,7 +4,7 @@
 
 Blocked by: None (can start immediately).
 
-Status: needs-triage
+Status: resolved
 
 - [ ] Conventional form chosen (plain `Status:` per `docs/agents/issue-tracker.md`, or the bold form — one, documented)
 - [ ] Existing issue files normalised (or the doc updated to accept both — but then say so explicitly)
@@ -21,3 +21,13 @@ Status: needs-triage
 ## Fix directions for triage
 
 Normalise to the tracker-doc form (plain `Status:`) and fix the to-tickets template; or bless bold everywhere and fix the doc + tooling greps. For the colliding series: split into subdirectories (`issues/decide/`, `issues/implement/`), prefix filenames (`d01-`, `i13-`), or renumber the implementation series from 13 as unique (it already starts at 13 — the collision is with decide 01–12 only if referenced by bare number; document "series prefix required in Blocked by").
+
+## Comments
+
+### Triage (2026-10-02)
+
+Ready for an agent. The tracker documentation already selects plain `Status:`; the remaining work is to align the emitting template and resolve the colliding bare ticket numbers with a documented unique-ID convention.
+
+### Implementation (2026-10-04)
+
+Done. Chose plain `Status:` (per tracker doc, no renumbering churn): `docs/agents/issue-tracker.md` now normatively requires line-anchored plain `Status: <value>`, forbids `**Status:**`, and defines the ticket id as the filename stem (unique per `issues/` dir, bare `NN` never an id, `Blocked by:` must use full ids, no restarting at `01`). All `issues/` files already emitted plain `Status:` (verified by scan); 6 `spec.md` files with bold status lines normalised to plain. `to-tickets` template already emitted plain `Status:` — locked by test. UAT: `tests/e2e/repo-defects-04-tracker-status-format.test.ts` (4 Given/When/Then, green). `production-readiness/issues/` bare-`NN` overlap documented as ambiguous-by-design; filename ids are unique so no files moved.
