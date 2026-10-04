@@ -24,6 +24,9 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       { pattern: /^package\/\.planning(\/|$)/, label: "package/.planning/**" },
       { pattern: /^package\/scripts(\/|$)/, label: "package/scripts/**" },
       { pattern: /^package\/\.agents\/skills\/methodize-harness(\/|$)/, label: "package/.agents/skills/methodize-harness/**" },
+      { pattern: /^package\/\.agents\/skills\/codebase-design(\/|$)/, label: "package/.agents/skills/codebase-design/**" },
+      { pattern: /^package\/\.agents\/skills\/grilling(\/|$)/, label: "package/.agents/skills/grilling/**" },
+      { pattern: /^package\/\.agents\/skills\/domain-modeling(\/|$)/, label: "package/.agents/skills/domain-modeling/**" },
     ];
 
     const leakedSamples = [
@@ -40,6 +43,9 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       "package/scripts/pack-smoke.mjs",
       "package/.agents/skills/methodize-harness/SKILL.md",
       "package/.agents/skills/methodize-harness/example/check.mjs",
+      "package/.agents/skills/codebase-design/SKILL.md",
+      "package/.agents/skills/grilling/SKILL.md",
+      "package/.agents/skills/domain-modeling/SKILL.md",
     ];
 
     for (const file of leakedSamples) {
@@ -55,9 +61,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       /^package\/LICENSE$/,
       /^package\/dist\//,
       /^package\/\.agents\/skills\/ariadne\//,
-      /^package\/\.agents\/skills\/codebase-design\//,
-      /^package\/\.agents\/skills\/grilling\//,
-      /^package\/\.agents\/skills\/domain-modeling\//,
+      /^package\/\.agents\/skills\/ariadne-prime\//,
     ];
 
     const validFiles = [
@@ -69,12 +73,8 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       "package/dist/cli/index.js",
       "package/.agents/skills/ariadne/SKILL.md",
       "package/.agents/skills/ariadne/example/check.mjs",
-      "package/.agents/skills/codebase-design/SKILL.md",
-      "package/.agents/skills/codebase-design/example/check.mjs",
-      "package/.agents/skills/grilling/SKILL.md",
-      "package/.agents/skills/grilling/example/check.mjs",
-      "package/.agents/skills/domain-modeling/SKILL.md",
-      "package/.agents/skills/domain-modeling/example/check.mjs",
+      "package/.agents/skills/ariadne-prime/SKILL.md",
+      "package/.agents/skills/ariadne-prime/example/check.mjs",
     ];
 
     for (const file of validFiles) {
@@ -83,7 +83,13 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     }
   });
 
-  it("runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn", () => {
+  // Gate decision (issue 03): real npm/pnpm/yarn consumer installs exceed the
+  // spawn timeout under full-suite parallel load (ETIMEDOUT) yet pass in
+  // isolation. The authoritative gate is `npm run pack:smoke` (dedicated CI
+  // `Pack smoke` step); this vitest wrapper skips the heavy installs by
+  // default and runs them only with ARIADNE_PACK_SMOKE=1.
+  const heavyInstall = process.env.ARIADNE_PACK_SMOKE === "1" ? it : it.skip;
+  heavyInstall("runs scripts/pack-smoke.mjs successfully verifying npm, pnpm, and yarn", () => {
     const stdout = execFileSync(process.execPath, [packSmokeScript], {
       cwd: repoRoot,
       encoding: "utf-8",
