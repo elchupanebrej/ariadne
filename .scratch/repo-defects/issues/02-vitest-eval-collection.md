@@ -4,11 +4,11 @@
 
 Blocked by: None (can start immediately).
 
-Status: needs-triage
+Status: resolved
 
-- [ ] Vitest no longer collects `eval/**` (config exclude, renamed fixtures, or another decided mechanism)
-- [ ] Full-suite file-level count matches real test failures (zero "failed files with zero tests collected")
-- [ ] CI `npm test` signal is interpretable; this session's class of masking cannot recur
+- [x] Vitest no longer collects `eval/**` (config exclude, renamed fixtures, or another decided mechanism)
+- [x] Full-suite file-level count matches real test failures (zero "failed files with zero tests collected")
+- [x] CI `npm test` signal is interpretable; this session's class of masking cannot recur
 
 ## Evidence (captured 2026-10-02)
 
@@ -24,3 +24,13 @@ Eval series embed full attempt workspaces (deliberately, per `eval(initial-serie
 ## Fix directions for triage
 
 Add a vitest config with `exclude: ["eval/**"]` (or rename eval fixture tests to non-matching suffixes). Overlaps production-readiness ticket 25 ("close verification gaps… temporary outputs excluded or explicitly justified") — triage decides ownership: fold into 25 or keep as its own change.
+
+## Comments
+
+### Triage (2026-10-02)
+
+Ready for an agent as a focused test-collection fix. Production-readiness ticket 25 is a broader verification and worktree-curation gate; it does not specify Vitest's `eval/**` collection defect, so this ticket remains independently actionable.
+
+### Resolution (2026-10-04)
+
+Added `vitest.config.ts` with `exclude: [...configDefaults.exclude, "eval/**"]` (first vitest config in repo; defaults preserved via `configDefaults`). Added BDD UAT `tests/e2e/repo-defects-02-vitest-eval-collection.test.ts` (3 tests, Given/When/Then). Full suite: 106 files collected (was 143), 0 eval paths, 0 failed-files-with-zero-tests; 1 failed file = 1 real failed test (`pack-smoke` `spawnSync ETIMEDOUT`, the known ticket-03 flake, out of scope here).
