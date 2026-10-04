@@ -69,6 +69,8 @@ export const GRAPHIFY_COMMUNITIES: Record<string, { id: number; name: string }> 
   other: { id: 7, name: "Other" },
 };
 
+export const TERMINAL_STATUSES = new Set(["SUPERSEDED", "WAIVED", "INVALIDATED", "REJECTED"]);
+
 export function buildGraphifyJson(
   events: readonly GraphEvent[],
   options: { cardsPrefix: string; name?: string },
@@ -81,7 +83,7 @@ export function buildGraphifyJson(
     const groupKey = typeGroup(node.type);
     const comm = GRAPHIFY_COMMUNITIES[groupKey] ?? GRAPHIFY_COMMUNITIES.other;
     const status = String(node.status ?? "ACTIVE");
-    const isTerminal = TOMBSTONE_STATUSES.has(status);
+    const isTerminal = TERMINAL_STATUSES.has(status);
 
     nodes.push({
       id: node.id,
@@ -162,3 +164,7 @@ export function buildGraphifyJson(
   - Tests CLI flag parsing and output for `--format graphify-json`.
   - Tests failure output when `graphify` is simulated as absent.
   - Tests subprocess execution when `graphify` is stubbed/mocked.
+
+## Correction (2026-10-04)
+
+The prototype above originally named the terminal set `TOMBSTONE_STATUSES` without defining it. The shipped `src/graph/graphify.ts` defines `TERMINAL_STATUSES = {"SUPERSEDED", "WAIVED", "INVALIDATED", "REJECTED"}` and the snippet above now records that vocabulary. `TOMBSTONE_STATUSES` is superseded — do not reimplement the narrower variant. See the authoritative deviation note in `.scratch/graphify-visualization-delivery/issues/01-graphify-node-link-projection.md` (`## Implementation (2026-09-30)`).

@@ -4,10 +4,10 @@
 
 Blocked by: None (can start immediately; record-fix, not code).
 
-Status: needs-triage
+Status: resolved
 
-- [ ] `.scratch/graphify-visualization/issues/06-graphify-projection-contract.md` states the shipped four-status terminal set (or explicitly supersedes its `TOMBSTONE_STATUSES` vocabulary)
-- [ ] The delivery ticket 01 implementation note's deviation is either folded into the contract or linked as the authoritative correction
+- [x] `.scratch/graphify-visualization/issues/06-graphify-projection-contract.md` states the shipped four-status terminal set (or explicitly supersedes its `TOMBSTONE_STATUSES` vocabulary)
+- [x] The delivery ticket 01 implementation note's deviation is either folded into the contract or linked as the authoritative correction
 
 ## Evidence (captured 2026-10-02)
 
@@ -22,3 +22,13 @@ The design issues 01–06 are the decided record the map points at ("do not re-l
 ## Fix directions for triage
 
 One-line vocabulary fix in issue 06 with a pointer to the delivery note, or a `supersedes` note; no code change needed (shipped behaviour is the agreed one).
+
+## Comments
+
+### Triage (2026-10-02)
+
+Ready for an agent. This is a bounded documentation correction; the shipped four-status behavior and the authoritative delivery note are identified.
+
+### Implement (2026-10-04)
+
+Resolved as a record-fix: contract `06-graphify-projection-contract.md` now defines `TERMINAL_STATUSES = {SUPERSEDED, WAIVED, INVALIDATED, REJECTED}` matching `src/graph/graphify.ts`, marks `TOMBSTONE_STATUSES` superseded, and links the delivery ticket 01 `## Implementation (2026-09-30)` deviation note. UAT: `tests/e2e/repo-defects-06-graphify-contract-status-vocabulary.test.ts` (contract-vs-shipped vocabulary + `buildGraphifyJson` terminal labelling) green; `tests/graph/graphify.test.ts` green.
