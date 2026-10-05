@@ -21,6 +21,7 @@ Usage:
   ariadne ingest <file> [--type <type>]
   ariadne submit-evidence <artifact-file> [--storage <path>]
   ariadne freshness <FRAME-id> [--storage <path>] [--format json]
+  ariadne coverage <FRAME-id> [--format (json|markdown)]
   ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
   ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]
   ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
