@@ -57,7 +57,7 @@ const REQUEST_RELATIONS = new Set(["tests", "satisfies", "violates", "answers"])
 const normalizedStatus = (node: Node): string | undefined =>
   typeof node.status === "string" ? node.status.toUpperCase().replaceAll("-", "_") : undefined;
 
-const isSubjectNode = (node: Node): node is Node =>
+const isSubjectNode = (node: Node): boolean =>
   SUBJECT_TYPES.has(node.type) && !INACTIVE_STATUSES.has(normalizedStatus(node) ?? "");
 
 const observedRungOf = (node: Node): number | undefined =>
@@ -146,34 +146,48 @@ const isValidEvidence = (node: Node): boolean => {
   return !INACTIVE_STATUSES.has(normalizedStatus(node) ?? "");
 };
 
-const answeredRequestIds = (
+const evidenceForRequest = (
+  requestId: string,
   evidenceIds: readonly string[],
   nodes: Map<string, Node>,
   edges: readonly EpistemicEdge[],
-): Set<string> => {
-  const evidence = new Set(evidenceIds);
-  const answered = new Set<string>();
+): string[] => {
+  const linked = new Set<string>();
   for (const edge of edges) {
-    if (edge.type === "answers" && evidence.has(edge.source)) answered.add(edge.target);
-    if (edge.type === "answers" && evidence.has(edge.target)) answered.add(edge.source);
+    if (edge.type !== "answers") continue;
+    if (edge.target === requestId && evidenceIds.includes(edge.source)) linked.add(edge.source);
+    if (edge.source === requestId && evidenceIds.includes(edge.target)) linked.add(edge.target);
   }
   for (const id of evidenceIds) {
     const fields = nodes.get(id) as { evidence_request?: unknown } | undefined;
-    if (typeof fields?.evidence_request === "string") answered.add(fields.evidence_request);
+    if (fields?.evidence_request === requestId) linked.add(id);
   }
-  return answered;
+  return [...linked].sort();
 };
 
+/**
+ * The next unresolved evidence obligation: the first attached request that no
+ * valid answering Evidence Result meets at its required rung.
+ */
 const obligationFor = (
   requestIds: readonly string[],
   nodes: Map<string, Node>,
-  answered: ReadonlySet<string>,
+  validEvidence: readonly Node[],
+  edges: readonly EpistemicEdge[],
 ): string | null => {
+  const validIds = validEvidence.map((node) => node.id);
   for (const id of requestIds) {
-    if (answered.has(id)) continue;
     const request = nodes.get(id);
     if (!request) continue;
-    return `${id} (requires Rung ${requiredRungOf(request, nodes)})`;
+    const required = requiredRungOf(request, nodes);
+    const answers = evidenceForRequest(id, validIds, nodes, edges)
+      .map((evidenceId) => nodes.get(evidenceId))
+      .filter((node): node is Node => node !== undefined);
+    const best = answers
+      .map((node) => observedRungOf(node))
+      .filter((value): value is number => value !== undefined);
+    if (best.length > 0 && Math.max(...best) >= required) continue;
+    return `${id} (requires Rung ${required})`;
   }
   return null;
 };
@@ -230,13 +244,9 @@ export const readClaimEvidenceCoverage = (
       status,
       support_ids: validEvidence.map((node) => node.id).sort(),
       obligation:
-        status === "open_request"
-          ? obligationFor(
-              requestIds,
-              nodes,
-              answeredRequestIds(validEvidence.map((node) => node.id), nodes, graph.edges),
-            )
-          : null,
+        status === "supported" || status === "unknown_coverage"
+          ? null
+          : obligationFor(requestIds, nodes, validEvidence, graph.edges),
     };
   });
 
