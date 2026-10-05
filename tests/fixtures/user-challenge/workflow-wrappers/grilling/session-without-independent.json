@@ -1,0 +1,9 @@
+{
+  "active_after_challenge": [],
+  "held_after_challenge": [
+    "TASK-Q-CACHE-CONSISTENCY",
+    "TASK-Q-CACHE-PERSISTENCE"
+  ],
+  "round_status": "CLOSED",
+  "next_action": "await_resolution_or_next_user_choice"
+}

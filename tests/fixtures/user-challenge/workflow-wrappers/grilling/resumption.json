@@ -1,0 +1,22 @@
+{
+  "frontier_source": "current depends_on edges and current challenge status",
+  "supported": {
+    "branch_status": "RESOLVED",
+    "resolution_path": "obtain_evidence",
+    "held": [],
+    "active_question": {
+      "id": "TASK-Q-CACHE-CONSISTENCY",
+      "wording": "Which cache consistency mode fits the failover guarantee?"
+    }
+  },
+  "revised": {
+    "branch_status": "RESOLVED",
+    "resolution_path": "requirement_revision",
+    "requirement_version": "2.0",
+    "held": [],
+    "active_question": {
+      "id": "TASK-Q-CACHE-CONSISTENCY",
+      "wording": "Given archive-only recovery is now required, which cache consistency mode fits that recovery path?"
+    }
+  }
+}

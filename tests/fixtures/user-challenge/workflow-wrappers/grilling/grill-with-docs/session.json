@@ -1,0 +1,6 @@
+{
+  "decision_tree_forks": 0,
+  "open_challenges": ["UNK-CACHE-FAILOVER-GUARANTEE"],
+  "finalized_decisions": ["DEC-LOG-REDACTION"],
+  "unfinalized_decisions": ["DEC-CACHE-CONSISTENCY"]
+}

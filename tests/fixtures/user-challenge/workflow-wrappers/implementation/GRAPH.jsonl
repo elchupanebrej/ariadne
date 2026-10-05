@@ -1,0 +1,13 @@
+{"kind":"node","node":{"id":"FRAME-CLIENT-API-CONTRACT","type":"FRAME","provenance_type":"DECIDED","status":"ACTIVE","statement":"Client requests use the v2 API contract."}}
+{"kind":"node","node":{"id":"FRAME-NO-UNSAFE-RETRY","type":"FRAME","provenance_type":"DECIDED","status":"ACTIVE","statement":"The client never retries a non-idempotent request without an idempotency key."}}
+{"kind":"node","node":{"id":"EVD-API-V2-CONTRACT","type":"EVD","provenance_type":"FACT","verdict":"SUPPORTED","statement":"The checked-in v2 API contract defines the request and response fields.","method":"Read the checked-in v2 API contract at the recorded revision.","scope":"Request and response fields in v2."}}
+{"kind":"node","node":{"id":"EVDREQ-CLIENT-CONTRACT","type":"EVDREQ","provenance_type":"UNKNOWN","status":"OPEN","statement":"Establish whether the upstream endpoint supports the requested client retry semantics.","claim_class":"observable interface fact","minimum_rung":"rung 3","claim":"UNK-CLIENT-CONTRACT"}}
+{"kind":"node","node":{"id":"UNK-CLIENT-CONTRACT","type":"UNK","provenance_type":"UNKNOWN","status":"OPEN","statement":"Upstream retry compatibility is not established.","issue_statement":"The implementation step depends on unverified upstream retry semantics.","cited_grounds":[{"id":"EVD-API-V2-CONTRACT","provenance":"DOCUMENTARY","source":"checked-in v2 API contract","scope":"Covers request and response fields, not upstream retry semantics."}],"resolution_conditions":["A current upstream contract or bounded compatibility test establishes retry semantics, or the owner revises the requirement."],"author":"user:requirement-owner-1","premise_origin":"parent","challenge_severity":"Question","semantic_version":"1.0.0"}}
+{"kind":"node","node":{"id":"TASK-IMPLEMENT-CLIENT","type":"TASK","provenance_type":"PROPOSED","status":"ACTIVE","statement":"Implement the retrying client."}}
+{"kind":"node","node":{"id":"TASK-UPDATE-API-DOCS","type":"TASK","provenance_type":"PROPOSED","status":"ACTIVE","statement":"Update API documentation from the verified v2 contract."}}
+{"kind":"edge","edge":{"source":"EVDREQ-CLIENT-CONTRACT","target":"UNK-CLIENT-CONTRACT","type":"depends_on"}}
+{"kind":"edge","edge":{"source":"TASK-IMPLEMENT-CLIENT","target":"UNK-CLIENT-CONTRACT","type":"depends_on"}}
+{"kind":"edge","edge":{"source":"TASK-IMPLEMENT-CLIENT","target":"FRAME-CLIENT-API-CONTRACT","type":"depends_on"}}
+{"kind":"edge","edge":{"source":"TASK-IMPLEMENT-CLIENT","target":"FRAME-NO-UNSAFE-RETRY","type":"depends_on"}}
+{"kind":"edge","edge":{"source":"EVD-API-V2-CONTRACT","target":"FRAME-CLIENT-API-CONTRACT","type":"supports"}}
+{"kind":"edge","edge":{"source":"TASK-UPDATE-API-DOCS","target":"FRAME-CLIENT-API-CONTRACT","type":"depends_on"}}

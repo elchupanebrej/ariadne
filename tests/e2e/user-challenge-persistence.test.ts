@@ -13,6 +13,7 @@ import {
   readUserChallengeFixture,
   readUserChallengeGraphEvents,
   readUserChallengeJsonLines,
+  deriveHeldTaskChallenges,
 } from "./user-challenge-test-support.js";
 
 // Retained no-model UAT artifact. Issue 06 owns the full live-session matrix.
@@ -36,45 +37,6 @@ const withTempRoot = async <T>(run: (root: string) => Promise<T>): Promise<T> =>
 
 const nodeFor = (graph: MaterializedGraph, id: string): Node | undefined =>
   graph.nodes.find((node) => node.id === id);
-
-const activeChallenge = (node: Node): boolean =>
-  (node.type === "UNK" || node.type === "CTR") &&
-  ["OPEN", "RE-OPENED"].includes(node.status ?? "");
-
-const deriveHeldTaskChallenges = (
-  graph: MaterializedGraph,
-): Map<string, string[]> => {
-  const held = new Map<string, string[]>();
-  const challenges = graph.nodes.filter(activeChallenge);
-
-  for (const challenge of challenges) {
-    const dependentIds = new Set([challenge.id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const edge of graph.edges) {
-        if (
-          edge.type === "depends_on" &&
-          dependentIds.has(edge.target) &&
-          !dependentIds.has(edge.source)
-        ) {
-          dependentIds.add(edge.source);
-          changed = true;
-        }
-      }
-    }
-
-    for (const node of graph.nodes) {
-      if (node.type !== "TASK" || !dependentIds.has(node.id)) continue;
-      const blockers = held.get(node.id) ?? [];
-      blockers.push(challenge.id);
-      held.set(node.id, blockers);
-    }
-  }
-
-  for (const blockers of held.values()) blockers.sort();
-  return held;
-};
 
 const semanticMajor = (value: unknown): number => {
   expect(value).toMatch(/^\d+\.\d+\.\d+$/u);

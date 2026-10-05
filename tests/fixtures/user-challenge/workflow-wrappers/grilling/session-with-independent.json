@@ -1,0 +1,13 @@
+{
+  "round_id": "R1",
+  "questions_asked_in_round": ["Q1", "Q2"],
+  "challenge_after_answer": "Q1",
+  "answer_evaluation_order": ["Q1", "challenge", "Q2"],
+  "remaining_independent_questions": ["Q2"],
+  "active_after_challenge": ["TASK-Q-LOG-REDACTION"],
+  "held_after_challenge": [
+    "TASK-Q-CACHE-CONSISTENCY",
+    "TASK-Q-CACHE-PERSISTENCE"
+  ],
+  "round_status": "CLOSED"
+}

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "requirements": { "status": "PASS", "ground": "FRAME-CLIENT-API-CONTRACT" },
+    "invariants": { "status": "PASS", "ground": "FRAME-NO-UNSAFE-RETRY" },
+    "evidence": { "status": "FAIL", "missing": "EVDREQ-CLIENT-CONTRACT" },
+    "critical_dependencies": { "status": "FAIL", "open": "UNK-CLIENT-CONTRACT" }
+  },
+  "dependent_step": "TASK-IMPLEMENT-CLIENT",
+  "independent_step": "TASK-UPDATE-API-DOCS",
+  "decision": "SUSPEND_DEPENDENT_STEP"
+}

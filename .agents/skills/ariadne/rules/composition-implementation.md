@@ -34,17 +34,48 @@ the evaluation, not from the skill names.
 
 ## Readiness before dependent implementation
 
-Before a dependent implementation step, inspect the chosen mechanism, its hard
-requirements and invariants, its evidence, its assumptions and contradictions,
-and its critical graph dependencies. Conversational agreement is not a ground.
-A `ready-for-agent` label is tracker readiness, not epistemic readiness
-(`composition.md`).
+Before each dependent coding step, inspect the chosen mechanism, requirements,
+invariants, evidence, and critical graph dependencies, along with its
+assumptions and contradictions. Recheck those grounds immediately before a
+step that can change state or cross an irreversible boundary. Conversational
+agreement is not a ground. A `ready-for-agent` label is tracker readiness, not
+epistemic readiness (`composition.md`).
 
 A critical ground that is `UNKNOWN`, `FALSIFIED`, `INVALIDATED`, `RE-OPENED`, or
 `NEEDS_REVIEW` prevents dependent final implementation. Permissible responses:
 obtain the missing evidence (`50-knowledge.md`), run a bounded experiment, put a
 user-owned choice to the user, present a conditional result, or suspend the
-affected action. Independent grounded work continues.
+affected action. Run this check at the step boundary: refuse only the failed
+dependent step and its graph dependents, then continue independent grounded
+steps that meet their own readiness checks. A failed readiness check does not
+refuse an entire implementation task when other steps can proceed.
+
+## Implementation challenge and host-owned execution
+
+For a readiness failure, render the shared five-slot challenge and offer the
+same four exits from `user-challenge.md`: **Obtain evidence**, **Accept bounded
+risk**, **Revise the requirement**, and **Suspend the affected step**. Mark an
+exit unavailable when its shared eligibility conditions fail. A generic
+override or permission to "just continue" is not an exit. Suspension leaves
+the challenged graph branch open and the dependent step held; independent
+grounded work may continue in the same implementation task.
+
+Use existing graph records and operations for implementation challenges: an
+`UNK-*` or `CTR-*` clarification branch, `EVDREQ-*` and `EVD-*` records for
+requested evidence and its result, and existing requirement fragments with
+their source and version for an owner revision. Record the changed source
+fragment and version. Record an eligible bounded-risk decision
+through the existing `DEC-*` record and `ariadne waive <UNK-id> --by <DEC-id>`
+flow; it cannot clear a hard-conflict `CTR-*` or authorize an irreversible
+step. Keep dependent edges in the Epistemic Graph and derive the held scope
+from them. Do not add an implementation-specific schema, ledger, queue, or
+runtime refusal mechanism.
+
+Ariadne supplies the epistemic hold and user-facing challenge; the host owns
+whether and how its implementation frontier enforces that hold. If a host
+cannot expose or enforce its frontier, report that integration boundary to the
+host and keep the graph result explicit. Do not expand Ariadne into a task
+runner or alter the downstream `implement` or `tdd` procedures to compensate.
 
 ## Experiments versus delivery
 

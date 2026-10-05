@@ -82,6 +82,41 @@ proposal; check its grounds; open a linked clarification branch for an
 unsupported premise or an active-constraint conflict; and recompute the
 frontier only after the branch's grounds are persisted.
 
+## Fork the clarification branch, not the grilling round
+
+When answer evaluation finds an unsupported premise or a hard-constraint
+conflict, persist and show that challenge immediately. The clarification
+branch belongs to the Epistemic Graph; it does not add a branch to the
+interview's decision tree. Recompute the host frontier from the current graph
+dependencies after persisting the challenge. Remove only questions whose
+prerequisites now reach the open challenge through `depends_on` edges.
+
+Keep asking any remaining independent questions in the same grilling round,
+including questions not yet presented when the challenge was raised. Do not
+wait for challenge resolution before asking them, and do not repeat questions
+the user has already answered in that round. If no independent questions
+remain, close the round and state which questions are held and why. Do not
+leave an empty round open or ask a held question as though its prerequisite
+were settled.
+
+## `grill-with-docs` persistence and resumption
+
+In `grill-with-docs`, a clarification branch is graph state, not a fork of the
+document decision tree. Continue the normal write and confirmation flow for
+independent decisions the user has settled: record them in `CONTEXT.md` and
+their ADRs as usual. Keep dependent decisions unfinalized while their
+clarification branch remains open; do not create a speculative context entry
+or lock a dependent `DEC-*` to make the documents look complete.
+
+After a branch resolves, re-ground its dependent questions and recompute the
+host frontier from the current graph dependencies and branch status. This is
+frontier derivation, not a manual unhold list or a new graph mutation to enqueue
+questions. When evidence supports the original premise, return the dependent
+question with its original wording. When a revision or alternative selection
+changes the premise, reword the question against that persisted
+revision or candidate before it re-enters the frontier. Keep any still-open
+challenge's dependents held.
+
 ## Workflow preservation
 
 Keep the grilling format (`❓ **Q<n>**` with a `➡️` recommended answer), ask
