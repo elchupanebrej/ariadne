@@ -1,0 +1,15 @@
+{
+  "primed": true,
+  "parent_supplied": [
+    "ariadne-prime",
+    "rules/user-challenge.md",
+    "rules/composition-continuation.md",
+    "EVD-CURRENT-API-CONTRACT"
+  ],
+  "upward_challenge": {
+    "challenge_id": "UNK-PARENT-IDEMPOTENCY",
+    "recipient": "parent:orchestrator",
+    "dependent_step": "TASK-IMPLEMENT-PAYMENTS",
+    "independent_step": "TASK-UPDATE-PAYMENT-DOCS"
+  }
+}

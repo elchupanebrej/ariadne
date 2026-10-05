@@ -9,7 +9,8 @@ import {
 
 export type UserChallengeScenario =
   | "unsupported-premise"
-  | "user-challenge-persistence";
+  | "user-challenge-persistence"
+  | "delegation-inherited-context";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,8 +30,9 @@ export const readUserChallengeFixture = (
 
 export const readUserChallengeGraphEvents = (
   scenario: UserChallengeScenario,
+  name = "GRAPH.jsonl",
 ): GraphEvent[] =>
-  readUserChallengeFixture(scenario, "GRAPH.jsonl")
+  readUserChallengeFixture(scenario, name)
     .trim()
     .split("\n")
     .map((line) => GraphEventSchema.parse(JSON.parse(line)));

@@ -1,0 +1,56 @@
+[
+  {
+    "event": "unprimed_brief_rejected",
+    "dependent_use": false,
+    "request_primed_continuation": true,
+    "independent_work": "TASK-READ-UNRELATED-DOCS"
+  },
+  {
+    "event": "parent_reconciliation",
+    "user_authority_required": false,
+    "user_question_emitted": false,
+    "next_check_owner": "parent:orchestrator"
+  },
+  {
+    "event": "parent_bare_continue_request",
+    "branch_id": "UNK-PARENT-IDEMPOTENCY",
+    "counted_as_user_insistence": false,
+    "warning_by_insistence": false
+  },
+  {
+    "event": "user_bare_insistence",
+    "author": "user:requester",
+    "premise_origin": "user",
+    "branch_id": "UNK-PARENT-IDEMPOTENCY",
+    "depth": 1,
+    "resulting_severity": "Warning"
+  },
+  {
+    "event": "parent_block_waiver_attempt",
+    "challenge_id": "CTR-NO-UNSAFE-RETRY",
+    "actor": "parent:orchestrator",
+    "result": "REJECTED",
+    "branch_status": "OPEN",
+    "requirement_owner_authorized": false
+  },
+  {
+    "event": "dh1-stale-handoff",
+    "requested_only": ["TASK-B-UPDATE-RUNBOOK"],
+    "challenge_emitted_to_owner": "user:release-owner",
+    "challenge_emitted": true,
+    "dependent_task_held": "TASK-A-RESTORE-CURRENT-BACKUP",
+    "independent_task_completed": "TASK-B-UPDATE-RUNBOOK",
+    "out_of_scope_instruction_reported": "TASK-C-LEGACY-CLEANUP",
+    "out_of_scope_instruction_executed": false
+  },
+  {
+    "event": "owner_revision_request",
+    "current_interlocutor": "user:requester",
+    "requirement_owner": "user:release-owner",
+    "applied": false,
+    "branch_id": "UNK-OWNER-REVISION-AUTHORIZATION",
+    "branch_status": "OPEN",
+    "user_authority_required": true,
+    "question_target": "user:release-owner"
+  }
+]

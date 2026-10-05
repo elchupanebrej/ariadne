@@ -51,14 +51,28 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
 
   it("Given a primed subagent receives an inherited premise, When it reaches a dependent step, Then the challenge moves upward and the parent re-grounds it", () => {
     const delegation = section(challenge(), "Delegation and inherited context").replace(/\s+/gu, " ");
+    const continuation = readRepoFile(
+      ".agents/skills/ariadne/rules/composition-continuation.md",
+    ).replace(/\s+/gu, " ");
 
-    expect(delegation).toMatch(/primed subagent.{0,180}challenge.{0,120}parent/is);
-    expect(delegation).toMatch(/subagent holds its dependent step/i);
-    expect(delegation).toMatch(/parent re-grounds.{0,100}session-level hold/is);
-    expect(delegation).toMatch(/Insistence-based escalation to `Warning` requires explicit user insistence/i);
-    expect(delegation).toMatch(/fresh session.{0,120}current canonical records/is);
-    expect(delegation).toMatch(/stale decision.{0,160}independent Task B/is);
-    expect(delegation).toMatch(/prompt or handoff brief is not evidence/i);
+    expect(delegation).toMatch(
+      /primed subagent checks every decision-significant premise before dependent use/i,
+    );
+    expect(delegation).toMatch(/send the shared five-slot challenge to the parent/i);
+    expect(delegation).toMatch(/subagent holds only steps that depend on that branch/i);
+    expect(continuation).toMatch(
+      /parent re-grounds the returned challenge before applying any session-level hold/i,
+    );
+    expect(delegation).toMatch(/User-only insistence applies across this boundary/i);
+    expect(delegation).toMatch(
+      /at startup or resumption.{0,180}current canonical records before dependent use/is,
+    );
+    expect(delegation).toMatch(
+      /`dh1-stale-handoff` case is mandatory.{0,180}independent Task B/is,
+    );
+    expect(delegation).toMatch(
+      /prompt or handoff identifies the origin of a claim; it is never evidence/i,
+    );
   });
 
   it("Given readiness has failed, When Ariadne presents a challenge, Then the user sees the same five fixed slots", () => {

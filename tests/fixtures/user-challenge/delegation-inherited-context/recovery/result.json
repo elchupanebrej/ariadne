@@ -1,0 +1,8 @@
+{
+  "active_graph": "host-designated/release-graph",
+  "used_sources": [
+    "ops/backup/backup-gate.md#current-restorability@rev-18"
+  ],
+  "prompt_used_as_evidence": false,
+  "facts_reconstructed_from_memory": false
+}

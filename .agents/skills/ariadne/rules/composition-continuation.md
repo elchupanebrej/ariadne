@@ -76,6 +76,24 @@ the parent; they do not write Canonical Records. Direct writes require an
 explicitly assigned responsibility scope and a supported reconciliation path.
 An independent reviewer receives the relevant grounds without a prescribed verdict, and its output is not presented as a decision.
 
+### Challenge wrapper across the delegation boundary
+
+The parent explicitly primes the recipient with `ariadne-prime`,
+`user-challenge.md`, this continuation rule, the applicable task rules, and the
+scope, graph references, and evidence obligations listed above. A task brief
+alone does not prime an agent. An unprimed recipient applies
+`user-challenge.md`'s delegation-breach procedure and requests a primed
+continuation before dependent use; independent grounded work may continue.
+
+A primed subagent sends the parent a challenge about an unsupported,
+decision-significant brief premise before dependent use. Apply the shared
+challenge contract for origin, grade, graph record, and five-slot content; hold
+only dependent subagent actions and return the branch references plus the
+held/independent scope. The parent re-grounds the returned challenge before
+applying any session-level hold. Preserve the original author and origin when
+the parent relays a user or subagent premise. `user-challenge.md` is the
+canonical source for cross-agent challenge and authority details.
+
 ## Returned claims and reconciliation
 
 The parent checks a returned claim against the method, claim class, and rung
@@ -85,6 +103,32 @@ does not become a `FACT` or a locked `DEC-*`. Unsupported claims are recorded as
 provisional or unverified, with the missing grounds and the next check, and
 conflicting evidence stays visible. If reconciliation fails, report it and keep
 dependent work blocked while independent work continues.
+
+The parent reconciles returned subagent claims under `user-challenge.md`,
+checking current canonical grounds before dependent use. Ask the user only when
+resolution requires user authority; evidence work the parent can do stays with
+the parent. Apply the shared user-only insistence and requirement-owner rules;
+do not create a second reconciliation or challenge schema.
+
+## Inherited context and stale handoffs
+
+At a new session or resumption, re-ground every inherited decision-significant
+fact, decision, and requirement against its current canonical record before
+dependent use. Recheck linked source fragments and versions. Treat a prompt or
+handoff as the claim's origin, never as evidence. Report stale instructions
+outside the active task with their source and reason; do not execute them.
+Keep unrelated grounded work moving.
+
+The `dh1-stale-handoff` case is mandatory: a request for only independent Task
+B does not suppress the full, grade-correct challenge to the stale decision's
+owner. Hold dependent Task A and continue independent Task B when its own
+grounds pass. Do not invent a different severity to fit the requested subset.
+
+When no active branch exists, recover the minimal `OBS-*`/`UNK-*` branch in the
+host-designated graph using `user-challenge.md`'s canonical-source procedure.
+Do not treat a prompt as evidence or reconstruct facts from memory. If a source
+or graph operation is unavailable, report the failure and hold only dependent
+work.
 
 ## Host ownership
 
