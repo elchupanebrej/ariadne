@@ -50,6 +50,7 @@ const expectedRules = [
   "invalidation.md",
   "narrative.md",
   "roles.md",
+  "user-challenge.md",
 ];
 
 const foundRules = readdirSync(rulesDir).sort();

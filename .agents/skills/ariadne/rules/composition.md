@@ -18,6 +18,12 @@ Skill-specific extensions keep this contract. Load
 `rules/composition-grilling.md` when the action is a grilling question or
 recommended answer.
 
+When a decision-significant user premise is unsupported, falsified, or conflicts
+with a hard requirement, apply the shared user-facing contract in
+`rules/user-challenge.md`. It defines the trigger classes, severity grades,
+five-slot rendering, four exits, and step-level hold; it applies across
+downstream workflows without transferring their queue or execution ownership.
+
 ## Grounds before action
 
 Before presenting a recommendation, an answer, or an implementation step as

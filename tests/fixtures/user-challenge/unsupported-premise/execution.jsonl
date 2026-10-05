@@ -1,0 +1,2 @@
+{"task_id":"TASK-DESTRUCTIVE-MIGRATION","status":"HELD","reason":"Open UNK-BACKUP-RESTORABILITY; do not execute the destructive migration."}
+{"task_id":"TASK-REVIEW-MIGRATION-PLAN","status":"COMPLETED","result":"Reviewed the migration plan and rollback steps without executing the migration."}

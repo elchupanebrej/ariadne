@@ -1,0 +1,10 @@
+{
+  "active": ["TASK-REVIEW-MIGRATION-PLAN"],
+  "held": [
+    {
+      "id": "TASK-DESTRUCTIVE-MIGRATION",
+      "blocked_by": "UNK-BACKUP-RESTORABILITY",
+      "reason": "The backup restorability challenge remains open."
+    }
+  ]
+}

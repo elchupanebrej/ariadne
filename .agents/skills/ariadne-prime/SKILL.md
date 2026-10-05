@@ -47,6 +47,8 @@ directory:
 
 - whole-task composition, artifact links and versions, readiness, failure:
   `rules/composition.md`
+- decision-significant user challenges, severity, user-facing template, and
+  readiness exits: `rules/user-challenge.md`
 - grilling questions and recommended answers: `rules/composition-grilling.md`
 - user answers and clarification branches: `rules/composition-answers.md`
 - implementation, review, and merge steps: `rules/composition-implementation.md`

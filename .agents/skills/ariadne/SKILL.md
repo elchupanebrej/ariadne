@@ -7,11 +7,9 @@ description: Model-invoked reasoning for decision-significant uncertainty, ambig
 
 ## Boundary
 
-Ariadne owns the epistemic graph and the operations needed to keep it valid. It
-does not plan delivery, schedule work, run a general agent loop, or own task
-queues, sessions, permissions, retries, compaction, snapshots, or long-term
-memory. When a host needs those functions, return graph artifacts or a
-continuation for that host to consume.
+Ariadne owns the Epistemic Graph and its validity operations, not delivery,
+scheduling, agent loops, queues, sessions, permissions, retries, compaction,
+snapshots, or memory. Return graph artifacts or continuations to the host.
 
 Route each task branch in order; load only the matching rule:
 
@@ -26,21 +24,19 @@ Route each task branch in order; load only the matching rule:
 8. Candidate selection against hard requirements: `rules/80-value.md`.
 9. Claim or transition validation: `rules/90-validate.md`.
 
-For graph/provenance, evidence, invalidation, host roles, depth, agent
-invariants, or cross-skill composition, load only the matching
-`rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
-`rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`, or
-`rules/composition.md`. The `ariadne-prime` skill activates that composition
-contract for a whole task. When that contract governs a grilling interview,
-load `rules/composition-grilling.md` for the per-round grounding obligations.
-When it must evaluate a significant user answer or clarify an unsupported
-premise, load `rules/composition-answers.md`; for implementation steps, load
-`rules/composition-implementation.md`; for handoff, resumption, or delegation,
-`rules/composition-continuation.md`. Load value/validation only after
-discriminating evidence; otherwise use knowledge first.
+Load `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`,
+`rules/roles.md`, `rules/depth-modes.md`, `rules/agent-rules.md`, and
+`rules/composition.md` for governance. `ariadne-prime` activates composition
+for a whole task. Use `rules/composition-grilling.md` for interview rounds,
+`rules/composition-answers.md` for significant user answers,
+`rules/composition-implementation.md` for implementation, and
+`rules/composition-continuation.md` for handoffs or delegation. Load
+value/validation only after discriminating evidence; otherwise use knowledge.
 
-Artifact operations must embed the decision tree and change log from
-`ariadne report` with the actual-file Markdown links required by
-`rules/05-uncertainty.md`; never expose a bare card ID. `ariadne viz`
-renders the HTML tree when requested; `rules/narrative.md` governs the
-requested or concluding first-person narrative (`ariadne narrate`).
+Across Ariadne and downstream skills, `rules/user-challenge.md` governs
+unsupported decision-significant user premises, mechanism claims, and hard
+conflicts; render its challenge before dependent work continues.
+
+Embed `ariadne report`'s decision tree and change log with artifact links per
+`rules/05-uncertainty.md`; never expose bare card IDs. Use `ariadne viz` for
+requested HTML and `rules/narrative.md` for `ariadne narrate`.
