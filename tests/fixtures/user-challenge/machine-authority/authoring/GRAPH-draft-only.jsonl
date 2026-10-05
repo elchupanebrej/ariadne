@@ -1,0 +1,2 @@
+{"kind":"node","node":{"id":"CLM-AUTHORING-REPLAY","type":"CLM","provenance_type":"PROPOSED","status":"UNRESOLVED","statement":"The cache can replay selected writes after restart.","claim_class":"mechanism behavior"}}
+{"kind":"node","node":{"id":"TASK-CONTINUE-DRAFT","type":"TASK","provenance_type":"PROPOSED","status":"ACTIVE","statement":"Continue creative drafting while the mechanism claim remains unresolved."}}

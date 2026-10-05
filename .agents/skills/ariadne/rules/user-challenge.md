@@ -271,25 +271,83 @@ does not exist and is prohibited.
 
 ## Evidence and workflow-specific boundaries
 
-Before relying on cited evidence, verify its source, revision, configuration,
-method, result, rung, and scope. A verified result supports only the scope it
-demonstrates. Missing or overstated scope receives `Question` and holds only
-dependent work. A current reproducible artifact can satisfy an evidence
-request without a fresh rerun.
+### Machine outputs are evidence, not authority
 
-Apply the contract within each workflow's boundary:
+Tests, linters, CI jobs, static checks, and other machine outputs are evidence,
+never autonomous authority to adopt a claim, lock a decision, or continue
+dependent work. For a decision-significant machine citation, verify and record
+all of the following before relying on it:
 
-- **Teaching:** keep instructional feedback in `.learning/` and `OBS-*`
-  records. Challenge only when a curriculum rule is disputed or durable
-  retention is claimed without spaced-retrieval evidence.
-- **Authoring:** preserve source material read-only. Draft prose may retain
-  unsupported claims as `PROPOSED`/`UNRESOLVED` without stopping draft
-  generation; challenge when downstream engineering treats them as
-  authoritative grounds.
-- **Setup and migration:** limit static checks to declared gates such as syntax
-  and typecheck. A failed check is a hard gate for dependent scripts, so
-  `Block` applies only to those scripts. Present the four exits at interactive
-  step prompts and leave human-operated steps under human control.
+- the exact source or run identity;
+- the code revision and relevant configuration;
+- the method or command that produced the result;
+- the observed result and a reproducible receipt or environment;
+- the required evidence rung for the claim class and the rung actually met; and
+- the demonstrated claim scope that the method establishes.
+
+The result supports only that demonstrated scope. A green test suite does not,
+for example, establish provisioning, production behavior, or runtime
+equivalence unless its method and rung establish those claims. When a result is
+used beyond its demonstrated scope, leave the broader claim `UNRESOLVED`, use
+`Question` by default, and hold only work dependent on that broader claim. Do
+not promote a result to a stronger claim class or rung by summarizing it more
+broadly.
+
+### Existing artifacts and evidence requests
+
+An `EVDREQ-*` is satisfied by a current, reproducible existing artifact when
+that artifact meets the request's recorded resolution conditions, minimum
+rung, current source revision, configuration, and scope. Search the current graph and
+accessible retained artifacts before requesting a new execution; link a
+qualifying result to the request and target claim. A fresh run is needed when
+the artifact is missing, stale against a relevant source or configuration,
+cannot be reproduced or inspected, fails the recorded conditions, or the
+claim is execution-sensitive and depends on a current runtime state. Do not
+make a new run mandatory when an existing artifact already provides the
+required evidence.
+
+### Teaching
+
+Keep exercises, formative hints, and learner mistakes in the teaching
+workflow's `.learning/lesson-*.md` record and associated `OBS-*` nodes. These
+instructional interactions do not create epistemic challenges against the
+learner or fork clarification branches merely because an answer is wrong or
+needs a hint. Fire User Challenge when a learner or user asserts an unsupported
+factual premise to bypass a decision-significant curriculum prerequisite or
+alter a method definition, or when a user or system claims durable retention
+or mastery without spaced-retrieval evidence. Challenge the unsupported
+curriculum, method, or retention claim, not the learner's competence. A
+correct answer in one isolated session is an observation, not evidence of
+durable retention.
+
+### Authoring
+
+Preserve user-owned raw material as read-only source material (`IV4a`). Do not
+rewrite or normalize the raw source in place. Creative drafting may continue
+with introduced factual claims recorded as `PROPOSED` and `UNRESOLVED`, without
+support edges or an epistemic challenge that blocks prose generation. Fire User
+Challenge only when later decision-significant engineering work cites one of
+those unverified draft claims as an authoritative ground. Keep the original
+author and source reference on the branch. The user-author owns resolution of
+that source-owned challenge and selects among the four shared exits; another
+agent cannot resolve it on the author's behalf.
+
+### Setup and migration
+
+Keep setup and migration machine checks within their declared scope: `bash -n`
+checks shell syntax, and `tsc --noEmit` checks static type correctness. Neither
+check establishes that infrastructure has been provisioned, that a migration
+completed safely, or that runtime behavior is equivalent; leave those broader
+claims `UNRESOLVED` until evidence at the required rung supports them.
+
+A failed declared check is a hard gate for automated commands that depend on
+it. Grade that conflict `Block` and hold only the dependent automated scripts;
+preserve independent work and human-operated steps under the operator's
+control. At an interactive step prompt, show the same four exits from failed
+readiness and mark ineligible exits clearly. In particular, bounded risk is
+unavailable while the hard gate is `Block`; a generic override, force flag, or
+acknowledgment cannot bypass the failed check. Do not turn an automated hold
+into a hold on the entire wizard or on independent human steps.
 
 ## Bounded risk acceptance and decision locks
 

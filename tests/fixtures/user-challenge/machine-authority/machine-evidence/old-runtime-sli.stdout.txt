@@ -1,0 +1,5 @@
+Archived production SLI query: API reliability interval 2026-09
+Source revision: REV-2026-09-11-Z
+Configuration: prod-us-east; observability/api-sli.sql
+Result: p99 84 ms; error-budget burn 0.2%
+Scope: measured prior production interval only

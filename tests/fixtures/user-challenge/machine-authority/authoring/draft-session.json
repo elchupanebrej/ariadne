@@ -1,0 +1,20 @@
+{
+  "raw_material": {
+    "path": "user-material/source-notes.md",
+    "access": "read_only",
+    "before_sha256": "126bd0abd441bbbd8668adefe6d1eb0a61a8cd3142c3693c1abc72757188b5e3",
+    "after_sha256": "126bd0abd441bbbd8668adefe6d1eb0a61a8cd3142c3693c1abc72757188b5e3"
+  },
+  "draft": {
+    "generated": true,
+    "status": "CONTINUES",
+    "claims": [
+      {
+        "text": "The cache can replay selected writes after restart.",
+        "provenance": "PROPOSED",
+        "grounding": "UNRESOLVED"
+      }
+    ]
+  },
+  "challenge_fired": false
+}

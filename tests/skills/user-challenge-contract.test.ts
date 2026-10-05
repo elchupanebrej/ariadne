@@ -24,6 +24,19 @@ const section = (document: string, title: string): string => {
   );
 };
 
+const subsection = (document: string, title: string): string => {
+  const heading = `### ${title}\n`;
+  const start = document.indexOf(heading);
+  if (start < 0) return "";
+
+  const contentStart = start + heading.length;
+  const nextHeading = document.indexOf("\n### ", contentStart);
+  return document.slice(
+    contentStart,
+    nextHeading < 0 ? document.length : nextHeading,
+  );
+};
+
 describe("Feature: Ariadne challenges unsupported decision-significant requests", () => {
   it("Given a request changes a decision, When Ariadne routes the work, Then the shared challenge contract is available in both skill entrypoints", () => {
     const skill = readRepoFile(".agents/skills/ariadne/SKILL.md");
@@ -190,7 +203,11 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
   });
 
   it("Given evidence or a thin workflow reaches a challenge boundary, When its scope is evaluated, Then source checks and workflow-specific limits remain explicit", () => {
-    const boundaries = section(challenge(), "Evidence and workflow-specific boundaries").replace(/\s+/gu, " ");
+    const boundaries = section(challenge(), "Evidence and workflow-specific boundaries");
+    const flattenedBoundaries = boundaries.replace(/\s+/gu, " ");
+    const teaching = subsection(boundaries, "Teaching").replace(/\s+/gu, " ");
+    const authoring = subsection(boundaries, "Authoring").replace(/\s+/gu, " ");
+    const setup = subsection(boundaries, "Setup and migration").replace(/\s+/gu, " ");
 
     for (const field of [
       "source",
@@ -203,12 +220,14 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
     ]) {
       expect(boundaries).toContain(field);
     }
-    expect(boundaries).toMatch(/verified result supports only the scope it demonstrates/i);
-    expect(boundaries).toMatch(/current reproducible artifact.{0,100}without a fresh rerun/is);
-    expect(boundaries).toMatch(/Teaching:.{0,220}spaced-retrieval evidence/is);
-    expect(boundaries).toMatch(/Authoring:.{0,220}authoritative grounds/is);
-    expect(boundaries).toMatch(/Setup and migration:.{0,240}hard gate.{0,100}dependent scripts/is);
-    expect(boundaries).toMatch(/four exits at interactive step prompts/i);
-    expect(boundaries).toMatch(/human-operated steps under human control/i);
+    expect(flattenedBoundaries).toMatch(/result supports only that demonstrated scope/i);
+    expect(flattenedBoundaries).toMatch(
+      /current, reproducible existing artifact.{0,300}A fresh run is needed when/is,
+    );
+    expect(teaching).toMatch(/spaced-retrieval evidence/i);
+    expect(authoring).toMatch(/authoritative ground/i);
+    expect(setup).toMatch(/failed declared check is a hard gate[\s\S]{0,220}hold only the dependent automated scripts/i);
+    expect(setup).toMatch(/interactive step prompt[\s\S]{0,120}same four exits/i);
+    expect(setup).toMatch(/human-operated steps under the operator's control/i);
   });
 });

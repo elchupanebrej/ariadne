@@ -1,0 +1,3 @@
+{"kind":"node","node":{"id":"OBS-LESSON-EXERCISE","type":"OBS","provenance_type":"UNKNOWN","statement":"Learner attempted the request-field exercise."}}
+{"kind":"node","node":{"id":"OBS-LESSON-HINT","type":"OBS","provenance_type":"UNKNOWN","statement":"A formative hint pointed to the checked-in contract."}}
+{"kind":"node","node":{"id":"OBS-LESSON-MISTAKE","type":"OBS","provenance_type":"UNKNOWN","statement":"Learner initially treated an optional field as required and corrected the answer."}}

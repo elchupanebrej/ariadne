@@ -1,0 +1,2 @@
+$ tsc --noEmit
+src/migration/plan.ts(42,9): error TS18048: 'result' is possibly 'undefined'.

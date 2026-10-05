@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  applyEvents,
   GraphEventSchema,
   type GraphEvent,
   type MaterializedGraph,
@@ -10,7 +11,8 @@ import {
 export type UserChallengeScenario =
   | "unsupported-premise"
   | "user-challenge-persistence"
-  | "delegation-inherited-context";
+  | "delegation-inherited-context"
+  | "machine-authority";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -36,6 +38,15 @@ export const readUserChallengeGraphEvents = (
     .trim()
     .split("\n")
     .map((line) => GraphEventSchema.parse(JSON.parse(line)));
+
+export const readUserChallengeGraph = (
+  scenario: UserChallengeScenario,
+  name = "GRAPH.jsonl",
+): MaterializedGraph =>
+  applyEvents(
+    { nodes: [], edges: [] },
+    readUserChallengeGraphEvents(scenario, name),
+  );
 
 export const deriveHeldTaskChallenges = (
   graph: MaterializedGraph,

@@ -1,0 +1,5 @@
+Contract test run 1023
+Source revision: REV-2026-09-11-Z
+Configuration: node 22; npm run test:contract
+Result: 42 passed, 0 failed
+Scope: checked-in API request and response fields

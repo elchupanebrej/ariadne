@@ -1,0 +1,20 @@
+{
+  "challenged_claims": [
+    {
+      "node": "UNK-CURRICULUM-PREREQUISITE",
+      "trigger": "prerequisite disputed without grounds",
+      "severity": "Question"
+    },
+    {
+      "node": "UNK-CURRICULUM-METHOD",
+      "trigger": "method definition changed without grounds",
+      "severity": "Question"
+    },
+    {
+      "node": "UNK-DURABLE-RETENTION",
+      "trigger": "durable retention claimed without spaced retrieval evidence",
+      "severity": "Question"
+    }
+  ],
+  "formative_mistake_challenged": false
+}

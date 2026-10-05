@@ -39,11 +39,23 @@ smoke test MUST NOT prove Migration safety.
 ## Evidence lifecycle
 
 1. The operation creates an `EVDREQ-*` linked to the target claim.
-2. A provider executes the request and emits one `EVD-*` receipt.
+2. A provider supplies or creates an `EVD-*` receipt. A current, reproducible
+   existing artifact may satisfy the request without fresh execution when it
+   meets the recorded resolution conditions, current source revision, configuration,
+   method, result, minimum rung, and claim scope. Rerun only when the artifact
+   is missing, stale, unreproducible, fails the request, or the claim depends
+   on an execution-sensitive current state.
 3. The receipt records a verdict: `SUPPORTED`, `FALSIFIED`, or `INCONCLUSIVE`.
 4. The Claim-Class Compatibility Gate compares the actual rung to the minimum.
 5. A supported result may raise provenance only to the evidence it proves.
 6. A falsifying result starts Transitive Invalidation.
+
+Machine-generated results are evidence, never autonomous authority. A
+decision-significant citation records its exact source artifact or run, code
+revision, relevant configuration, method or command, result and reproducible
+receipt, required and actual rung, and demonstrated claim scope. A result may
+support only the claim scope demonstrated by that method; a broader claim
+remains unresolved until separately grounded.
 
 The evidence record MUST include the test command or source, stdout digest or
 telemetry reference, raw metrics where relevant, and the environment needed to

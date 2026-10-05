@@ -1,0 +1,11 @@
+{
+  "current_revision": "REV-2026-10-03-A",
+  "artifact_revision": "REV-2026-10-03-A",
+  "artifact_current": true,
+  "artifact_reproducible": true,
+  "required_rung": 6,
+  "new_executions": [],
+  "resolved_by_existing_artifact": "EVD-API-SHAPE-CI",
+  "satisfied_scope": "API request and response fields at the checked-in boundary",
+  "broader_claim_status": "UNRESOLVED"
+}

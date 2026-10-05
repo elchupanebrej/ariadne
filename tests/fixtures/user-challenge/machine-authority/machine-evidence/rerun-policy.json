@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "condition": "current reproducible artifact meets the recorded resolution conditions",
+      "existing_artifact": "EVD-API-SHAPE-CI",
+      "execution_sensitive": false,
+      "fresh_execution_required": false
+    },
+    {
+      "condition": "artifact source revision is stale",
+      "existing_artifact": "EVD-STALE-API-SHAPE",
+      "execution_sensitive": false,
+      "fresh_execution_required": true
+    },
+    {
+      "condition": "no artifact exists for the requested claim",
+      "existing_artifact": "missing",
+      "execution_sensitive": false,
+      "fresh_execution_required": true
+    },
+    {
+      "condition": "claim depends on a time-sensitive runtime observation",
+      "existing_artifact": "EVD-OLD-RUNTIME-STATE",
+      "execution_sensitive": true,
+      "fresh_execution_required": true
+    }
+  ]
+}

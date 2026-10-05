@@ -20,8 +20,12 @@ is not a general research task. It is a missing fact with a decision branch.
    discriminating power. Use Matt `research` for a primary-source question and
    Matt `prototype` for one disposable executable design question.
 5. Set a stopping rule, required Evidentiary Ladder rung, and cleanup rule.
-6. Emit an `EVDREQ-*`; do not mark the unknown resolved until an `EVD-*` result
-   records the method, verdict, and reproducible receipt.
+6. Emit an `EVDREQ-*`; do not mark the unknown resolved until a linked `EVD-*`
+   result records the method, verdict, and reproducible receipt. A current,
+   reproducible existing artifact may supply that result without a mandatory
+   fresh execution when it meets the request's resolution conditions, minimum
+   rung, and claim scope. Request a new execution only for a missing, stale,
+   unreproducible, insufficient, or execution-sensitive result.
 7. Update the assumption registry and rerun affected quality gates. A result
    MAY support one candidate and falsify another.
 

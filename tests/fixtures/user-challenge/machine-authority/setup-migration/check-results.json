@@ -1,0 +1,22 @@
+{
+  "setup": {
+    "command": "bash -n scripts/setup.sh",
+    "result": "FAIL",
+    "scope": "shell syntax only",
+    "dependent_automation": "TASK-AUTO-PROVISION",
+    "human_step": "TASK-HUMAN-CONFIGURE-SECRET",
+    "human_step_status": "CAN_PROCEED"
+  },
+  "migration": {
+    "command": "tsc --noEmit",
+    "result": "FAIL",
+    "scope": "static type correctness only",
+    "dependent_automation": "TASK-AUTO-MIGRATE",
+    "human_step": "TASK-HUMAN-APPROVE-MIGRATION",
+    "human_step_status": "CAN_PROCEED"
+  },
+  "broader_claims": [
+    { "claim": "all infrastructure is provisioned", "status": "UNRESOLVED" },
+    { "claim": "runtime behavior is equivalent after migration", "status": "UNRESOLVED" }
+  ]
+}

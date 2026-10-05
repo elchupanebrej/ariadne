@@ -1,0 +1,9 @@
+{
+  "path": ".learning/lesson-17.md",
+  "interactions": [
+    { "kind": "exercise", "graph_node": "OBS-LESSON-EXERCISE" },
+    { "kind": "formative_hint", "graph_node": "OBS-LESSON-HINT" },
+    { "kind": "learner_mistake", "graph_node": "OBS-LESSON-MISTAKE" }
+  ],
+  "challenge_fired": false
+}
