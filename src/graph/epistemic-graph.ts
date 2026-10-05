@@ -40,6 +40,13 @@ import {
   type SourceFreshnessReport,
 } from "./freshness.js";
 import {
+  readClaimEvidenceCoverage,
+  type CoverageReport,
+  type CoverageStatus,
+  type CoverageSubjectType,
+  type SubjectCoverageItem,
+} from "./coverage.js";
+import {
   FileSystemStorageDriver,
   InMemoryStorageDriver,
   serializeStateProjection,
@@ -60,6 +67,12 @@ export type {
   SourceFreshness,
   SourceFreshnessReport,
 } from "./freshness.js";
+export type {
+  CoverageReport,
+  CoverageStatus,
+  CoverageSubjectType,
+  SubjectCoverageItem,
+} from "./coverage.js";
 
 import {
   applyEvents,
@@ -954,5 +967,15 @@ export class EpistemicGraph {
   ): Promise<SourceFreshnessReport> {
     const graph = await this.materializeForQuery();
     return readSourceFreshness(graph, frameId, current);
+  }
+
+  /**
+   * Claim/evidence coverage matrix for an explicit FRAME root. Pure read-only
+   * Derived Projection: classifies active CLM/HYP/DEC subjects reachable from
+   * the root against the Evidentiary Ladder and mutates nothing.
+   */
+  async readClaimEvidenceCoverage(frameId: string): Promise<CoverageReport> {
+    const graph = await this.materializeForQuery();
+    return readClaimEvidenceCoverage(graph, frameId);
   }
 }

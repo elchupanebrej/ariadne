@@ -61,7 +61,7 @@ const present = (value: unknown): boolean => {
   return isRecord(value) && Object.keys(value).length > 0;
 };
 
-const rung = (value: unknown): number | undefined => {
+export const rung = (value: unknown): number | undefined => {
   if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10) {
     return value;
   }
@@ -73,14 +73,14 @@ const rung = (value: unknown): number | undefined => {
 const actualEvidenceRung = (node: Node): number | undefined =>
   rung(node.rung ?? node.evidentiary_rung);
 
-const requestedMinimumRung = (node: Node): number | undefined => {
+export const requestedMinimumRung = (node: Node): number | undefined => {
   const requested = [rung(node.minimum_rung), rung(node.required_rung)].filter(
     (value): value is number => value !== undefined,
   );
   return requested.length > 0 ? Math.max(...requested) : undefined;
 };
 
-const claimClass = (value: unknown): ClaimClass | undefined => {
+export const claimClass = (value: unknown): ClaimClass | undefined => {
   if (typeof value !== "string") return undefined;
   const key = value.toLowerCase().replace(/[^a-z0-9]/g, "");
   const aliases: Record<string, ClaimClass> = {
@@ -102,7 +102,7 @@ const claimClass = (value: unknown): ClaimClass | undefined => {
   return aliases[key];
 };
 
-const claimClassOf = (node: Node, nodes: Map<string, Node>): string | undefined => {
+export const claimClassOf = (node: Node, nodes: Map<string, Node>): string | undefined => {
   const direct = text(node.claim_class, node.claimClass, node.claim_type, node.claimType);
   if (direct) return direct;
 
