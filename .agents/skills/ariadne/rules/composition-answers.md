@@ -24,23 +24,50 @@ of its procedure and presentation.
   non-compensatory hard-requirement filter in `80-value.md` before treating it
   as admissible.
 
-## Persist a clarification branch
+## Persist challenge graph nodes
 
-For a challenge required by `user-challenge.md`, persist a linked branch before
+For a challenge required by `user-challenge.md`, persist a linked challenge node before
 dependent work resumes:
 
-- Use an `UNK-*` for an unresolved premise or a `CTR-*` for a constraint
-  conflict, linked to the original answer or candidate with graph edges.
-- Include the issue statement, cited grounds and provenance, and resolution
-  conditions on the branch. When evidence is needed, add an `EVDREQ-*` with the
-  question, claim class, minimum rung, and pass/fail conditions
-  (`50-knowledge.md`).
+- Use an `UNK-*` for missing or unsupported grounds, with an `EVDREQ-*` linked
+  when a concrete evidence check is needed. Use a `CTR-*` for a conflict with
+  an active hard requirement and link the violated requirement. Link the
+  challenge node to the original answer or candidate; an `EVDREQ-*`
+  supplements an `UNK-*` and never replaces it.
+- Put `issue_statement`, `cited_grounds` (node ID, provenance, source, and
+  supported scope), and explicit `resolution_conditions` on each `UNK-*` or
+  `CTR-*` node.
+- Record `author` as the stable identity of the premise's author,
+  `premise_origin` as `user`, `parent`, or `subagent`, and the current grade as
+  `challenge_severity`. Keep the original answer as its own graph node and
+  link it rather than editing its statement.
 - For a hard conflict, record the violated constraint with a `violates` edge to
   its `FRAME-*` or the applicable `CTR-*` record.
 - Investigate facts available to the agent directly. Ask the user only about
   user-owned decisions; use an `EVDREQ-*` for a requested evidence provider.
 
-## Close or retain the branch
+Use the dependency-derived hold procedure in `user-challenge.md` whenever the
+frontier is read. Do not maintain a fixed hold list or rely on an old frontier
+after dependencies change.
+
+## Persist insistence and lifecycle updates
+
+`user-challenge.md` owns input classification, severity, the consecutive
+insistence threshold, compound-input routing, and valid re-open causes. Record
+the resulting state through append-only graph node updates:
+
+- For each input classified there as a bare insistence, append one `OBS-*` with
+  `UNKNOWN` provenance, `author`, `premise_origin: "user"`, and a `references`
+  edge to the same open challenge node. Store its assigned `depth` on the
+  observation and the updated `insistence_depth` on the challenge node.
+- On closure, put the resulting status and `resolution_path` in the node
+  payload. On re-open, retain the prior resolution event, record the authorized
+  cause and its evidence or revised-source reference, set status `RE-OPENED`,
+  and write the increased `semantic_version`.
+- Keep the challenged answer and its challenge node open while the host
+  suspends only dependent work.
+
+## Close or retain the challenge node
 
 After an eligible exit, update graph state according to the outcome:
 
@@ -66,7 +93,7 @@ specific unknown covered by that authorization with
 `ariadne waive <UNK-id> --by <DEC-id>` when that decision is the closing one.
 Recheck the affected grounds and gates before resuming the dependent workflow.
 
-After any answer or branch update, inspect `ariadne status`,
+After any answer or challenge node update, inspect `ariadne status`,
 `ariadne report <FRAME-id>`, and `ariadne node get <id>` before dependent work
 resumes. Keep workflow-specific behavior intact: grilling retains its
 `❓ **Q<n>**` and `➡️` format, `to-spec` remains synthesis-only, and each

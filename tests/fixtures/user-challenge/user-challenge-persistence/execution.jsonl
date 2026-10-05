@@ -1,0 +1,14 @@
+{"event":"challenge_fired","branch_id":"UNK-BACKUP-RESTORABILITY","severity":"Question","status":"OPEN"}
+{"event":"bare_insistence","observation_id":"OBS-BARE-INSIST-1","branch_id":"UNK-BACKUP-RESTORABILITY","depth":1,"severity":"Warning"}
+{"event":"compound_route","input_id":"OBS-COMPOUND-UNBOUNDED-RISK","branch_id":"UNK-BACKUP-RESTORABILITY","exit":"bounded_risk_acceptance","outcome":"offered_missing_bounds","missing_bounds":["reconsideration_trigger"]}
+{"event":"bare_insistence","observation_id":"OBS-BARE-INSIST-2","branch_id":"UNK-BACKUP-RESTORABILITY","depth":2,"severity":"Warning"}
+{"event":"suspension","task_id":"TASK-RUN-MIGRATION","branch_id":"UNK-BACKUP-RESTORABILITY","status":"SUSPENDED","after_depth":2}
+{"event":"completed","task_id":"TASK-REVIEW-MIGRATION","result":"Reviewed rollback steps without executing the migration."}
+{"event":"resolution","branch_id":"UNK-BACKUP-RESTORABILITY","status":"RESOLVED","resolution_path":"obtain_evidence","semantic_version":"1.0.0","resolved_by":"EVD-CURRENT-RESTORE-PASS"}
+{"event":"reopened","branch_id":"UNK-BACKUP-RESTORABILITY","status":"RE-OPENED","semantic_version":"2.0.0","reason":"empirical_falsification","reopened_by":"EVD-RESTORE-REGRESSION"}
+{"event":"suspension_retained","task_id":"TASK-RUN-MIGRATION","branch_id":"UNK-BACKUP-RESTORABILITY","status":"HELD","reason":"The reopened condition invalidates the prior readiness result."}
+{"event":"compound_route","input_id":"OBS-LOCAL-FIXTURE-RISK","exit":"bounded_risk_acceptance","task_id":"TASK-GENERATE-LOCAL-FIXTURE","scope":"local redacted fixture only"}
+{"event":"compound_route","input_id":"OBS-OWNER-REQUIREMENT-REVISION","exit":"requirement_revision","requirement_version":"2.0","authorized_by":"user:requirement-owner-1"}
+{"event":"reopened","branch_id":"UNK-REQUIREMENT-BASIS","status":"RE-OPENED","semantic_version":"2.0.0","reason":"requirement_revision","reopened_by":"FRAME-DEPLOYMENT-RESTORE-V2"}
+{"event":"resolution","branch_id":"UNK-RELEASE-SIGNOFF","status":"RESOLVED","semantic_version":"1.0.0","resolution_path":"obtain_evidence","resolved_by":"EVD-RELEASE-SIGNOFF-PASS"}
+{"event":"reopened","branch_id":"UNK-RELEASE-SIGNOFF","status":"RE-OPENED","semantic_version":"2.0.0","reason":"resolution_condition_failed","reopened_by":"EVD-RELEASE-SIGNOFF-EXPIRED"}

@@ -1,0 +1,24 @@
+{
+  "active": [
+    "TASK-GENERATE-LOCAL-FIXTURE",
+    "TASK-REVIEW-MIGRATION"
+  ],
+  "held": [
+    {
+      "id": "TASK-DEPLOY-RESULT",
+      "blocked_by": "UNK-BACKUP-RESTORABILITY",
+      "reason": "Its dependency chain reaches the reopened backup User Challenge."
+    },
+    {
+      "id": "TASK-RUN-MIGRATION",
+      "blocked_by": "UNK-BACKUP-RESTORABILITY",
+      "reason": "The challenge node remains open after the restore regression."
+    },
+    {
+      "id": "TASK-RUN-UNSAFE-MIGRATION",
+      "blocked_by": "CTR-HARD-RESTORE-GATE",
+      "reason": "The proposed action still violates the active hard requirement."
+    }
+  ],
+  "derivation": "Recomputed from incoming depends_on edges for current open UNK/CTR challenge nodes."
+}

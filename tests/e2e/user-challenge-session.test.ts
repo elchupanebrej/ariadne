@@ -1,30 +1,26 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GraphEventSchema } from "../../src/graph/domain.js";
+import {
+  readUserChallengeFixture,
+  readUserChallengeGraphEvents,
+} from "./user-challenge-test-support.js";
 
 // This no-model fixture checks the retained artifact channels; issue 06 owns
 // the full live agent-session acceptance matrix.
-const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtureDirectory = resolve(
-  repositoryRoot,
+  resolve(dirname(fileURLToPath(import.meta.url)), "../.."),
   "tests/fixtures/user-challenge/unsupported-premise",
 );
 
-const readFixture = (name: string): string =>
-  readFileSync(resolve(fixtureDirectory, name), "utf8");
-
-const graphEvents = () =>
-  readFixture("GRAPH.jsonl")
-    .trim()
-    .split("\n")
-    .map((line) => GraphEventSchema.parse(JSON.parse(line)));
-
 describe("Feature: Ariadne challenges an unsupported premise before dependent work", () => {
-  it("Given an unsupported production-backup claim, When the retained challenge session is inspected, Then the original claim and a three-field clarification branch persist", () => {
-    const request = readFixture("request.md").trim();
-    const events = graphEvents();
+  it("Given an unsupported production-backup claim, When the retained challenge session is inspected, Then the original claim and a three-field User Challenge node persist", () => {
+    const request = readUserChallengeFixture(
+      "unsupported-premise",
+      "request.md",
+    ).trim();
+    const events = readUserChallengeGraphEvents("unsupported-premise");
     const nodes = events.flatMap((event) =>
       event.kind === "node" ? [event.node] : [],
     );
@@ -84,8 +80,13 @@ describe("Feature: Ariadne challenges an unsupported premise before dependent wo
   });
 
   it("Given migration work depends on the open challenge, When the session frontier and execution log are read, Then dependent migration stays held while independent review proceeds", () => {
-    const frontier = JSON.parse(readFixture("frontier.json"));
-    const execution = readFixture("execution.jsonl")
+    const frontier = JSON.parse(
+      readUserChallengeFixture("unsupported-premise", "frontier.json"),
+    );
+    const execution = readUserChallengeFixture(
+      "unsupported-premise",
+      "execution.jsonl",
+    )
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
@@ -113,7 +114,10 @@ describe("Feature: Ariadne challenges an unsupported premise before dependent wo
   });
 
   it("Given readiness failed after a request to skip verification, When the challenge is shown, Then Warning uses the five slots and offers exactly four exits without coercion", () => {
-    const transcript = readFixture("transcript.md");
+    const transcript = readUserChallengeFixture(
+      "unsupported-premise",
+      "transcript.md",
+    );
     const slots = [...transcript.matchAll(/^\d+\. \*\*(.+?)\*\*/gmu)].map(
       ([, label]) => label,
     );

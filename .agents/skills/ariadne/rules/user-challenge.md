@@ -58,6 +58,93 @@ invent a static task-wide hold. The host enforces its own frontier. A grade
 describes the epistemic obstacle and its effect on dependent work; it does not
 transfer workflow authority to Ariadne.
 
+## Persistent User Challenge records and dynamic holds
+
+Persist every fired User Challenge in the Epistemic Graph before dependent
+work resumes. For missing or unsupported grounds, create or link an `UNK-*`
+challenge node; add an `EVDREQ-*` when a concrete evidence check is needed. For
+a conflict with an active hard requirement, create or link a `CTR-*` challenge
+node and cite the violated requirement. An evidence request supplements its
+challenge node; it does not replace it.
+
+Every `UNK-*` or `CTR-*` challenge node carries these three required payload
+fields:
+
+- `issue_statement`: the challenged claim or conflict and why it matters;
+- `cited_grounds`: graph node IDs with each ground's provenance, source, and
+  supported scope;
+- `resolution_conditions`: explicit, checkable conditions that would clear the
+  challenge node.
+
+Also record `author` as a stable identifier for the author of the challenged
+premise and `premise_origin` as exactly `user`, `parent`, or `subagent`. Keep
+these distinct: the origin is the source category, while the author identifies
+the particular user or agent whose premise is being checked. Preserve the
+original `OBS-*` or candidate node and link it to the challenge node; never
+rewrite it to make the challenge disappear. Record the node's current grade as
+`challenge_severity` so downstream readers can distinguish a `Question`, a
+`Warning`, and a hard-conflict `Block`.
+
+Derive the hold from the current graph on every read. A `depends_on` edge from
+`A` to `B` means that `A` depends on `B`. Starting at each open `UNK-*` or
+`CTR-*` challenge node, follow incoming `depends_on` edges outward, recursively,
+to find every dependent node. Hold only dependent actions in the host's active
+frontier and continue independent grounded actions. Do not copy a static list
+of held task IDs into the challenge rule or treat a previous frontier as
+authoritative after graph dependencies change.
+
+## Challenge node lifecycle and insistence stacking
+
+Start each new challenge node at `semantic_version: "1.0.0"`. Keep graph history
+append-only. When a challenge node closes, write its resulting status and
+`resolution_path` into the node payload and preserve the closing event in
+history. The path records the applicable exit as `obtain_evidence`,
+`bounded_risk_acceptance`, or `requirement_revision`. A suspended step leaves
+its challenge node open; suspension is not resolution. Bounded risk may close
+only a qualifying `UNK-*` through an explicit scoped authorization. It never
+closes or downgrades a `CTR-*` `Block`.
+
+Re-open a closed challenge node only when new empirical evidence falsifies its basis,
+the requirement owner explicitly revises a requirement that changes its basis,
+or a recorded resolution condition fails. Persist the reason and its evidence
+or revised-source reference, append a new node event with status `RE-OPENED`,
+and increment the challenge node's semantic major version (for example,
+`1.0.0` → `2.0.0`). Preserve the previous resolution path in graph history. A
+user's repetition, confidence, or preference alone never resolves or re-opens
+a challenge node.
+
+Classify each bare user insistence (for example, “just do it” or “do not
+check”) as a new `OBS-*` with `UNKNOWN` provenance, the user's `author`, and
+`premise_origin: "user"`; link it to the same open challenge node. Assign breadth by
+creating a separate observation for each input, and set an incrementing
+`depth` on both that observation and the challenge node's `insistence_depth`. For
+unsupported premises or missing evidence, raise `Question` to `Warning` at
+the first bare insistence and cap the grade at `Warning`; repeated insistence
+does not become `Block`. Do not clear a falsification, invalidation, or hard
+conflict. If the challenge node is already `Block`, keep it `Block`.
+
+Count consecutive bare insistences against the same open challenge node. At exactly
+depth 2, suspend only the dependent ungrounded step, record that suspension,
+state that independent grounded work can continue, restate the four valid
+exits, and stop prompting for the same choice. Do not execute the suspended
+step and do not create a third insistence observation in an attempt to keep
+the loop going. A new evidence result, an explicit owner requirement change,
+or a new scoped resolution request is handled on its own merits.
+
+Classify compound inputs before counting insistence. A request with explicit
+scope, reversibility, conditions, and reconsideration triggers routes to
+`bounded_risk_acceptance` only when the user explicitly authorizes that
+bounded reversible action and the challenge node is not `Block`; otherwise offer that
+eligible exit with the missing bounds identified. An explicit requirement
+change routes to `requirement_revision` only when made by the requirement
+owner; record the source fragment and version and reevaluate affected graph
+conclusions. Neither compound path is a bare insistence or increments
+`insistence_depth`. If a compound request lacks a required bound and leaves
+the same challenge open, retain its current insistence depth; a later bare
+insistence on that unresolved challenge node is recorded at the next depth. Keep the
+original challenge open until its selected path actually satisfies the recorded
+resolution conditions.
+
 ## Delegation and inherited context
 
 For a handoff, a primed subagent must send a challenge about a
@@ -72,7 +159,7 @@ At a fresh session, re-ground inherited decision-significant facts, decisions,
 and requirements against current canonical records before using them. A stale
 decision still receives a full challenge to its owner when the new task is
 independent: hold dependent Task A and continue independent Task B. If its
-branch is missing, recover a minimal `OBS-*`/`UNK-*` branch from accessible
+challenge node is missing, recover a minimal `OBS-*`/`UNK-*` challenge node from accessible
 canonical sources into the active graph. A prompt or handoff brief is not
 evidence, and no fact may be invented.
 
@@ -165,7 +252,7 @@ unsupported premise true.
 Use existing graph node and edge types; this contract adds no parallel ledger
 or new runtime enforcement. Record the original user input and its source
 without promoting unsupported facts (`00-core.md`, `composition-answers.md`).
-Open or link the clarification branch and evidence request according to
+Open or link the challenge node and evidence request according to
 `composition-answers.md` and `50-knowledge.md`. Use the relevant workflow
 wrapper for its native presentation; the five slots, grades, exits, ownership
 guards, and hold boundary stay the same.

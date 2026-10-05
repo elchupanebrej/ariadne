@@ -125,6 +125,45 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
     expect(rule).toMatch(/cannot .*raise (?:the )?provenance/i);
   });
 
+  it("Given a challenge fires, When Ariadne persists or reopens its challenge node, Then provenance fields, dependency holds, closure reasons, and insistence rules are explicit", () => {
+    const persistence = section(
+      challenge(),
+      "Persistent User Challenge records and dynamic holds",
+    );
+    const lifecycle = section(
+      challenge(),
+      "Challenge node lifecycle and insistence stacking",
+    );
+
+    expect(persistence).toMatch(/`UNK-\*`[\s\S]{0,180}`EVDREQ-\*`[\s\S]{0,160}`CTR-\*`/i);
+    for (const field of [
+      "issue_statement",
+      "cited_grounds",
+      "resolution_conditions",
+      "author",
+      "premise_origin",
+      "challenge_severity",
+    ]) {
+      expect(persistence).toContain(field);
+    }
+    expect(persistence).toMatch(/`user`, `parent`, or `subagent`/i);
+    expect(persistence).toMatch(/incoming `depends_on` edges outward, recursively/i);
+    expect(persistence).toMatch(/Do not copy a static list\s+of held\s+task\s+IDs/i);
+
+    expect(lifecycle).toMatch(/`semantic_version: "1\.0\.0"`/i);
+    expect(lifecycle).toMatch(/`obtain_evidence`[\s\S]{0,80}`bounded_risk_acceptance`[\s\S]{0,80}`requirement_revision`/i);
+    expect(lifecycle).toMatch(/empirical evidence falsifies its basis/i);
+    expect(lifecycle).toMatch(/requirement owner explicitly revises/i);
+    expect(lifecycle).toMatch(/recorded resolution condition fails/i);
+    expect(lifecycle).toMatch(/increment the challenge node's semantic major version/i);
+    expect(lifecycle).toMatch(/new `OBS-\*` with `UNKNOWN` provenance/i);
+    expect(lifecycle).toMatch(/incrementing\s+`depth` on both that observation and the challenge node(?:'s)?/i);
+    expect(lifecycle).toMatch(/cap the grade at `Warning`/i);
+    expect(lifecycle).toMatch(/At exactly\s+depth 2, suspend only the dependent/i);
+    expect(lifecycle).toMatch(/Classify compound inputs before counting insistence/i);
+    expect(lifecycle).toMatch(/`bounded_risk_acceptance`[\s\S]{0,180}`requirement_revision`/i);
+  });
+
   it("Given a user answer is challenged, When the graph is updated, Then the original answer remains and no decision locks while the challenge is open", () => {
     const rule = flattenedChallenge();
     const template = section(challenge(), "User-facing five-slot template").replace(/\s+/gu, " ");
