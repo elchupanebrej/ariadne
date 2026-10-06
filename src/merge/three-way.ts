@@ -164,21 +164,16 @@ const activeGraph = (graph: MaterializedGraph): MaterializedGraph => ({
   edges: graph.edges,
 });
 
-export const isUnresolvedMergeContradiction = (node: Node): boolean =>
-  node.type === "CTR" &&
-  nodeFields(node).conflict_kind === "branch_merge" &&
-  nodeFields(node).status === "MERGE_CONFLICT";
+import {
+  isUnresolvedMergeContradiction,
+  mergeContradictionGuidance,
+  mergeContradictionSubject,
+} from "../graph/domain.js";
 
-export const mergeContradictionSubject = (node: Node): string | undefined => {
-  const subject = nodeFields(node).subject_key;
-  return typeof subject === "string" ? subject : undefined;
-};
-
-export const mergeContradictionGuidance = (node: Node): string => {
-  const guidance = nodeFields(node).reconciliation_guidance;
-  return typeof guidance === "string"
-    ? guidance
-    : "Reconcile this merge contradiction before selecting a canonical revision.";
+export {
+  isUnresolvedMergeContradiction,
+  mergeContradictionSubject,
+  mergeContradictionGuidance,
 };
 
 const digest = (value: string): string =>

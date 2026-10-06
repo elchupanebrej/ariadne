@@ -1,11 +1,12 @@
 import type { EpistemicEdge } from "../core/schemas/edges.js";
 import type { Node } from "../core/schemas/nodes.js";
-import { isFrontierNode, type MaterializedGraph } from "./domain.js";
 import {
+  isFrontierNode,
   isUnresolvedMergeContradiction,
   mergeContradictionGuidance,
   mergeContradictionSubject,
-} from "../merge/three-way.js";
+  type MaterializedGraph,
+} from "./domain.js";
 
 type State = Record<string, unknown>;
 

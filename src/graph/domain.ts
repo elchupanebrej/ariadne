@@ -218,6 +218,27 @@ const CARD_HEADER_FIELDS = new Set([
   "tombstone",
 ]);
 
+const nodeFields = (node: Node): Record<string, unknown> =>
+  node as unknown as Record<string, unknown>;
+
+/** Pure predicate over a CTR node marking an unresolved branch-merge conflict. */
+export const isUnresolvedMergeContradiction = (node: Node): boolean =>
+  node.type === "CTR" &&
+  nodeFields(node).conflict_kind === "branch_merge" &&
+  nodeFields(node).status === "MERGE_CONFLICT";
+
+export const mergeContradictionSubject = (node: Node): string | undefined => {
+  const subject = nodeFields(node).subject_key;
+  return typeof subject === "string" ? subject : undefined;
+};
+
+export const mergeContradictionGuidance = (node: Node): string => {
+  const guidance = nodeFields(node).reconciliation_guidance;
+  return typeof guidance === "string"
+    ? guidance
+    : "Reconcile this merge contradiction before selecting a canonical revision.";
+};
+
 export function renderCard(node: Node): string {
   const status = node.status ?? "ACTIVE";
   const payload: Record<string, unknown> = Object.fromEntries(

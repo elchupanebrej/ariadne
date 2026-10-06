@@ -997,7 +997,7 @@ export class EpistemicGraph {
     const graph = await this.materializeForQuery();
     return buildBriefing(graph, frameId, {
       ...options,
-      state: options.state ?? (await this.getState()),
+      state: options.state === undefined ? await this.getState() : options.state,
     });
   }
 }
