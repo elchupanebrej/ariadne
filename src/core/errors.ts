@@ -23,6 +23,8 @@ export const DIAGNOSTIC_CODES = [
   "COMMAND_FAILED",
   "GATE_FAILED",
   "MERGE_DIVERGED",
+  "INVALID_HISTORY_POINT",
+  "ROOT_NOT_FOUND",
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
@@ -49,6 +51,8 @@ export const EXIT_STATUS_BY_CODE: Record<DiagnosticCode, ExitStatusClass> = {
   COMMAND_FAILED: 1,
   GATE_FAILED: 1,
   MERGE_DIVERGED: 1,
+  INVALID_HISTORY_POINT: 1,
+  ROOT_NOT_FOUND: 1,
 };
 
 export function exitCodeFor(code: DiagnosticCode): ExitStatusClass {
@@ -77,6 +81,8 @@ export const REPAIR_TIER_BY_CODE: Record<DiagnosticCode, RepairTier> = {
   COMMAND_FAILED: "none",
   GATE_FAILED: "none",
   MERGE_DIVERGED: "none",
+  INVALID_HISTORY_POINT: "optional",
+  ROOT_NOT_FOUND: "optional",
 };
 
 export function repairTierFor(code: DiagnosticCode): RepairTier {

@@ -53,6 +53,13 @@ import {
   type BriefingReport,
 } from "./briefing.js";
 import {
+  computeHistoryDelta,
+  formatDeltaMarkdown,
+  readHistoryPoints,
+  type DecisionSupportDelta,
+  type HistoryDeltaOptions,
+} from "./delta-projection.js";
+import {
   FileSystemStorageDriver,
   InMemoryStorageDriver,
   serializeStateProjection,
@@ -81,6 +88,18 @@ export type {
 } from "./coverage.js";
 export type { BriefingDelta, BriefingOptions, BriefingReport } from "./briefing.js";
 export { computeGraphDigest } from "./briefing.js";
+export type {
+  DecisionSupportDelta,
+  DownstreamImpact,
+  EvidenceDelta,
+  HistoryDeltaOptions,
+  HistoryLocator,
+  HistoryPointRecord,
+  ObligationDelta,
+  StatusChange,
+  SupportDelta,
+} from "./delta-projection.js";
+export { DecisionSupportDeltaSchema, formatDeltaMarkdown } from "./delta-projection.js";
 
 import {
   applyEvents,
@@ -999,5 +1018,19 @@ export class EpistemicGraph {
       ...options,
       state: options.state === undefined ? await this.getState() : options.state,
     });
+  }
+
+  /**
+   * Decision/Support delta between two journal history points. Pure read-only
+   * replay of the canonical journal; mutates nothing and persists no cursor.
+   */
+  async computeHistoryDelta(options: HistoryDeltaOptions): Promise<DecisionSupportDelta> {
+    const graphPath =
+      this.#driver instanceof FileSystemStorageDriver ? this.#driver.graphPath : undefined;
+    if (graphPath === undefined) {
+      throw new Error("computeHistoryDelta requires a filesystem-backed journal");
+    }
+    const points = await readHistoryPoints(graphPath);
+    return computeHistoryDelta(points, options);
   }
 }

@@ -14,6 +14,7 @@ import { runNode } from "./commands/node.js";
 import { runFreshness } from "./commands/freshness.js";
 import { runCoverage } from "./commands/coverage.js";
 import { runBriefing } from "./commands/briefing.js";
+import { runDelta } from "./commands/delta.js";
 import { runReport } from "./commands/report.js";
 import { runNarrate } from "./commands/narrate.js";
 import { runStatus } from "./commands/status.js";
@@ -76,6 +77,7 @@ export async function runCli(
     if (command === "freshness") return await runFreshness(args.slice(1), io);
     if (command === "coverage") return await runCoverage(args.slice(1), io);
     if (command === "briefing") return await runBriefing(args.slice(1), io);
+    if (command === "delta") return await runDelta(args.slice(1), io);
     if (command === "report") return await runReport(args.slice(1), io);
     if (command === "narrate" || command === "narrative")
       return await runNarrate(args.slice(1), io);
