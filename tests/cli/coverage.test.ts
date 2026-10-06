@@ -92,9 +92,9 @@ describe("ariadne coverage", () => {
     expect(result.stdout).toContain("| Subject ID | Type | Required | Observed | Status | Obligation / Support |");
     expect(result.stdout).toContain("CLM-1");
     expect(result.stdout).toContain("supported");
-    expect(result.stdout).toContain("under_rung");
-    expect(result.stdout).toContain("open_request");
-    expect(result.stdout).toContain("unknown_coverage");
+    expect(result.stdout).toContain("under-rung");
+    expect(result.stdout).toContain("open-req");
+    expect(result.stdout).toContain("unknown");
     expect(result.stdout).toContain("EVDREQ-9");
   });
 

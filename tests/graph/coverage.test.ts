@@ -102,6 +102,51 @@ describe("readClaimEvidenceCoverage", () => {
     expect(report.unknown_coverage).toBe(1);
   });
 
+  it("applies the ADR-0007 claim-class floor even when a lower explicit rung is set", async () => {
+    const graph = graphOf(
+      [
+        FRAME,
+        node({
+          id: "CLM-1",
+          type: "CLM",
+          statement: "Distributed safety claim",
+          claim_class: "Distributed safety",
+          required_rung: 5,
+        }),
+        node({ id: "EVD-1", type: "EVD", statement: "Unit test", verdict: "SUPPORTED", evidentiary_rung: 5 }),
+      ],
+      [edge("CLM-1", "derived_from", "FRAME-1"), edge("EVD-1", "supports", "CLM-1")],
+    );
+
+    const report = await graph.readClaimEvidenceCoverage("FRAME-1");
+
+    expect(report.subjects[0]).toMatchObject({
+      required_rung: 8,
+      observed_rung: 5,
+      status: "under_rung",
+    });
+  });
+
+  it("ignores stale and revalidation-pending evidence", async () => {
+    const graph = graphOf(
+      [
+        FRAME,
+        node({ id: "CLM-1", type: "CLM", statement: "Claim", required_rung: 5 }),
+        node({ id: "EVD-1", type: "EVD", statement: "Stale", verdict: "SUPPORTED", evidentiary_rung: 9, status: "STALE" }),
+        node({ id: "EVD-2", type: "EVD", statement: "Pending revalidation", verdict: "SUPPORTED", evidentiary_rung: 8, status: "REQUIRES_REVALUATION" }),
+      ],
+      [edge("CLM-1", "derived_from", "FRAME-1"), edge("EVD-1", "supports", "CLM-1"), edge("EVD-2", "supports", "CLM-1")],
+    );
+
+    const report = await graph.readClaimEvidenceCoverage("FRAME-1");
+
+    expect(report.subjects[0]).toMatchObject({
+      status: "unknown_coverage",
+      observed_rung: null,
+      support_ids: [],
+    });
+  });
+
   it("resolves required rung from the ADR-0007 claim-class mapping when unspecified", async () => {
     const graph = graphOf(
       [

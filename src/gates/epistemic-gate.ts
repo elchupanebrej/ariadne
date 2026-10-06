@@ -70,7 +70,7 @@ export const rung = (value: unknown): number | undefined => {
   return match ? Number(match[1]) : undefined;
 };
 
-const actualEvidenceRung = (node: Node): number | undefined =>
+export const actualEvidenceRung = (node: Node): number | undefined =>
   rung(node.rung ?? node.evidentiary_rung);
 
 export const requestedMinimumRung = (node: Node): number | undefined => {

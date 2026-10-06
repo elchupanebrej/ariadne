@@ -4,10 +4,8 @@ import {
   parseOutputFormat,
   syntaxError,
 } from "../contract.js";
-import type { CoverageReport, SubjectCoverageItem } from "../../graph/coverage.js";
+import type { CoverageReport, CoverageStatus } from "../../graph/coverage.js";
 import { resolveCliWorkspace, type CliIO } from "../workspace.js";
-
-export type { CoverageReport, SubjectCoverageItem };
 
 const COVERAGE_USAGE =
   "Usage: ariadne coverage <FRAME-id> [--format (json|markdown)]\n";
@@ -20,6 +18,17 @@ const cell = (value: string, max: number): string => {
   return oneLine.length > max ? `${oneLine.slice(0, max - 1)}…` : oneLine;
 };
 
+const STATUS_LABEL: Record<CoverageStatus, string> = {
+  supported: "supported",
+  under_rung: "under-rung",
+  open_request: "open-req",
+  unknown_coverage: "unknown",
+};
+
+/** Compact obligation token, e.g. `EVDREQ-under R5`, to fit the width budget. */
+const compactObligation = (obligation: string): string =>
+  obligation.replace(/ \(requires Rung (\d+)\)$/u, " R$1");
+
 const renderMarkdown = (report: CoverageReport): string => {
   const lines = [
     `# Ariadne claim/evidence coverage — ${report.frame_id}`,
@@ -31,12 +40,13 @@ const renderMarkdown = (report: CoverageReport): string => {
     "| --- | --- | --- | --- | --- | --- |",
   ];
   for (const item of report.subjects) {
+    const support = item.support_ids.length > 0 ? item.support_ids.join(", ") : "—";
     const detail =
-      item.obligation ?? (item.support_ids.length > 0 ? item.support_ids.join(", ") : "—");
+      item.obligation === null ? support : `${compactObligation(item.obligation)} · ${support}`;
     lines.push(
-      `| ${cell(item.subject_id, 22)} | ${item.type} | ${cell(`Rung ${item.required_rung}`, 7)} | ` +
+      `| ${cell(item.subject_id, 18)} | ${item.type} | ${cell(`Rung ${item.required_rung}`, 7)} | ` +
         `${cell(item.observed_rung === null ? "—" : `Rung ${item.observed_rung}`, 7)} | ` +
-        `${cell(item.status, 17)} | ${cell(detail, 20)} |`,
+        `${cell(STATUS_LABEL[item.status], 10)} | ${cell(detail, 34)} |`,
     );
   }
   if (report.subjects.length === 0) {
