@@ -36,7 +36,7 @@ const rootForStorageDir = (storageRoot: string): string => {
 const isGsdOverlayStorage = (path: string): boolean =>
   join(path).endsWith(join(".planning", "ariadne"));
 
-const resolveExplicitWorkspace = async (
+export const resolveExplicitWorkspace = async (
   io: CliIO,
   storageArg: string,
 ): Promise<CliWorkspace> => {
@@ -65,7 +65,7 @@ const isDeclaredPath = (value: unknown): value is string =>
   !value.startsWith("/") &&
   !value.split("/").some((segment) => segment === "" || segment === "." || segment === "..");
 
-const readCurrentObservations = async (
+export const readCurrentObservations = async (
   graph: EpistemicGraph,
   rootPath: string,
 ): Promise<CurrentSourceObservations> => {

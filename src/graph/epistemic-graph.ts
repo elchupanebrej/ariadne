@@ -47,6 +47,12 @@ import {
   type SubjectCoverageItem,
 } from "./coverage.js";
 import {
+  buildBriefing,
+  computeGraphDigest,
+  type BriefingOptions,
+  type BriefingReport,
+} from "./briefing.js";
+import {
   FileSystemStorageDriver,
   InMemoryStorageDriver,
   serializeStateProjection,
@@ -73,6 +79,8 @@ export type {
   CoverageSubjectType,
   SubjectCoverageItem,
 } from "./coverage.js";
+export type { BriefingDelta, BriefingOptions, BriefingReport } from "./briefing.js";
+export { computeGraphDigest } from "./briefing.js";
 
 import {
   applyEvents,
@@ -977,5 +985,19 @@ export class EpistemicGraph {
   async readClaimEvidenceCoverage(frameId: string): Promise<CoverageReport> {
     const graph = await this.materializeForQuery();
     return readClaimEvidenceCoverage(graph, frameId);
+  }
+
+  /**
+   * Bounded resume briefing for an explicit FRAME root. Pure read-only
+   * composite of the status, continuation, and source-freshness projections
+   * plus a graph identity digest; persists no resume cursor and mutates
+   * nothing.
+   */
+  async readBriefing(frameId: string, options: BriefingOptions = {}): Promise<BriefingReport> {
+    const graph = await this.materializeForQuery();
+    return buildBriefing(graph, frameId, {
+      ...options,
+      state: options.state ?? (await this.getState()),
+    });
   }
 }
