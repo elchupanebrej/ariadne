@@ -42,6 +42,12 @@ ariadne gate <name>                   # run a validation gate
 `FRAME-id` is a graph node ID, normally a `FRAME-*` root. Without it, `status`
 and `report` describe the graph but do not choose a continuation.
 
+### Falsification demonstration
+
+A self-contained, executable walkthrough of the epistemic transition that
+distinguishes Ariadne — evidence change, decision reopen, changed projection —
+lives in [`examples/falsification-demo/`](./examples/falsification-demo/README.md).
+
 ### Library
 
 ```ts
