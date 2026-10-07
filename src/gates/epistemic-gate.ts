@@ -297,7 +297,7 @@ const invalidDependencyStatus = new Set([
 const isDerivedPremise = (provenance: unknown): boolean =>
   provenance === "FACT" || provenance === "MEASURED" || provenance === "DERIVED";
 
-const TRANSITION_STATES = [
+export const TRANSITION_STATES = [
   "PROPOSED",
   "EXPANDED",
   "DUAL_RUNNING",

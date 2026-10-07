@@ -25,6 +25,7 @@ Usage:
   ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]
   ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]
   ariadne doctor [--format (json|human)]
+  ariadne transition advance <TRANS-id> --to <STATE> --receipt <json>
   ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
   ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]
   ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
