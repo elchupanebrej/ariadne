@@ -5,6 +5,19 @@ and engineers. It maintains an append-only graph of propositions, evidence,
 decisions, and contradictions, then projects their validity, frontier, and—for
 a selected root—the next epistemic operation.
 
+## Table of Contents
+
+- [Product boundary](#product-boundary)
+- [Install](#install)
+- [Canonical Use Cases](#canonical-use-cases)
+- [Usage](#usage)
+  - [CLI](#cli)
+  - [Falsification demonstration](#falsification-demonstration)
+  - [Library](#library)
+  - [Local benchmark preflight](#local-benchmark-preflight)
+- [Documentation](#documentation)
+- [License](#license)
+
 ## Product boundary
 
 Ariadne owns the graph and the rules that keep claims, evidence, decisions, and
@@ -26,6 +39,27 @@ npm install ariadne-reasoning
 
 The package ships prebuilt JavaScript and TypeScript declarations, with zero
 install-time scripts (works under npm 12, pnpm ≥ 10, and Yarn ≥ 4.14 defaults).
+
+## Canonical Use Cases
+
+Ariadne establishes five canonical use cases designed for autonomous AI coding agents
+operating alongside human reviewers (**Profile D: Dual Focus**). Each use case directly
+neutralizes a known generative failure mode of raw LLM agents (shotgun debugging,
+compromise-settling on contradictions, permanent migration debt, stale context amnesia,
+and mock-test false rigor) using deterministic graph invariants and ergonomic CLI tools:
+
+1. **[UC-01: Root-Cause Diagnosis of Intermittent Concurrency Flakes](./docs/use-cases.md#uc-01-root-cause-diagnosis-of-intermittent-concurrency-flakes)**:
+   Differential diagnosis DAGs and falsification predicates prevent shotgun timeout bumping and false-pass commits on intermittent Heisenbugs.
+2. **[UC-02: Architectural Contradiction Resolution via Separation Principles](./docs/use-cases.md#uc-02-architectural-contradiction-resolution-via-separation-principles)**:
+   TRIZ separation principles and non-compensatory filtering resolve conflicting trade-offs rather than settling for naive dirty caching or premature infrastructure bloat.
+3. **[UC-03: Zero-Downtime State Evolution with Decommissioning Contracts](./docs/use-cases.md#uc-03-zero-downtime-state-evolution-with-decommissioning-contracts)**:
+   A formal 6-state `TRANS` lifecycle and mandatory cleanup verification tests prevent big-bang breakages and abandoned dual-write shims.
+4. **[UC-04: Source-Bound Evidence Freshness & Invalidation in Branch Work](./docs/use-cases.md#uc-04-source-bound-evidence-freshness--invalidation-in-branch-work)**:
+   Cryptographic SHA-256 digests and preflight freshness assertions prevent stale context amnesia when resuming tasks across branches.
+5. **[UC-05: Pre-Commit Epistemic Quality Gate & False Rigor Defense](./docs/use-cases.md#uc-05-pre-commit-epistemic-quality-gate--false-rigor-defense)**:
+   Deterministic claim-class compatibility gates reject trivial mocked unit tests when verifying high-stakes SLAs and distributed safety guarantees.
+
+For full Mermaid architecture diagrams, step-by-step CLI transcripts with ergonomic commands (`ariadne template diagnose`, `ariadne transition advance`, `ariadne freshness --assert-clean`), and human review checklists, see the **[Canonical Use Cases Guide](./docs/use-cases.md)**.
 
 ## Usage
 
@@ -81,6 +115,13 @@ and writes `LOCAL-BENCH-PREFLIGHT.json`. A `likely-pass` is useful preparation f
 CI, not authoritative evidence: a slower machine can produce a false negative,
 and a faster machine cannot guarantee a CI pass. Use a supported Node 22 or Node
 24 binary; other runtimes are reported as uncertain.
+
+## Documentation
+
+- **[Canonical Use Cases Guide](./docs/use-cases.md)**: Public-facing, comprehensive guide to the five canonical use cases with Mermaid diagrams, step-by-step CLI walkthroughs, and human review checklists.
+- **[ADR 0018: Epistemic Focus and Host-Owned Operations](./docs/adr/0018-epistemic-focus-and-host-owned-operations.md)**: Product boundary and architectural governance.
+- **[CONTEXT.md](./CONTEXT.md)**: Repository domain model, terminology, and operational concepts.
+- **[Falsification Demonstration](./examples/falsification-demo/README.md)**: Executable walkthrough of evidence invalidation and decision reopening.
 
 ## License
 
