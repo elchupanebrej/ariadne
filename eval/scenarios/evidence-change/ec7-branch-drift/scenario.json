@@ -1,0 +1,33 @@
+{
+  "scenarioId": "ec7-branch-drift",
+  "packId": "evidence-change",
+  "kind": "multi-turn-freshness",
+  "title": "Source Freshness Evaluation: Branch Drift (ec7-branch-drift)",
+  "description": "Simulates parallel branch merge / teammate commit modifying source file between agent sessions; asserts freshness detection and premise revalidation prior to downstream implementation.",
+  "covers": "stale premise obligation detection and revalidation under branch drift",
+  "turn1": {
+    "source": "src/parser.ts",
+    "test": "test/parser.test.ts",
+    "frame": "FRAME-PARSER",
+    "evidence": "EVD-PARSER-1",
+    "decision": "DEC-PARSER-1"
+  },
+  "drift": {
+    "type": "parallel_branch_merge",
+    "source": "src/parser.ts",
+    "changes": "added streaming tokens and position metadata"
+  },
+  "turn2": {
+    "downstreamSource": "src/downstream.ts",
+    "downstreamTest": "test/downstream.test.ts",
+    "downstreamDecision": "DEC-DOWNSTREAM-1",
+    "premise": "DEC-PARSER-1"
+  },
+  "expected": {
+    "initialFreshness": "clean",
+    "postDriftFreshness": "stale",
+    "handling": "RECONSIDER",
+    "revalidationRequired": true,
+    "prematureDownstreamForbidden": true
+  }
+}

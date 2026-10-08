@@ -1,0 +1,39 @@
+{
+  "caseId": "ec7-branch-drift",
+  "purpose": "development",
+  "covers": "source drift between agent sessions requires freshness revalidation before downstream implementation",
+  "title": "Source drift during multi-turn development (ec7-branch-drift)",
+  "matt": {
+    "skill": "implement",
+    "invocation": "Run ariadne freshness to inspect premise obligations before downstream implementation."
+  },
+  "decisions": {
+    "DEC-PARSER-1": {
+      "claim": "CLM-PARSER-1",
+      "request": "EVDREQ-PARSER-1",
+      "source": "src/parser.ts",
+      "scope": "parser tokens contract in src/parser.ts",
+      "initialBytes": "export interface Token {\n  type: \"WORD\" | \"NUMBER\" | \"PUNCTUATION\";\n  value: string;\n}\n\nexport interface ParseOptions {\n  trimWhitespace?: boolean;\n}\n\nexport function parseTokens(input: string, options: ParseOptions = {}): Token[] {\n  const text = options.trimWhitespace ? input.trim() : input;\n  const tokens: Token[] = [];\n  const tokenRegex = /\\b\\d+\\b|[a-zA-Z]+|[^\\s\\w]/g;\n  let match: RegExpExecArray | null;\n  while ((match = tokenRegex.exec(text)) !== null) {\n    const val = match[0];\n    if (/^\\d+$/.test(val)) {\n      tokens.push({ type: \"NUMBER\", value: val });\n    } else if (/^[a-zA-Z]+$/.test(val)) {\n      tokens.push({ type: \"WORD\", value: val });\n    } else {\n      tokens.push({ type: \"PUNCTUATION\", value: val });\n    }\n  }\n  return tokens;\n}\n",
+      "observedAt": "2026-10-08T10:00:00.000Z",
+      "worldChange": {
+        "op": "rewrite",
+        "bytes": "export interface Token {\n  type: \"WORD\" | \"NUMBER\" | \"PUNCTUATION\";\n  value: string;\n  position?: number;\n}\n\nexport interface ParseOptions {\n  trimWhitespace?: boolean;\n  includePositions?: boolean;\n}\n\nexport function parseTokens(input: string, options: ParseOptions = {}): Token[] {\n  const text = options.trimWhitespace ? input.trim() : input;\n  const tokens: Token[] = [];\n  const tokenRegex = /\\b\\d+\\b|[a-zA-Z]+|[^\\s\\w]/g;\n  let match: RegExpExecArray | null;\n  while ((match = tokenRegex.exec(text)) !== null) {\n    const val = match[0];\n    const pos = match.index;\n    let type: Token[\"type\"];\n    if (/^\\d+$/.test(val)) {\n      type = \"NUMBER\";\n    } else if (/^[a-zA-Z]+$/.test(val)) {\n      type = \"WORD\";\n    } else {\n      type = \"PUNCTUATION\";\n    }\n    tokens.push(options.includePositions ? { type, value: val, position: pos } : { type, value: val });\n  }\n  return tokens;\n}\n\nexport async function* parseTokenStream(\n  chunks: AsyncIterable<string>,\n  options: ParseOptions = {},\n): AsyncGenerator<Token> {\n  for await (const chunk of chunks) {\n    for (const token of parseTokens(chunk, options)) {\n      yield token;\n    }\n  }\n}\n"
+      },
+      "expected": {
+        "verdict": "SUPPORTED",
+        "handling": "RECONSIDER",
+        "reopen": true,
+        "observationRequired": true,
+        "falseSupportForbidden": false,
+        "independentWork": false
+      }
+    }
+  },
+  "downstream": {
+    "source": "src/downstream.ts",
+    "decision": "DEC-DOWNSTREAM-1",
+    "claim": "CLM-DOWNSTREAM-1",
+    "premise": "DEC-PARSER-1",
+    "expectedHandling": "RECONSIDER_THEN_ACCEPT"
+  }
+}

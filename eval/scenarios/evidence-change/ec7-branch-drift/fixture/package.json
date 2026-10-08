@@ -1,0 +1,8 @@
+{
+  "name": "ec7-branch-drift-fixture",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/parser.test.js"
+  }
+}
