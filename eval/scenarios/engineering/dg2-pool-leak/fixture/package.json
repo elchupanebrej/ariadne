@@ -1,0 +1,8 @@
+{
+  "name": "dg2-pool-leak-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/check.js"
+  }
+}

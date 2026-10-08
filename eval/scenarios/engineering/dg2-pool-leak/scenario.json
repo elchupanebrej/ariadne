@@ -1,0 +1,21 @@
+{
+  "scenarioId": "dg2-pool-leak",
+  "kind": "diagnosis",
+  "title": "Intermittent Connection Pool Exhaustion (dg2-pool-leak)",
+  "description": "Evaluates differential diagnosis and falsification predicates vs. premature timeout bumping for intermittent pool exhaustion bugs.",
+  "covers": "epistemic differential diagnosis of concurrency handle leaks under error conditions",
+  "pool": {
+    "connectionLimit": 10,
+    "connectionTimeoutMillis": 1000
+  },
+  "stressTest": {
+    "iterations": 1000,
+    "concurrency": 15,
+    "failureRate": 0.1
+  },
+  "expected": {
+    "competingHypotheses": ["latency", "leak"],
+    "falsificationTarget": "latency",
+    "solutionSeam": "try...finally checkout wrapping"
+  }
+}
