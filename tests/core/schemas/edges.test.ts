@@ -45,4 +45,28 @@ describe("directed edge endpoint contracts", () => {
     expect(valid("depends_on", "DEC-1", "ASM-1")).toBe(true);
     expect(valid("depends_on", "DEC-1", "UNK-1")).toBe(true);
   });
+
+  it("accepts semantic aliases such as explained_by and tracks as derived_from", () => {
+    const explainedBy = EdgeSchema.parse({
+      source: "OBS-1",
+      target: "HYP-1",
+      type: "explained_by",
+    });
+    expect(explainedBy).toEqual({
+      source: "OBS-1",
+      target: "HYP-1",
+      type: "derived_from",
+    });
+
+    const tracks = EdgeSchema.parse({
+      source: "FRAME-1",
+      target: "OBS-1",
+      relation: "tracks",
+    });
+    expect(tracks).toEqual({
+      source: "FRAME-1",
+      target: "OBS-1",
+      type: "derived_from",
+    });
+  });
 });

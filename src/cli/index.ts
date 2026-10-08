@@ -87,7 +87,7 @@ export async function runCli(
       return await runNarrate(args.slice(1), io);
     if (command === "viz") return await runViz(args.slice(1), io);
     if (command === "init") return await runInit(args.slice(1), io);
-    if (command === "template") return runTemplate(args.slice(1), io);
+    if (command === "template") return await runTemplate(args.slice(1), io);
     if (command === "merge-driver")
       return await runMergeDriver(args.slice(1), io);
     if (command === "merge-resolve")

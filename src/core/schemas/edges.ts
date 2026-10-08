@@ -25,11 +25,24 @@ export const ProvenanceSchema = z.enum(PROVENANCE_TYPES);
 // Formatting variants that are semantically identical to their canonical
 // relation. Anything not listed here is rejected rather than silently
 // downgraded.
-const EDGE_RELATION_ALIASES: Readonly<Record<string, EdgeType>> = {
+const EDGE_RELATION_FORMAT_ALIASES: Readonly<Record<string, EdgeType>> = {
   "depends-on": "depends_on",
   dependsOn: "depends_on",
   "derived-from": "derived_from",
   derivedFrom: "derived_from",
+};
+
+// Semantic aliases accepted by edge schemas (e.g. macro templates)
+const EDGE_RELATION_SEMANTIC_ALIASES: Readonly<Record<string, EdgeType>> = {
+  explained_by: "derived_from",
+  "explained-by": "derived_from",
+  explainedBy: "derived_from",
+  tracks: "derived_from",
+};
+
+const EDGE_RELATION_ALIASES: Readonly<Record<string, EdgeType>> = {
+  ...EDGE_RELATION_FORMAT_ALIASES,
+  ...EDGE_RELATION_SEMANTIC_ALIASES,
 };
 
 export function canonicalEdgeRelation(raw: string): EdgeType | undefined {
@@ -39,7 +52,7 @@ export function canonicalEdgeRelation(raw: string): EdgeType | undefined {
 }
 
 export const EDGE_TYPE_LIST = EDGE_TYPES.join(", ");
-const EDGE_RELATION_ALIAS_LIST = Object.keys(EDGE_RELATION_ALIASES).join(", ");
+const EDGE_RELATION_ALIAS_LIST = Object.keys(EDGE_RELATION_FORMAT_ALIASES).join(", ");
 export const EDGE_TYPE_HINT =
   `Valid edge relations: ${EDGE_TYPE_LIST}; aliases: ${EDGE_RELATION_ALIAS_LIST}`;
 export const unknownEdgeRelation = (value: string): string =>
@@ -135,16 +148,28 @@ const endpointIssue = (
   message: string,
 ): void => context.addIssue({ code: "custom", path: [path], message });
 
+const EdgeRelationInputSchema = z.string().transform((val, ctx) => {
+  const canonical = canonicalEdgeRelation(val);
+  if (!canonical) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `Invalid edge relation: ${val}`,
+    });
+    return z.NEVER;
+  }
+  return canonical;
+});
+
 const TypeEdgeSchema = z.object({
   source: NodeIdSchema,
   target: NodeIdSchema,
-  type: EdgeTypeSchema,
+  type: EdgeRelationInputSchema,
 });
 
 const RelationEdgeSchema = z.object({
   source: NodeIdSchema,
   target: NodeIdSchema,
-  relation: EdgeTypeSchema,
+  relation: EdgeRelationInputSchema,
 }).transform(({ source, target, relation }) => ({
   source,
   target,
