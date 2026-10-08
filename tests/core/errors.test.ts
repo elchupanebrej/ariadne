@@ -50,12 +50,14 @@ describe("Diagnostic Codes Catalog", () => {
     "COMMAND_FAILED",
     "GATE_FAILED",
     "MERGE_DIVERGED",
+    "INVALID_HISTORY_POINT",
+    "ROOT_NOT_FOUND",
   ];
 
-  it("defines exactly 19 diagnostic codes", () => {
-    expect(DIAGNOSTIC_CODES).toHaveLength(19);
+  it("defines exactly 21 diagnostic codes", () => {
+    expect(DIAGNOSTIC_CODES).toHaveLength(21);
     expect([...DIAGNOSTIC_CODES]).toEqual(EXPECTED_CODES);
-    expect(new Set(DIAGNOSTIC_CODES).size).toBe(19);
+    expect(new Set(DIAGNOSTIC_CODES).size).toBe(21);
   });
 
   it("maps each diagnostic code to exactly one exit status class (1 or 2)", () => {
@@ -82,6 +84,8 @@ describe("Diagnostic Codes Catalog", () => {
       "COMMAND_FAILED",
       "GATE_FAILED",
       "MERGE_DIVERGED",
+      "INVALID_HISTORY_POINT",
+      "ROOT_NOT_FOUND",
     ];
 
     for (const code of DIAGNOSTIC_CODES) {
@@ -116,6 +120,8 @@ describe("Diagnostic Codes Catalog", () => {
       "PERMISSION_DENIED",
       "PATH_ESCAPE",
       "TIMEOUT",
+      "INVALID_HISTORY_POINT",
+      "ROOT_NOT_FOUND",
     ];
 
     const noneCodes: DiagnosticCode[] = [

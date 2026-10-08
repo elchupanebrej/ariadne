@@ -26,7 +26,10 @@ Ariadne (`rules/composition.md` and the operation rules).
 For each decision-significant action:
 
 1. Read the relevant Epistemic Graph branch (`ariadne report <FRAME-id>`,
-   `ariadne status`, `ariadne node get <id>`).
+   `ariadne status`, `ariadne node get <id>`). At task resumption or before
+   starting code edits, mandate running `ariadne freshness`
+   (`ariadne freshness --assert-clean`) to verify evidence sources have not
+   drifted without revalidation.
 2. Check the grounds for the next action against `rules/composition.md`.
 3. Perform the downstream skill's procedure unchanged.
 4. Persist decision-significant learning (`ariadne node`, `ariadne edge`,

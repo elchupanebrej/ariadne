@@ -129,20 +129,40 @@ export async function runFreshness(args: readonly string[], io: CliIO): Promise<
         totalStale += report.summary.stale;
         for (const ob of report.obligations) {
           if (ob.freshness === "stale") {
-            staleLines.push(`  ${frame.id} / ${ob.evidence_id}: requires revalidation`);
+            const stalePaths = ob.sources
+              .filter((s) => s.status === "mismatch")
+              .map((s) => s.path)
+              .join(", ");
+            const pathInfo = stalePaths ? ` (${stalePaths})` : "";
+            staleLines.push(`  ${frame.id} / ${ob.evidence_id}${pathInfo}: requires revalidation`);
           }
         }
       }
     }
 
     const evidenceNodes = await graph.listNodes({ type: "EVD" });
-    for (const evd of evidenceNodes) {
+    const activeEvidence = evidenceNodes.filter(
+      (evd) => evd.status !== "REMOVED" && evd.status !== "INVALIDATED" && evd.status !== "SUPERSEDED",
+    );
+    for (const evd of activeEvidence) {
       const sources = (evd as { sources?: unknown }).sources;
       if (!Array.isArray(sources)) continue;
       for (const s of sources) {
         const path = (s as { path?: string; content_digest?: string }).path;
         const digest = (s as { path?: string; content_digest?: string }).content_digest;
         if (path && digest && current[path] && current[path] !== digest) {
+          const revalidated = activeEvidence.some((other) => {
+            if (other.id === evd.id) return false;
+            const otherSources = (other as { sources?: unknown }).sources;
+            if (!Array.isArray(otherSources)) return false;
+            return otherSources.some(
+              (os) =>
+                (os as { path?: string; content_digest?: string }).path === path &&
+                (os as { path?: string; content_digest?: string }).content_digest === current[path],
+            );
+          });
+          if (revalidated) continue;
+
           if (!staleLines.some((line) => line.includes(evd.id))) {
             totalStale++;
             staleLines.push(`  ${evd.id} (${path}): content digest mismatch`);
@@ -180,7 +200,14 @@ export async function runFreshness(args: readonly string[], io: CliIO): Promise<
     if (report.summary.stale > 0) {
       const staleLines = report.obligations
         .filter((ob) => ob.freshness === "stale")
-        .map((ob) => `  ${ob.evidence_id}: requires revalidation`);
+        .map((ob) => {
+          const stalePaths = ob.sources
+            .filter((s) => s.status === "mismatch")
+            .map((s) => s.path)
+            .join(", ");
+          const pathInfo = stalePaths ? ` (${stalePaths})` : "";
+          return `  ${ob.evidence_id}${pathInfo}: requires revalidation`;
+        });
       io.stderr.write(
         `Source freshness assertion failed for ${frameId}: ${report.summary.stale} stale source obligation(s) detected.\n` +
           staleLines.join("\n") +

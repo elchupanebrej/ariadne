@@ -38,6 +38,9 @@ one was used.
 Before dependent work resumes, the recipient explicitly reloads the priming
 contract (`ariadne-prime`), the relevant Ariadne rules, and the current graph
 branch (`ariadne report <FRAME-id>`, `ariadne status`, `ariadne node get <id>`).
+At task resumption or before code edits begin, mandate running `ariadne freshness`
+(`ariadne freshness --assert-clean`) to detect unvalidated source drift and surface
+stale decisions.
 Do not claim to remember missing instructions, and do not treat an old Derived
 Projection, summary, or card copy as authority over the current Canonical
 Records.

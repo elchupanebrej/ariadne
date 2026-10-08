@@ -125,7 +125,13 @@ export const readSourceFreshness = (
   const obligations: FreshnessObligation[] = [];
 
   const evidence = graph.nodes
-    .filter((node) => node.type === "EVD")
+    .filter(
+      (node) =>
+        node.type === "EVD" &&
+        node.status !== "REMOVED" &&
+        node.status !== "INVALIDATED" &&
+        node.status !== "SUPERSEDED",
+    )
     .sort((left, right) => left.id.localeCompare(right.id));
 
   for (const result of evidence) {

@@ -37,6 +37,11 @@ Across Ariadne and downstream skills, `rules/user-challenge.md` governs
 unsupported decision-significant user premises, mechanism claims, and hard
 conflicts; render its challenge before dependent work continues.
 
+At task resumption or when continuing across branches, mandate running
+`ariadne freshness` (or `ariadne freshness --assert-clean`) before code edits
+begin to detect unvalidated source drift and surface stale decisions to the
+agent.
+
 Embed `ariadne report`'s decision tree and change log with artifact links per
 `rules/05-uncertainty.md`; never expose bare card IDs. Use `ariadne viz` for
 requested HTML and `rules/narrative.md` for `ariadne narrate`.

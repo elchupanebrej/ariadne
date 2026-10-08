@@ -25,6 +25,10 @@ skills own their own workflow.
    `80-value.md` for a choice, and `90-validate.md` for a claim or transition.
 5. Leave unresolved questions on the frontier. Do not manufacture a decision
    to make a handoff possible.
+6. At task resumption, when switching branches, or before code edits begin
+   against existing evidence, mandate running `ariadne freshness` (or
+   `ariadne freshness --assert-clean`). Surface stale decisions and revalidate
+   or refresh evidence before code modifications proceed.
 
 ## Downstream substrate
 
