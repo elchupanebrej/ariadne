@@ -206,7 +206,10 @@ describe("ariadne briefing", () => {
     ]);
     expect(badStorage.code).not.toBe(0);
     expect(badStorage.stderr).toContain("Invalid storage selection");
+    expect(badStorage.stderr).toContain("Usage: ariadne briefing <FRAME-id>");
+    expect(badStorage.stderr).not.toContain("Usage: ariadne freshness");
   });
+
 
   it("prints usage and exits 0 for --help", async () => {
     const root = await mkdtemp(join(tmpdir(), "ariadne-briefing-cli-"));

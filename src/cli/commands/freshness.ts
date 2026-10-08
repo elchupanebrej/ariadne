@@ -1,9 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { detectGsd } from "../../adapters/gsd/detector.js";
-import { computeContentDigest } from "../../graph/evidence.js";
-import type { CurrentSourceObservations } from "../../graph/freshness.js";
-import { EpistemicGraph } from "../../graph/epistemic-graph.js";
+import { readCurrentObservations } from "../../graph/freshness.js";
 import {
   hasHelp,
   parseOptions,
@@ -11,87 +6,13 @@ import {
   syntaxError,
 } from "../contract.js";
 import {
-  maybeEmitCompactionAdvisory,
   resolveCliWorkspace,
+  resolveExplicitWorkspace,
   type CliIO,
-  type CliWorkspace,
 } from "../workspace.js";
 
 const FRESHNESS_USAGE =
   "Usage: ariadne freshness <FRAME-id> [--storage <path>] [--format json]\n";
-
-const isFile = async (path: string): Promise<boolean> => {
-  try {
-    return (await stat(path)).isFile();
-  } catch {
-    return false;
-  }
-};
-
-const rootForStorageDir = (storageRoot: string): string => {
-  const parent = dirname(storageRoot);
-    return isGsdOverlayStorage(storageRoot) ? dirname(parent) : parent;
-};
-
-const isGsdOverlayStorage = (path: string): boolean =>
-  join(path).endsWith(join(".planning", "ariadne"));
-
-export const resolveExplicitWorkspace = async (
-  io: CliIO,
-  storageArg: string,
-): Promise<CliWorkspace> => {
-  const absolute = resolve(io.cwd, storageArg);
-  if (await isFile(join(absolute, "GRAPH.jsonl"))) {
-    const storageRoot = absolute;
-    const rootPath = rootForStorageDir(storageRoot);
-    const environment = { ...detectGsd(rootPath), storageRoot, rootPath };
-    await maybeEmitCompactionAdvisory(storageRoot, io);
-    return { environment, graph: EpistemicGraph.open(storageRoot) };
-  }
-  const environment = detectGsd(absolute);
-  if (await isFile(join(environment.storageRoot, "GRAPH.jsonl"))) {
-    await maybeEmitCompactionAdvisory(environment.storageRoot, io);
-    return { environment, graph: EpistemicGraph.open(environment.storageRoot) };
-  }
-  throw syntaxError(
-    `Invalid storage selection: ${storageArg} (no graph at ${absolute}). ${FRESHNESS_USAGE.trim()}`,
-  );
-};
-
-const isDeclaredPath = (value: unknown): value is string =>
-  typeof value === "string" &&
-  value.length > 0 &&
-  !value.includes("\\") &&
-  !value.startsWith("/") &&
-  !value.split("/").some((segment) => segment === "" || segment === "." || segment === "..");
-
-export const readCurrentObservations = async (
-  graph: EpistemicGraph,
-  rootPath: string,
-): Promise<CurrentSourceObservations> => {
-  const paths = new Set<string>();
-  for (const node of await graph.listNodes({ type: "EVD" })) {
-    const sources = (node as { sources?: unknown }).sources;
-    if (!Array.isArray(sources)) continue;
-    for (const binding of sources) {
-      const path = (binding as { path?: unknown } | null)?.path;
-      if (typeof path === "string") paths.add(path);
-    }
-  }
-  const current: CurrentSourceObservations = {};
-  for (const path of paths) {
-    if (!isDeclaredPath(path)) {
-      current[path] = null;
-      continue;
-    }
-    try {
-      current[path] = computeContentDigest(await readFile(join(rootPath, path)));
-    } catch {
-      current[path] = null;
-    }
-  }
-  return current;
-};
 
 export async function runFreshness(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {
@@ -115,7 +36,8 @@ export async function runFreshness(args: readonly string[], io: CliIO): Promise<
 
   const { environment, graph } = storageArg === undefined
     ? await resolveCliWorkspace(io)
-    : await resolveExplicitWorkspace(io, storageArg);
+    : await resolveExplicitWorkspace(io, storageArg, FRESHNESS_USAGE);
+
 
   if (assertClean && parsed.positionals.length === 0) {
     const frames = await graph.listNodes({ type: "FRAME" });

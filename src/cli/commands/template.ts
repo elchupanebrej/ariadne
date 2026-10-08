@@ -8,11 +8,12 @@ import {
 } from "../contract.js";
 import {
   resolveCliWorkspace,
+  resolveExplicitWorkspace,
   maybeEmitCompactionAdvisory,
   type CliIO,
 } from "../workspace.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
-import { resolveExplicitWorkspace } from "./freshness.js";
+
 
 export type TemplateType = "FRAME" | "DIAG" | "LEAN-TASK" | "TRANS";
 
@@ -184,7 +185,8 @@ async function handleTemplateDiagnose(args: readonly string[], io: CliIO): Promi
 
   const { environment, graph } = storageArg === undefined
     ? await resolveCliWorkspace(io)
-    : await resolveExplicitWorkspace(io, storageArg);
+    : await resolveExplicitWorkspace(io, storageArg, DIAGNOSE_USAGE);
+
 
   await assertNotLegacyWorkspace(environment.storageRoot);
 
@@ -297,7 +299,8 @@ async function handleTemplateContradict(args: readonly string[], io: CliIO): Pro
 
   const { environment, graph } = storageArg === undefined
     ? await resolveCliWorkspace(io)
-    : await resolveExplicitWorkspace(io, storageArg);
+    : await resolveExplicitWorkspace(io, storageArg, CONTRADICT_USAGE);
+
 
   await assertNotLegacyWorkspace(environment.storageRoot);
 
@@ -440,7 +443,8 @@ async function handleTemplateTransition(args: readonly string[], io: CliIO): Pro
 
   const { environment, graph } = storageArg === undefined
     ? await resolveCliWorkspace(io)
-    : await resolveExplicitWorkspace(io, storageArg);
+    : await resolveExplicitWorkspace(io, storageArg, TRANSITION_USAGE);
+
 
   await assertNotLegacyWorkspace(environment.storageRoot);
 

@@ -20,7 +20,11 @@
  * no execution authority and reopens no decisions; source-change-driven
  * reopening is a later slice.
  */
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { MaterializedGraph } from "./domain.js";
+import type { EpistemicGraph } from "./epistemic-graph.js";
+import { computeContentDigest } from "./evidence.js";
 
 export type SourceFreshness = "current" | "stale" | "unknown";
 
@@ -184,3 +188,39 @@ export const readSourceFreshness = (
   };
   return { frame_id: frameId, obligations, summary };
 };
+
+const isDeclaredPath = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length > 0 &&
+  !value.includes("\\") &&
+  !value.startsWith("/") &&
+  !value.split("/").some((segment) => segment === "" || segment === "." || segment === "..");
+
+export const readCurrentObservations = async (
+  graph: EpistemicGraph,
+  rootPath: string,
+): Promise<CurrentSourceObservations> => {
+  const paths = new Set<string>();
+  for (const node of await graph.listNodes({ type: "EVD" })) {
+    const sources = (node as { sources?: unknown }).sources;
+    if (!Array.isArray(sources)) continue;
+    for (const binding of sources) {
+      const path = (binding as { path?: unknown } | null)?.path;
+      if (typeof path === "string") paths.add(path);
+    }
+  }
+  const current: CurrentSourceObservations = {};
+  for (const path of paths) {
+    if (!isDeclaredPath(path)) {
+      current[path] = null;
+      continue;
+    }
+    try {
+      current[path] = computeContentDigest(await readFile(join(rootPath, path)));
+    } catch {
+      current[path] = null;
+    }
+  }
+  return current;
+};
+

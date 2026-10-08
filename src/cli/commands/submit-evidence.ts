@@ -1,54 +1,17 @@
-import { readFile, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { detectGsd } from "../../adapters/gsd/detector.js";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { readMattArtifact } from "../../adapters/matt/ingest.js";
 import { submitEvidenceResult } from "../../graph/evidence.js";
-import { EpistemicGraph } from "../../graph/epistemic-graph.js";
 import { hasHelp, parseOptions, syntaxError } from "../contract.js";
 import {
-  maybeEmitCompactionAdvisory,
   resolveCliWorkspace,
+  resolveExplicitWorkspace,
   type CliIO,
-  type CliWorkspace,
 } from "../workspace.js";
 
 const SUBMIT_EVIDENCE_USAGE =
   "Usage: ariadne submit-evidence <artifact-file> [--storage <path>]\n";
 
-const isFile = async (path: string): Promise<boolean> => {
-  try {
-    return (await stat(path)).isFile();
-  } catch {
-    return false;
-  }
-};
-
-const rootForStorageDir = (storageRoot: string): string => {
-  const parent = dirname(storageRoot);
-  return join(storageRoot).endsWith(join(".planning", "ariadne")) ? dirname(parent) : parent;
-};
-
-const resolveExplicitWorkspace = async (
-  io: CliIO,
-  storageArg: string,
-): Promise<CliWorkspace> => {
-  const absolute = resolve(io.cwd, storageArg);
-  if (await isFile(join(absolute, "GRAPH.jsonl"))) {
-    const storageRoot = absolute;
-    const rootPath = rootForStorageDir(storageRoot);
-    const environment = { ...detectGsd(rootPath), storageRoot, rootPath };
-    await maybeEmitCompactionAdvisory(storageRoot, io);
-    return { environment, graph: EpistemicGraph.open(storageRoot) };
-  }
-  const environment = detectGsd(absolute);
-  if (await isFile(join(environment.storageRoot, "GRAPH.jsonl"))) {
-    await maybeEmitCompactionAdvisory(environment.storageRoot, io);
-    return { environment, graph: EpistemicGraph.open(environment.storageRoot) };
-  }
-  throw syntaxError(
-    `Invalid storage selection: ${storageArg} (no graph at ${absolute}). ${SUBMIT_EVIDENCE_USAGE.trim()}`,
-  );
-};
 
 // Delivery-only pointers: retained in the host artifact file for recovery,
 // never stored on the canonical Evidence Result.
@@ -127,7 +90,8 @@ export async function runSubmitEvidence(args: readonly string[], io: CliIO): Pro
   const input = toSubmissionInput(raw);
   const { graph } = storageArg === undefined
     ? await resolveCliWorkspace(io)
-    : await resolveExplicitWorkspace(io, storageArg);
+    : await resolveExplicitWorkspace(io, storageArg, SUBMIT_EVIDENCE_USAGE);
+
   try {
     const node = await submitEvidenceResult(graph, input);
     io.stdout.write(`${JSON.stringify(node)}\n`);

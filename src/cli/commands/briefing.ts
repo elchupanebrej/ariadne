@@ -5,11 +5,13 @@ import {
   syntaxError,
 } from "../contract.js";
 import type { BriefingReport } from "../../graph/briefing.js";
-import { resolveCliWorkspace, type CliIO } from "../workspace.js";
 import {
-  readCurrentObservations,
+  resolveCliWorkspace,
   resolveExplicitWorkspace,
-} from "./freshness.js";
+  type CliIO,
+} from "../workspace.js";
+import { readCurrentObservations } from "../../graph/freshness.js";
+
 
 const BRIEFING_USAGE =
   "Usage: ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]\n";
@@ -111,7 +113,8 @@ export async function runBriefing(args: readonly string[], io: CliIO): Promise<n
   const { environment, graph } =
     storageArg === undefined
       ? await resolveCliWorkspace(io)
-      : await resolveExplicitWorkspace(io, storageArg);
+      : await resolveExplicitWorkspace(io, storageArg, BRIEFING_USAGE);
+
 
   const frame = await graph.getNode(frameId);
   if (!frame || frame.type !== "FRAME") throw syntaxError(`Unknown FRAME: ${frameId}`);
