@@ -19,7 +19,15 @@ import {
   claimClassOf,
   requestedMinimumRung,
 } from "../gates/epistemic-gate.js";
-import type { MaterializedGraph } from "./domain.js";
+import {
+  evidenceResolvesRequest,
+  evidenceRung,
+  isEvidenceLinkedToRequest,
+  isEvidenceRequestResolved,
+  isLiveEvidence,
+  requestRungFloor,
+  type MaterializedGraph,
+} from "./domain.js";
 
 export type CoverageStatus =
   | "supported"
@@ -52,17 +60,14 @@ export type CoverageReport = {
 type GraphShape = Pick<MaterializedGraph, "nodes" | "edges">;
 
 const SUBJECT_TYPES = new Set<string>(["CLM", "HYP", "DEC"]);
-const SUBJECT_INACTIVE = new Set(["INVALIDATED", "REMOVED", "SUPERSEDED", "WAIVED"]);
-/** Evidence that does not count toward coverage: falsified, invalidated, or stale. */
-const EVIDENCE_INVALID = new Set([
+const SUBJECT_INACTIVE = new Set([
   "INVALIDATED",
   "REMOVED",
   "SUPERSEDED",
   "WAIVED",
-  "STALE",
   "FALSIFIED",
-  "REQUIRES_REVALUATION",
 ]);
+
 const ANSWER_RELATIONS = new Set(["supports", "tests", "answers"]);
 const REQUEST_RELATIONS = new Set(["tests", "satisfies", "violates", "answers"]);
 
@@ -70,7 +75,11 @@ const normalizedStatus = (node: Node): string | undefined =>
   typeof node.status === "string" ? node.status.toUpperCase().replaceAll("-", "_") : undefined;
 
 const isSubjectNode = (node: Node): boolean =>
-  SUBJECT_TYPES.has(node.type) && !SUBJECT_INACTIVE.has(normalizedStatus(node) ?? "");
+  !node.tombstone &&
+  SUBJECT_TYPES.has(node.type) &&
+  !SUBJECT_INACTIVE.has(normalizedStatus(node) ?? "") &&
+  node.waived_by === undefined &&
+  node.superseded_by === undefined;
 
 const requiredRungOf = (node: Node, nodes: Map<string, Node>): number => {
   // ADR-0007: the claim-class minimum is a strict floor. An explicit request
@@ -120,18 +129,12 @@ const linkedEvidence = (
   nodes: Map<string, Node>,
   edges: readonly EpistemicEdge[],
 ): string[] => {
-  const candidateSet = new Set(candidates);
-  const linked = new Set<string>();
-  for (const edge of edges) {
-    if (edge.type !== "answers") continue;
-    if (edge.target === requestId && candidateSet.has(edge.source)) linked.add(edge.source);
-    if (edge.source === requestId && candidateSet.has(edge.target)) linked.add(edge.target);
-  }
-  for (const id of candidates) {
-    const fields = nodes.get(id) as { evidence_request?: unknown } | undefined;
-    if (fields?.evidence_request === requestId) linked.add(id);
-  }
-  return [...linked].sort();
+  return candidates
+    .filter((id) => {
+      const node = nodes.get(id);
+      return node !== undefined && isEvidenceLinkedToRequest(node, requestId, edges);
+    })
+    .sort();
 };
 
 const requestIdsFor = (
@@ -142,11 +145,12 @@ const requestIdsFor = (
   const ids = new Set<string>();
   for (const edge of edges) {
     if (edge.target === subjectId && REQUEST_RELATIONS.has(edge.type)) {
-      if (nodes.get(edge.source)?.type === "EVDREQ") ids.add(edge.source);
+      const sourceNode = nodes.get(edge.source);
+      if (sourceNode?.type === "EVDREQ" && !sourceNode.tombstone) ids.add(edge.source);
     }
   }
   for (const node of nodes.values()) {
-    if (node.type !== "EVDREQ") continue;
+    if (node.type !== "EVDREQ" || node.tombstone) continue;
     const fields = node as { claim?: unknown; candidate?: unknown };
     if (fields.claim === subjectId || fields.candidate === subjectId) ids.add(node.id);
   }
@@ -176,30 +180,47 @@ const evidenceIdsFor = (
   return [...ids].sort();
 };
 
-const isValidEvidence = (node: Node): boolean =>
-  (node as { verdict?: unknown }).verdict !== "FALSIFIED" &&
-  !EVIDENCE_INVALID.has(normalizedStatus(node) ?? "");
+const isLiveSupportingEvidence = (node: Node): boolean => {
+  if (!isLiveEvidence(node)) return false;
+  const fields = node as { verdict?: unknown };
+  return typeof fields.verdict === "string" && fields.verdict.toUpperCase() === "SUPPORTED";
+};
+
+const evidenceRungOf = (node: Node): number | null =>
+  evidenceRung(node) ?? (actualEvidenceRung(node) ?? null);
+
+const isRequestResolved = (
+  request: Node,
+  evidenceNodes: readonly Node[],
+  edges: readonly EpistemicEdge[],
+): boolean => {
+  const liveAnswers = evidenceNodes.filter(
+    (node) => isLiveEvidence(node) && isEvidenceLinkedToRequest(node, request.id, edges),
+  );
+  if (liveAnswers.length === 1) {
+    return evidenceResolvesRequest(liveAnswers[0], request, edges);
+  }
+  return isEvidenceRequestResolved(request, evidenceNodes, edges);
+};
 
 /**
  * The next unresolved evidence obligation: the first attached request that no
  * valid answering Evidence Result meets at its required rung.
+ * Obligation computation uses the shared resolution rule (falsifying closes at
+ * any rung, inconclusive never, supporting only at or above Rung Floor).
  */
 const obligationFor = (
   requestIds: readonly string[],
   nodes: Map<string, Node>,
-  validEvidenceIds: readonly string[],
+  allEvidenceNodes: readonly Node[],
   edges: readonly EpistemicEdge[],
 ): string | null => {
   for (const id of requestIds) {
     const request = nodes.get(id);
-    if (!request) continue;
-    const required = requiredRungOf(request, nodes);
-    const observedRungs = linkedEvidence(id, validEvidenceIds, nodes, edges)
-      .map((evidenceId) => nodes.get(evidenceId))
-      .filter((node): node is Node => node !== undefined)
-      .map((node) => actualEvidenceRung(node))
-      .filter((value): value is number => value !== undefined);
-    if (observedRungs.length > 0 && Math.max(...observedRungs) >= required) continue;
+    if (!request || request.tombstone) continue;
+    if (isRequestResolved(request, allEvidenceNodes, edges)) continue;
+    const floor = requestRungFloor(request);
+    const required = floor ?? requiredRungOf(request, nodes);
     return `${id} (requires Rung ${required})`;
   }
   return null;
@@ -207,14 +228,17 @@ const obligationFor = (
 
 const classify = (
   requiredRung: number,
-  validEvidence: readonly Node[],
-  requestIds: readonly string[],
+  supportingEvidence: readonly Node[],
+  unresolvedRequestIds: readonly string[],
 ): CoverageStatus => {
-  if (validEvidence.length > 0) {
-    const observed = Math.max(...validEvidence.map((node) => actualEvidenceRung(node) ?? 0));
+  if (supportingEvidence.length > 0) {
+    const observedRungs = supportingEvidence
+      .map(evidenceRungOf)
+      .filter((value): value is number => value !== null);
+    const observed = observedRungs.length > 0 ? Math.max(...observedRungs) : 0;
     return observed >= requiredRung ? "supported" : "under_rung";
   }
-  return requestIds.length > 0 ? "open_request" : "unknown_coverage";
+  return unresolvedRequestIds.length > 0 ? "open_request" : "unknown_coverage";
 };
 
 /**
@@ -232,6 +256,8 @@ export const readClaimEvidenceCoverage = (
     throw new Error(`Unknown FRAME root: ${frameId}`);
   }
 
+  const allEvidenceNodes = graph.nodes.filter((node) => node.type === "EVD");
+
   const reachable = reachability(graph.edges, frameId);
   const subjects = [...reachable]
     .map((id) => nodes.get(id))
@@ -244,22 +270,29 @@ export const readClaimEvidenceCoverage = (
     const allEvidence = evidenceIdsFor(subject.id, requestIds, nodes, graph.edges)
       .map((id) => nodes.get(id))
       .filter((node): node is Node => node !== undefined);
-    const validEvidence = allEvidence.filter(isValidEvidence);
-    const status = classify(requiredRung, validEvidence, requestIds);
-    const observedRungs = validEvidence
-      .map((node) => actualEvidenceRung(node))
-      .filter((value): value is number => value !== undefined);
+    const supportingEvidence = allEvidence.filter(isLiveSupportingEvidence);
+    const unresolvedRequestIds = requestIds.filter((id) => {
+      const request = nodes.get(id);
+      if (!request || request.tombstone) return false;
+      return !isRequestResolved(request, allEvidenceNodes, graph.edges);
+    });
+
+    const status = classify(requiredRung, supportingEvidence, unresolvedRequestIds);
+    const observedRungs = supportingEvidence
+      .map(evidenceRungOf)
+      .filter((value): value is number => value !== null);
+
     return {
       subject_id: subject.id,
       type: subject.type as CoverageSubjectType,
       required_rung: requiredRung,
       observed_rung: observedRungs.length > 0 ? Math.max(...observedRungs) : null,
       status,
-      support_ids: validEvidence.map((node) => node.id).sort(),
+      support_ids: supportingEvidence.map((node) => node.id).sort(),
       obligation:
         status === "supported" || status === "unknown_coverage"
           ? null
-          : obligationFor(requestIds, nodes, validEvidence.map((node) => node.id), graph.edges),
+          : obligationFor(requestIds, nodes, allEvidenceNodes, graph.edges),
     };
   });
 

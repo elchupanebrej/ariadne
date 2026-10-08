@@ -256,6 +256,98 @@ describe("coverage acceptance and falsification", () => {
     expect(under?.obligation).toBe("EVDREQ-under (requires Rung 5)");
   });
 
+  it("agrees with continuation on field-linked evidence without an answers edge", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-coverage-accept-"));
+    const graph = EpistemicGraph.open(join(root, ".ariadne"));
+    await graph.init();
+    await graph.addNode("FRAME", "FRAME-1", "Field-linked frame", {
+      provenance_type: "FACT",
+      statement: "Field-linked frame",
+    });
+    await graph.addNode("CLM", "CLM-field", "Field-linked claim", {
+      provenance_type: "PROPOSED",
+      statement: "Requires Rung 4",
+      required_rung: 4,
+    });
+    await graph.addNode("EVDREQ", "EVDREQ-field", "Needs Rung 4 proof", {
+      provenance_type: "PROPOSED",
+      statement: "Needs Rung 4 proof",
+      required_rung: 4,
+    });
+    await graph.addNode("EVD", "EVD-field", "Rung 4 result via field", {
+      provenance_type: "MEASURED",
+      statement: "Integration test green",
+      verdict: "SUPPORTED",
+      evidentiary_rung: 4,
+      evidence_request: "EVDREQ-field",
+    });
+    await graph.addEdge("CLM-field", "derived_from", "FRAME-1");
+    await graph.addEdge("EVDREQ-field", "tests", "CLM-field");
+
+    const materialized = await graph.materialize();
+    const continuation = buildContinuation(materialized, "FRAME-1");
+    if (continuation?.readiness_class === "blocked-evidence") {
+      expect((continuation as { next_action: string }).next_action).not.toContain("EVDREQ-field");
+    }
+
+    const coverage = await invoke(root, ["coverage", "FRAME-1", "--format", "json"]);
+    const report = JSON.parse(coverage.stdout) as {
+      subjects: Array<{ subject_id: string; status: string; obligation: string | null; observed_rung: number | null }>;
+    };
+    const item = report.subjects.find((s) => s.subject_id === "CLM-field");
+    expect(item?.status).toBe("supported");
+    expect(item?.observed_rung).toBe(4);
+    expect(item?.obligation).toBeNull();
+  });
+
+  it("agrees with continuation when evidence is inconclusive for both edge and field linking", async () => {
+    for (const shape of ["edge", "field"] as const) {
+      const root = await mkdtemp(join(tmpdir(), "ariadne-coverage-accept-"));
+      const graph = EpistemicGraph.open(join(root, ".ariadne"));
+      await graph.init();
+      await graph.addNode("FRAME", "FRAME-1", "Inconclusive frame", {
+        provenance_type: "FACT",
+        statement: "Inconclusive frame",
+      });
+      await graph.addNode("CLM", "CLM-inc", "Inconclusive claim", {
+        provenance_type: "PROPOSED",
+        statement: "Requires Rung 5",
+        required_rung: 5,
+      });
+      await graph.addNode("EVDREQ", "EVDREQ-inc", "Needs Rung 5 proof", {
+        provenance_type: "PROPOSED",
+        statement: "Needs Rung 5 proof",
+        required_rung: 5,
+      });
+      await graph.addNode("EVD", "EVD-inc", "Inconclusive test run", {
+        provenance_type: "MEASURED",
+        statement: "Unclear run result",
+        verdict: "INCONCLUSIVE",
+        evidentiary_rung: 5,
+        ...(shape === "field" ? { evidence_request: "EVDREQ-inc" } : {}),
+      });
+      await graph.addEdge("CLM-inc", "derived_from", "FRAME-1");
+      await graph.addEdge("EVDREQ-inc", "tests", "CLM-inc");
+      if (shape === "edge") {
+        await graph.addEdge("EVD-inc", "answers", "EVDREQ-inc");
+      }
+
+      const materialized = await graph.materialize();
+      const continuation = buildContinuation(materialized, "FRAME-1");
+      expect(continuation?.readiness_class).toBe("blocked-evidence");
+      expect((continuation as { next_action: string }).next_action).toContain("EVDREQ-inc");
+
+      const coverage = await invoke(root, ["coverage", "FRAME-1", "--format", "json"]);
+      const report = JSON.parse(coverage.stdout) as {
+        subjects: Array<{ subject_id: string; status: string; obligation: string | null; observed_rung: number | null }>;
+      };
+      const item = report.subjects.find((s) => s.subject_id === "CLM-inc");
+      expect(item?.status).toBe("open_request");
+      expect(item?.observed_rung).toBeNull();
+      expect(item?.obligation).toBe("EVDREQ-inc (requires Rung 5)");
+    }
+  });
+
   it("falsification: absent relations are never classified as supported", async () => {
     const root = await mkdtemp(join(tmpdir(), "ariadne-coverage-accept-"));
     const graph = EpistemicGraph.open(join(root, ".ariadne"));
