@@ -271,3 +271,152 @@ export function renderCard(node: Node): string {
     ...payloadLines,
   ].join("\n");
 }
+
+export const DEAD_EVIDENCE_STATUSES = new Set([
+  "INVALIDATED",
+  "REMOVED",
+  "SUPERSEDED",
+  "WAIVED",
+  "STALE",
+  "FALSIFIED",
+  "REQUIRES_REVALUATION",
+  "REQUIRES_REVALIDATION",
+  "AWAITING_REVALIDATION",
+]);
+
+/**
+ * Pure predicate over an EVD node: returns true iff the evidence is live
+ * (not tombstoned, invalidated, removed, superseded, waived, stale, falsified,
+ * or awaiting revalidation/revaluation).
+ */
+export const isLiveEvidence = (node: Node): boolean => {
+  if (node.type !== "EVD") return false;
+  if (node.tombstone) return false;
+  const status =
+    typeof node.status === "string"
+      ? node.status.toUpperCase().replaceAll("-", "_")
+      : undefined;
+  if (status !== undefined && DEAD_EVIDENCE_STATUSES.has(status)) {
+    return false;
+  }
+  if (node.waived_by !== undefined || node.superseded_by !== undefined) {
+    return false;
+  }
+  return true;
+};
+
+/**
+ * Pure predicate checking whether an EVD node is linked to an Evidence Request:
+ * either via the result's `evidence_request` field or via an `answers` edge.
+ */
+export const isEvidenceLinkedToRequest = (
+  evidence: Node,
+  requestId: string,
+  edges: readonly EpistemicEdge[] = [],
+): boolean => {
+  if (evidence.type !== "EVD") return false;
+  const fields = nodeFields(evidence);
+  if (typeof fields.evidence_request === "string" && fields.evidence_request === requestId) {
+    return true;
+  }
+  return edges.some(
+    (edge) =>
+      edge.type === "answers" &&
+      ((edge.source === evidence.id && edge.target === requestId) ||
+        (edge.source === requestId && edge.target === evidence.id)),
+  );
+};
+
+export const parseRung = (value: unknown): number | null => {
+  if (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const match = value.match(/\b(?:rung\s*)?(10|[1-9])\b/i);
+    return match ? Number(match[1]) : null;
+  }
+  return null;
+};
+
+export const requestRungFloor = (node: Node): number | null => {
+  const fields = nodeFields(node);
+  const minimum = parseRung(fields.minimum_rung);
+  const required = parseRung(fields.required_rung);
+  if (minimum !== null && required !== null) return Math.max(minimum, required);
+  return minimum ?? required;
+};
+
+export const evidenceRung = (node: Node): number | null => {
+  const fields = nodeFields(node);
+  return parseRung(fields.rung ?? fields.evidentiary_rung);
+};
+
+/**
+ * Pure predicate checking whether a single evidence result resolves an Evidence Request:
+ * - A live falsifying answer resolves it at any rung.
+ * - A live supporting answer resolves it only at or above the Rung Floor.
+ * - An inconclusive answer never resolves it.
+ * - Stale, invalidated, or unlinked evidence never resolves it.
+ */
+export const evidenceResolvesRequest = (
+  evidence: Node,
+  request: Node,
+  edges: readonly EpistemicEdge[] = [],
+): boolean => {
+  if (!isLiveEvidence(evidence)) return false;
+  if (!isEvidenceLinkedToRequest(evidence, request.id, edges)) return false;
+
+  const fields = nodeFields(evidence);
+  const verdict = fields.verdict;
+  if (verdict === "FALSIFIED") return true;
+  if (verdict === "SUPPORTED") {
+    const floor = requestRungFloor(request);
+    if (floor === null) return true;
+    const rung = evidenceRung(evidence);
+    return rung !== null && rung >= floor;
+  }
+  return false;
+};
+
+/**
+ * Pure predicate checking whether an Evidence Request is resolved by a collection of candidate
+ * evidence nodes and edges:
+ * - When live supporting answers exist, support must clear the Rung Floor (falsified and
+ *   inconclusive rungs do not count toward the floor; mixed-verdict stays unresolved until support clears the floor).
+ * - When no live supporting answers exist, a live falsifying answer resolves the request at any rung.
+ * - Inconclusive results never resolve the request.
+ */
+export const isEvidenceRequestResolved = (
+  request: Node,
+  evidenceNodes: readonly Node[],
+  edges: readonly EpistemicEdge[] = [],
+): boolean => {
+  if (request.type !== "EVDREQ") return false;
+
+  const liveAnswers = evidenceNodes.filter(
+    (node) => isLiveEvidence(node) && isEvidenceLinkedToRequest(node, request.id, edges),
+  );
+  if (liveAnswers.length === 0) return false;
+
+  const supporting = liveAnswers.filter(
+    (node) => nodeFields(node).verdict === "SUPPORTED",
+  );
+  if (supporting.length > 0) {
+    const floor = requestRungFloor(request);
+    if (floor === null) return true;
+    const highestSupportingRung = Math.max(
+      ...supporting.map((node) => evidenceRung(node) ?? 0),
+    );
+    return highestSupportingRung >= floor;
+  }
+
+  const falsifying = liveAnswers.filter(
+    (node) => nodeFields(node).verdict === "FALSIFIED",
+  );
+  if (falsifying.length > 0) {
+    return true;
+  }
+
+  return false;
+};
+

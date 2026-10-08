@@ -1,7 +1,9 @@
 import type { EpistemicEdge } from "../core/schemas/edges.js";
 import type { Node } from "../core/schemas/nodes.js";
 import {
+  isEvidenceRequestResolved,
   isFrontierNode,
+  isLiveEvidence,
   isUnresolvedMergeContradiction,
   mergeContradictionGuidance,
   mergeContradictionSubject,
@@ -188,6 +190,13 @@ export function frameComponent(
     connect(edge.source, edge.target);
     connect(edge.target, edge.source);
   }
+  for (const node of graph.nodes) {
+    const fields = node as { evidence_request?: unknown };
+    if (typeof fields.evidence_request === "string") {
+      connect(node.id, fields.evidence_request);
+      connect(fields.evidence_request, node.id);
+    }
+  }
 
   const connected = new Set<string>([frameId]);
   const queue = [frameId];
@@ -234,7 +243,7 @@ const byId = (left: Node, right: Node): number => left.id.localeCompare(right.id
 const isDecisionId = (id: string): boolean => id.startsWith("DEC-");
 
 const isValidatingSupport = (node: Node): boolean =>
-  node.type === "EVD" ? node.verdict === "SUPPORTED" : true;
+  node.type === "EVD" ? isLiveEvidence(node) && node.verdict === "SUPPORTED" : true;
 
 type ClassifyContext = FrameSubgraph & {
   component: FrameComponent;
@@ -287,51 +296,14 @@ const classifyBlockedContradiction = ({
   };
 };
 
-const rungValue = (rung: unknown): number | null => {
-  if (typeof rung === "number") return rung;
-  if (typeof rung === "string") {
-    const match = rung.match(/(\d+)\s*$/);
-    return match ? Number(match[1]) : null;
-  }
-  return null;
-};
-
 const classifyBlockedEvidence = ({
   nodes,
-  edges,
+  component,
 }: ClassifyContext): Continuation | null => {
-  const verdictById = new Map(
-    nodes
-      .filter((node): node is Extract<Node, { type: "EVD" }> => node.type === "EVD")
-      .map((node) => [node.id, node.verdict]),
-  );
-  const answerEdges = edges.filter((edge) => edge.type === "answers");
-  const supportedAnswers = new Set(
-    answerEdges
-      .filter((edge) => verdictById.get(edge.source) === "SUPPORTED")
-      .map((edge) => edge.target),
-  );
-  const nodeById = new Map(nodes.map((node) => [node.id, node]));
-  const highestAnswerRung = (requestId: string): number | null => {
-    let highest: number | null = null;
-    for (const edge of answerEdges) {
-      if (edge.target !== requestId) continue;
-      const evidence = nodeById.get(edge.source);
-      if (evidence?.type !== "EVD") continue;
-      const rung = rungValue(evidence.rung ?? evidence.evidentiary_rung);
-      if (rung !== null && (highest === null || rung > highest)) highest = rung;
-    }
-    return highest;
-  };
-
   const outstanding = nodes
     .filter((node) => {
       if (node.type !== "EVDREQ") return false;
-      if (!supportedAnswers.has(node.id)) return true;
-      const required = rungValue(node.required_rung);
-      if (required === null) return false;
-      const highest = highestAnswerRung(node.id);
-      return highest === null || required > highest;
+      return !isEvidenceRequestResolved(node, component.nodes, component.edges);
     })
     .sort(byId);
   const first = outstanding[0];
