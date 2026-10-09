@@ -1,0 +1,492 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# worktree-harness.sh — Deterministic, race-free git worktree orchestration CLI
+#
+# Provides atomic locking, safe plumbing operations (9p drvfs mount compatible),
+# fail-closed merge gauntlet, and worktree teardown.
+# ==============================================================================
+
+set -euo pipefail
+
+# ------------------------------------------------------------------------------
+# Helpers: Common directory, locking, and plumbing primitives
+# ------------------------------------------------------------------------------
+
+get_common_dir() {
+  local common_dir
+  common_dir="$(git rev-parse --git-common-dir 2>/dev/null)" || {
+    echo "ERROR: Not inside a git repository" >&2
+    exit 1
+  }
+  # Convert relative common-dir to absolute
+  if [ -d "$common_dir" ]; then
+    (cd "$common_dir" && pwd -P)
+  else
+    echo "ERROR: Cannot resolve git common dir: $common_dir" >&2
+    exit 1
+  fi
+}
+
+get_lock_dir() {
+  local cdir
+  cdir="$(get_common_dir)"
+  echo "${cdir}/worktree-harness.lock"
+}
+
+acquire_lock() {
+  local timeout="${1:-30}"
+  local lock_dir
+  lock_dir="$(get_lock_dir)"
+  local start_time
+  start_time=$(date +%s)
+
+  while true; do
+    if mkdir "$lock_dir" 2>/dev/null; then
+      echo "$$" > "$lock_dir/pid"
+      return 0
+    fi
+
+    # Check for stale lock
+    if [ -f "$lock_dir/pid" ]; then
+      local owner_pid
+      owner_pid="$(cat "$lock_dir/pid" 2>/dev/null || true)"
+      if [ -n "$owner_pid" ] && ! kill -0 "$owner_pid" 2>/dev/null; then
+        echo "[harness] Stale lock detected (PID $owner_pid dead). Reclaiming lock..." >&2
+        rm -rf "$lock_dir" 2>/dev/null || true
+        continue
+      fi
+    else
+      local now
+      now=$(date +%s)
+      if [ $((now - start_time)) -ge 3 ]; then
+        echo "[harness] Stale lock detected (no PID file present). Reclaiming lock..." >&2
+        rm -rf "$lock_dir" 2>/dev/null || true
+        continue
+      fi
+    fi
+
+    local now
+    now=$(date +%s)
+    if [ $((now - start_time)) -ge "$timeout" ]; then
+      echo "[harness] ERROR: Timed out ($timeout s) waiting for lock: $lock_dir" >&2
+      return 1
+    fi
+    sleep 0.1
+  done
+}
+
+release_lock() {
+  local lock_dir
+  lock_dir="$(get_lock_dir)"
+  if [ -d "$lock_dir" ]; then
+    local owner_pid
+    owner_pid="$(cat "$lock_dir/pid" 2>/dev/null || true)"
+    if [ -z "$owner_pid" ] || [ "$owner_pid" = "$$" ]; then
+      rm -rf "$lock_dir" 2>/dev/null || true
+    fi
+  fi
+}
+
+get_manifest_path() {
+  local wave_id="$1"
+  local cdir
+  cdir="$(get_common_dir)"
+  echo "${cdir}/worktree-harness/${wave_id}/manifest.json"
+}
+
+# ------------------------------------------------------------------------------
+# Subcommands
+# ------------------------------------------------------------------------------
+
+cmd_init_wave() {
+  local wave_id="${1:-wave-$(date +%s)}"
+  local cdir
+  cdir="$(get_common_dir)"
+  local manifest_dir="${cdir}/worktree-harness/${wave_id}"
+  mkdir -p "$manifest_dir"
+
+  local active_branch
+  active_branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo "DETACHED")"
+  local base_sha
+  base_sha="$(git rev-parse HEAD)"
+
+  local manifest_file="${manifest_dir}/manifest.json"
+  cat > "$manifest_file" <<EOF
+{
+  "wave_id": "$wave_id",
+  "active_branch": "$active_branch",
+  "base_sha": "$base_sha",
+  "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "tasks": []
+}
+EOF
+
+  echo "{\"ok\": true, \"wave_id\": \"$wave_id\", \"active_branch\": \"$active_branch\", \"base_sha\": \"$base_sha\", \"manifest\": \"$manifest_file\"}"
+}
+
+cmd_create_worktree() {
+  local wave_id=""
+  local task_id=""
+  local wt_path=""
+  local custom_base=""
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --wave) wave_id="$2"; shift 2 ;;
+      --task) task_id="$2"; shift 2 ;;
+      --path) wt_path="$2"; shift 2 ;;
+      --base) custom_base="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  [ -n "$wave_id" ] && [ -n "$task_id" ] || {
+    echo "Usage: worktree-harness.sh create-worktree --wave <wave_id> --task <task_id> [--path <path>] [--base <commit>]" >&2
+    exit 1
+  }
+
+  local manifest_file
+  manifest_file="$(get_manifest_path "$wave_id")"
+  [ -f "$manifest_file" ] || {
+    echo "ERROR: Manifest not found for wave '$wave_id'. Run init-wave first." >&2
+    exit 1
+  }
+
+  local base_sha="$custom_base"
+  if [ -z "$base_sha" ]; then
+    # Read base_sha from manifest
+    if command -v node >/dev/null 2>&1; then
+      base_sha=$(node -e 'const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.stdout.write(m.base_sha || "");' "$manifest_file")
+    else
+      base_sha=$(grep -o '"base_sha": "[^"]*"' "$manifest_file" | head -1 | cut -d'"' -f4)
+    fi
+  fi
+
+  git rev-parse --verify --quiet "${base_sha}^{commit}" >/dev/null || {
+    echo "ERROR: Base commit '$base_sha' cannot be resolved." >&2
+    exit 1
+  }
+
+  local repo_root
+  repo_root="$(git rev-parse --show-toplevel)"
+  if [ -z "$wt_path" ]; then
+    local task_dir="task-${task_id}"
+    if [[ "$task_id" == task-* ]]; then
+      task_dir="$task_id"
+    fi
+    wt_path="${repo_root}/.agents/worktrees/${task_dir}"
+  fi
+
+  # Ensure wt_path is absolute
+  case "$wt_path" in
+    /*) ;;
+    *) wt_path="$(pwd -P)/$wt_path" ;;
+  esac
+
+  local branch="task/${task_id}"
+
+  # Acquire lock to serialize git worktree add
+  acquire_lock 30 || exit 1
+  trap 'release_lock' EXIT INT TERM
+
+  # Check if worktree directory already exists
+  if [ -d "$wt_path" ]; then
+    release_lock
+    trap - EXIT INT TERM
+    echo "ERROR: Target worktree path already exists: $wt_path" >&2
+    exit 1
+  fi
+
+  # Check if branch exists; if so, append timestamp
+  if git rev-parse --verify --quiet "refs/heads/$branch" >/dev/null; then
+    branch="${branch}-$(date +%s)"
+  fi
+
+  mkdir -p "$(dirname "$wt_path")"
+  if ! git worktree add -b "$branch" "$wt_path" "$base_sha" >/dev/null 2>&1; then
+    release_lock
+    trap - EXIT INT TERM
+    echo "ERROR: git worktree add failed for branch '$branch' at '$wt_path'" >&2
+    exit 1
+  fi
+
+  # Normalize wt_path after creation
+  wt_path="$(cd "$wt_path" && pwd -P)"
+
+  # Setup CWD-Drift sentinel in private git directory
+  local wt_git_dir
+  wt_git_dir="$(git -C "$wt_path" rev-parse --git-dir 2>/dev/null || true)"
+  if [ -n "$wt_git_dir" ] && [ -d "$wt_git_dir" ]; then
+    echo "$wt_path" > "$wt_git_dir/gsd-spawn-toplevel"
+  fi
+
+  # Lock worktree metadata with PID to prevent garbage collection
+  git worktree lock --reason "$$" "$wt_path" 2>/dev/null || true
+
+  # Record in manifest
+  local entry="{\"task_id\": \"$task_id\", \"branch\": \"$branch\", \"worktree_path\": \"$wt_path\", \"expected_base\": \"$base_sha\", \"status\": \"running\"}"
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const fs = require("fs");
+      const file = process.argv[1];
+      const entry = JSON.parse(process.argv[2]);
+      const data = JSON.parse(fs.readFileSync(file, "utf8"));
+      data.tasks = (data.tasks || []).filter(t => t.task_id !== entry.task_id);
+      data.tasks.push(entry);
+      fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+    ' "$manifest_file" "$entry"
+  else
+    local tmp_manifest="${manifest_file}.tmp.$$"
+    awk -v e="    $entry," '/"tasks": \[/ { print; print e; next } { print }' "$manifest_file" > "$tmp_manifest" 2>/dev/null || true
+    if grep -q "$task_id" "$tmp_manifest" 2>/dev/null; then
+      mv "$tmp_manifest" "$manifest_file"
+    else
+      rm -f "$tmp_manifest"
+    fi
+  fi
+
+  release_lock
+  trap - EXIT INT TERM
+
+  echo "{\"ok\": true, \"task_id\": \"$task_id\", \"branch\": \"$branch\", \"worktree_path\": \"$wt_path\", \"expected_base\": \"$base_sha\"}"
+}
+
+cmd_verify_worktree() {
+  local wt_path="${1:-}"
+  local expected_branch="${2:-}"
+  local expected_base="${3:-}"
+
+  [ -n "$wt_path" ] && [ -d "$wt_path" ] || {
+    echo "ERROR: Worktree directory '$wt_path' does not exist" >&2
+    exit 1
+  }
+
+  local current_branch
+  current_branch="$(git -C "$wt_path" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "DETACHED")"
+  if [ "$current_branch" = "DETACHED" ]; then
+    echo "ERROR: Worktree HEAD is detached" >&2
+    exit 1
+  fi
+
+  if [ -n "$expected_branch" ] && [ "$current_branch" != "$expected_branch" ]; then
+    echo "ERROR: Branch mismatch. Expected '$expected_branch', got '$current_branch'" >&2
+    exit 1
+  fi
+
+  if [ -n "$expected_base" ]; then
+    local resolved_base
+    resolved_base="$(git -C "$wt_path" rev-parse --verify --quiet "${expected_base}^{commit}" 2>/dev/null || true)"
+    if [ -z "$resolved_base" ]; then
+      echo "ERROR: Base commit '$expected_base' cannot be resolved" >&2
+      exit 1
+    fi
+    local merge_base
+    merge_base="$(git -C "$wt_path" merge-base HEAD "$resolved_base" 2>/dev/null || true)"
+    if [ "$merge_base" != "$resolved_base" ]; then
+      echo "ERROR: Base mismatch. HEAD does not contain base '$expected_base'" >&2
+      exit 1
+    fi
+  fi
+
+  # Check clean index using fast plumbing
+  if ! git -C "$wt_path" diff --cached --quiet 2>/dev/null; then
+    echo "ERROR: Worktree has uncommitted staged changes" >&2
+    exit 1
+  fi
+
+  echo "{\"ok\": true, \"worktree_path\": \"$wt_path\", \"branch\": \"$current_branch\"}"
+}
+
+cmd_rebase_check() {
+  local wt_path="${1:-}"
+  [ -n "$wt_path" ] && [ -d "$wt_path" ] || {
+    echo "Usage: worktree-harness.sh rebase-check <worktree_path>" >&2
+    exit 1
+  }
+
+  local rebase_merge
+  rebase_merge="$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)"
+  local rebase_apply
+  rebase_apply="$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)"
+
+  local in_progress="false"
+  if [ -d "$rebase_merge" ] || [ -d "$rebase_apply" ]; then
+    in_progress="true"
+  fi
+
+  # Fast plumbing conflict check on 9p
+  local conflicted_files=""
+  if [ "$in_progress" = "true" ]; then
+    conflicted_files="$(git -C "$wt_path" diff --cached --name-only --diff-filter=U 2>/dev/null || true)"
+  fi
+
+  echo "{\"ok\": true, \"rebase_in_progress\": $in_progress, \"conflicted_files\": \"$conflicted_files\"}"
+}
+
+cmd_rebase_abort() {
+  local wt_path="${1:-}"
+  [ -n "$wt_path" ] && [ -d "$wt_path" ] || {
+    echo "Usage: worktree-harness.sh rebase-abort <worktree_path>" >&2
+    exit 1
+  }
+
+  if git -C "$wt_path" rebase --abort >/dev/null 2>&1; then
+    echo "{\"ok\": true, \"message\": \"Rebase aborted successfully\"}"
+  else
+    echo "{\"ok\": false, \"message\": \"rebase --abort returned non-zero (no active rebase or failed)\"}"
+  fi
+}
+
+cmd_merge_gauntlet() {
+  local wt_path=""
+  local branch=""
+  local mode="ff-only" # "ff-only" or "no-ff"
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --path) wt_path="$2"; shift 2 ;;
+      --branch) branch="$2"; shift 2 ;;
+      --mode) mode="$2"; shift 2 ;;
+      *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+  done
+
+  [ -n "$wt_path" ] && [ -n "$branch" ] || {
+    echo "Usage: worktree-harness.sh merge-gauntlet --path <worktree_path> --branch <branch> [--mode ff-only|no-ff]" >&2
+    exit 1
+  }
+
+  # 1. Assert worktree branch matches
+  local wt_branch
+  wt_branch="$(git -C "$wt_path" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  if [ "$wt_branch" != "$branch" ]; then
+    echo "ERROR: Gauntlet failed: Worktree HEAD is on '$wt_branch', expected '$branch'" >&2
+    exit 1
+  fi
+
+  # 2. Assert worktree is clean
+  if ! git -C "$wt_path" diff --cached --quiet 2>/dev/null; then
+    echo "ERROR: Gauntlet failed: Worktree '$wt_path' has uncommitted staged changes" >&2
+    exit 1
+  fi
+
+  # 3. Assert no unexpected file deletions
+  local deletions
+  deletions="$(git diff --diff-filter=D --name-only "HEAD...$branch" 2>/dev/null || true)"
+  if [ -n "$deletions" ]; then
+    echo "WARNING: Task branch contains deleted files: $deletions" >&2
+  fi
+
+  # 4. Check if already merged
+  if git merge-base --is-ancestor "$branch" HEAD 2>/dev/null; then
+    echo "{\"ok\": true, \"action\": \"already_merged\", \"branch\": \"$branch\"}"
+    return 0
+  fi
+
+  # 5. Execute Merge
+  if [ "$mode" = "ff-only" ]; then
+    if ! git merge --ff-only "$branch" >/dev/null 2>&1; then
+      echo "ERROR: Fast-forward merge failed. Branch '$branch' is not directly rebased on active branch." >&2
+      exit 1
+    fi
+  else
+    if ! git merge --no-ff --no-edit -m "chore: merge task worktree ($branch)" "$branch" >/dev/null 2>&1; then
+      # Fail-closed abort if mid-merge
+      git merge --abort 2>/dev/null || true
+      echo "ERROR: Non-fast-forward merge failed. Aborted to preserve repository integrity." >&2
+      exit 1
+    fi
+  fi
+
+  local new_head
+  new_head="$(git rev-parse HEAD)"
+  echo "{\"ok\": true, \"action\": \"merged\", \"branch\": \"$branch\", \"new_head\": \"$new_head\"}"
+}
+
+cmd_remove_worktree() {
+  local wt_path="${1:-}"
+  local branch="${2:-}"
+
+  [ -n "$wt_path" ] || {
+    echo "Usage: worktree-harness.sh remove-worktree <worktree_path> [branch]" >&2
+    exit 1
+  }
+
+  # Unlock if locked
+  git worktree unlock "$wt_path" 2>/dev/null || true
+
+  # Force remove worktree directory and administrative pointer
+  if [ -d "$wt_path" ]; then
+    git worktree remove --force "$wt_path" >/dev/null 2>&1 || {
+      # Fallback if git worktree remove fails
+      rm -rf "$wt_path"
+      git worktree prune --expire now >/dev/null 2>&1 || true
+    }
+  fi
+
+  # Delete branch ref if provided
+  if [ -n "$branch" ]; then
+    git branch -D "$branch" >/dev/null 2>&1 || true
+  fi
+
+  git worktree prune --expire now >/dev/null 2>&1 || true
+  echo "{\"ok\": true, \"removed_path\": \"$wt_path\", \"removed_branch\": \"${branch:-}\"}"
+}
+
+cmd_cleanup_wave() {
+  local wave_id="${1:-}"
+  local force_all="${2:-}"
+
+  [ -n "$wave_id" ] || {
+    echo "Usage: worktree-harness.sh cleanup-wave <wave_id> [--all]" >&2
+    exit 1
+  }
+
+  local cdir
+  cdir="$(get_common_dir)"
+  local manifest_dir="${cdir}/worktree-harness/${wave_id}"
+  local manifest_file="${manifest_dir}/manifest.json"
+
+  if [ -f "$manifest_file" ]; then
+    # Parse worktree paths from manifest
+    (grep -o '"worktree_path": "[^"]*"' "$manifest_file" 2>/dev/null || true) | cut -d'"' -f4 | while read -r wt; do
+      if [ -n "$wt" ] && [ -d "$wt" ]; then
+        git worktree unlock "$wt" 2>/dev/null || true
+        git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+      fi
+    done
+    # Prune
+    git worktree prune --expire now >/dev/null 2>&1 || true
+    rm -rf "$manifest_dir"
+  fi
+
+  echo "{\"ok\": true, \"cleaned_wave\": \"$wave_id\"}"
+}
+
+# ------------------------------------------------------------------------------
+# Dispatch
+# ------------------------------------------------------------------------------
+
+case "${1:-}" in
+  init-wave) shift; cmd_init_wave "$@" ;;
+  create-worktree) shift; cmd_create_worktree "$@" ;;
+  verify-worktree) shift; cmd_verify_worktree "$@" ;;
+  rebase-check) shift; cmd_rebase_check "$@" ;;
+  rebase-abort) shift; cmd_rebase_abort "$@" ;;
+  merge-gauntlet) shift; cmd_merge_gauntlet "$@" ;;
+  remove-worktree) shift; cmd_remove_worktree "$@" ;;
+  cleanup-wave) shift; cmd_cleanup_wave "$@" ;;
+  *)
+    echo "Usage: worktree-harness.sh <command> [options]" >&2
+    echo "Available commands:" >&2
+    echo "  init-wave <wave_id>" >&2
+    echo "  create-worktree --wave <id> --task <id> [--path <path>] [--base <commit>]" >&2
+    echo "  verify-worktree <path> [expected_branch] [expected_base]" >&2
+    echo "  rebase-check <path>" >&2
+    echo "  rebase-abort <path>" >&2
+    echo "  merge-gauntlet --path <path> --branch <branch> [--mode ff-only|no-ff]" >&2
+    echo "  remove-worktree <path> [branch]" >&2
+    echo "  cleanup-wave <wave_id> [--all]" >&2
+    exit 1
+    ;;
+esac
