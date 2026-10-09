@@ -8,13 +8,50 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
-import { resolve, join, dirname } from "node:path";
+import { resolve, join, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
+
+/**
+ * Reads the extraction manifest from disk if it exists.
+ * @param {string} workspace
+ * @param {string|null} [manifestPath=null]
+ * @returns {{last_extracted_revision: string, branch: string, extracted_at: string, revision_chain: string[]}|null}
+ */
+export function readExtractManifest(workspace, manifestPath = null) {
+  const targetPath = manifestPath
+    ? (isAbsolute(manifestPath) ? manifestPath : resolve(workspace, manifestPath))
+    : join(workspace, ".ariadne", "extract-manifest.json");
+
+  if (!existsSync(targetPath)) return null;
+  try {
+    const raw = readFileSync(targetPath, "utf8");
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Writes or updates the extraction manifest on disk.
+ * @param {string} workspace
+ * @param {object} manifestData
+ * @param {string|null} [manifestPath=null]
+ * @returns {string} Written path
+ */
+export function writeExtractManifest(workspace, manifestData, manifestPath = null) {
+  const targetPath = manifestPath
+    ? (isAbsolute(manifestPath) ? manifestPath : resolve(workspace, manifestPath))
+    : join(workspace, ".ariadne", "extract-manifest.json");
+
+  mkdirSync(dirname(targetPath), { recursive: true });
+  writeFileSync(targetPath, JSON.stringify(manifestData, null, 2), "utf8");
+  return targetPath;
+}
 
 /**
  * Parses CLI command line arguments.
  * @param {string[]} args
- * @returns {{workspace: string, since: string|null, until: string, output: string, limit: number}}
+ * @returns {{workspace: string, since: string|null, until: string, output: string, limit: number, manifest: string|null, fullRebuild: boolean}}
  */
 export function parseArgs(args = process.argv.slice(2)) {
   const options = {
@@ -22,21 +59,39 @@ export function parseArgs(args = process.argv.slice(2)) {
     since: null,
     until: "HEAD",
     output: ".ariadne/extract/context-bundle.json",
-    limit: 100
+    limit: 100,
+    manifest: null,
+    fullRebuild: false
   };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--workspace" && args[i + 1]) {
       options.workspace = resolve(args[++i]);
+    } else if (arg.startsWith("--workspace=")) {
+      options.workspace = resolve(arg.slice("--workspace=".length));
     } else if (arg === "--since" && args[i + 1]) {
       options.since = args[++i];
+    } else if (arg.startsWith("--since=")) {
+      options.since = arg.slice("--since=".length);
     } else if (arg === "--until" && args[i + 1]) {
       options.until = args[++i];
+    } else if (arg.startsWith("--until=")) {
+      options.until = arg.slice("--until=".length);
     } else if (arg === "--output" && args[i + 1]) {
       options.output = args[++i];
+    } else if (arg.startsWith("--output=")) {
+      options.output = arg.slice("--output=".length);
     } else if (arg === "--limit" && args[i + 1]) {
       options.limit = parseInt(args[++i], 10);
+    } else if (arg.startsWith("--limit=")) {
+      options.limit = parseInt(arg.slice("--limit=".length), 10);
+    } else if (arg === "--manifest" && args[i + 1]) {
+      options.manifest = args[++i];
+    } else if (arg.startsWith("--manifest=")) {
+      options.manifest = arg.slice("--manifest=".length);
+    } else if (arg === "--full-rebuild" || arg === "--full-rebuild=true") {
+      options.fullRebuild = true;
     }
   }
 
@@ -244,9 +299,16 @@ export function classifyCommit(commit, files = []) {
     suggestedNodeTypes.push("TRANS");
     suggestedEdges.push("transitions_to");
   }
-  const supersedesMatch = fullText.match(/\bsupersedes\s+(?:ADR-)?([a-zA-Z0-9_-]+)/i);
-  if (supersedesMatch) {
-    supersedesCandidate = supersedesMatch[1].startsWith("ADR-") ? supersedesMatch[1] : `ADR-${supersedesMatch[1]}`;
+  const explicitDecMatch = fullText.match(/\b(?:supersedes|replaces)[:\s]+(DEC-[a-zA-Z0-9_-]+)/i);
+  if (explicitDecMatch) {
+    supersedesCandidate = explicitDecMatch[1].toUpperCase();
+  } else {
+    const supersedesMatch = fullText.match(/\b(?:supersedes|replaces)[:\s]+(?:ADR-)?([a-zA-Z0-9_-]+)/i);
+    if (supersedesMatch) {
+      supersedesCandidate = supersedesMatch[1].startsWith("ADR-")
+        ? supersedesMatch[1]
+        : `ADR-${supersedesMatch[1]}`;
+    }
   }
 
   return {
@@ -720,9 +782,33 @@ export function extractProjectState(workspace) {
  */
 export function buildContextBundle(workspace, options = {}) {
   const resolvedWorkspace = resolve(workspace || process.cwd());
-  const since = options.since || null;
   const until = options.until || "HEAD";
   const limit = options.limit ? parseInt(options.limit, 10) : 100;
+  const fullRebuild = Boolean(options.fullRebuild);
+
+  const manifestPath = options.manifest
+    ? (isAbsolute(options.manifest) ? options.manifest : resolve(resolvedWorkspace, options.manifest))
+    : join(resolvedWorkspace, ".ariadne", "extract-manifest.json");
+
+  let since = options.since || null;
+
+  // When manifest exists and --full-rebuild is false:
+  if (!fullRebuild && !since && existsSync(manifestPath)) {
+    const manifest = readExtractManifest(resolvedWorkspace, manifestPath);
+    if (manifest && manifest.last_extracted_revision) {
+      const isAncestor = checkAncestry(resolvedWorkspace, manifest.last_extracted_revision, until);
+      if (isAncestor) {
+        since = manifest.last_extracted_revision;
+      } else {
+        const err = new Error(
+          `DIVERGED_HISTORY: ${manifest.last_extracted_revision} is not an ancestor of ${until}. Full rebuild required (--full-rebuild).`
+        );
+        err.code = "DIVERGED_HISTORY";
+        err.exitCode = 2;
+        throw err;
+      }
+    }
+  }
 
   const currentHead = runGit(["rev-parse", until], resolvedWorkspace);
   const commitChain = extractCommitChain(resolvedWorkspace, since, until, limit);
@@ -732,6 +818,8 @@ export function buildContextBundle(workspace, options = {}) {
     schemaVersion: "ariadne-product-context-v1",
     workspaceRoot: resolvedWorkspace,
     currentHead,
+    fullRebuild,
+    manifestPath,
     commitChain,
     projectState
   };

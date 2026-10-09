@@ -84,10 +84,19 @@ export interface ProjectStateSnapshot {
   extractedAt: string;
 }
 
+export interface ExtractManifest {
+  last_extracted_revision: string;
+  branch: string;
+  extracted_at: string;
+  revision_chain: string[];
+}
+
 export interface ProductContextBundle {
   schemaVersion: "ariadne-product-context-v1";
   workspaceRoot: string;
   currentHead: string;
+  fullRebuild?: boolean;
+  manifestPath?: string;
   commitChain: CommitChainSnapshot;
   projectState: ProjectStateSnapshot;
 }
@@ -98,12 +107,16 @@ export interface CollectorCliOptions {
   until: string;
   output: string;
   limit: number;
+  manifest?: string | null;
+  fullRebuild?: boolean;
 }
 
 export function parseArgs(args?: string[]): CollectorCliOptions;
 export function runGit(args: string[], cwd: string): string;
 export function getDefaultBranch(workspace: string): string;
 export function checkAncestry(workspace: string, since: string, until?: string): boolean;
+export function readExtractManifest(workspace: string, manifestPath?: string | null): ExtractManifest | null;
+export function writeExtractManifest(workspace: string, manifestData: ExtractManifest, manifestPath?: string | null): string;
 export function classifyCommit(
   commit: { subject?: string; body?: string; type?: string },
   files?: Array<string | { path: string; status?: "A" | "M" | "D" | "R" }>
@@ -146,3 +159,4 @@ export function buildContextBundle(
   workspace: string,
   options?: Partial<CollectorCliOptions>
 ): ProductContextBundle;
+
