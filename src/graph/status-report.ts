@@ -1,6 +1,7 @@
 import type { EpistemicEdge } from "../core/schemas/edges.js";
 import type { Node } from "../core/schemas/nodes.js";
 import {
+  connectedComponent,
   isEvidenceRequestResolved,
   isFrontierNode,
   isLiveEvidence,
@@ -146,7 +147,7 @@ export type Continuation =
       missingDeps?: string[];
     };
 
-const CONTINUATION_EDGE_TYPES = new Set([
+export const CONTINUATION_EDGE_TYPES: ReadonlySet<string> = new Set([
   "derived_from",
   "satisfies",
   "answers",
@@ -177,46 +178,15 @@ export function frameComponent(
   graph: MaterializedGraph,
   frameId: string,
 ): FrameComponent | null {
-  if (!graph.nodes.some((node) => node.id === frameId)) return null;
-
-  const neighbors = new Map<string, string[]>();
-  const connect = (from: string, to: string): void => {
-    const list = neighbors.get(from);
-    if (list) list.push(to);
-    else neighbors.set(from, [to]);
+  const component = connectedComponent(graph, frameId, {
+    edgeTypes: CONTINUATION_EDGE_TYPES,
+    includeEvidenceRequestRefs: true,
+  });
+  if (!component) return null;
+  return {
+    nodes: component.nodes,
+    edges: component.edges,
   };
-  for (const edge of graph.edges) {
-    if (!CONTINUATION_EDGE_TYPES.has(edge.type)) continue;
-    connect(edge.source, edge.target);
-    connect(edge.target, edge.source);
-  }
-  for (const node of graph.nodes) {
-    const fields = node as { evidence_request?: unknown };
-    if (typeof fields.evidence_request === "string") {
-      connect(node.id, fields.evidence_request);
-      connect(fields.evidence_request, node.id);
-    }
-  }
-
-  const connected = new Set<string>([frameId]);
-  const queue = [frameId];
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    for (const next of neighbors.get(current) ?? []) {
-      if (connected.has(next)) continue;
-      connected.add(next);
-      queue.push(next);
-    }
-  }
-
-  const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
-  const nodes = [...connected]
-    .map((id) => nodeById.get(id)!)
-    .sort((left, right) => left.id.localeCompare(right.id));
-  const edges = graph.edges.filter(
-    (edge) => connected.has(edge.source) && connected.has(edge.target),
-  );
-  return { nodes, edges };
 }
 
 /**

@@ -420,3 +420,73 @@ export const isEvidenceRequestResolved = (
   return false;
 };
 
+export type ConnectedComponentOptions = {
+  edgeTypes?: ReadonlySet<string>;
+  includeEvidenceRequestRefs?: boolean;
+};
+
+export type ConnectedComponentResult = {
+  nodes: Node[];
+  edges: EpistemicEdge[];
+  connectedIds: Set<string>;
+};
+
+/**
+ * Pure projection computing the connected component reachable from rootId.
+ * An undirected traversal across edges (optionally filtered by edgeTypes)
+ * and optional evidence_request field references.
+ * Returns null if rootId is not present in graph.nodes.
+ */
+export function connectedComponent(
+  graph: MaterializedGraph,
+  rootId: string,
+  options?: ConnectedComponentOptions,
+): ConnectedComponentResult | null {
+  if (!graph.nodes.some((node) => node.id === rootId)) return null;
+
+  const neighbors = new Map<string, string[]>();
+  const connect = (from: string, to: string): void => {
+    const list = neighbors.get(from);
+    if (list) list.push(to);
+    else neighbors.set(from, [to]);
+  };
+
+  const edgeTypes = options?.edgeTypes;
+  for (const edge of graph.edges) {
+    if (edgeTypes !== undefined && !edgeTypes.has(edge.type)) continue;
+    connect(edge.source, edge.target);
+    connect(edge.target, edge.source);
+  }
+
+  if (options?.includeEvidenceRequestRefs) {
+    for (const node of graph.nodes) {
+      const fields = nodeFields(node);
+      if (typeof fields.evidence_request === "string" && fields.evidence_request.length > 0) {
+        connect(node.id, fields.evidence_request);
+        connect(fields.evidence_request, node.id);
+      }
+    }
+  }
+
+  const connectedIds = new Set<string>([rootId]);
+  const queue = [rootId];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    for (const next of neighbors.get(current) ?? []) {
+      if (connectedIds.has(next)) continue;
+      connectedIds.add(next);
+      queue.push(next);
+    }
+  }
+
+  const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+  const nodes = [...connectedIds]
+    .map((id) => nodeById.get(id))
+    .filter((node): node is Node => node !== undefined)
+    .sort((left, right) => left.id.localeCompare(right.id));
+  const edges = graph.edges.filter(
+    (edge) => connectedIds.has(edge.source) && connectedIds.has(edge.target),
+  );
+  return { nodes, edges, connectedIds };
+}
+

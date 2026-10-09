@@ -22,7 +22,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { MaterializedGraph } from "./domain.js";
+import { connectedComponent, type MaterializedGraph } from "./domain.js";
 import type { EpistemicGraph } from "./epistemic-graph.js";
 import { computeContentDigest } from "./evidence.js";
 
@@ -85,30 +85,8 @@ const compareBinding = (
     : { path, checked_digest: checkedDigest, current_digest: observed, status: "mismatch" };
 };
 
-const frameConnectedIds = (graph: MaterializedGraph, frameId: string): Set<string> | null => {
-  if (!graph.nodes.some((node) => node.id === frameId)) return null;
-  const neighbors = new Map<string, string[]>();
-  const connect = (from: string, to: string): void => {
-    const list = neighbors.get(from);
-    if (list) list.push(to);
-    else neighbors.set(from, [to]);
-  };
-  for (const edge of graph.edges) {
-    connect(edge.source, edge.target);
-    connect(edge.target, edge.source);
-  }
-  const connected = new Set<string>([frameId]);
-  const queue = [frameId];
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    for (const next of neighbors.get(current) ?? []) {
-      if (connected.has(next)) continue;
-      connected.add(next);
-      queue.push(next);
-    }
-  }
-  return connected;
-};
+const frameConnectedIds = (graph: MaterializedGraph, frameId: string): Set<string> | null =>
+  connectedComponent(graph, frameId)?.connectedIds ?? null;
 
 /**
  * Compare declared source bindings against current observations for the
