@@ -14,6 +14,13 @@ import { fileURLToPath } from "node:url";
 import { buildContextBundle } from "./extract-product-context.mjs";
 import { synthesizeProductGraph } from "./synthesize-product-graph.mjs";
 
+let buildViz;
+try {
+  ({ buildViz } = await import("../src/cli/commands/viz.js"));
+} catch {
+  ({ buildViz } = await import("../dist/cli/commands/viz.js"));
+}
+
 /**
  * Parses CLI command line arguments for the lifecycle runner.
  * @param {string[]} args
@@ -29,6 +36,7 @@ export function parseLifecycleArgs(args = process.argv.slice(2)) {
     since: undefined,
     until: "HEAD",
     limit: 100,
+    viz: false,
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -39,6 +47,8 @@ export function parseLifecycleArgs(args = process.argv.slice(2)) {
       options.workspace = resolve(arg.slice("--workspace=".length));
     } else if (arg === "--full-rebuild" || arg === "--full-rebuild=true") {
       options.fullRebuild = true;
+    } else if (arg === "--viz" || arg === "--viz=true") {
+      options.viz = true;
     } else if (arg === "--manifest" && args[i + 1]) {
       options.manifest = args[++i];
     } else if (arg.startsWith("--manifest=")) {
@@ -75,6 +85,7 @@ Options:
   --since <rev>             Explicit base revision
   --until <rev>             Target head revision (default: HEAD)
   --limit <num>             Maximum commits to scan (default: 100)
+  --viz                     Generate HTML visualization (.ariadne/viz/index.html)
   --help, -h                Show this help message
 `);
       process.exit(0);
@@ -138,6 +149,20 @@ export async function runProductLifecycle(options = {}) {
     manifestPath,
   });
 
+  // Step 3: Optional HTML Visualization (.ariadne/viz/index.html)
+  let vizPath;
+  if (options.viz && buildViz) {
+    const events = await synthesisResult.graph.readEvents();
+    const vizOutput = buildViz(events, {
+      cardsPrefix: "../cards",
+      graphPath: "../GRAPH.jsonl",
+    });
+    const vizDir = join(storageRoot, "viz");
+    mkdirSync(vizDir, { recursive: true });
+    vizPath = join(vizDir, "index.html");
+    writeFileSync(vizPath, vizOutput.html, "utf8");
+  }
+
   return {
     workspace,
     bundle,
@@ -146,6 +171,7 @@ export async function runProductLifecycle(options = {}) {
     nodes: synthesisResult.nodes,
     edges: synthesisResult.edges,
     manifest: synthesisResult.manifest,
+    vizPath,
   };
 }
 
@@ -164,6 +190,9 @@ if (isMain) {
     console.log(`     Revision Chain Length: ${result.manifest?.revision_chain?.length}`);
     console.log(`     Synthesized Nodes: ${result.nodes.length}`);
     console.log(`     Synthesized Edges: ${result.edges.length}`);
+    if (result.vizPath) {
+      console.log(`     Visualization: ${result.vizPath}`);
+    }
     process.exit(0);
   } catch (err) {
     if (err.code === "DIVERGED_HISTORY" || err.exitCode === 2) {

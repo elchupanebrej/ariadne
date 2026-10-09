@@ -276,6 +276,30 @@ export function transformContextBundle(bundle) {
         type: "resolves", // Resolves to 'satisfies' via semantic alias
       });
 
+      // CTR arises in the context of domain FRAME
+      let targetFrame = frameNodes[0];
+      if (commit.changedFiles && commit.changedFiles.length > 0) {
+        const fileMatch = frameNodes.find((frame) =>
+          subsystems.some((sub) =>
+            slugify(sub.name) === slugify(frame.title) &&
+            sub.keySymbols?.some((sym) =>
+              commit.changedFiles.some((cf) => {
+                const p = typeof cf === "string" ? cf : cf.path;
+                return p && p.toLowerCase().includes(sym.toLowerCase());
+              })
+            )
+          )
+        );
+        if (fileMatch) targetFrame = fileMatch;
+      }
+      if (targetFrame) {
+        edges.push({
+          source: ctrId,
+          target: targetFrame.id,
+          type: "depends_on",
+        });
+      }
+
       // DEC chooses CAN
       let targetCan = canNodes[0];
       if (commit.changedFiles && commit.changedFiles.length > 0) {
@@ -488,7 +512,8 @@ export function updateExtractionManifest(workspace, bundle, manifestPath = null)
     }
   }
 
-  if (currentHead && !revisionChain.includes(currentHead)) {
+  if (currentHead) {
+    revisionChain = revisionChain.filter((sha) => sha !== currentHead);
     revisionChain.push(currentHead);
   }
 

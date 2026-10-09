@@ -1,6 +1,6 @@
 # Specification: Product Epistemic Graph Extraction
 
-Status: Ready for Implementation
+Status: resolved
 **Created**: 2026-09-18  
 **Effort Slug**: `product-epistemic-graph-extraction-delivery`  
 **Originating Spec**: [spec.md](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/product-epistemic-graph-extraction/spec.md)  

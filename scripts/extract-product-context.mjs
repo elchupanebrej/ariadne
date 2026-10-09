@@ -354,9 +354,7 @@ export function extractCommitChain(workspace, since = null, until = "HEAD", limi
     ":(exclude)*-lock.*",
     ":(exclude)build/*"
   ];
-  if (since) {
-    gitArgs.splice(1, 0, "--reverse", "--topo-order");
-  }
+  gitArgs.splice(1, 0, "--reverse", "--topo-order");
 
   const rawLog = runGit(gitArgs, workspace);
 

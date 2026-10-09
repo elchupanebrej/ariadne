@@ -13,6 +13,7 @@ export interface LifecycleOptions {
   since?: string;
   until?: string;
   limit?: number;
+  viz?: boolean;
 }
 
 export interface RunProductLifecycleResult {
@@ -23,6 +24,7 @@ export interface RunProductLifecycleResult {
   nodes: Node[];
   edges: EpistemicEdge[];
   manifest: ExtractManifest;
+  vizPath?: string;
 }
 
 export function parseLifecycleArgs(args?: string[]): LifecycleOptions;
