@@ -23,3 +23,12 @@ Porcelain (`status`, un-cached `diff`, `commit`, `update-index --refresh`) hangs
 ### Verification
 
 Any change under `src/` must also run `npm run test:arch` (`tests/architecture/` — cross-cutting ADR invariants such as ADR-0017 engine-only imports, which no feature-area suite pulls in). A targeted run staying green without `test:arch` is not a passing verification — never land on targeted-only green.
+
+Working test invocations:
+- Targeted: `npx vitest run <file> --testTimeout 15000` (or `npm test <file>`).
+- Full suite under 9p filesystem load: `npx vitest run --poolOptions.threads.maxThreads=4 --testTimeout 15000` (or `--maxWorkers=4`) to prevent process exhaustion and spawn timeouts.
+- Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run (use `--testTimeout 15000`), while subsequent runs are fast.
+
+Known environmental flakes on this checkout:
+1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.
+2. Git porcelain hangs on 9p mounts: never run porcelain commands (`status`, un-cached `diff`, `commit`, `update-index --refresh`), always use git plumbing (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`). See `docs/agents/git-plumbing.md`.

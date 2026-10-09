@@ -1,6 +1,6 @@
 # Linearized First-Person Deliberative Narrative Projection
 
-Status: ready-for-agent
+Status: resolved
 
 ## 1. Problem Statement
 
