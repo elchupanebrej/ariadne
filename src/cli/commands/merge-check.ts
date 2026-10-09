@@ -162,4 +162,3 @@ export async function runMergeCheck(
   return receipt.passed ? 0 : 1;
 }
 
-export { USAGE as MERGE_CHECK_USAGE };

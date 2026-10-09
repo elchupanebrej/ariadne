@@ -4,7 +4,7 @@ import { buildReport, answerText } from "../../src/graph/report-engine.js";
 import {
   buildStatusReport,
   buildContinuation,
-} from "../../src/cli/commands/status.js";
+} from "../../src/graph/status-report.js";
 import { EpistemicGateEngine } from "../../src/gates/gate-engine.js";
 import { runEpistemicGate } from "../../src/gates/epistemic-gate.js";
 import { runSemanticGate } from "../../src/gates/semantic-gate.js";

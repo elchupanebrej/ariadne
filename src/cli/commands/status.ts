@@ -1,25 +1,10 @@
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
-
-export type { CliIO } from "../workspace.js";
 import {
   buildStatusReport,
   buildContinuation,
-  type StatusReport,
   type Continuation,
-} from "../../graph/status-report.js";
-
-export {
-  buildStatusReport,
-  buildContinuation,
-  frameComponent,
-  frameSubgraph,
-  type StatusReport,
-  type Continuation,
-  type ContinuationDiagnostic,
-  type FrameComponent,
-  type FrameSubgraph,
 } from "../../graph/status-report.js";
 
 type State = Record<string, unknown>;

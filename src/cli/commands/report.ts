@@ -2,31 +2,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { toRootRelative } from "../../core/root-relative.js";
 import {
-  buildReport,
   nextReportOrdinal,
   slugify,
-  answerText,
-  LOG_TYPES,
-  TOMBSTONE_STATUSES,
-  type ReportOptions,
-  type ReportOutput,
-  type ReportSummary,
 } from "../../graph/report-engine.js";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 import { resolveCliWorkspace, type CliIO } from "../workspace.js";
-import { buildContinuation } from "./status.js";
-
-export {
-  buildReport,
-  nextReportOrdinal,
-  slugify,
-  answerText,
-  LOG_TYPES,
-  TOMBSTONE_STATUSES,
-  type ReportOptions,
-  type ReportOutput,
-  type ReportSummary,
-};
+import { buildContinuation } from "../../graph/status-report.js";
 
 const REPORT_USAGE = "Usage: ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]\n";
 

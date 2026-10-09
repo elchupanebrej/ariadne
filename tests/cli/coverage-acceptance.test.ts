@@ -5,7 +5,7 @@ import { Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
-import { buildContinuation } from "../../src/cli/commands/status.js";
+import { buildContinuation } from "../../src/graph/status-report.js";
 
 const capture = () => {
   let output = "";

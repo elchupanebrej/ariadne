@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { type GraphEvent } from "../../src/graph/domain.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
-import { buildReport } from "../../src/cli/commands/report.js";
+import { buildReport } from "../../src/graph/report-engine.js";
 
 const capture = () => {
   let output = "";

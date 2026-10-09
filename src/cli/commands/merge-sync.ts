@@ -446,4 +446,3 @@ export async function runMergeSync(
   return validation.passed ? 0 : 1;
 }
 
-export { USAGE as MERGE_SYNC_USAGE };

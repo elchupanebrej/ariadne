@@ -152,4 +152,3 @@ export async function runMergeDriver(args: readonly string[], io: CliIO): Promis
   return 0;
 }
 
-export { MERGE_USAGE };

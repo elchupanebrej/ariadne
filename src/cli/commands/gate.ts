@@ -1,16 +1,8 @@
-import {
-  EpistemicGateEngine,
-  type GateCommand,
-  type GateName,
-  type GateReceipt,
-  type GateResult,
-} from "../../gates/gate-engine.js";
+import { type GateCommand } from "../../gates/gate-engine.js";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
 import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
 import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
-
-export type { GateCommand, GateName, GateReceipt, GateResult };
 
 const GATE_USAGE = "Usage: ariadne gate <name> [--format json]\n";
 

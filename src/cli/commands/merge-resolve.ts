@@ -158,4 +158,3 @@ export async function runMergeResolve(
     : 1;
 }
 
-export { MERGE_RESOLVE_USAGE };

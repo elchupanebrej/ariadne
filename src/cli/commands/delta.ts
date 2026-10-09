@@ -6,13 +6,9 @@ import {
 } from "../contract.js";
 import {
   formatDeltaMarkdown,
-  DecisionSupportDeltaSchema,
-  type DecisionSupportDelta,
   type HistoryLocator,
 } from "../../graph/delta-projection.js";
 import { resolveCliWorkspace, type CliIO } from "../workspace.js";
-
-export { formatDeltaMarkdown, DecisionSupportDeltaSchema, type DecisionSupportDelta };
 
 const DELTA_USAGE =
   "Usage: ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]\n";

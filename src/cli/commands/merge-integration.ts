@@ -665,4 +665,3 @@ export async function runMergeDoctor(
   return receipt.passed ? 0 : 1;
 }
 
-export { DOCTOR_USAGE, SETUP_USAGE };
