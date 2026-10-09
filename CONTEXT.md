@@ -12,6 +12,10 @@ keeps that graph separate from the host that plans and executes work.
 The explicit allowlist of installed Ariadne interfaces whose names, behavior, data shapes, and error semantics are protected by Semantic Versioning; source reachability and undocumented exports do not create the contract.
 _Avoid_: Package surface, accidental API, all exported code
 
+**Skill Bundle**:
+The fixed installable unit: the complete set of Ariadne's own skills shipped with a CLI release, installed all-or-nothing. External skills detected in a target are never part of it and are never modified.
+_Avoid_: partial skill subsets, loose skill directories in the repo
+
 ### Boundaries & Trust
 
 **Epistemic Focus Boundary**:
@@ -33,6 +37,10 @@ _Avoid_: imported command, implicit command
 External file content ingested as data into Ariadne; it cannot execute, escape designated paths, or bypass validation.
 _Avoid_: trusted input, executable input
 
+**External Skill**:
+A third-party skill present in a target or repository that Ariadne detects but does not own; its name and content stay under their author's control and Ariadne never renames, edits, or ships it.
+_Avoid_: bundled skill, managed skill, vendored skill
+
 **Containment Boundary**:
 A canonical filesystem root within which Ariadne may access a designated artifact; resolved paths outside it, including symlink escapes, are rejected.
 _Avoid_: path-prefix check
@@ -48,6 +56,10 @@ _Avoid_: source of truth, cache, snapshot
 **Derived Projection**:
 A rebuildable representation of canonical records for reading or interoperability; it cannot authorize replacement of canonical history.
 _Avoid_: replica, shadow state, source record
+
+**Decision/Support Delta**:
+A deterministic, read-only derived projection comparing two explicit points in canonical graph history that isolates changes to evidence, support relations, decision lifecycles, and affected downstream obligations without storing review workflow state.
+_Avoid_: git diff, file diff, review log, mutation script
 
 **Test Seam**:
 The sanctioned public surface of the Epistemic Graph Engine through which tests establish Canonical Records and observe Derived Projections; it introduces no test-only seeding surface.
@@ -215,7 +227,19 @@ _Avoid_: Invalidation, replacement, deletion
 The automatic return to the frontier of waived or superseded nodes whose closing decision was re-opened by a falsification cascade; a live superseding decision does not unwind the chain.
 _Avoid_: Revert, undo, reopen by default
 
+**User Challenge**:
+The explicit questioning of a user request whose premises, constraints, or methods are unsupported or inconsistent, signaled before dependent work proceeds.
+_Avoid_: clarification branch, manufactured agreement
+
+**Challenge Wrapper**:
+The workflow-specific rendering adapter that surfaces the core User Challenge template and grades through the native interaction and artifact channels of a host workflow (such as teaching records, authoring drafting summaries, or wizard step prompts) without altering underlying triggers or ownership rules.
+_Avoid_: bespoke exception, custom handler, ad-hoc bypass
+
 ### Problem Modeling & Contradictions
+
+**Frame**:
+The `FRAME-*` problem card stating a technology-agnostic behavioral requirement, explicitly separated from any proposed mechanism; it anchors the epistemic graph that answers it.
+_Avoid_: Root node, task, epic, problem ticket, spec
 
 **Problem State Tuple ($\mathcal{S}_t$)**:
 The formal representation of an engineering problem at time $t$, composed of Behavioral Requirements, Invariants, Contradictions, Candidate Mechanisms, and the Epistemic Graph ($\langle \mathcal{B}_t, \mathcal{I}_t, \mathcal{C}_t, \mathcal{M}_t, \mathcal{E}_t \rangle$).
@@ -277,6 +301,10 @@ _Avoid_: Crash, overload, brownout, outage
 An ordinal hierarchy of 10 verification rungs (from static plausibility to production observability) ranked strictly by empirical rigor and falsification power.
 _Avoid_: Test pyramid, CI pipeline, testing strategy
 
+**Rung Floor**:
+The minimum Evidentiary Ladder rung at which a supported Evidence Result may satisfy its Evidence Request; falsification is not rung-gated.
+_Avoid_: Quality bar, minimum test level, coverage threshold
+
 **Mutation Score Indicator (MSI)**:
 The percentage of synthetically injected code mutations killed by an automated test suite, measuring test falsification efficacy.
 _Avoid_: Code coverage, test quality, assertion count
@@ -286,8 +314,12 @@ A concrete specification of an automated test, benchmark, trace capture, or repo
 _Avoid_: Task, ticket, test ticket, spike request
 
 **Evidence Result (`EVD-`)**:
-The empirical outcome of one Evidence Request execution, including its measurements, provenance, validity, and verdict.
+The empirical outcome of one Evidence Request execution, tied to its claim, method, provenance, environment, validity, and verdict; it supports only claims within its demonstrated scope.
 _Avoid_: Test log, benchmark note, result report
+
+**Evidence Request Resolution**:
+How an Evidence Request closes: a live Evidence Result that answers it with a falsifying verdict resolves it at any rung, one with a supported verdict only at or above the Rung Floor, and an inconclusive result never does. A live Evidence Result is one that is not tombstoned, invalidated, removed, superseded, waived, stale, falsified, or awaiting revalidation/revaluation (matching `isLiveEvidence` in `src/graph/domain.ts`). Resolution settles the request, not the claim's support.
+_Avoid_: Answered, satisfied, fulfilled, covered
 
 **Potentially Stale Support**:
 Support whose Evidence Result names a source observed at a revision that differs from the currently observed source revision. The mismatch requires explicit revalidation and does not alone invalidate dependent epistemic state.
@@ -397,3 +429,7 @@ _Avoid_: Agent autobiography, summary log, execution transcript, chat history
 **First-Person Deliberation Trace**:
 A structured deliberation step sequence (or its deterministic templated markdown rendering) structured from the perspective of an inquiring agent ("I began with...", "I considered Candidate A, but evidence showed..."), providing an epistemic substrate for host agents without embedding model inference inside Ariadne.
 _Avoid_: First-person LLM output, agent diary, freeform narrative
+
+**Continuation**:
+The classified next epistemic action for a Frame, or the blocking diagnostic preventing one.
+_Avoid_: Next step, todo, action item, progress update
