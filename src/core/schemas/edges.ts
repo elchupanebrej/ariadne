@@ -38,6 +38,9 @@ const EDGE_RELATION_SEMANTIC_ALIASES: Readonly<Record<string, EdgeType>> = {
   "explained-by": "derived_from",
   explainedBy: "derived_from",
   tracks: "derived_from",
+  fulfills: "satisfies",
+  resolves: "satisfies",
+  chooses: "supports",
 };
 
 const EDGE_RELATION_ALIASES: Readonly<Record<string, EdgeType>> = {

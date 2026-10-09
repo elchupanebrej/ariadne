@@ -68,5 +68,38 @@ describe("directed edge endpoint contracts", () => {
       target: "OBS-1",
       type: "derived_from",
     });
+
+    const fulfills = EdgeSchema.parse({
+      source: "CAN-1",
+      target: "FRAME-1",
+      type: "fulfills",
+    });
+    expect(fulfills).toEqual({
+      source: "CAN-1",
+      target: "FRAME-1",
+      type: "satisfies",
+    });
+
+    const resolves = EdgeSchema.parse({
+      source: "DEC-1",
+      target: "CTR-1",
+      type: "resolves",
+    });
+    expect(resolves).toEqual({
+      source: "DEC-1",
+      target: "CTR-1",
+      type: "satisfies",
+    });
+
+    const chooses = EdgeSchema.parse({
+      source: "DEC-1",
+      target: "CAN-1",
+      relation: "chooses",
+    });
+    expect(chooses).toEqual({
+      source: "DEC-1",
+      target: "CAN-1",
+      type: "supports",
+    });
   });
 });

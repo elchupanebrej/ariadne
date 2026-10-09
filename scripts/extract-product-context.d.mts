@@ -24,6 +24,7 @@ export interface CommitRecord {
     suggestedNodeTypes: Array<"FRAME" | "DEC" | "CAN" | "CTR" | "HYP" | "CLM" | "EVD" | "TRANS">;
     suggestedEdges: string[];
     supersedesCandidate?: string;
+    suggestedProvenance?: string;
   };
 }
 
