@@ -385,6 +385,33 @@ export function checkTargetSkill(
   }
 }
 
+export type SkillBundleStatus =
+  | { status: "installed" }
+  | { status: "missing"; fix: string };
+
+export function checkSkillBundleStatus(
+  targetSkillsDir: string,
+  options: InstallOptions = {},
+): SkillBundleStatus {
+  const sourceSkillsDir =
+    options.sourceSkillsDir ??
+    resolveSourceSkillsDir(options.packageRoot ?? resolvePackageRoot());
+
+  for (const skill of SKILL_BUNDLE) {
+    const targetSkillDir = join(targetSkillsDir, skill);
+    const sourceSkillDir = join(sourceSkillsDir, skill);
+    const verdict = checkTargetSkill(targetSkillDir, sourceSkillDir);
+    if (verdict !== "match") {
+      return {
+        status: "missing",
+        fix: "ariadne install",
+      };
+    }
+  }
+
+  return { status: "installed" };
+}
+
 export async function runInstall(
   args: readonly string[],
   io: CliIO,
