@@ -7,9 +7,10 @@ import { SKILL_BUNDLE, type SkillBundleName } from "../../skills/skill-bundle.js
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contract.js";
 import type { CliIO } from "../workspace.js";
 
-export const INSTALL_USAGE = "Usage: ariadne install [--global]\n";
+export const INSTALL_USAGE = "Usage: ariadne install [--global] [--check]\n";
 
 export type InstallAction = "install" | "skip" | "skip-channel";
+export type CheckVerdict = "match" | "mismatch" | "missing" | "foreign";
 
 export type InstallOptions = {
   packageRoot?: string;
@@ -352,6 +353,38 @@ export function copySkill(sourceSkillDir: string, targetSkillDir: string, force 
   cpSync(sourceSkillDir, targetSkillDir, { recursive: true, dereference: true });
 }
 
+export function checkTargetSkill(
+  targetSkillDir: string,
+  sourceSkillDir: string,
+): CheckVerdict {
+  let lstat;
+  try {
+    lstat = lstatSync(targetSkillDir);
+  } catch (err: any) {
+    if (err.code === "ENOENT") {
+      return "missing";
+    }
+    return "mismatch";
+  }
+
+  if (lstat.isSymbolicLink()) {
+    return "foreign";
+  }
+
+  if (!lstat.isDirectory()) {
+    return "mismatch";
+  }
+
+  try {
+    if (isSameDirectoryContent(sourceSkillDir, targetSkillDir)) {
+      return "match";
+    }
+    return "mismatch";
+  } catch {
+    return "mismatch";
+  }
+}
+
 export async function runInstall(
   args: readonly string[],
   io: CliIO,
@@ -369,6 +402,7 @@ export async function runInstall(
       { name: "global" },
       { name: "force" },
       { name: "json" },
+      { name: "check" },
     ],
     INSTALL_USAGE.trim(),
   );
@@ -377,6 +411,7 @@ export async function runInstall(
     throw syntaxError(INSTALL_USAGE.trim());
   }
 
+  const isCheck = parsed.flags.has("check");
   const isJson = output.format === "json" || parsed.flags.has("json");
   const isGlobal = parsed.flags.has("global");
   const isForce = parsed.flags.has("force");
@@ -394,6 +429,38 @@ export async function runInstall(
   // 1. Source bundle self-check: verify all bundle skills exist and are valid
   for (const skill of SKILL_BUNDLE) {
     validateSourceSkill(sourceSkillsDir, skill);
+  }
+
+  // Handle --check drift detector
+  if (isCheck) {
+    const checkPlan: Array<{ skill: SkillBundleName; verdict: CheckVerdict }> = [];
+    for (const skill of SKILL_BUNDLE) {
+      const targetSkillDir = join(targetDir, skill);
+      const sourceSkillDir = join(sourceSkillsDir, skill);
+      const verdict = checkTargetSkill(targetSkillDir, sourceSkillDir);
+      checkPlan.push({ skill, verdict });
+    }
+
+    if (isJson) {
+      io.stdout.write(
+        `${JSON.stringify({
+          target: targetDir,
+          global: isGlobal,
+          skills: Object.fromEntries(
+            checkPlan.map(({ skill, verdict }) => [skill, verdict]),
+          ),
+        }, null, 2)}\n`,
+      );
+      const allMatch = checkPlan.every((p) => p.verdict === "match");
+      return allMatch ? 0 : 1;
+    }
+
+    io.stdout.write(`Skill Bundle check for ${targetDir}:\n`);
+    for (const { skill, verdict } of checkPlan) {
+      io.stdout.write(`  ${skill}: ${verdict}\n`);
+    }
+    const allMatch = checkPlan.every((p) => p.verdict === "match");
+    return allMatch ? 0 : 1;
   }
 
   // 2. Target preflight: verify write access and check existing content

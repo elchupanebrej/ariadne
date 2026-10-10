@@ -10,7 +10,7 @@ export const CLI_HELP = `Ariadne ${CLI_VERSION}
 
 Usage:
   ariadne init [--root <path>]
-  ariadne install [--global]
+  ariadne install [--global] [--check]
   ariadne status [FRAME-id] [--format json]
   ariadne node (add|update|get|list|remove) [options]
   ariadne edge (add|remove|list) [options]

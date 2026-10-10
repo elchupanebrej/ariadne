@@ -116,8 +116,8 @@ describe("subcommand and option help", () => {
       [["ingest", "-h"], "Usage: ariadne ingest <file> [--type <type>]"],
       [["init", "--help"], "Usage: ariadne init [--root <path>]"],
       [["init", "-h"], "Usage: ariadne init [--root <path>]"],
-      [["install", "--help"], "Usage: ariadne install [--global]"],
-      [["install", "-h"], "Usage: ariadne install [--global]"],
+      [["install", "--help"], "Usage: ariadne install [--global] [--check]"],
+      [["install", "-h"], "Usage: ariadne install [--global] [--check]"],
       [["template", "--help"], "Usage: ariadne template (init|apply|list) [options]"],
       [["template", "-h"], "Usage: ariadne template (init|apply|list) [options]"],
     ])("returns 0 and usage for %j without creating files", async (args, expectedUsage) => {
