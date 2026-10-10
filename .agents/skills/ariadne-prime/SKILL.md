@@ -1,6 +1,6 @@
 ---
 name: ariadne-prime
-description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches."
+description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches. Requires the `ariadne-reasoning` CLI."
 disable-model-invocation: true
 ---
 
@@ -22,6 +22,16 @@ Ariadne (`rules/composition.md` and the operation rules).
    current graph branch before dependent work; do not act from memory.
 
 ## Run the cycle
+
+**CLI guard.** Graph artifact operations (`ariadne init|status|report|viz|narrate`)
+require the `ariadne` binary from the `ariadne-reasoning` package. Before any
+of them, resolve the binary: `ariadne`, then `npx ariadne`. If neither
+resolves, state that in the first line of your reply, offer the install
+options — `npm install ariadne-reasoning` then `npx ariadne install`,
+project-scoped by default — and ask the user which to run. Never run the
+install yourself: the skill offers, the agent executes only with the user's
+word. Never fabricate a decision tree, change log, card ID, or `.ariadne/`
+state; mark artifacts unavailable and continue with rule-based reasoning only.
 
 For each decision-significant action:
 
