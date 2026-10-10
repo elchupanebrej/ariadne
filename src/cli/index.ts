@@ -10,6 +10,7 @@ import { runSupersede } from "./commands/supersede.js";
 import { runIngest } from "./commands/ingest.js";
 import { runSubmitEvidence } from "./commands/submit-evidence.js";
 import { runInit } from "./commands/init.js";
+import { runInstall } from "./commands/install.js";
 import { runNode } from "./commands/node.js";
 import { runFreshness } from "./commands/freshness.js";
 import { runCoverage } from "./commands/coverage.js";
@@ -87,6 +88,7 @@ export async function runCli(
       return await runNarrate(args.slice(1), io);
     if (command === "viz") return await runViz(args.slice(1), io);
     if (command === "init") return await runInit(args.slice(1), io);
+    if (command === "install") return await runInstall(args.slice(1), io);
     if (command === "template") return await runTemplate(args.slice(1), io);
     if (command === "merge-driver")
       return await runMergeDriver(args.slice(1), io);
