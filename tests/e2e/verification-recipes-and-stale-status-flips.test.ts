@@ -59,11 +59,14 @@ describe("Scenario: Verification recipes and stale status flips", () => {
       expect(existsSync(scratchDir)).toBe(true);
 
       const flippedSpecs = [
+        "ariadne-user-challenge",
+        "ariadne-user-challenge-delivery",
         "epistemic-branch-merge",
         "evidence-request-resolution",
         "graphify-visualization",
         "graphify-visualization-delivery",
         "linear-narrative",
+        "parallel-worktree-executor",
         "review-disposition",
       ];
 
@@ -107,25 +110,11 @@ describe("Scenario: Verification recipes and stale status flips", () => {
           "05-semantic-gate-preflight-diagnostics.md",
           "06-semantic-preflight-candidate-cardinality.md",
         ],
-        "ariadne-user-challenge": ["09-challenge-in-inherited-context.md"],
         "epistemic-graph-engine-interface": [
           "08-close-storage-package-boundary.md",
         ],
         "installable-skills": [
           "07-npm-first-publish.md",
-          "11-install-bundle.md",
-          "12-conflict-policy.md",
-          "13-install-check.md",
-          "14-status-bundle-block.md",
-          "15-skill-guard.md",
-          "16-channel-copy.md",
-        ],
-        "parallel-worktree-executor": [
-          "06-harness-core-lifecycle-and-mutex-locking.md",
-          "07-safe-merge-gauntlet-and-teardown.md",
-          "08-non-destructive-rebase-and-scope-guard.md",
-          "09-parallel-worktree-executor-skill-definition.md",
-          "10-multi-task-orchestration-e2e-verification.md",
         ],
       };
 
