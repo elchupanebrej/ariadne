@@ -9,6 +9,10 @@ a selected root—the next epistemic operation.
 
 - [Product boundary](#product-boundary)
 - [Install](#install)
+  - [Quickstart via npm](#quickstart-via-npm)
+  - [Or via skills.sh](#or-via-skillssh)
+  - [Symmetric detection](#symmetric-detection)
+  - [Updates and channel drift](#updates-and-channel-drift)
 - [Canonical Use Cases](#canonical-use-cases)
 - [Usage](#usage)
   - [CLI](#cli)
@@ -33,9 +37,46 @@ an engineering decision. The durable scope decision is recorded in
 
 ## Install
 
+### Quickstart via npm
+
+The shortest path to a working setup is installing the CLI and unpacking the Skill Bundle:
+
 ```sh
-npm install ariadne-reasoning
+npm install ariadne-reasoning   # CLI
+npx ariadne install             # Skill Bundle into .agents/skills
 ```
+
+### Or via skills.sh
+
+Install the Skill Bundle into `.agents/skills` using the exact skill slugs:
+
+```sh
+npx skills add elchupanebrej/ariadne --skill @ariadne --skill @ariadne-prime
+```
+
+> **Note on wildcards:** Always install with explicit slugs (`--skill @ariadne --skill @ariadne-prime`). The broad multi-skill wildcard (`--skill '*'`) is never used, because this repository contains External Skills (`codebase-design`, `grilling`, `domain-modeling`) that must not be surfaced under our banner.
+
+### Symmetric detection
+
+Either install order works, and each half detects the other:
+- **CLI installed first**: `ariadne status` reports the Skill Bundle as missing and points to `ariadne install`.
+- **Skills installed first**: Bundled skills declare ``Requires the `ariadne-reasoning` CLI.`` in their frontmatter. If invoked without the CLI, the skill's CLI guard detects the missing binary and states it in the first line of the agent's reply, offering project-scoped install options.
+
+The presentation order above is not a priority statement; npm comes first because it yields a working bundle in two commands without an interactive skill picker.
+
+### Updates and channel drift
+
+Both update channels are supported:
+- **via npm**: `npm update ariadne-reasoning` (the only channel with versions).
+- **via skills.sh**: `npx skills update` (content-addressed by tree SHA).
+
+Skills carry no version numbers, so the channels can drift after install. To diagnose drift without writing, use the drift detector:
+
+```sh
+npx ariadne install --check
+```
+
+`install --check` inspects `.agents/skills` and reports each skill as `match`, `mismatch`, `missing`, or `foreign`. When drift is detected, run `npx ariadne install` to bring skills up to date with the installed package.
 
 The package ships prebuilt JavaScript and TypeScript declarations, with zero
 install-time scripts (works under npm 12, pnpm ≥ 10, and Yarn ≥ 4.14 defaults).
