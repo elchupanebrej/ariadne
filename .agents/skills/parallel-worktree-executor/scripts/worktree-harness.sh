@@ -356,9 +356,19 @@ cmd_merge_gauntlet() {
     exit 1
   }
 
+  case "$wt_path" in
+    /*) ;;
+    *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
+  esac
+
+  [ -d "$wt_path" ] || {
+    echo "ERROR: Gauntlet failed: Worktree directory '$wt_path' does not exist" >&2
+    exit 1
+  }
+
   # 1. Assert worktree branch matches
   local wt_branch
-  wt_branch="$(git -C "$wt_path" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  wt_branch="$(git -C "$wt_path" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "DETACHED")"
   if [ "$wt_branch" != "$branch" ]; then
     echo "ERROR: Gauntlet failed: Worktree HEAD is on '$wt_branch', expected '$branch'" >&2
     exit 1
@@ -389,13 +399,16 @@ cmd_merge_gauntlet() {
       echo "ERROR: Fast-forward merge failed. Branch '$branch' is not directly rebased on active branch." >&2
       exit 1
     fi
-  else
+  elif [ "$mode" = "no-ff" ]; then
     if ! git merge --no-ff --no-edit -m "chore: merge task worktree ($branch)" "$branch" >/dev/null 2>&1; then
       # Fail-closed abort if mid-merge
       git merge --abort 2>/dev/null || true
       echo "ERROR: Non-fast-forward merge failed. Aborted to preserve repository integrity." >&2
       exit 1
     fi
+  else
+    echo "ERROR: Unknown merge mode '$mode'. Expected 'ff-only' or 'no-ff'." >&2
+    exit 1
   fi
 
   local new_head
@@ -412,6 +425,11 @@ cmd_remove_worktree() {
     exit 1
   }
 
+  case "$wt_path" in
+    /*) ;;
+    *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
+  esac
+
   # Unlock if locked
   git worktree unlock "$wt_path" 2>/dev/null || true
 
@@ -422,6 +440,8 @@ cmd_remove_worktree() {
       rm -rf "$wt_path"
       git worktree prune --expire now >/dev/null 2>&1 || true
     }
+  else
+    git worktree remove --force "$wt_path" >/dev/null 2>&1 || true
   fi
 
   # Delete branch ref if provided
@@ -434,33 +454,98 @@ cmd_remove_worktree() {
 }
 
 cmd_cleanup_wave() {
-  local wave_id="${1:-}"
-  local force_all="${2:-}"
+  local wave_id=""
+  local purge_all=false
 
-  [ -n "$wave_id" ] || {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --all) purge_all=true; shift ;;
+      *)
+        if [ -z "$wave_id" ]; then
+          wave_id="$1"
+        fi
+        shift
+        ;;
+    esac
+  done
+
+  [ -n "$wave_id" ] || [ "$purge_all" = "true" ] || {
     echo "Usage: worktree-harness.sh cleanup-wave <wave_id> [--all]" >&2
     exit 1
   }
 
   local cdir
   cdir="$(get_common_dir)"
-  local manifest_dir="${cdir}/worktree-harness/${wave_id}"
-  local manifest_file="${manifest_dir}/manifest.json"
+  local base_harness_dir="${cdir}/worktree-harness"
 
-  if [ -f "$manifest_file" ]; then
-    # Parse worktree paths from manifest
-    (grep -o '"worktree_path": "[^"]*"' "$manifest_file" 2>/dev/null || true) | cut -d'"' -f4 | while read -r wt; do
-      if [ -n "$wt" ] && [ -d "$wt" ]; then
-        git worktree unlock "$wt" 2>/dev/null || true
-        git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+  local target_waves=()
+  if [ -n "$wave_id" ] && [ "$wave_id" != "--all" ]; then
+    target_waves+=("$wave_id")
+  elif [ "$purge_all" = "true" ] && [ -d "$base_harness_dir" ]; then
+    for d in "$base_harness_dir"/*; do
+      if [ -d "$d" ]; then
+        target_waves+=("$(basename "$d")")
       fi
     done
-    # Prune
-    git worktree prune --expire now >/dev/null 2>&1 || true
-    rm -rf "$manifest_dir"
   fi
 
-  echo "{\"ok\": true, \"cleaned_wave\": \"$wave_id\"}"
+  for wid in "${target_waves[@]}"; do
+    local manifest_dir="${base_harness_dir}/${wid}"
+    local manifest_file="${manifest_dir}/manifest.json"
+
+    if [ -f "$manifest_file" ]; then
+      # Parse worktree paths and branches from manifest
+      if command -v node >/dev/null 2>&1; then
+        node -e '
+          const fs = require("fs");
+          try {
+            const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            for (const t of (m.tasks || [])) {
+              console.log((t.worktree_path || "") + "\t" + (t.branch || ""));
+            }
+          } catch (_) {}
+        ' "$manifest_file" | while IFS=$'\t' read -r wt br; do
+          if [ -n "$wt" ]; then
+            git worktree unlock "$wt" 2>/dev/null || true
+            if [ -d "$wt" ]; then
+              git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+            else
+              git worktree remove --force "$wt" >/dev/null 2>&1 || true
+            fi
+          fi
+          if [ "$purge_all" = "true" ] && [ -n "$br" ]; then
+            git branch -D "$br" >/dev/null 2>&1 || true
+          fi
+        done
+      else
+        (grep -o '"worktree_path": "[^"]*"' "$manifest_file" 2>/dev/null || true) | cut -d'"' -f4 | while read -r wt; do
+          if [ -n "$wt" ]; then
+            git worktree unlock "$wt" 2>/dev/null || true
+            if [ -d "$wt" ]; then
+              git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+            else
+              git worktree remove --force "$wt" >/dev/null 2>&1 || true
+            fi
+          fi
+        done
+        if [ "$purge_all" = "true" ]; then
+          (grep -o '"branch": "[^"]*"' "$manifest_file" 2>/dev/null || true) | cut -d'"' -f4 | while read -r br; do
+            if [ -n "$br" ]; then
+              git branch -D "$br" >/dev/null 2>&1 || true
+            fi
+          done
+        fi
+      fi
+      rm -rf "$manifest_dir"
+    elif [ -d "$manifest_dir" ]; then
+      rm -rf "$manifest_dir"
+    fi
+  done
+
+  # Prune administrative metadata
+  git worktree prune --expire now >/dev/null 2>&1 || true
+
+  echo "{\"ok\": true, \"cleaned_wave\": \"${wave_id:-all}\"}"
 }
 
 # ------------------------------------------------------------------------------
