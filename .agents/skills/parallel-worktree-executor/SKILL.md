@@ -1,6 +1,6 @@
 ---
 name: parallel-worktree-executor
-description: Orchestrate parallel task implementation using subagents across isolated git worktrees, managing concurrent dispatch, non-destructive rebase loops, and safe merge gauntlets.
+description: Orchestrate parallel task implementation using subagents across isolated git worktrees, managing concurrent dispatch, non-destructive rebase loops, and safe merge gauntlets. Use when implementing multiple independent tasks concurrently, running batch task waves, or orchestrating subagents across isolated worktrees.
 ---
 
 # Parallel Worktree Executor
@@ -34,17 +34,20 @@ Step 4: Concurrent Subagent Dispatch (Tier 1 / Tier 2 / Tier 3)
        +-----------------------+-----------------------+
                                |
                                v
-Step 5: Completion & Non-Destructive Rebase Loop
+Step 5: The Non-Destructive Rebase & Merge Loop
        - First finished task enters Merge Gauntlet (--ff-only)
        - When Task A merges into active branch:
            --> Broadcast parallel rebase tasks to waiting completed branches
+           --> Active coding branches remain uninterrupted
            --> Incremental teardown of Task A worktree
        - Subagents rebase non-destructively (fail-closed abort on conflict)
+       - Blocked tasks isolated; independent tasks continue
                                |
                                v
 Step 6: Final Verification & Wave Report
        - Run project test suite in active branch
-       - Isolate and report any blocked tasks for human review
+       - Clean up wave manifest metadata
+       - Report merged commits and instructions for preserved blocked worktrees
 ```
 
 ---
@@ -58,7 +61,7 @@ For each task:
 2. Identify the declared scope (files or directories expected to be modified).
 3. Extract the acceptance criteria or test verification command.
 
-**Completion Criterion**: A structured list of tasks is compiled, each with `task_id`, `title`, `scope`, and `criteria`.
+**Completion Criterion**: A structured list of tasks is compiled, each with non-empty `task_id`, `title`, declared file `scope`, and acceptance `criteria`.
 
 ---
 
@@ -68,6 +71,7 @@ Capture the active branch and base commit in the primary repository:
 
 ```bash
 HARNESS="$(dirname "$0")/scripts/worktree-harness.sh"
+[ -x "$HARNESS" ] || HARNESS="scripts/worktree-harness.sh"
 [ -x "$HARNESS" ] || HARNESS=".agents/skills/parallel-worktree-executor/scripts/worktree-harness.sh"
 
 WAVE_ID="wave-$(date +%s)"
@@ -79,7 +83,7 @@ Verify that the primary checkout is clean before spawning worktrees:
 git diff --cached --quiet || { echo "FATAL: Primary checkout has staged changes. Commit or stash first."; exit 1; }
 ```
 
-**Completion Criterion**: `$WAVE_ID` is initialized and recorded in the repository common directory.
+**Completion Criterion**: `$WAVE_ID` is initialized and recorded in `.git/worktree-harness/<wave_id>/manifest.json` with primary working tree verified clean.
 
 ---
 
@@ -99,31 +103,36 @@ The harness automatically:
 - Acquires an atomic `mkdir` mutex lock on `.git/worktree-harness.lock`.
 - Creates a dedicated branch `task/<task-id>`.
 - Creates worktree under `.agents/worktrees/task-<task-id>`.
-- Injects the `gsd-spawn-toplevel` CWD-drift sentinel.
-- Locks worktree metadata to track the orchestrator PID.
+- Injects the `gsd-spawn-toplevel` CWD-drift sentinel into `.git/worktrees/<task-id>/`.
+- Locks worktree metadata to track the orchestrator PID and prevent garbage collection.
 
-**Completion Criterion**: Every task has a verified worktree directory and branch registered in the wave manifest.
+**Completion Criterion**: Every task has a verified worktree directory under `.agents/worktrees/task-<task-id>`, dedicated branch, injected `gsd-spawn-toplevel` sentinel, and orchestrator PID lock registered in the wave manifest.
 
 ---
 
 ## Step 4: Concurrent Subagent Dispatch
 
-Dispatch worker subagents to execute tasks in parallel within their assigned worktrees. Select the highest available dispatch tier:
+Dispatch worker subagents to execute tasks in parallel within their assigned worktrees. Select the highest available dispatch tier based on runtime capabilities:
 
 ### Tier 1: Harness-Native Subagent Tool
 If the host provides a native subagent tool with workspace binding:
 - **Claude Code**: Dispatch using `Agent(prompt=..., isolation="worktree")` or pass working directory.
-- **Antigravity / Gemini CLI**: Dispatch using `invoke_subagent` specifying the worktree path in `workspaceUris` or CWD.
+- **Antigravity / Gemini CLI**: Dispatch using `invoke_subagent` specifying the worktree path in `workspaceUris` or working directory.
 
 ### Tier 2: Orchestrator-Managed Process Spawn
-If running in a shell or CLI environment with terminal execution tools:
+If running in a shell or CLI environment with process execution tools:
 - Spawn background CLI processes bound to the worktree directory:
   - Codex: `codex exec --cd "$WT_PATH" "$PROMPT"`
   - OpenCode: `opencode run --dir "$WT_PATH" "$PROMPT"`
   - Generic: Launch subagent CLI with OS working directory set to `$WT_PATH`.
 
+### Tier 3: Conversational Handoff
+If no subagent tool or background process spawn is supported by the runtime:
+- Present the structured XML prompt, isolated worktree path, and branch to the human operator or parent session.
+- Wait for the operator to confirm implementation completion before enrolling the task in Step 5.
+
 ### Subagent Prompt Template
-Every subagent prompt MUST contain the task objective, boundaries, and fail-closed rules:
+Every subagent prompt MUST contain the task objective, boundaries, branch verification, and success criteria:
 
 ```markdown
 <objective>
@@ -153,9 +162,17 @@ if [ "$ACTUAL_BRANCH" != "{worktree_branch}" ]; then
   exit 42
 fi
 </worktree_branch_check>
+
+<success_criteria>
+1. All changes required by the task are implemented within the declared scope: {files_modified_scope}.
+2. Project test suites pass inside this worktree ({test_command}).
+3. All changes are committed to {worktree_branch} with a descriptive message.
+4. `.planning/{task_id}-SUMMARY.md` is written documenting the changes and test results.
+5. Zero uncommitted or unstaged modifications remain in this worktree.
+</success_criteria>
 ```
 
-**Completion Criterion**: All task subagents are launched concurrently.
+**Completion Criterion**: All task subagents are dispatched concurrently across their assigned worktrees.
 
 ---
 
@@ -198,9 +215,16 @@ MANDATORY REBASE RULES:
 7. Post-Rebase Semantic Gate: Run automated tests. If tests fail, run `git reset --hard "$PRE_SHA"`, exit with status BLOCKED (semantic regression).
 8. If tests pass, exit with status READY_FOR_MERGE.
 </rebase_guardrails>
+
+<rebase_success_criteria>
+1. Task branch {task_branch} is rebased cleanly onto {active_branch} tip.
+2. Automated tests pass cleanly on the rebased commit.
+3. Zero destructive commands (`--skip`, `reset --hard`, `--ours/--theirs`) were used.
+4. If out-of-scope conflicts or unresolvable failures occurred, rebase was aborted fail-closed, leaving worktree intact.
+</rebase_success_criteria>
 ```
 
-### The Merge Gauntlet & Teardown
+### The Merge Gauntlet, Teardown & Broadcast Rebase
 When a task in `COMPLETED_QUEUE` is `READY_FOR_MERGE` (and aligned with the active branch tip):
 1. In the primary checkout, run the merge gauntlet:
    ```bash
@@ -211,13 +235,15 @@ When a task in `COMPLETED_QUEUE` is `READY_FOR_MERGE` (and aligned with the acti
      ```bash
      "$HARNESS" remove-worktree "$WT_PATH" "$TASK_BRANCH"
      ```
-   - **Broadcast Rebase**: For all remaining tasks in `COMPLETED_QUEUE`, dispatch rebase subagents in parallel to rebase onto the newly advanced active branch.
+   - **Broadcast Rebase Loop**:
+     * Active working subagents in `RUNNING_TASKS` remain **UNINTERRUPTED** while still implementing their code.
+     * Parallel rebase tasks are broadcast to **all remaining completed branches** currently in `COMPLETED_QUEUE` waiting to merge.
 3. If a task status is `BLOCKED`:
    - Do NOT merge.
    - Do NOT delete the worktree. Preserve it completely intact for human inspection.
-   - Proceed with remaining unblocked tasks in the queue.
+   - Independent tasks continue progressing through the queue without halting.
 
-**Completion Criterion**: All tasks in the batch are either merged or isolated as blocked.
+**Completion Criterion**: Every task in the batch is either successfully merged into the active branch or cleanly isolated as blocked with preserved worktrees.
 
 ---
 
@@ -232,7 +258,7 @@ When a task in `COMPLETED_QUEUE` is `READY_FOR_MERGE` (and aligned with the acti
    "$HARNESS" cleanup-wave "$WAVE_ID"
    ```
 3. Generate the summary report for the user:
-   - List of successfully merged tasks (with commit SHAs and modified files).
-   - List of blocked tasks (with preserved worktree paths, branch names, conflict diagnostics, and instructions to resume).
+   - List of successfully merged tasks (with task ID, title, commit SHA, and modified files).
+   - List of blocked tasks (with task ID, title, preserved worktree path, branch name, conflict diagnostic, and instructions to resume).
 
-**Completion Criterion**: Project tests pass on the active branch, all merged worktrees are purged, and a clear diagnostic report is delivered.
+**Completion Criterion**: Project test suite passes in the primary checkout, wave manifest is cleaned up, and a comprehensive wave report is delivered to the user.
