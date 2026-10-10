@@ -298,29 +298,216 @@ cmd_verify_worktree() {
 }
 
 cmd_rebase_check() {
-  local wt_path="${1:-}"
+  local wt_path=""
+  local scope_arg=""
+  local has_scope=false
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --scope)
+        if [ $# -lt 2 ]; then
+          echo "Usage: worktree-harness.sh rebase-check <worktree_path> [--scope <file1,file2...|scope_file>]" >&2
+          exit 1
+        fi
+        scope_arg="$2"
+        has_scope=true
+        shift 2
+        ;;
+      *)
+        if [ -z "$wt_path" ]; then
+          wt_path="$1"
+        else
+          echo "ERROR: Unknown option or extra argument '$1'" >&2
+          exit 1
+        fi
+        shift
+        ;;
+    esac
+  done
+
   [ -n "$wt_path" ] && [ -d "$wt_path" ] || {
-    echo "Usage: worktree-harness.sh rebase-check <worktree_path>" >&2
+    echo "Usage: worktree-harness.sh rebase-check <worktree_path> [--scope <file1,file2...|scope_file>]" >&2
     exit 1
   }
+
+  case "$wt_path" in
+    /*) ;;
+    *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
+  esac
 
   local rebase_merge
   rebase_merge="$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)"
   local rebase_apply
   rebase_apply="$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)"
 
-  local in_progress="false"
+  case "$rebase_merge" in
+    /*) ;;
+    *) [ -n "$rebase_merge" ] && rebase_merge="${wt_path}/${rebase_merge}" ;;
+  esac
+
+  case "$rebase_apply" in
+    /*) ;;
+    *) [ -n "$rebase_apply" ] && rebase_apply="${wt_path}/${rebase_apply}" ;;
+  esac
+
+  local in_progress=false
   if [ -d "$rebase_merge" ] || [ -d "$rebase_apply" ]; then
-    in_progress="true"
+    in_progress=true
   fi
 
   # Fast plumbing conflict check on 9p
-  local conflicted_files=""
+  local conflicted_files_raw=""
   if [ "$in_progress" = "true" ]; then
-    conflicted_files="$(git -C "$wt_path" diff --cached --name-only --diff-filter=U 2>/dev/null || true)"
+    conflicted_files_raw="$(git -C "$wt_path" diff --cached --name-only --diff-filter=U 2>/dev/null || true)"
   fi
 
-  echo "{\"ok\": true, \"rebase_in_progress\": $in_progress, \"conflicted_files\": \"$conflicted_files\"}"
+  if command -v node >/dev/null 2>&1; then
+    local node_res
+    local node_code=0
+    node_res="$(node -e '
+      const fs = require("fs");
+      const path = require("path");
+      const wtPath = process.argv[1];
+      const inProgress = process.argv[2] === "true";
+      const rawConflicts = process.argv[3] || "";
+      const hasScope = process.argv[4] === "true";
+      const scopeArg = process.argv[5] || "";
+
+      const conflicted = rawConflicts
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!hasScope) {
+        process.stdout.write(JSON.stringify({
+          ok: true,
+          rebase_in_progress: inProgress,
+          conflicted_files: conflicted
+        }) + "\n");
+        process.exit(0);
+      }
+
+      if (!inProgress) {
+        process.stdout.write(JSON.stringify({
+          ok: true,
+          rebase_in_progress: false,
+          in_scope: true,
+          conflicted_files: []
+        }) + "\n");
+        process.exit(0);
+      }
+
+      function isScopeFile(arg) {
+        if (!arg || arg.includes(",") || arg.includes("*")) return false;
+        if (conflicted.includes(arg) || conflicted.some(c => c === arg || c.endsWith("/" + arg))) return false;
+        let resolvedPath = null;
+        if (fs.existsSync(arg) && fs.statSync(arg).isFile()) {
+          resolvedPath = arg;
+        } else {
+          const inWt = path.resolve(wtPath, arg);
+          if (fs.existsSync(inWt) && fs.statSync(inWt).isFile()) {
+            resolvedPath = inWt;
+          }
+        }
+        if (!resolvedPath) return false;
+        const base = path.basename(resolvedPath).toLowerCase();
+        if (base.includes("scope") || base.endsWith(".txt") || base.endsWith(".lst") || base.endsWith(".list")) {
+          return true;
+        }
+        const content = fs.readFileSync(resolvedPath, "utf8");
+        const lines = content.split("\n").map(l => l.trim()).filter(Boolean);
+        if (lines.some(l => l.startsWith("#")) || lines.length > 1) {
+          return true;
+        }
+        return false;
+      }
+
+      // Parse scope patterns
+      let rawScope = scopeArg;
+      if (isScopeFile(scopeArg)) {
+        if (fs.existsSync(scopeArg) && fs.statSync(scopeArg).isFile()) {
+          rawScope = fs.readFileSync(scopeArg, "utf8");
+        } else {
+          const inWt = path.resolve(wtPath, scopeArg);
+          if (fs.existsSync(inWt) && fs.statSync(inWt).isFile()) {
+            rawScope = fs.readFileSync(inWt, "utf8");
+          }
+        }
+      }
+
+      const scopePatterns = rawScope
+        .split(/[\r\n,]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0 && !s.startsWith("#"));
+
+      function matchPattern(file, pat) {
+        file = file.replace(/^\.\//, "");
+        pat = pat.replace(/^\.\//, "");
+        if (pat === file) return true;
+        if (pat.endsWith("/") && file.startsWith(pat)) return true;
+        if (!pat.includes("*") && file.startsWith(pat + "/")) return true;
+        const regexStr = "^" + pat
+          .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*\*/g, "__GLOBSTAR__")
+          .replace(/\*/g, "[^/]*")
+          .replace(/__GLOBSTAR__/g, ".*")
+          + "$";
+        return new RegExp(regexStr).test(file);
+      }
+
+      const outOfScope = conflicted.filter(file => {
+        return !scopePatterns.some(pat => matchPattern(file, pat));
+      });
+
+      if (outOfScope.length > 0) {
+        process.stdout.write(JSON.stringify({
+          ok: false,
+          rebase_in_progress: false,
+          in_scope: false,
+          status: "BLOCKED (conflict: out-of-scope files)",
+          conflicted_files: conflicted,
+          out_of_scope_files: outOfScope
+        }) + "\n");
+        process.exit(42);
+      } else {
+        process.stdout.write(JSON.stringify({
+          ok: true,
+          rebase_in_progress: true,
+          in_scope: true,
+          conflicted_files: conflicted
+        }) + "\n");
+        process.exit(0);
+      }
+    ' "$wt_path" "$in_progress" "$conflicted_files_raw" "$has_scope" "$scope_arg")" || node_code=$?
+
+    if [ "$node_code" -eq 42 ]; then
+      # Automatically triggers rebase-abort, preserving the worktree directory intact
+      git -C "$wt_path" rebase --abort >/dev/null 2>&1 || true
+      echo "$node_res"
+      return 0
+    elif [ "$node_code" -eq 0 ]; then
+      echo "$node_res"
+      return 0
+    else
+      echo "ERROR: Scope evaluation failed: $node_res" >&2
+      exit 1
+    fi
+  else
+    local json_conflicted="[]"
+    if [ -n "$conflicted_files_raw" ]; then
+      json_conflicted="[$(echo "$conflicted_files_raw" | awk '{printf "\"%s\",", $0}' | sed 's/,$//')]"
+    fi
+    if [ "$has_scope" = "false" ]; then
+      echo "{\"ok\": true, \"rebase_in_progress\": $in_progress, \"conflicted_files\": $json_conflicted}"
+      return 0
+    fi
+    if [ "$in_progress" = "false" ]; then
+      echo "{\"ok\": true, \"rebase_in_progress\": false, \"in_scope\": true, \"conflicted_files\": []}"
+      return 0
+    fi
+    echo "{\"ok\": true, \"rebase_in_progress\": true, \"in_scope\": true, \"conflicted_files\": $json_conflicted}"
+    return 0
+  fi
 }
 
 cmd_rebase_abort() {
@@ -330,11 +517,66 @@ cmd_rebase_abort() {
     exit 1
   }
 
-  if git -C "$wt_path" rebase --abort >/dev/null 2>&1; then
-    echo "{\"ok\": true, \"message\": \"Rebase aborted successfully\"}"
-  else
-    echo "{\"ok\": false, \"message\": \"rebase --abort returned non-zero (no active rebase or failed)\"}"
+  case "$wt_path" in
+    /*) ;;
+    *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
+  esac
+
+  local rebase_merge
+  rebase_merge="$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)"
+  local rebase_apply
+  rebase_apply="$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)"
+
+  case "$rebase_merge" in
+    /*) ;;
+    *) [ -n "$rebase_merge" ] && rebase_merge="${wt_path}/${rebase_merge}" ;;
+  esac
+
+  case "$rebase_apply" in
+    /*) ;;
+    *) [ -n "$rebase_apply" ] && rebase_apply="${wt_path}/${rebase_apply}" ;;
+  esac
+
+  local abort_output
+  local abort_code=0
+  abort_output="$(git -C "$wt_path" rebase --abort 2>&1)" || abort_code=$?
+
+  local sequencer_cleared=false
+  if [ ! -d "$rebase_merge" ] && [ ! -d "$rebase_apply" ]; then
+    sequencer_cleared=true
   fi
+
+  if [ "$abort_code" -eq 0 ] && [ "$sequencer_cleared" = "true" ]; then
+    echo "{\"ok\": true, \"sequencer_cleared\": true, \"message\": \"Rebase aborted successfully\"}"
+  else
+    echo "{\"ok\": false, \"sequencer_cleared\": $sequencer_cleared, \"message\": \"${abort_output:-rebase --abort failed}\"}"
+  fi
+}
+
+cmd_check_command_safety() {
+  local cmd_str="$*"
+  if [ -z "$cmd_str" ]; then
+    echo "Usage: worktree-harness.sh check-command-safety <command_string>" >&2
+    exit 1
+  fi
+
+  local detected_pattern=""
+  if [[ "$cmd_str" =~ git.*rebase.*--skip ]] || [[ "$cmd_str" =~ (^|[[:space:]])rebase([[:space:]]|$)+.*--skip ]]; then
+    detected_pattern="git rebase --skip"
+  elif [[ "$cmd_str" =~ git.*reset.*--hard ]] || [[ "$cmd_str" =~ (^|[[:space:]])reset([[:space:]]|$)+.*--hard ]]; then
+    detected_pattern="git reset --hard"
+  elif [[ "$cmd_str" =~ git.*checkout.*--ours ]] || [[ "$cmd_str" =~ (^|[[:space:]])checkout([[:space:]]|$)+.*--ours ]]; then
+    detected_pattern="git checkout --ours"
+  elif [[ "$cmd_str" =~ git.*checkout.*--theirs ]] || [[ "$cmd_str" =~ (^|[[:space:]])checkout([[:space:]]|$)+.*--theirs ]]; then
+    detected_pattern="git checkout --theirs"
+  fi
+
+  if [ -n "$detected_pattern" ]; then
+    echo "{\"ok\": false, \"allowed\": false, \"reason\": \"Destructive command prohibited: $detected_pattern\"}"
+    exit 1
+  fi
+
+  echo "{\"ok\": true, \"allowed\": true}"
 }
 
 cmd_merge_gauntlet() {
@@ -558,6 +800,7 @@ case "${1:-}" in
   verify-worktree) shift; cmd_verify_worktree "$@" ;;
   rebase-check) shift; cmd_rebase_check "$@" ;;
   rebase-abort) shift; cmd_rebase_abort "$@" ;;
+  check-command-safety) shift; cmd_check_command_safety "$@" ;;
   merge-gauntlet) shift; cmd_merge_gauntlet "$@" ;;
   remove-worktree) shift; cmd_remove_worktree "$@" ;;
   cleanup-wave) shift; cmd_cleanup_wave "$@" ;;
@@ -567,8 +810,9 @@ case "${1:-}" in
     echo "  init-wave <wave_id>" >&2
     echo "  create-worktree --wave <id> --task <id> [--path <path>] [--base <commit>]" >&2
     echo "  verify-worktree <path> [expected_branch] [expected_base]" >&2
-    echo "  rebase-check <path>" >&2
+    echo "  rebase-check <path> [--scope <file1,file2...|scope_file>]" >&2
     echo "  rebase-abort <path>" >&2
+    echo "  check-command-safety <command_string>" >&2
     echo "  merge-gauntlet --path <path> --branch <branch> [--mode ff-only|no-ff]" >&2
     echo "  remove-worktree <path> [branch]" >&2
     echo "  cleanup-wave <wave_id> [--all]" >&2
