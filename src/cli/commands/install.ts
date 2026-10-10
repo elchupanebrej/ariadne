@@ -1,4 +1,4 @@
-import { accessSync, constants, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { accessSync, chmodSync, constants, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,7 @@ import type { CliIO } from "../workspace.js";
 
 export const INSTALL_USAGE = "Usage: ariadne install [--global]\n";
 
-export type InstallAction = "install" | "skip";
+export type InstallAction = "install" | "skip" | "skip-channel";
 
 export type InstallOptions = {
   packageRoot?: string;
@@ -81,8 +81,8 @@ function getAllFilesRelative(dir: string, base = ""): string[] {
 export function isSameDirectoryContent(dirA: string, dirB: string): boolean {
   if (!existsSync(dirA) || !existsSync(dirB)) return false;
   try {
-    const statA = lstatSync(dirA);
-    const statB = lstatSync(dirB);
+    const statA = statSync(dirA);
+    const statB = statSync(dirB);
     if (!statA.isDirectory() || !statB.isDirectory()) return false;
     const filesA = getAllFilesRelative(dirA).sort();
     const filesB = getAllFilesRelative(dirB).sort();
@@ -149,8 +149,8 @@ export function validateSourceSkill(sourceSkillsDir: string, skill: string): voi
 }
 
 export function verifyTargetWritable(targetSkillDir: string): void {
-  let curr = targetSkillDir;
-  while (!existsSync(curr)) {
+  let curr = dirname(targetSkillDir);
+  while (!existsSync(curr) || isSymbolicLink(curr)) {
     const parent = dirname(curr);
     if (parent === curr) break;
     curr = parent;
@@ -177,14 +177,86 @@ export function preflightTarget(
   sourceSkillDir: string,
   force = false,
 ): InstallAction {
-  const targetExists = existsSync(targetSkillDir);
-  const isLink = isSymbolicLink(targetSkillDir);
-
-  if (targetExists || isLink) {
+  let lstat;
+  try {
+    lstat = lstatSync(targetSkillDir);
+  } catch (err: any) {
+    if (err.code === "ENOENT") {
+      verifyTargetWritable(targetSkillDir);
+      return "install";
+    }
     if (!force) {
-      if (isSameDirectoryContent(sourceSkillDir, targetSkillDir)) {
-        return "skip";
+      throw new AriadneError({
+        code: "IDEMPOTENCY_CONFLICT",
+        message: `Target skill directory '${targetSkillDir}' is unreadable. Use --force to replace.`,
+      });
+    }
+    verifyTargetWritable(targetSkillDir);
+    return "install";
+  }
+
+  if (lstat.isSymbolicLink()) {
+    let resolvedStat;
+    try {
+      resolvedStat = statSync(targetSkillDir);
+    } catch (err: any) {
+      if (!force) {
+        if (err.code === "ENOENT") {
+          throw new AriadneError({
+            code: "IDEMPOTENCY_CONFLICT",
+            message: `Target skill directory '${targetSkillDir}' is a dangling symbolic link. Use --force to replace.`,
+          });
+        }
+        throw new AriadneError({
+          code: "IDEMPOTENCY_CONFLICT",
+          message: `Target skill directory '${targetSkillDir}' is unreadable. Use --force to replace.`,
+        });
       }
+      verifyTargetWritable(targetSkillDir);
+      return "install";
+    }
+
+    if (!resolvedStat.isDirectory()) {
+      if (!force) {
+        throw new AriadneError({
+          code: "IDEMPOTENCY_CONFLICT",
+          message: `Target skill directory '${targetSkillDir}' is not a directory. Use --force to replace.`,
+        });
+      }
+      verifyTargetWritable(targetSkillDir);
+      return "install";
+    }
+
+    let isReadable = true;
+    try {
+      const files = getAllFilesRelative(targetSkillDir);
+      for (const f of files) {
+        readFileSync(join(targetSkillDir, f));
+      }
+    } catch {
+      isReadable = false;
+    }
+
+    if (!isReadable) {
+      if (!force) {
+        throw new AriadneError({
+          code: "IDEMPOTENCY_CONFLICT",
+          message: `Target skill directory '${targetSkillDir}' is unreadable. Use --force to replace.`,
+        });
+      }
+      verifyTargetWritable(targetSkillDir);
+      return "install";
+    }
+
+    if (isSameDirectoryContent(sourceSkillDir, targetSkillDir)) {
+      if (!force) {
+        return "skip-channel";
+      }
+      verifyTargetWritable(targetSkillDir);
+      return "install";
+    }
+
+    if (!force) {
       throw new AriadneError({
         code: "IDEMPOTENCY_CONFLICT",
         message: `Target skill directory '${targetSkillDir}' contains conflicting content. Use --force to replace.`,
@@ -194,13 +266,85 @@ export function preflightTarget(
     return "install";
   }
 
+  if (!lstat.isDirectory()) {
+    if (!force) {
+      throw new AriadneError({
+        code: "IDEMPOTENCY_CONFLICT",
+        message: `Target skill directory '${targetSkillDir}' is not a directory. Use --force to replace.`,
+      });
+    }
+    verifyTargetWritable(targetSkillDir);
+    return "install";
+  }
+
+  let isReadable = true;
+  try {
+    const files = getAllFilesRelative(targetSkillDir);
+    for (const f of files) {
+      readFileSync(join(targetSkillDir, f));
+    }
+  } catch {
+    isReadable = false;
+  }
+
+  if (!isReadable) {
+    if (!force) {
+      throw new AriadneError({
+        code: "IDEMPOTENCY_CONFLICT",
+        message: `Target skill directory '${targetSkillDir}' is unreadable. Use --force to replace.`,
+      });
+    }
+    verifyTargetWritable(targetSkillDir);
+    return "install";
+  }
+
+  if (isSameDirectoryContent(sourceSkillDir, targetSkillDir)) {
+    if (!force) {
+      return "skip";
+    }
+    verifyTargetWritable(targetSkillDir);
+    return "install";
+  }
+
+  if (!force) {
+    throw new AriadneError({
+      code: "IDEMPOTENCY_CONFLICT",
+      message: `Target skill directory '${targetSkillDir}' contains conflicting content. Use --force to replace.`,
+    });
+  }
   verifyTargetWritable(targetSkillDir);
   return "install";
 }
 
+function makeWritableRecursively(targetPath: string): void {
+  try {
+    chmodSync(targetPath, 0o777);
+  } catch {}
+  try {
+    const entries = readdirSync(targetPath, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = join(targetPath, entry.name);
+      if (entry.isDirectory()) {
+        makeWritableRecursively(full);
+      } else {
+        try {
+          chmodSync(full, 0o777);
+        } catch {}
+      }
+    }
+  } catch {}
+}
+
 export function copySkill(sourceSkillDir: string, targetSkillDir: string, force = false): void {
-  if (existsSync(targetSkillDir) || isSymbolicLink(targetSkillDir)) {
+  let targetExists = false;
+  try {
+    lstatSync(targetSkillDir);
+    targetExists = true;
+  } catch {}
+
+  if (targetExists) {
     if (force) {
+      makeWritableRecursively(targetSkillDir);
       rmSync(targetSkillDir, { recursive: true, force: true });
     }
   }
@@ -279,7 +423,11 @@ export async function runInstall(
         skills: Object.fromEntries(
           plan.map(({ skill, action }) => [
             skill,
-            action === "skip" ? "already installed" : "installed",
+            action === "skip"
+              ? "already installed"
+              : action === "skip-channel"
+                ? "installed by another channel"
+                : "installed",
           ]),
         ),
       }, null, 2)}\n`,
@@ -287,13 +435,18 @@ export async function runInstall(
     return 0;
   }
 
-  const allSkipped = plan.every((p) => p.action === "skip");
+  const allSkipped = plan.every((p) => p.action === "skip" || p.action === "skip-channel");
   const header = allSkipped
     ? `Skill Bundle already up to date in ${targetDir}:\n`
     : `Skill Bundle installed to ${targetDir}:\n`;
   io.stdout.write(header);
   for (const { skill, action } of plan) {
-    const status = action === "skip" ? "already installed" : "installed";
+    const status =
+      action === "skip"
+        ? "already installed"
+        : action === "skip-channel"
+          ? "installed by another channel"
+          : "installed";
     io.stdout.write(`  ${skill}: ${status}\n`);
   }
   return 0;
