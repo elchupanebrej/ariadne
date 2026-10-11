@@ -37,6 +37,7 @@ describe("canonical CLI contract", () => {
     expect(help.stderr).toBe("");
     for (const usage of [
       "ariadne init [--root <path>]",
+      "ariadne install [--global] [--check]",
       "ariadne status [FRAME-id] [--format json]",
       "ariadne node (add|update|get|list|remove) [options]",
       "ariadne edge (add|remove|list) [options]",
@@ -46,7 +47,15 @@ describe("canonical CLI contract", () => {
       "ariadne gate <name> [--format json]",
       "ariadne verify [--format json]",
       "ariadne ingest <file> [--type <type>]",
+      "ariadne submit-evidence <artifact-file> [--storage <path>]",
+      "ariadne freshness <FRAME-id> [--storage <path>] [--format json]",
+      "ariadne coverage <FRAME-id> [--format (json|markdown)]",
+      "ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]",
+      "ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]",
+      "ariadne doctor [--format (json|human)]",
+      "ariadne transition advance <TRANS-id> --to <STATE> --receipt <json>",
       "ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]",
+      "ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]",
       "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
       "ariadne template (init|apply|list) [options]",
       "ariadne migrate [--dry-run] [--rollback <id>]",
@@ -288,5 +297,112 @@ describe("canonical CLI contract", () => {
     expect(result.code).toBe(2);
     expect(result.stderr).not.toContain(secret);
     expect(result.stderr).toContain("INVALID_INPUT");
+  });
+
+  describe("BDD: canonical command grammar and decision-based-closure contract parity", () => {
+    describe("Scenario: Discovering canonical CLI grammar from --help", () => {
+      it("Given the user queries CLI capabilities with --help, Then all 29 canonical commands defined in the specification are documented", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-help-"));
+        const help = await invoke(cwd, ["--help"]);
+
+        expect(help.code).toBe(0);
+        expect(help.stderr).toBe("");
+
+        const canonicalCommands = [
+          "ariadne init [--root <path>]",
+          "ariadne install [--global] [--check]",
+          "ariadne status [FRAME-id] [--format json]",
+          "ariadne node (add|update|get|list|remove) [options]",
+          "ariadne edge (add|remove|list) [options]",
+          "ariadne waive <node-id> --by <decision-id>",
+          "ariadne supersede <node-id> --by <decision-id>",
+          "ariadne invalidate <node-id> --by <evidence-id>",
+          "ariadne gate <name> [--format json]",
+          "ariadne verify [--format json]",
+          "ariadne ingest <file> [--type <type>]",
+          "ariadne submit-evidence <artifact-file> [--storage <path>]",
+          "ariadne freshness <FRAME-id> [--storage <path>] [--format json]",
+          "ariadne coverage <FRAME-id> [--format (json|markdown)]",
+          "ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]",
+          "ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]",
+          "ariadne doctor [--format (json|human)]",
+          "ariadne transition advance <TRANS-id> --to <STATE> --receipt <json>",
+          "ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]",
+          "ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]",
+          "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
+          "ariadne template (init|apply|list) [options]",
+          "ariadne migrate [--dry-run] [--rollback <id>]",
+          "ariadne merge-driver <ancestor> <current> <other> <result>",
+          "ariadne merge-resolve [--auto]",
+          "ariadne merge-setup [--hooks]",
+          "ariadne merge-doctor",
+          "ariadne merge-check",
+          "ariadne merge-sync",
+        ];
+
+        for (const cmd of canonicalCommands) {
+          expect(help.stdout).toContain(cmd);
+        }
+      });
+
+      it("Given the admitted decision-based-closure commands (waive, supersede, submit-evidence, freshness), When inspecting CLI usage, Then each command usage line is present in the main help", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-closure-"));
+        const help = await invoke(cwd, ["--help"]);
+
+        expect(help.stdout).toContain("ariadne waive <node-id> --by <decision-id>");
+        expect(help.stdout).toContain("ariadne supersede <node-id> --by <decision-id>");
+        expect(help.stdout).toContain("ariadne submit-evidence <artifact-file> [--storage <path>]");
+        expect(help.stdout).toContain("ariadne freshness <FRAME-id> [--storage <path>] [--format json]");
+      });
+    });
+
+    describe("Scenario: Subcommand help contracts for admitted closure commands", () => {
+      it.each([
+        ["waive", ["waive", "--help"], "Usage: ariadne waive <node-id> --by <decision-id>"],
+        ["waive (short)", ["waive", "-h"], "Usage: ariadne waive <node-id> --by <decision-id>"],
+        ["supersede", ["supersede", "--help"], "Usage: ariadne supersede <node-id> --by <decision-id>"],
+        ["supersede (short)", ["supersede", "-h"], "Usage: ariadne supersede <node-id> --by <decision-id>"],
+        ["submit-evidence", ["submit-evidence", "--help"], "Usage: ariadne submit-evidence <artifact-file> [--storage <path>]"],
+        ["submit-evidence (short)", ["submit-evidence", "-h"], "Usage: ariadne submit-evidence <artifact-file> [--storage <path>]"],
+        ["freshness", ["freshness", "--help"], "Usage: ariadne freshness <FRAME-id> [--storage <path>] [--format json]"],
+        ["freshness (short)", ["freshness", "-h"], "Usage: ariadne freshness <FRAME-id> [--storage <path>] [--format json]"],
+      ])("Given user asks for %s help, When passing flag, Then it exits 0 with standard usage", async (_name, args, expectedUsage) => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-subhelp-"));
+        const result = await invoke(cwd, args);
+        expect(result.code).toBe(0);
+        expect(result.stdout.trim()).toBe(expectedUsage);
+        expect(result.stderr).toBe("");
+      });
+    });
+
+    describe("Scenario: Syntax validation and error diagnostics for admitted commands", () => {
+      it("Given missing mandatory arguments for waive, When invoked, Then exits 2 with INVALID_INPUT", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-err-"));
+        const result = await invoke(cwd, ["waive"]);
+        expect(result.code).toBe(2);
+        expect(result.stderr).toContain("INVALID_INPUT");
+      });
+
+      it("Given missing mandatory arguments for supersede, When invoked, Then exits 2 with INVALID_INPUT", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-err-"));
+        const result = await invoke(cwd, ["supersede"]);
+        expect(result.code).toBe(2);
+        expect(result.stderr).toContain("INVALID_INPUT");
+      });
+
+      it("Given missing artifact file for submit-evidence, When invoked, Then exits 2 with INVALID_INPUT", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-err-"));
+        const result = await invoke(cwd, ["submit-evidence"]);
+        expect(result.code).toBe(2);
+        expect(result.stderr).toContain("INVALID_INPUT");
+      });
+
+      it("Given missing frame id for freshness, When invoked without --assert-clean, Then exits 2 with INVALID_INPUT", async () => {
+        const cwd = await mkdtemp(join(tmpdir(), "ariadne-cli-bdd-err-"));
+        const result = await invoke(cwd, ["freshness"]);
+        expect(result.code).toBe(2);
+        expect(result.stderr).toContain("INVALID_INPUT");
+      });
+    });
   });
 });

@@ -303,18 +303,29 @@ The following modules and types are strictly internal implementation details:
 #### 5.3.1 Installed Executable
 The package installs exactly one binary named `ariadne`. The redundant `ariadne-reasoning` binary alias is removed.
 
-#### 5.3.2 Canonical Command Grammar (18 Commands)
+#### 5.3.2 Canonical Command Grammar (29 Commands)
 ```text
 ariadne init [--root <path>]
-ariadne status [--format json]
+ariadne install [--global] [--check]
+ariadne status [FRAME-id] [--format json]
 ariadne node (add|update|get|list|remove) [options]
 ariadne edge (add|remove|list) [options]
-ariadne invalidate <node-id> [--reason <text>]
+ariadne waive <node-id> --by <decision-id>
+ariadne supersede <node-id> --by <decision-id>
+ariadne invalidate <node-id> --by <evidence-id>
 ariadne gate <name> [--format json]
 ariadne verify [--format json]
 ariadne ingest <file> [--type <type>]
-ariadne report [--format (json|markdown)] [--out <path>]
-ariadne viz [--format (dot|svg|mermaid)]
+ariadne submit-evidence <artifact-file> [--storage <path>]
+ariadne freshness <FRAME-id> [--storage <path>] [--format json]
+ariadne coverage <FRAME-id> [--format (json|markdown)]
+ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]
+ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]
+ariadne doctor [--format (json|human)]
+ariadne transition advance <TRANS-id> --to <STATE> --receipt <json>
+ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]
+ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]
+ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
 ariadne template (init|apply|list) [options]
 ariadne migrate [--dry-run] [--rollback <id>]
 ariadne merge-driver <ancestor> <current> <other> <result>
@@ -325,6 +336,13 @@ ariadne merge-check
 ariadne merge-sync
 ```
 *Note*: The experimental `op` command and transport-free `envelope` commands from `0.1.0` are deleted.
+
+##### Admitted Decision-Based Closure Commands & Justifications
+Following the explicit owner checkpoint resolution, the specification grammar is amended to admit four decision-based closure and evidence-lifecycle commands, preserving shipped functionality:
+- `waive <node-id> --by <decision-id>`: Permits explicit waiving of an unsatisfied requirement or constraint by citing an authorized decision node (decision-based closure under ADR-0016).
+- `supersede <node-id> --by <decision-id>`: Permits a new decision node to supersede an existing decision node, preserving the historical transition audit trail in `.ariadne/GRAPH.jsonl`.
+- `submit-evidence <artifact-file> [--storage <path>]`: Ingests an empirical test or check artifact to satisfy open evidence requests and bind measured evidence to claims.
+- `freshness <FRAME-id> [--storage <path>] [--format json]`: Evaluates source-bound freshness of evidence against current working tree files and commits (ADR-0014).
 
 #### 5.3.3 Standard Exit Status Classes
 Every CLI command exits with one of three deterministic status classes:
