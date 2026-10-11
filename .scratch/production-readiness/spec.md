@@ -20,7 +20,7 @@ The normative guarantees in this specification govern:
 1. **Public Library API**: The root ESM entrypoint (`"."`) of the `ariadne-reasoning` npm package and its generated TypeScript declarations.
 2. **CLI Binary**: The single installed executable `ariadne`, its commands, argument syntax, exit codes, and structured JSON output.
 3. **Persisted Storage (`.ariadne/`)**: The local-filesystem storage engine, canonical journal logs, derived projections, process locks, and format migrations.
-4. **Packaged Agent Skills**: The four canonical skills bundled within the npm package (`ariadne`, `codebase-design`, `grilling`, `domain-modeling`).
+4. **Packaged Agent Skills**: The two canonical skills bundled within the npm package (`ariadne`, `ariadne-prime`), clarifying that external companion skills (`codebase-design`, `grilling`, `domain-modeling`) are detected rather than shipped.
 5. **Git Integration & Merge Protocol**: Repository-local hooks, the three-way epistemic merge driver, and Merge Receipts.
 6. **Ecosystem Seam**: The CLI-based `ingest` boundary for foreign artifacts and workflows.
 
@@ -351,16 +351,18 @@ Every CLI command exits with one of three deterministic status classes:
 - **`2` (Fatal Infrastructure / Validation / Integrity Stop)**: Fatal failure preventing command execution (invalid CLI syntax, schema validation failure, lock contention, corrupted history, permission denied, or capacity ceiling exceeded).
 
 ### 5.4 Packaged Agent Skills
-The npm tarball bundles exactly four canonical skills under `.agents/skills/`:
+The npm tarball bundles exactly two canonical skills under `.agents/skills/` (declared in `SKILL_BUNDLE`):
 1. `ariadne`: Epistemic reasoning, frontier tracking, and decision validation.
-2. `codebase-design`: Deep module interface design and seam placement.
-3. `grilling`: Socratic requirements stress-testing and decision refinement.
-4. `domain-modeling`: Ubiquitous language definition and architectural decision records.
+2. `ariadne-prime`: Specialized companion reasoning skill for prime epistemics and epistemic routing.
+
+*Amend Justification (Issue 27)*:
+The original specification proposed bundling four skills including external companion skills (`codebase-design`, `grilling`, `domain-modeling`). In the owner checkpoint for issue 27, the specification was formally amended rather than trimming `ariadne-prime` from the bundle. External skills belong to another author (Matt Pocock) and must not be redistributed under Ariadne's banner to avoid attribution and license leakage; `ariadne-prime` is the specialized companion reasoning skill shipped in the canonical bundle. Ariadne detects external skills in the host workspace when present, but only ships its own canonical skills (`ariadne` and `ariadne-prime`).
 
 *Packaging Rules*:
 - Every skill is self-contained. Path traversal (`../`) escaping the skill folder is prohibited.
+- External skills (`codebase-design`, `grilling`, `domain-modeling`) are strictly excluded from package files and tarball contents (zero leakage).
 - Speculative harness skills (`methodize-harness`) and experimental teach skills are removed.
-- Each skill includes an executable `example/check.mjs` test that exits `0` and prints `All verification checks passed!` when verified against installed artifacts.
+- Each canonical bundled skill includes an executable `example/check.mjs` test that exits `0` and prints `All verification checks passed!` when verified against installed artifacts.
 
 ### 5.5 Git Integration & Merge Protocol
 - **Merge Protocol Version**: `v1` (tracked independently from npm package version).
@@ -613,14 +615,12 @@ The release tarball created by `npm pack` must strictly match the following allo
 ```text
 dist/**                             # Bundled ESM code, CLI, and .d.ts declarations
 .agents/skills/ariadne/**           # Canonical Ariadne skill
-.agents/skills/codebase-design/**   # Canonical Codebase Design skill
-.agents/skills/grilling/**          # Canonical Grilling skill
-.agents/skills/domain-modeling/**   # Canonical Domain Modeling skill
+.agents/skills/ariadne-prime/**     # Canonical Ariadne Prime skill
 README.md                           # Documentation
 LICENSE                             # MIT License
 package.json                        # Manifest
 ```
-*Zero-Leakage Enforcement*: Packaging fails immediately if any TypeScript source file (`src/**`), test file (`test/**`, `*.test.ts`), configuration (`tsconfig*.json`, `vitest.config.ts`), workflow (`.github/**`), or scratch artifact (`.scratch/**`) is included in the tarball.
+*Zero-Leakage Enforcement*: Packaging fails immediately if any TypeScript source file (`src/**`), test file (`test/**`, `*.test.ts`), configuration (`tsconfig*.json`, `vitest.config.ts`), workflow (`.github/**`), scratch artifact (`.scratch/**`), or external skill (`.agents/skills/codebase-design/**`, `.agents/skills/grilling/**`, `.agents/skills/domain-modeling/**`) is included in the tarball.
 
 ### 9.4 Release Evidence Bundle Artifacts
 Every published release attaches a permanent verification receipt to GitHub Releases:
@@ -728,8 +728,8 @@ gantt
 - **Key Tasks**:
   1. Update `package.json`: bump version to `"0.2.0"`, configure `"engines": { "node": "^22.0.0 || ^24.0.0" }`.
   2. Restrict `"bin": { "ariadne": "dist/cli/index.js" }`.
-  3. Lock `"files"` array to `dist`, the 4 canonical skills, `README.md`, and `LICENSE`. Delete `.agents/skills/methodize-harness`.
-  4. Ensure all 4 skills include valid `example/check.mjs` test scripts.
+  3. Lock `"files"` array to `dist`, the 2 canonical skills (`SKILL_BUNDLE`: `ariadne`, `ariadne-prime`), `README.md`, and `LICENSE`. Delete `.agents/skills/methodize-harness`.
+  4. Ensure both canonical skills include valid `example/check.mjs` test scripts.
   5. Implement `scripts/pack-smoke.mjs` enforcing strict tarball allowlist.
 - **Exit Gate**: `npm run pack:smoke` passes cleanly; clean-consumer installation test succeeds.
 
@@ -772,4 +772,4 @@ Ariadne `0.2.0` is officially accepted for production release when and only when
 
 ## Verification (2026-09-30)
 
-PARTIAL 2026-09-30 (revised after re-verification): scenario and benchmark test layers exist and pass (`tests/scenarios/`, `tests/benchmarks/` — tickets 13/14 resolved; an earlier note claiming they were absent was wrong). Remaining gaps live in the open/claimed tickets: 17 (v0.2.0 cut), 23 (capacity/CI evidence), 24 (packaging and release gates), 25 (verification gaps and worktree curation — including `eval/**` workspace test files that vitest collects with zero tests and flaky pack-smoke timeouts on slow filesystems), plus parity questions 26 (CLI ships `waive`/`supersede`/`submit-evidence`/`freshness` absent from the spec grammar) and 27 (packaged skills exceed "exactly 4").
+PARTIAL 2026-09-30 (revised after re-verification): scenario and benchmark test layers exist and pass (`tests/scenarios/`, `tests/benchmarks/` — tickets 13/14 resolved; an earlier note claiming they were absent was wrong). Remaining gaps live in the open/claimed tickets: 17 (v0.2.0 cut), 23 (capacity/CI evidence), 24 (packaging and release gates), 25 (verification gaps and worktree curation — including `eval/**` workspace test files that vitest collects with zero tests and flaky pack-smoke timeouts on slow filesystems), plus parity questions 26 (CLI ships `waive`/`supersede`/`submit-evidence`/`freshness` absent from the spec grammar) and 27 (skills packaging parity resolved: spec amended to 2 canonical bundled skills matching SKILL_BUNDLE).

@@ -7,6 +7,8 @@ import {
   EXTERNAL_SKILLS,
   SKILL_BUNDLE,
   bundlePackageFiles,
+  isBundleSkill,
+  isExternalSkill,
 } from "../../src/skills/skill-bundle.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -109,4 +111,44 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       });
     }
   });
+
+  describe("Scenario: Packaged skills parity with amended production-readiness specification (Ticket 27)", () => {
+    it("Given the canonical specification, when inspecting packaged skills, then exactly 2 bundled skills (ariadne, ariadne-prime) are shipped", () => {
+      expect(SKILL_BUNDLE).toEqual(["ariadne", "ariadne-prime"]);
+      expect(SKILL_BUNDLE).toHaveLength(2);
+
+      const expectedFiles = ["dist", ...bundlePackageFiles(), "README.md", "LICENSE"];
+      expect(pkg.files).toEqual(expectedFiles);
+
+      const packagedSkillEntries = pkg.files.filter((entry: string) =>
+        entry.startsWith(".agents/skills/"),
+      );
+      expect(packagedSkillEntries).toEqual([
+        ".agents/skills/ariadne",
+        ".agents/skills/ariadne-prime",
+      ]);
+    });
+
+    it("Given external companion skills, when verifying packaging, then they are strictly excluded from package files to prevent license/attribution leakage", () => {
+      expect(EXTERNAL_SKILLS).toEqual(["codebase-design", "domain-modeling", "grilling"]);
+      for (const skill of EXTERNAL_SKILLS) {
+        expect(pkg.files).not.toContain(`.agents/skills/${skill}`);
+        expect(isBundleSkill(skill)).toBe(false);
+        expect(isExternalSkill(skill)).toBe(true);
+      }
+    });
+
+    it("Given the canonical specification in .scratch/production-readiness/spec.md, when read, then it explicitly declares the 2 canonical bundled skills and documents external skill exclusion", () => {
+      const specPath = join(repoRoot, ".scratch/production-readiness/spec.md");
+      expect(existsSync(specPath)).toBe(true);
+      const specContent = readFileSync(specPath, "utf-8");
+
+      expect(specContent).toMatch(/Packaged Agent Skills.*two canonical skills bundled.*ariadne.*ariadne-prime/i);
+      expect(specContent).toMatch(/exactly two canonical skills under `\.agents\/skills\/`/i);
+      expect(specContent).toMatch(/SKILL_BUNDLE/);
+      expect(specContent).toMatch(/Matt Pocock/);
+      expect(specContent).toMatch(/Lock `"files"` array to `dist`, the 2 canonical skills/i);
+    });
+  });
 });
+
