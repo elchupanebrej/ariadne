@@ -1,0 +1,19 @@
+import { join } from "node:path";
+
+export const DEFAULT_HARNESS_LAB_DIR = ".harness-lab" as const;
+
+export function resolveSnapshotDirectory(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(storageRoot, "snapshots", frameworkId, commitSha);
+}
+
+export function resolveSnapshotManifestPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveSnapshotDirectory(storageRoot, frameworkId, commitSha), "snapshot-manifest.json");
+}
+
+export function resolveSnapshotSourceTarPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveSnapshotDirectory(storageRoot, frameworkId, commitSha), "source.tar");
+}
+
+export function resolveBareMirrorPath(storageRoot: string, frameworkId: string): string {
+  return join(storageRoot, "snapshots", frameworkId, "git-bare");
+}
