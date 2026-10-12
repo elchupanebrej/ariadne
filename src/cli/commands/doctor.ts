@@ -51,7 +51,7 @@ const readEngines = async (): Promise<string> => {
 
 /**
  * Engine-range advisory: `package.json` `engines` names the tested majors
- * (`^22.0.0 || ^24.0.0`). Running on a newer major is reported but is not a
+ * (`^22.0.0 || ^24.0.0 || ^26.0.0`). Running on a newer major is reported but is not a
  * workspace failure — the check fails only below the lowest declared major,
  * where the CLI cannot be relied on.
  */

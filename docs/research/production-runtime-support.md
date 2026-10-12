@@ -2,36 +2,36 @@
 
 Research date: 2026-09-06
 Policy update: 2026-09-10
+Policy update: 2026-10-11
 
 ## Decision
 
-Ariadne supports the latest patched releases of the maintained Node.js LTS
-lines on GNU/Linux, Windows, and macOS. The production contract currently
-supports Node.js 22 and 24. Node.js 26 now runs in a non-blocking Linux
-early-warning CI lane, but remains outside the supported package engine range
-and authoritative benchmark matrix until its LTS transition is explicitly
-adopted. The package declares:
+Ariadne supports the latest patched releases of maintained Node.js LTS and
+active production lines on GNU/Linux, Windows, and macOS. The production
+contract supports Node.js 22, 24, and 26, with Node.js 26 designated as the
+canonical/main environment. Node 26 runs release-blocking CI across Linux,
+Windows, and macOS, drives release tarball packaging, and participates in the
+authoritative ceiling benchmark matrix alongside LTS compatibility lanes. The
+package declares:
 
 ```json
 "engines": {
-  "node": "^22.0.0 || ^24.0.0"
+  "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
 }
 ```
 
-This replaces the current unbounded `>=20` declaration in [package.json](../../package.json). `>=20` promises EOL Node 20, odd-numbered releases, pre-LTS Node 26, and unknown future majors. npm documents `engines` as the package's compatibility declaration and notes that it is advisory unless the installer enables `engine-strict` ([npm package.json documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)).
+This replaces the previous `"^22.0.0 || ^24.0.0"` declaration in [package.json](../../package.json). npm documents `engines` as the package's compatibility declaration and notes that it is advisory unless the installer enables `engine-strict` ([npm package.json documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)).
 
-Support should move with Node's schedule: adopt Node 26 when it becomes LTS and
-the project has reviewed its evidence, then remove Node 22 after 2027-04-30.
-This is a release-policy update, not an evergreen range that silently expands.
+Support moves with Node's schedule: Node 26 is the main runtime, Node 24 is active LTS, and Node 22 is maintained LTS until its EOL on 2027-04-30.
 
 ## Node.js lifecycle
 
-| Release | State on 2026-09-06 | Maintenance starts | End of life | Decision |
+| Release | State on 2026-10-11 | Maintenance starts | End of life | Decision |
 | --- | --- | --- | --- | --- |
 | 20 | EOL | 2024-10-22 | 2026-04-30 | Do not support |
-| 22 | Maintenance LTS | 2025-10-21 | 2027-04-30 | Support |
-| 24 | Active LTS | 2026-10-20 | 2028-04-30 | Support |
-| 26 | Current; early-warning CI only | 2027-10-20 | 2029-04-30 | Do not promise until its planned LTS transition on 2026-10-28 and explicit evidence review |
+| 22 | Maintenance LTS | 2025-10-21 | 2027-04-30 | Support (LTS backwards compatibility) |
+| 24 | Active LTS | 2026-10-20 | 2028-04-30 | Support (LTS backwards compatibility) |
+| 26 | Main / Canonical environment | 2027-10-20 | 2029-04-30 | Adopt as primary canonical release and benchmark environment |
 
 Dates and states come from the [Node.js Release Working Group schedule](https://github.com/nodejs/Release/blob/main/schedule.json); the project explicitly warns that future dates may change. Release CI should therefore select major aliases (`22`, `24`) so it tests the latest security patch of each supported line, and the support table should be reviewed at every Node LTS transition.
 
@@ -69,26 +69,20 @@ Yarn 4 requires Node 18 or newer ([Yarn 4 release notes](https://yarnpkg.com/blo
 
 ## Smallest credible blocking CI matrix
 
-Use four jobs with explicit runner labels:
+Use a pairwise covering matrix with explicit runner labels:
 
 | Job | Runner / architecture | Node | Purpose |
 | --- | --- | --- | --- |
-| Minimum runtime | `ubuntu-24.04` / x64 | 22 | Prove the oldest supported runtime and bundled npm 10 |
-| Canonical release | `ubuntu-24.04` / x64 | 24 | Full verification, build once, pack once, npm 11/12 plus pnpm/Yarn boundary smokes |
-| Windows semantics | `windows-2025` / x64 | 24 | Prove native Windows paths, executables, locking, permissions, and CLI installation |
-| macOS and arm64 | `macos-15` / arm64 | 24 | Prove macOS filesystem behavior and the architecture-independent package claim |
+| Minimum runtime | `ubuntu-24.04` / x64 | 22 | Prove the oldest supported LTS runtime and bundled npm 10 |
+| LTS intermediate | `ubuntu-24.04` / x64 | 24 | Prove Node 24 LTS compatibility |
+| Canonical release | `ubuntu-24.04` / x64 | 26 | Full verification, build once, pack once, npm 11/12 plus pnpm/Yarn boundary smokes |
+| Windows semantics | `windows-2025` / x64 | 26 | Prove native Windows paths, executables, locking, permissions, and CLI installation |
+| macOS and arm64 | `macos-15` / arm64 | 26 | Prove macOS filesystem behavior and the architecture-independent package claim |
 
-This is a pairwise covering matrix: each Node LTS line, each operating-system family, each primary architecture, and each supported package-manager boundary appears at least once. A six-job Node-by-OS cross-product costs more while adding little evidence for a package without runtime native bindings. Expand to the full cross-product only after a defect demonstrates an interaction between a Node major and a non-Linux OS.
+This is a pairwise covering matrix: each Node LTS/canonical line, each operating-system family, each primary architecture, and each supported package-manager boundary appears at least once. Expand to the full cross-product only after a defect demonstrates an interaction between a Node major and a non-Linux OS.
 
 GitHub currently provides all selected runner/architecture combinations ([GitHub-hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources)). Explicit labels avoid silent migration of `*-latest`; GitHub states that those aliases move between stable images. `actions/setup-node` accepts major SemVer specifications and otherwise uses the runner architecture ([setup-node documentation](https://github.com/actions/setup-node#supported-version-syntax)).
 
-Every job should run clean lockfile installation, typecheck, tests, and an installed CLI smoke. The canonical release job should additionally build one tarball, install that tarball in clean consumers with npm 11, npm 12, pnpm 10, pnpm 12, Yarn 4.14.1, and current stable Yarn 4, then typecheck the public import and execute the installed CLI. Reuse the same tarball for every consumer so the checks prove the exact release artifact.
+Every job runs clean lockfile installation, typecheck, tests, and an installed CLI smoke. The canonical release job on Node 26 additionally builds the tarball, runs the pack smoke against npm 11, npm 12, pnpm 10, pnpm 12, Yarn 4.14.1, and current stable Yarn 4, and checks public declarations.
 
-The current [pack smoke script](../../scripts/pack-smoke.mjs) must be made portable before it can serve this matrix: it invokes Unix `mkdir -p`, invokes `npm` by a name that is not portable to native Windows with `shell: false`, and hard-codes the `0.1.0` tarball filename. These are release-readiness tasks, not reasons to weaken Windows support.
-
-Node 26 runs as the non-blocking `linux-x64-node26-early-warning` job in
-`.github/workflows/ci.yml`. It is not required to prove the current LTS-only
-contract and is excluded from authoritative ceiling benchmark evidence. No
-browsers, multiple Linux distributions, musl, x86, or duplicate arm64 runners
-are needed until Ariadne adds a native dependency or receives a reproducible
-platform-specific defect.
+Authoritative 10K ceiling benchmark evidence runs on Linux x64 across the pinned patch releases of Node 22 (`v22.23.0`), Node 24 (`v24.17.0`), and Node 26 (`v26.3.1`). All three summaries must pass and accompany the release evidence bundle before publication.

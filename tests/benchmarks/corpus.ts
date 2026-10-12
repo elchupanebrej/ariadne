@@ -17,7 +17,7 @@ export const CEILING_CORPUS = {
  * Exact runtimes used by the authoritative ceiling gate. Keeping the patch
  * versions fixed makes Evidence Results comparable across CI runs.
  */
-export const AUTHORITATIVE_NODE_VERSIONS = ["v22.23.0", "v24.17.0"] as const;
+export const AUTHORITATIVE_NODE_VERSIONS = ["v22.23.0", "v24.17.0", "v26.3.1"] as const;
 
 export const REQUIRED_BENCHMARK_METRICS = [
   "getNode",
@@ -49,7 +49,8 @@ export function isAuthoritativeCeilingRuntime(runtime: BenchmarkRuntime): boolea
     runtime.platform === "linux" &&
     runtime.arch === "x64" &&
     ((runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[0] && runtime.nodeMajor === 22) ||
-      (runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[1] && runtime.nodeMajor === 24))
+      (runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[1] && runtime.nodeMajor === 24) ||
+      (runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[2] && runtime.nodeMajor === 26))
   );
 }
 

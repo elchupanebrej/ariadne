@@ -144,7 +144,7 @@ npm run benchmark:local
 ```
 
 When the repository's npm/node shim is unavailable, invoke the supported Node
-22 or Node 24 binary directly:
+22, Node 24, or Node 26 binary directly:
 
 ```sh
 /absolute/path/to/node --import tsx/esm scripts/run-local-preflight.mjs
@@ -154,8 +154,8 @@ The command performs five isolated runs with seed 42, 20 fast samples, 10 standa
 samples, and 5 batch samples. It applies 75% of the release thresholds by default
 and writes `LOCAL-BENCH-PREFLIGHT.json`. A `likely-pass` is useful preparation for
 CI, not authoritative evidence: a slower machine can produce a false negative,
-and a faster machine cannot guarantee a CI pass. Use a supported Node 22 or Node
-24 binary; other runtimes are reported as uncertain.
+and a faster machine cannot guarantee a CI pass. Use a supported Node 22, Node
+24, or Node 26 binary; other runtimes are reported as uncertain.
 
 ## Documentation
 

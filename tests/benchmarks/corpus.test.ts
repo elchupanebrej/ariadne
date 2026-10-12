@@ -72,9 +72,10 @@ function report(): BenchmarkReport {
 
 describe("authoritative benchmark corpus", () => {
   it("accepts only pinned Linux x64 Node runtimes for authoritative evidence", () => {
-    expect(AUTHORITATIVE_NODE_VERSIONS).toEqual(["v22.23.0", "v24.17.0"]);
+    expect(AUTHORITATIVE_NODE_VERSIONS).toEqual(["v22.23.0", "v24.17.0", "v26.3.1"]);
     expect(isAuthoritativeCeilingRuntime(runtime)).toBe(true);
-    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v26.3.1", nodeMajor: 26 })).toBe(false);
+    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v26.3.1", nodeMajor: 26 })).toBe(true);
+    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v28.0.0", nodeMajor: 28 })).toBe(false);
     expect(isAuthoritativeCeilingRuntime({ ...runtime, platform: "win32" })).toBe(false);
     expect(isAuthoritativeCeilingRuntime({ ...runtime, arch: "arm64" })).toBe(false);
   });
