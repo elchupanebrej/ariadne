@@ -37,12 +37,54 @@ export const ParsedASTNodeSchema = z.object({
   normative: z.object({ keyword: z.string().min(1), modality: NormativeModalitySchema, statement_text: z.string().min(1), slice: SourceSliceSchema }).optional(),
 });
 export type ParsedASTNode = z.infer<typeof ParsedASTNodeSchema>;
+
+export interface MarkdownPosition {
+  start: { line: number; column: number; offset: number };
+  end: { line: number; column: number; offset: number };
+}
+
+/** Dependency-free MDAST-shaped subset; it does not claim full CommonMark or Remark parity. */
+export interface MarkdownAstNode {
+  type: string;
+  position: MarkdownPosition;
+  children?: MarkdownAstNode[];
+  value?: string;
+  depth?: number;
+  lang?: string;
+  meta?: string;
+  ordered?: boolean;
+  start?: number;
+  url?: string;
+  title?: string | null;
+  spread?: boolean;
+}
+
+const MarkdownPositionSchema = z.object({
+  start: z.object({ line: z.number().int().min(1), column: z.number().int().min(1), offset: z.number().int().min(0) }),
+  end: z.object({ line: z.number().int().min(1), column: z.number().int().min(1), offset: z.number().int().min(0) }),
+});
+const MarkdownAstNodeSchema: z.ZodType<MarkdownAstNode> = z.lazy(() => z.object({
+  type: z.string().min(1),
+  position: MarkdownPositionSchema,
+  children: z.array(MarkdownAstNodeSchema).optional(),
+  value: z.string().optional(),
+  depth: z.number().int().min(1).max(6).optional(),
+  lang: z.string().optional(),
+  meta: z.string().optional(),
+  ordered: z.boolean().optional(),
+  start: z.number().int().optional(),
+  url: z.string().optional(),
+  title: z.string().nullable().optional(),
+  spread: z.boolean().optional(),
+}));
+
 export const ParsedDocumentASTSchema = z.object({
   file_path: z.string().min(1),
   content_hash: z.string().regex(/^[a-f0-9]{64}$/),
   total_lines: z.number().int().min(0),
   total_bytes: z.number().int().min(0),
   nodes: z.array(ParsedASTNodeSchema),
+  mdast: MarkdownAstNodeSchema,
 });
 export type ParsedDocumentAST = z.infer<typeof ParsedDocumentASTSchema>;
 
@@ -346,7 +388,7 @@ export function parseMarkdownAST(fileContent: string, filePath: string): ParsedD
     if (!normative) emit("prose_paragraph", line, end, { text: paragraph, block_kind: "paragraph", inline_links: links });
     line = end + 1;
   }
-  return ParsedDocumentASTSchema.parse({ file_path: filePath, content_hash: sha256(fileContent), total_lines: lines.length, total_bytes: Buffer.byteLength(fileContent, "utf8"), nodes });
+  return ParsedDocumentASTSchema.parse({ file_path: filePath, content_hash: sha256(fileContent), total_lines: lines.length, total_bytes: Buffer.byteLength(fileContent, "utf8"), nodes, mdast: parseMarkdownAstSubset(fileContent) });
 }
 
 const BASH_KEYWORDS = new Set(["if", "then", "elif", "else", "fi", "case", "esac", "for", "select", "while", "until", "do", "done", "in", "function", "time", "coproc", "return", "break", "continue", "exit", "local", "export", "readonly", "declare", "typeset", "set", "unset", "shift", "trap"]);
@@ -758,6 +800,171 @@ function extractMarkdownLinks(text: string): Array<{ label: string; target: stri
     index = targetEnd - 1;
   }
   return links;
+}
+
+/** Builds the exposed MDAST-shaped subset separately from the lossless normalized nodes. */
+function parseMarkdownAstSubset(source: string): MarkdownAstNode {
+  const lines = source.split("\n");
+  const lineStarts: number[] = [];
+  let sourceOffset = 0;
+  for (const line of lines) {
+    lineStarts.push(sourceOffset);
+    sourceOffset += line.length + 1;
+  }
+  const point = (offset: number): MarkdownPosition["start"] => {
+    let lineIndex = 0;
+    while (lineIndex + 1 < lineStarts.length && lineStarts[lineIndex + 1]! <= offset) lineIndex += 1;
+    return { line: lineIndex + 1, column: offset - lineStarts[lineIndex]! + 1, offset };
+  };
+  const position = (start: number, end: number): MarkdownPosition => ({ start: point(start), end: point(end) });
+  const node = (type: string, start: number, end: number, values: Omit<MarkdownAstNode, "type" | "position"> = {}): MarkdownAstNode => ({ type, position: position(start, end), ...values });
+  const makeInlineChildren = (text: string, baseOffset: number): MarkdownAstNode[] => {
+    const children: MarkdownAstNode[] = [];
+    const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+    let cursor = 0;
+    for (const match of text.matchAll(linkPattern)) {
+      const start = match.index ?? 0;
+      const full = match[0];
+      const label = match[1]!;
+      const target = match[2]!.trim().replace(/^<(.+)>$/, "$1");
+      if (start > cursor) children.push(node("text", baseOffset + cursor, baseOffset + start, { value: text.slice(cursor, start) }));
+      const labelStart = start + 1;
+      children.push(node("link", baseOffset + start, baseOffset + start + full.length, {
+        url: target,
+        title: null,
+        children: [node("text", baseOffset + labelStart, baseOffset + labelStart + label.length, { value: label })],
+      }));
+      cursor = start + full.length;
+    }
+    if (cursor < text.length || children.length === 0) children.push(node("text", baseOffset + cursor, baseOffset + text.length, { value: text.slice(cursor) }));
+    return children;
+  };
+  const blockChildren: MarkdownAstNode[] = [];
+  let line = 0;
+  while (line < lines.length) {
+    const text = lines[line]!;
+    if (!text.trim()) { line += 1; continue; }
+    const startOffset = lineStarts[line]!;
+
+    if (line === 0 && text.trim() === "---") {
+      let endLine = line + 1;
+      while (endLine < lines.length && !/^\s*(?:---|\.\.\.)\s*$/.test(lines[endLine]!)) endLine += 1;
+      if (endLine < lines.length) {
+        const value = lines.slice(line + 1, endLine).join("\n");
+        blockChildren.push(node("yaml", startOffset, lineStarts[endLine]! + lines[endLine]!.length, { value }));
+        line = endLine + 1;
+        continue;
+      }
+    }
+
+    const fence = markdownFence(text);
+    if (fence) {
+      let endLine = line + 1;
+      while (endLine < lines.length && !isClosingFence(lines[endLine]!, fence.marker)) endLine += 1;
+      const closed = endLine < lines.length;
+      const lastLine = closed ? endLine : lines.length - 1;
+      const info = fence.info.trim();
+      const [lang, ...metaParts] = info.split(/\s+/).filter(Boolean);
+      const codeLines = lines.slice(line + 1, closed ? endLine : lines.length);
+      blockChildren.push(node("code", startOffset, lineStarts[lastLine]! + lines[lastLine]!.length, {
+        value: codeLines.join("\n"),
+        ...(lang ? { lang } : {}),
+        ...(metaParts.length > 0 ? { meta: metaParts.join(" ") } : {}),
+      }));
+      line = closed ? endLine + 1 : lines.length;
+      continue;
+    }
+
+    const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.+?)\s*#*\s*|[ \t]*)$/.exec(text);
+    if (atx) {
+      const rawTitle = (atx[2] ?? "").replace(/\s+#+\s*$/, "").trim();
+      const headingStartInLine = rawTitle ? text.indexOf(rawTitle, atx[1]!.length) : text.length;
+      blockChildren.push(node("heading", startOffset, startOffset + text.length, {
+        depth: atx[1]!.length,
+        children: makeInlineChildren(rawTitle, startOffset + Math.max(0, headingStartInLine)),
+      }));
+      line += 1;
+      continue;
+    }
+
+    if (line + 1 < lines.length && isSetextUnderline(lines[line + 1]!)) {
+      const underline = /^ {0,3}(=+|-+)\s*$/.exec(lines[line + 1]!);
+      const endOffset = lineStarts[line + 1]! + lines[line + 1]!.length;
+      blockChildren.push(node("heading", startOffset, endOffset, {
+        depth: underline?.[1]?.startsWith("=") ? 1 : 2,
+        children: makeInlineChildren(text.trim(), startOffset + text.indexOf(text.trim())),
+      }));
+      line += 2;
+      continue;
+    }
+
+    if (/^ {0,3}<!--/.test(text)) {
+      let endLine = line;
+      while (endLine < lines.length && !lines[endLine]!.includes("-->")) endLine += 1;
+      const lastLine = Math.min(endLine, lines.length - 1);
+      blockChildren.push(node("html", startOffset, lineStarts[lastLine]! + lines[lastLine]!.length, { value: lines.slice(line, lastLine + 1).join("\n") }));
+      line = lastLine + 1;
+      continue;
+    }
+
+    if (/^ {0,3}>/.test(text)) {
+      let endLine = line;
+      while (endLine + 1 < lines.length && /^ {0,3}>/.test(lines[endLine + 1]!)) endLine += 1;
+      const rawLines = lines.slice(line, endLine + 1);
+      const contentLines = rawLines.map((raw) => raw.replace(/^ {0,3}> ?/, ""));
+      const innerText = contentLines.join("\n");
+      const endOffset = lineStarts[endLine]! + lines[endLine]!.length;
+      blockChildren.push(node("blockquote", startOffset, endOffset, {
+        children: [node("paragraph", startOffset, endOffset, { children: makeInlineChildren(innerText, startOffset) })],
+      }));
+      line = endLine + 1;
+      continue;
+    }
+
+    if (isListMarker(text)) {
+      const marker = /^ {0,3}(\d+)?([.)]|[-+*])[ \t]+/.exec(text)!;
+      const ordered = Boolean(marker[1]);
+      const listItems: MarkdownAstNode[] = [];
+      let endLine = line;
+      while (endLine < lines.length && isListMarker(lines[endLine]!)) {
+        const itemText = lines[endLine]!;
+        const itemMarker = /^ {0,3}(?:\d+[.)]|[-+*])[ \t]+/.exec(itemText)!;
+        const value = itemText.slice(itemMarker[0].length);
+        const itemStart = lineStarts[endLine]!;
+        const itemEnd = itemStart + itemText.length;
+        listItems.push(node("listItem", itemStart, itemEnd, {
+          spread: false,
+          children: [node("paragraph", itemStart + itemMarker[0].length, itemEnd, { children: makeInlineChildren(value, itemStart + itemMarker[0].length) })],
+        }));
+        endLine += 1;
+      }
+      const endOffset = lineStarts[endLine - 1]! + lines[endLine - 1]!.length;
+      blockChildren.push(node("list", startOffset, endOffset, {
+        ordered,
+        ...(ordered ? { start: Number(marker[1]) } : {}),
+        spread: false,
+        children: listItems,
+      }));
+      line = endLine;
+      continue;
+    }
+
+    if (isThematicBreak(text)) {
+      blockChildren.push(node("thematicBreak", startOffset, startOffset + text.length));
+      line += 1;
+      continue;
+    }
+
+    let endLine = line;
+    while (endLine + 1 < lines.length && lines[endLine + 1]!.trim() && !startsMarkdownBlock(lines, endLine + 2)
+      && !isSetextUnderline(lines[endLine + 1]!)) endLine += 1;
+    const paragraph = lines.slice(line, endLine + 1).join("\n");
+    const endOffset = lineStarts[endLine]! + lines[endLine]!.length;
+    blockChildren.push(node("paragraph", startOffset, endOffset, { children: makeInlineChildren(paragraph, startOffset) }));
+    line = endLine + 1;
+  }
+
+  return node("root", 0, source.length, { children: blockChildren });
 }
 
 function shellExpansionEnd(source: string, start: number): number {

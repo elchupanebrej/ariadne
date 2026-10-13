@@ -9,7 +9,7 @@ import {
 } from "./metamodel/schema.js";
 import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "./registry/schema.js";
 import { analyzeSnapshotFiles, readSnapshotArchiveFiles } from "./extraction/decomposition.js";
-import { parseMarkdownAST, type BashSyntaxAST } from "./extraction/pipeline.js";
+import { parseMarkdownAST, type BashSyntaxAST, type MarkdownAstNode } from "./extraction/pipeline.js";
 import type { SnapshotManifest } from "./ingestion/manifest.js";
 import { runEvolutionLabCli } from "./cli/runner.js";
 import { PortableSkillsReconstructor } from "./reconstruction/reconstructors.js";
@@ -22,6 +22,7 @@ import {
   generateAllComparisonMatrices,
 } from "./comparison/engine.js";
 import { DRIFT_CATEGORIES, ENTITY_LINEAGE_TYPES } from "./comparison/schemas.js";
+import { createSyntheticDriftFixtureCatalog, SYNTHETIC_DRIFT_FIXTURE_MARKDOWN } from "./comparison/synthetic-fixtures.js";
 import { buildUnifiedVisualizationPayload } from "./visualization/engine.js";
 import { auditStage5VisualizationEngine } from "./visualization/audit.js";
 import { synthesizeHybridHarness, UnresolvedSynthesisConflictError } from "./synthesis/engine.js";
@@ -37,9 +38,13 @@ import {
   releaseDaemonLock,
   verifyWebhookHmacSignature,
   evaluateDriftAndDownstreamImpact,
+  evaluateDownstreamImpact,
+  executeIncrementalDecomposition,
+  dispatchDriftAlert,
+  type DownstreamImpactBenchmarkRunner,
   type GitRunner,
 } from "./daemon/engine.js";
-import { DaemonConfigSchema, DaemonPollingTargetSchema } from "./daemon/schemas.js";
+import { DaemonConfigSchema, DaemonPollingTargetSchema, WebhookConfigSchema } from "./daemon/schemas.js";
 
 export const EVOLUTION_LAB_QUALITY_GATES = [
   { gate_id: "stage1.metamodel", stage: 1, name: "Metamodel" },
@@ -64,6 +69,7 @@ export interface EvolutionLabQualityAuditInput {
   benchmarkRunner?: BenchmarkRunner;
   benchmarkIterations?: number;
   behavioralRunner?: DifferentialBehavioralRunner;
+  daemonImpactRunner?: DownstreamImpactBenchmarkRunner;
 }
 
 export interface EvolutionLabQualityAuditCheck {
@@ -106,6 +112,7 @@ export async function runEvolutionLabQualityAudit(
   });
   const baseline = document;
   const target = document;
+  const fixtureCommitSha = commitSha === "2".repeat(40) ? "3".repeat(40) : "2".repeat(40);
   const matrices = generateAllComparisonMatrices(baseline, target);
   const semanticDiff = computeSemanticDiff("The agent MUST verify each output.", "The agent MUST carefully verify each output.");
   const lineage = detectEntityLineageEvents(baseline, target);
@@ -153,6 +160,23 @@ export async function runEvolutionLabQualityAudit(
   addGate("stage1.ingestion", ingestionChecks, ingestionIncomplete ? "PARTIAL" : "FAIL");
 
   const structuredNodes = parsedFiles.flatMap((ast) => ast.nodes);
+  const markdownProbe = parseMarkdownAST([
+    "# Audit heading",
+    "Audit paragraph with [a link](https://audit.example.test).",
+    "",
+    "- list item",
+    "",
+    "> quoted block",
+    "",
+    "```text",
+    "code body",
+    "```",
+  ].join("\n"), "audit/markdown-tree.md");
+  const mdastTypes = new Set(flattenMarkdownAst(markdownProbe.mdast).map((node) => node.type));
+  const requiredMdastTypes = ["root", "heading", "paragraph", "list", "blockquote", "link", "code"];
+  const mdastTreePass = markdownProbe.mdast.type === "root"
+    && requiredMdastTypes.every((type) => mdastTypes.has(type))
+    && markdownProbe.mdast.children?.every((node) => node.position.start.line > 0 && node.position.end.offset >= node.position.start.offset) === true;
   const bashNodes = structuredNodes.filter((node) => node.node_type === "code_block" && /^(bash|sh|shell)$/i.test(node.code_language ?? ""));
   const bashTokenCount = bashNodes.reduce((total, node) => total + (Array.isArray(node.parsed_payload.bash_tokens) ? node.parsed_payload.bash_tokens.length : 0), 0);
   const bashAsts = bashNodes.map((node) => node.parsed_payload.bash_ast as BashSyntaxAST | undefined);
@@ -160,6 +184,7 @@ export async function runEvolutionLabQualityAudit(
   const extractionComplete = bashNodes.length > 0 && supportedBashAstCount === bashNodes.length;
   addGate("stage1.extraction", [
     check("markdown_ast_tokens", parsedFiles.length === files.size && structuredNodes.length > 0, "Every UTF-8 source has structured Markdown tokens", `${parsedFiles.length} files; ${structuredNodes.length} AST nodes`, `nodes=${structuredNodes.map((node) => node.node_type).join(",")}`),
+    check("mdast_shaped_tree", mdastTreePass, `Positioned MDAST-shaped subset contains ${requiredMdastTypes.join(", ")}`, [...mdastTypes].join(", "), "dependency-free internal MDAST representation; no full CommonMark/Remark compatibility claim"),
     check("bash_command_ast", extractionComplete, "Every Bash fence has a complete supported-subset AST with command and compound nodes", `${supportedBashAstCount}/${bashNodes.length} fences parsed; ${bashTokenCount} lexical tokens`, bashAsts.map((ast, index) => `fence_${index + 1}: nodes=${ast?.nodes.length ?? 0}; complete=${ast?.complete ?? false}; unsupported=${ast?.unsupported_constructs.join(",") ?? "AST missing"}`).join("; ")),
   ], extractionComplete ? "FAIL" : "PARTIAL");
 
@@ -168,18 +193,55 @@ export async function runEvolutionLabQualityAudit(
   const cliFixtureRoot = await mkdtemp(join(tmpdir(), "evolution-lab-audit-cli-"));
   let cliEnvelope: { status?: string; command?: string; data?: { valid?: boolean } } = {};
   let cliFixtureExitCode = 3;
+  let validationExitCode = 3;
+  let argumentExitCode = 3;
+  let internalExitCode = 3;
   try {
     await writeFile(join(cliFixtureRoot, "fixture-ir.json"), JSON.stringify(document), "utf8");
+    await writeFile(join(cliFixtureRoot, "invalid-ir.json"), "{ invalid json", "utf8");
     const cliValidation = await runEvolutionLabCli(["validate", "--ir", "fixture-ir.json", "--json"], { cwd: cliFixtureRoot });
     cliFixtureExitCode = cliValidation.exitCode;
     try { cliEnvelope = JSON.parse(cliValidation.stdout) as typeof cliEnvelope; }
     catch { cliEnvelope = {}; }
+    validationExitCode = (await runEvolutionLabCli(["validate", "--ir", "invalid-ir.json", "--json"], { cwd: cliFixtureRoot })).exitCode;
+    argumentExitCode = (await runEvolutionLabCli(["unknown-audit-command"])).exitCode;
+    internalExitCode = (await runEvolutionLabCli(
+      ["eval", "--harness", "fixture-ir.json", "--benchmark", "bench:tdd", "--iterations", "1"],
+      { cwd: cliFixtureRoot, benchmarkRunner: () => { throw new Error("audit internal exit-code probe"); } },
+    )).exitCode;
   } finally {
     await rm(cliFixtureRoot, { recursive: true, force: true });
   }
+  const fixtureFiles = new Map([["skills/check/SKILL.md", SYNTHETIC_DRIFT_FIXTURE_MARKDOWN]]);
+  const fixtureDocuments = {
+    base: analyzeSnapshotFiles({ framework, commitSha, files: fixtureFiles, generatedAt: "2026-10-13T00:00:00.000Z" }).document,
+    targetBase: analyzeSnapshotFiles({ framework, commitSha: fixtureCommitSha, files: fixtureFiles, generatedAt: "2026-10-13T00:00:00.000Z" }).document,
+  };
+  const syntheticFixtures = createSyntheticDriftFixtureCatalog(fixtureDocuments.base, fixtureDocuments.targetBase);
+  const namedFixtureReports = syntheticFixtures.map((fixture) => {
+    const [source, updated] = fixture.createPair();
+    const report = classifyCommitDrift(source, updated);
+    const missingCategories = fixture.expected_categories.filter((category) => !report.drift_vector[category]);
+    return { fixture_id: fixture.fixture_id, expected: fixture.expected_categories, missing: missingCategories };
+  });
+  const coveredDriftCategories = new Set(syntheticFixtures.flatMap((fixture) => fixture.expected_categories));
+  const expectedFixtureIds = [
+    "fixture:01:contract-drift", "fixture:02:tool-drift", "fixture:03:workflow-drift", "fixture:04:trait-drift",
+    "fixture:05:policy-drift", "fixture:06:artifact-drift", "fixture:07:state-drift", "fixture:08:adapter-drift",
+    "fixture:09:evaluator-drift", "fixture:10:dependency-drift", "fixture:11:prompt-drift", "fixture:12:schema-drift",
+    "fixture:13:modality-drift", "fixture:14:analyzer-basis-drift",
+  ];
+  const namedFixturePass = syntheticFixtures.length === 14
+    && syntheticFixtures.map((fixture) => fixture.fixture_id).join("|") === expectedFixtureIds.join("|")
+    && coveredDriftCategories.size === DRIFT_CATEGORIES.length
+    && [...coveredDriftCategories].every((category) => DRIFT_CATEGORIES.includes(category))
+    && namedFixtureReports.every((fixture) => fixture.missing.length === 0);
+  const exitCodePass = cliFixtureExitCode === 0 && validationExitCode === 1 && argumentExitCode === 2 && internalExitCode === 3;
   addGate("stage1.cli-fixtures", [
     check("public_cli_help", help.exitCode === 0 && cliCommands.every((command) => help.stdout.includes(`evolution-lab ${command}`)), "Public help lists every command", `exit=${help.exitCode}; ${cliCommands.filter((command) => help.stdout.includes(`evolution-lab ${command}`)).length}/${cliCommands.length} listed`, help.stdout.trim()),
     check("public_cli_execution_envelope", cliFixtureExitCode === 0 && cliEnvelope.status === "success" && cliEnvelope.command === "validate" && cliEnvelope.data?.valid === true, "A real CLI command validates a Canonical IR fixture in the versioned envelope", `exit=${cliFixtureExitCode}; status=${cliEnvelope.status ?? "missing"}; valid=${cliEnvelope.data?.valid ?? "missing"}`, `command=${cliEnvelope.command ?? "missing"}; fixture=fixture-ir.json`),
+    check("posix_exit_codes", exitCodePass, "Direct CLI probes return POSIX exit codes 0, 1, 2, and 3 for success, validation, arguments, and internal failure", `success=${cliFixtureExitCode}; validation=${validationExitCode}; arguments=${argumentExitCode}; internal=${internalExitCode}`, "The internal error is injected through the benchmark runner; no external provider is invoked"),
+    check("named_synthetic_fixtures_cover_drift_taxonomy", namedFixturePass, "The exact 14 named §6.4 fixtures exercise all 15 drift categories", `${syntheticFixtures.length} fixtures; ${coveredDriftCategories.size}/${DRIFT_CATEGORIES.length} categories; ${namedFixtureReports.filter((fixture) => fixture.missing.length === 0).length}/${namedFixtureReports.length} expected fixture transitions observed`, namedFixtureReports.map((fixture) => `${fixture.fixture_id}:${fixture.missing.length === 0 ? "ok" : `missing ${fixture.missing.join(",")}`}`).join("; ")),
   ]);
 
   const coveragePass = decomposition.coverageReports.length === files.size && decomposition.coverageReports.every((report) => report.conservation_verified);
@@ -316,22 +378,109 @@ export async function runEvolutionLabQualityAudit(
     ], "UNAVAILABLE");
   }
 
+  const [impactOld, impactTarget] = syntheticFixtures.find((fixture) => fixture.fixture_id === "fixture:13:modality-drift")!.createPair();
+  const hybridFramework = FrameworkSourceConfigSchema.parse({
+    ...framework,
+    framework_id: `fmk:${framework.slug}-hybrid`,
+    name: `${framework.name} downstream audit hybrid`,
+    slug: `${framework.slug}-hybrid`,
+    repository_url: `https://quality-audit.invalid/${framework.slug}-hybrid.git`,
+    pinned_commit_sha: undefined,
+  });
+  const hybrid = analyzeSnapshotFiles({ framework: hybridFramework, commitSha, files }).document;
   const daemonConfig = DaemonConfigSchema.parse({
     run_mode: "ci_once",
     base_storage_dir: ".harness-lab",
     lockfile_path: ".harness-lab/daemon/audit.lock",
     audit_log_path: ".harness-lab/daemon/audit.jsonl",
     snapshot_index_path: ".harness-lab/daemon/index.json",
-    targets: [{ target_id: `target:${framework.slug}`, framework_slug: framework.slug, repo_url: framework.repository_url, target_branch: "main" }],
+    targets: [{
+      target_id: `target:${framework.slug}`,
+      framework_slug: framework.slug,
+      repo_url: framework.repository_url,
+      target_branch: "main",
+      downstream_hybrids: [hybrid.framework.slug],
+    }],
   });
-  const daemonEvaluation = evaluateDriftAndDownstreamImpact(framework.slug, baseline, target, [baseline]);
-  const daemonEvidenceChecks = await auditDaemonSubsystemEvidence(framework, commitSha);
+  const daemonConfigRegisteredHybrid = daemonConfig.targets.some((candidate) =>
+    candidate.framework_slug === framework.slug && candidate.downstream_hybrids.includes(hybrid.framework.slug));
+  const measurementChecks: EvolutionLabQualityAuditCheck[] = [];
+  let daemonEvaluation = evaluateDriftAndDownstreamImpact(framework.slug, impactOld, impactTarget, [hybrid]);
+  let downstreamUnavailable = daemonEvaluation.downstream_impacts[0]?.measurement_status === "unavailable"
+    && daemonEvaluation.downstream_impacts[0]?.is_broken === null;
+  if (input.daemonImpactRunner) {
+    try {
+      const measurement = await input.daemonImpactRunner({
+        framework_slug: framework.slug,
+        old_upstream: impactOld,
+        updated_upstream: impactTarget,
+        hybrid,
+      });
+      const directImpact = evaluateDownstreamImpact(framework.slug, impactOld, impactTarget, hybrid, measurement);
+      daemonEvaluation = evaluateDriftAndDownstreamImpact(
+        framework.slug,
+        impactOld,
+        impactTarget,
+        [hybrid],
+        new Date("2026-10-13T12:00:00.000Z"),
+        new Map([[hybrid.framework.slug, measurement]]),
+      );
+      const daemonImpact = daemonEvaluation.downstream_impacts.find((impact) => impact.hybrid_slug === hybrid.framework.slug);
+      const regressionGatePass = directImpact.measurement_status === "measured"
+        && directImpact.is_broken === true
+        && (directImpact.safety_delta !== null && directImpact.safety_delta < 0
+          || directImpact.success_delta !== null && directImpact.success_delta < 0
+          || directImpact.fatal_violations.length > 0)
+        && daemonImpact?.measurement_status === "measured"
+        && daemonImpact.is_broken === directImpact.is_broken
+        && daemonEvaluation.severity === "CRITICAL"
+        && daemonEvaluation.is_breaking;
+      measurementChecks.push(check(
+        "downstream_impact_measurement_gating",
+        daemonConfigRegisteredHybrid && regressionGatePass,
+        "Registered hybrid receives injected measurements and safety, success, or fatal regressions mark it broken",
+        `measured=${daemonImpact?.measurement_status === "measured"}; broken=${daemonImpact?.is_broken}; severity=${daemonEvaluation.severity}; breaking=${daemonEvaluation.is_breaking}; safety_delta=${daemonImpact?.safety_delta}; success_delta=${daemonImpact?.success_delta}; fatal=${daemonImpact?.fatal_violations.length ?? 0}`,
+        `runner framework=${framework.slug}; hybrid=${hybrid.framework.slug}; registered=${daemonConfigRegisteredHybrid}`,
+      ));
+    } catch (error) {
+      measurementChecks.push(check(
+        "downstream_impact_measurement_gating",
+        false,
+        "Registered hybrid receives injected downstream measurements",
+        "measurement runner failed",
+        error instanceof Error ? error.message : String(error),
+      ));
+    }
+  } else {
+    measurementChecks.push(check(
+      "downstream_impact_measurement_gating",
+      false,
+      "Registered hybrid measured by an injected downstream benchmark runner",
+      "runner not configured",
+      "downstream impact remains explicitly unavailable; configure daemonImpactRunner to establish measured safety and success changes",
+    ));
+    measurementChecks.push(check(
+      "downstream_impact_unavailable_without_runner",
+      downstreamUnavailable,
+      "Without a runner, downstream impact is unavailable with null scores",
+      `status=${daemonEvaluation.downstream_impacts[0]?.measurement_status ?? "missing"}; broken=${daemonEvaluation.downstream_impacts[0]?.is_broken === null ? "null" : String(daemonEvaluation.downstream_impacts[0]?.is_broken ?? "missing")}`,
+      daemonEvaluation.downstream_impacts[0]?.unavailable_reason ?? "registered hybrid has no downstream impact record",
+    ));
+  }
+  const daemonEvidenceChecks = await auditDaemonSubsystemEvidence({
+    framework,
+    commitSha,
+    files,
+    oldDocument: impactOld,
+    newDocument: impactTarget,
+    hybrid,
+  });
   addGate("stage7.daemon", [
-    check("daemon_target_configuration", daemonConfig.targets.some((candidate) => candidate.framework_slug === framework.slug), "Configured target matches the audited framework", daemonConfig.targets.map((candidate) => candidate.framework_slug).join(","), `mode=${daemonConfig.run_mode}; interval=${daemonConfig.global_poll_interval_seconds}s`),
-    check("drift_monitor_evaluation", daemonEvaluation.framework_slug === framework.slug && Array.isArray(daemonEvaluation.lineage_events), "Daemon drift evaluation and lineage evidence available", `categories=${daemonEvaluation.drift_categories.length}; lineage=${daemonEvaluation.lineage_events.length}`, `evaluation_id=${daemonEvaluation.evaluation_id}; severity=${daemonEvaluation.severity}`),
-    check("downstream_impact_unavailable_without_runner", daemonEvaluation.downstream_impacts[0]?.measurement_status === "unavailable" && daemonEvaluation.downstream_impacts[0]?.is_broken === null, "Unmeasured downstream impact is explicit and nullable", `status=${daemonEvaluation.downstream_impacts[0]?.measurement_status ?? "missing"}; broken=${daemonEvaluation.downstream_impacts[0]?.is_broken ?? "missing"}`, daemonEvaluation.downstream_impacts[0]?.unavailable_reason ?? "no registered hybrid result"),
+    check("daemon_target_configuration", daemonConfigRegisteredHybrid, "Configured target matches the audited framework and registers its hybrid", daemonConfig.targets.map((candidate) => `${candidate.framework_slug}->${candidate.downstream_hybrids.join(",")}`).join("; "), `mode=${daemonConfig.run_mode}; interval=${daemonConfig.global_poll_interval_seconds}s`),
+    check("drift_monitor_evaluation", daemonEvaluation.framework_slug === framework.slug && daemonEvaluation.drift_detected && Array.isArray(daemonEvaluation.lineage_events), "Daemon evaluates a named synthetic drift transition and its lineage", `categories=${daemonEvaluation.drift_categories.length}; lineage=${daemonEvaluation.lineage_events.length}`, `evaluation_id=${daemonEvaluation.evaluation_id}; severity=${daemonEvaluation.severity}`),
+    ...measurementChecks,
     ...daemonEvidenceChecks,
-  ]);
+  ], input.daemonImpactRunner ? "FAIL" : "UNAVAILABLE");
 
   return {
     spec_section: "§13",
@@ -341,6 +490,10 @@ export async function runEvolutionLabQualityAudit(
     passed: gates.length === EVOLUTION_LAB_QUALITY_GATES.length && gates.every((gate) => gate.verdict === "PASS"),
     gates,
   };
+}
+
+function flattenMarkdownAst(root: MarkdownAstNode): MarkdownAstNode[] {
+  return [root, ...(root.children ?? []).flatMap((child) => flattenMarkdownAst(child))];
 }
 
 function check(
@@ -409,10 +562,17 @@ function makeAuditSynthesisRecipe(
   };
 }
 
-async function auditDaemonSubsystemEvidence(
-  framework: FrameworkSourceConfig,
-  commitSha: string,
-): Promise<EvolutionLabQualityAuditCheck[]> {
+interface DaemonAuditEvidenceInput {
+  framework: FrameworkSourceConfig;
+  commitSha: string;
+  files: ReadonlyMap<string, Buffer | string>;
+  oldDocument: CanonicalIRDocument;
+  newDocument: CanonicalIRDocument;
+  hybrid: CanonicalIRDocument;
+}
+
+async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Promise<EvolutionLabQualityAuditCheck[]> {
+  const { framework, commitSha, files, oldDocument, newDocument, hybrid } = input;
   const root = await mkdtemp(join(tmpdir(), "evolution-lab-audit-daemon-"));
   try {
     const now = new Date("2026-10-13T12:00:00.000Z");
@@ -427,6 +587,7 @@ async function auditDaemonSubsystemEvidence(
       framework_slug: framework.slug,
       repo_url: framework.repository_url,
       target_branch: "main",
+      downstream_hybrids: [hybrid.framework.slug],
     });
     const runGit: GitRunner = async (args) => {
       if (args[0] !== "ls-remote") throw new Error(`unexpected git probe command: ${args.join(" ")}`);
@@ -461,16 +622,98 @@ async function auditDaemonSubsystemEvidence(
     const signature = computeWebhookHmacSignature(payload, secret);
     const alteredSignature = `${signature.slice(0, -1)}${signature.endsWith("0") ? "1" : "0"}`;
 
+    const fileEntries = [...files.entries()].map(([path, content]) => [path, typeof content === "string" ? content : content.toString("utf8")] as const);
+    const firstEntry = fileEntries[0] ?? ["skills/audit/SKILL.md", "# Audit\nThe agent MUST preserve cache correctness.\n"] as const;
+    const changedPath = firstEntry[0];
+    const unchangedPath = "skills/audit-cache-unchanged/SKILL.md";
+    const oldFiles = new Map<string, string>(fileEntries);
+    oldFiles.set(unchangedPath, firstEntry[1]);
+    const nextFiles = new Map(oldFiles);
+    nextFiles.set(changedPath, `${firstEntry[1]}\nIncremental audit probe changed this source.\n`);
+    const incrementalOldSha = commitSha;
+    const incrementalNewSha = commitSha === "f".repeat(40) ? "e".repeat(40) : "f".repeat(40);
+    const oldDecomposition = analyzeSnapshotFiles({ framework, commitSha: incrementalOldSha, files: oldFiles, generatedAt: now.toISOString() });
+    let parsedChangedPaths: string[] = [];
+    const incremental = await executeIncrementalDecomposition({
+      framework,
+      oldDocument: oldDecomposition.document,
+      oldFiles,
+      newFiles: nextFiles,
+      oldCoverageReports: oldDecomposition.coverageReports,
+      newCommitSha: incrementalNewSha,
+      snapshotHash: "a".repeat(64),
+      generatedAt: now.toISOString(),
+      parseChangedFiles: (changedInput) => {
+        parsedChangedPaths = [...changedInput.files.keys()].sort();
+        return analyzeSnapshotFiles(changedInput);
+      },
+    });
+    const fullRecompute = analyzeSnapshotFiles({
+      framework,
+      commitSha: incrementalNewSha,
+      files: nextFiles,
+      snapshotHash: "a".repeat(64),
+      generatedAt: now.toISOString(),
+    });
+    const incrementalSchemaValid = CanonicalIRDocumentSchema.safeParse(incremental.canonical_ir).success;
+    const componentCountParity = incremental.total_components_count === fullRecompute.document.component_definitions.length
+      && incremental.canonical_ir.component_definitions.length === fullRecompute.document.component_definitions.length
+      && incremental.reused_components_count + incremental.reparsed_components_count === incremental.total_components_count;
+    const cacheRatioInSpecRange = incremental.cached_component_ratio >= 0.4 && incremental.cached_component_ratio <= 0.9;
+
+    const measurement = {
+      baseline_safety_score: 1,
+      updated_safety_score: 0.8,
+      baseline_success_score: 1,
+      updated_success_score: 0.9,
+      fatal_violations: ["synthetic downstream safety regression"],
+    };
+    const webhookEvaluation = evaluateDriftAndDownstreamImpact(
+      framework.slug,
+      oldDocument,
+      newDocument,
+      [hybrid],
+      now,
+      new Map([[hybrid.framework.slug, measurement]]),
+    );
+    const webhookConfig = WebhookConfigSchema.parse({
+      webhook_id: "webhook:audit-evidence",
+      url: "https://hooks.audit.example.test/drift",
+      secret_token: secret,
+      timeout_ms: 1000,
+      max_retries: 0,
+      severity_filter: ["INFO", "WARNING", "ALERT", "CRITICAL"],
+      enabled: true,
+    });
+    let postedBody = "";
+    let postedSignature = "";
+    const webhookDispatch = await dispatchDriftAlert(webhookEvaluation, [webhookConfig], {
+      now,
+      fetch: async (_url, init) => {
+        postedBody = String(init?.body ?? "");
+        postedSignature = new Headers(init?.headers).get("x-hub-signature-256") ?? "";
+        return new Response("accepted", { status: 202 });
+      },
+    });
+    const webhookSucceeded = webhookEvaluation.is_breaking
+      && webhookDispatch.dispatches.length === 1
+      && webhookDispatch.dispatches[0]?.success === true
+      && postedBody === JSON.stringify(webhookDispatch.payload)
+      && postedSignature === webhookDispatch.dispatches[0]?.signature_header
+      && verifyWebhookHmacSignature(postedBody, secret, postedSignature);
+
     return [
       check("daemon_lock_lifecycle", lockResult.acquired && lockReleased, "Daemon lock can be acquired and released by its owner", `acquired=${lockResult.acquired}; released=${lockReleased}`, `lock_path=${lockPath}; lock_id=${lockResult.lock?.lock_id ?? "missing"}`),
       check("daemon_remote_head_probe", changedProbe.has_changed && changedProbe.remote_commit_sha === commitSha && changedProbe.short_circuited === false, "Injected remote-head probe detects a changed valid commit", `changed=${changedProbe.has_changed}; sha=${changedProbe.remote_commit_sha}`, `framework=${changedProbe.framework_slug}; branch=${changedProbe.target_branch}; duration_ms=${changedProbe.probe_duration_ms}`),
       check("daemon_cache_short_circuit", cachedCycle.shortCircuited && cachedCycle.probe.short_circuited && processChangeCalls === 0, "Unchanged indexed commit skips expensive target processing", `short_circuited=${cachedCycle.shortCircuited}; process_calls=${processChangeCalls}`, `indexed_sha=${commitSha}; remote_sha=${cachedCycle.probe.remote_commit_sha}`),
+      check("daemon_incremental_ast_cache", incremental.file_diff.unchanged_files.includes(unchangedPath) && parsedChangedPaths.length === 1 && parsedChangedPaths[0] === changedPath && incremental.reused_components_count > 0 && cacheRatioInSpecRange && componentCountParity && incrementalSchemaValid, "Incremental decomposition reparses only modified files, preserves valid component counts, and caches 0.40–0.90 of components", `parsed=${parsedChangedPaths.join(",")}; reused=${incremental.reused_components_count}/${incremental.total_components_count}; cached_ratio=${incremental.cached_component_ratio}; component_parity=${componentCountParity}; schema_valid=${incrementalSchemaValid}`, `modified=${incremental.file_diff.modified_files.join(",")}; unchanged=${incremental.file_diff.unchanged_files.join(",")}; full_recompute_components=${fullRecompute.document.component_definitions.length}`),
       check("daemon_hmac_verification", verifyWebhookHmacSignature(payload, secret, signature) && !verifyWebhookHmacSignature(payload, secret, alteredSignature), "HMAC verifies the exact payload and rejects a modified signature", `valid=${verifyWebhookHmacSignature(payload, secret, signature)}; altered=${verifyWebhookHmacSignature(payload, secret, alteredSignature)}`, `signature_prefix=${signature.slice(0, 16)}`),
+      check("daemon_webhook_dispatch_hmac", webhookSucceeded, "Breaking drift dispatches a webhook whose signature authenticates the exact serialized JSON body", `breaking=${webhookEvaluation.is_breaking}; dispatched=${webhookDispatch.dispatches.length}; success=${webhookDispatch.dispatches[0]?.success ?? false}; hmac_valid=${verifyWebhookHmacSignature(postedBody, secret, postedSignature)}`, `status=${webhookDispatch.dispatches[0]?.status_code ?? 0}; signature=${postedSignature.slice(0, 16)}; body_bytes=${Buffer.byteLength(postedBody)}`),
       check("daemon_audit_ledger_roundtrip", ledgerEntries.length === 1 && ledgerEntries[0]?.framework_slug === framework.slug && ledgerEntries[0]?.new_commit_sha === commitSha, "A poll cycle durably appends a validated ledger entry that reads back", `${ledgerEntries.length} entries`, `ledger_path=${ledgerPath}; entry_id=${ledgerEntries[0]?.entry_id ?? "missing"}`),
     ];
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return ["daemon_lock_lifecycle", "daemon_remote_head_probe", "daemon_cache_short_circuit", "daemon_hmac_verification", "daemon_audit_ledger_roundtrip"].map((checkId) =>
+    return ["daemon_lock_lifecycle", "daemon_remote_head_probe", "daemon_cache_short_circuit", "daemon_incremental_ast_cache", "daemon_hmac_verification", "daemon_webhook_dispatch_hmac", "daemon_audit_ledger_roundtrip"].map((checkId) =>
       check(checkId, false, "Daemon subsystem evidence is exercised", "probe failed", message));
   } finally {
     await rm(root, { recursive: true, force: true });

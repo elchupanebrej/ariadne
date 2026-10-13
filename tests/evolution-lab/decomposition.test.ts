@@ -310,6 +310,43 @@ describe("deterministic extraction primitives", () => {
     expect(unsupportedBash?.unsupported_constructs).toContain("conditional expression [[ ]]");
   });
 
+  it("emits a dependency-free MDAST-shaped tree with positioned block and inline nodes", () => {
+    const source = [
+      "# Heading",
+      "A paragraph with [a link](https://example.test).",
+      "",
+      "- first item",
+      "- second item",
+      "",
+      "> quoted text",
+      "",
+      "```text",
+      "code body",
+      "```",
+    ].join("\n");
+    const ast = parseMarkdownAST(source, "skills/tree/SKILL.md");
+    type PositionedNode = {
+      type: string;
+      children?: PositionedNode[];
+      position?: {
+        start: { line: number; column: number; offset: number };
+        end: { line: number; column: number; offset: number };
+      };
+    };
+    const tree = (ast as unknown as { mdast?: { type: string; children: PositionedNode[] } }).mdast;
+
+    expect(tree?.type).toBe("root");
+    expect(tree?.children.map((node) => node.type)).toEqual(expect.arrayContaining([
+      "heading", "paragraph", "list", "blockquote", "code",
+    ]));
+    expect(tree?.children.flatMap((node) => node.children ?? []).map((node) => node.type)).toContain("link");
+    expect(tree?.children.every((node) => node.position && node.position.start.line > 0 && node.position.end.offset >= node.position.start.offset)).toBe(true);
+    expect(tree?.children.find((node) => node.type === "heading")?.position).toMatchObject({
+      start: { line: 1, column: 1, offset: 0 },
+      end: { line: 1, column: 10, offset: 9 },
+    });
+  });
+
   it("merges mapped line intervals and accounts for every source byte in the complement", () => {
     expect(mergeIntervals([{ start: 5, end: 6 }, { start: 1, end: 2 }, { start: 3, end: 4 }])).toEqual([{ start: 1, end: 6 }]);
     const result = calculateLosslessRemainderAndMetrics(
