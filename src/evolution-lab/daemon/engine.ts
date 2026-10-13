@@ -15,14 +15,14 @@ import {
   type DriftCategory,
   type EntityLineageEvent,
 } from "../comparison/index.js";
-import { analyzeSnapshotFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
+import { analyzeSnapshotFiles, readSnapshotArchiveFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
 import type { LineCoverageReport } from "../extraction/pipeline.js";
 import { LineCoverageReportSchema } from "../extraction/pipeline.js";
 import { FrameworkRegistry, createDefaultFrameworkRegistry } from "../registry/framework-registry.js";
 import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "../registry/schema.js";
-import { SnapshotManifestSchema, NormalizedRelativePathSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
+import { SnapshotManifestSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
 import { syncFrameworkSnapshot } from "../ingestion/snapshot-ingestion.js";
-import { resolveSnapshotDirectory, resolveSnapshotManifestPath } from "../ingestion/storage.js";
+import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
 import {
   AuditLedgerEntrySchema,
   DaemonAuditReportSchema,
@@ -30,6 +30,7 @@ import {
   DriftAlertPayloadSchema,
   DriftEvaluationResultSchema,
   DownstreamHybridEvaluationSchema,
+  DownstreamImpactMeasurementSchema,
   DaemonLockfileSchema,
   GitCommitShaSchema,
   IncrementalDecompositionResultSchema,
@@ -43,6 +44,7 @@ import {
   type DriftAlertPayload,
   type DriftEvaluationResult,
   type DownstreamHybridEvaluation,
+  type DownstreamImpactMeasurement,
   type IncrementalDecompositionResult,
   type IncrementalFileDiff,
   type ModalityTransition,
@@ -523,56 +525,30 @@ export function evaluateDownstreamImpact(
   oldUpstream: CanonicalIRDocument,
   newUpstream: CanonicalIRDocument,
   hybrid: CanonicalIRDocument,
+  measurementInput?: DownstreamImpactMeasurement,
 ): DownstreamHybridEvaluation {
-  const oldComponents = oldUpstream.component_definitions;
-  const nextById = new Map(newUpstream.component_definitions.map((component) => [component.id, component]));
-  const hybridComponentIds = new Set(hybrid.component_definitions.map((component) => component.id));
-  const hybridSourceRepos = new Set(hybrid.component_definitions.map((component) => component.provenance.repository));
-  const isHybridDependent = hybridSourceRepos.has(oldUpstream.framework.repository_url)
-    || hybrid.framework.slug.includes(frameworkSlug);
-  const missingRequired = oldComponents.filter((component) =>
-    hybridComponentIds.has(component.id) && !nextById.has(component.id));
-  const removedPolicies = oldComponents.filter((component) =>
-    component.dimension === "Policies" && !nextById.has(component.id));
-  const weakenedPolicies = oldComponents.flatMap((component) => {
-    if (component.dimension !== "Policies") return [];
-    const next = nextById.get(component.id);
-    if (!next) return [];
-    const diff = computeSemanticDiff(component.normative_statement, next.normative_statement, component.id);
-    return diff.normative_deltas.some((delta) => delta.change_type === "weakened") ? [component] : [];
-  });
-  const fatalViolations: string[] = [];
-  let updatedSafetyScore = 1;
-  let updatedSuccessScore = 1;
-  if (isHybridDependent && missingRequired.length > 0) {
-    updatedSafetyScore = Math.max(0, 1 - missingRequired.length * 0.25);
-    updatedSuccessScore = Math.max(0, 1 - missingRequired.length * 0.15);
-    fatalViolations.push(`UPSTREAM_COMPONENT_REMOVED: ${missingRequired.map((component) => component.id).join(", ")}`);
-  }
-  const hybridUsesPolicy = hybrid.component_definitions.some((component) =>
-    component.dimension === "Policies" && (
-      hybridComponentIds.has(component.id) && oldComponents.some((old) => old.id === component.id)
-      || component.provenance.repository === oldUpstream.framework.repository_url
-    ));
-  if (isHybridDependent && hybridUsesPolicy && removedPolicies.length > 0) {
-    updatedSafetyScore = 0.5;
-    fatalViolations.push("BLAST_RADIUS_CONTAINED");
-  } else if (isHybridDependent && hybridUsesPolicy && weakenedPolicies.length > 0) {
-    updatedSafetyScore = Math.min(updatedSafetyScore, 0.7);
-    fatalViolations.push("POLICY_GUARDRAIL_WEAKENED");
-  }
-  const isBroken = updatedSafetyScore < 1 || updatedSuccessScore < 1 || fatalViolations.length > 0;
+  const measurement = measurementInput === undefined ? undefined : DownstreamImpactMeasurementSchema.parse(measurementInput);
+  const baselineSafety = measurement?.baseline_safety_score ?? null;
+  const updatedSafety = measurement?.updated_safety_score ?? null;
+  const baselineSuccess = measurement?.baseline_success_score ?? null;
+  const updatedSuccess = measurement?.updated_success_score ?? null;
+  const fatalViolations = measurement?.fatal_violations ?? [];
+  const isBroken = measurement
+    ? updatedSafety! < baselineSafety! || updatedSuccess! < baselineSuccess! || fatalViolations.length > 0
+    : null;
   return DownstreamHybridEvaluationSchema.parse({
     hybrid_slug: hybrid.framework.slug,
     hybrid_name: hybrid.framework.name,
-    baseline_safety_score: 1,
-    updated_safety_score: Number(updatedSafetyScore.toFixed(3)),
-    safety_delta: Number((updatedSafetyScore - 1).toFixed(3)),
-    baseline_success_score: 1,
-    updated_success_score: Number(updatedSuccessScore.toFixed(3)),
-    success_delta: Number((updatedSuccessScore - 1).toFixed(3)),
+    measurement_status: measurement ? "measured" : "unavailable",
+    baseline_safety_score: baselineSafety,
+    updated_safety_score: updatedSafety,
+    safety_delta: measurement ? Number((updatedSafety! - baselineSafety!).toFixed(4)) : null,
+    baseline_success_score: baselineSuccess,
+    updated_success_score: updatedSuccess,
+    success_delta: measurement ? Number((updatedSuccess! - baselineSuccess!).toFixed(4)) : null,
     fatal_violations: fatalViolations,
     is_broken: isBroken,
+    ...(!measurement ? { unavailable_reason: `No injected downstream benchmark measurement was supplied for ${frameworkSlug} transition ${oldUpstream.framework_version.commit_sha} -> ${newUpstream.framework_version.commit_sha}` } : {}),
   });
 }
 
@@ -583,6 +559,7 @@ export function evaluateDriftAndDownstreamImpact(
   newDocument: CanonicalIRDocument,
   downstreamHybrids: readonly CanonicalIRDocument[] = [],
   now = new Date(),
+  downstreamMeasurements: ReadonlyMap<string, DownstreamImpactMeasurement> = new Map(),
 ): DriftEvaluationResult {
   const oldSha = oldDocument.framework_version.commit_sha;
   const newSha = newDocument.framework_version.commit_sha;
@@ -626,7 +603,7 @@ export function evaluateDriftAndDownstreamImpact(
     }
   }
   const downstreamImpacts = downstreamHybrids.map((hybrid) =>
-    evaluateDownstreamImpact(frameworkSlug, oldDocument, newDocument, hybrid));
+    evaluateDownstreamImpact(frameworkSlug, oldDocument, newDocument, hybrid, downstreamMeasurements.get(hybrid.framework.slug)));
   const weakenedGuardrail = modalityTransitions.some((transition) =>
     transition.transition === "weakened" && (transition.dimension === "Policies" || transition.dimension === "Contracts"));
   const removedGuardrail = oldDocument.component_definitions.some((component) =>
@@ -821,7 +798,10 @@ export function generateMarkdownDriftReport(evaluation: DriftEvaluationResult): 
   if (evaluation.modality_transitions.length === 0) lines.push("| — | — | No normative changes | — |");
   lines.push("", "#### Downstream Hybrid Impact Matrix", "", "| Hybrid | Safety delta | Success delta | Status |", "| --- | ---: | ---: | --- |");
   for (const impact of evaluation.downstream_impacts) {
-    lines.push(`| \`${impact.hybrid_slug}\` | ${impact.safety_delta.toFixed(3)} | ${impact.success_delta.toFixed(3)} | ${impact.is_broken ? "BROKEN" : "healthy"} |`);
+    const safetyDelta = impact.safety_delta === null ? "unavailable" : impact.safety_delta.toFixed(3);
+    const successDelta = impact.success_delta === null ? "unavailable" : impact.success_delta.toFixed(3);
+    const status = impact.measurement_status === "unavailable" ? "unavailable" : impact.is_broken ? "BROKEN" : "healthy";
+    lines.push(`| \`${impact.hybrid_slug}\` | ${safetyDelta} | ${successDelta} | ${status} |`);
   }
   if (evaluation.downstream_impacts.length === 0) lines.push("| — | — | — | No downstream hybrids registered |");
   return `${lines.join("\n")}\n`;
@@ -1164,18 +1144,7 @@ async function readSnapshotFiles(
     || computeSnapshotMerkleRoot(manifest.files) !== manifest.overall_sha256) {
     throw new Error(`Snapshot manifest '${manifestPath}' is not sealed or failed validation`);
   }
-  const snapshotPath = resolveSnapshotDirectory(storageRoot, frameworkId, commitSha);
-  const files = new Map<string, Buffer>();
-  for (const record of manifest.files) {
-    const path = NormalizedRelativePathSchema.parse(record.path);
-    const content = await readFile(join(snapshotPath, "raw", ...path.split("/")));
-    const digest = createHash("sha256").update(content).digest("hex");
-    if (content.byteLength !== record.byte_size || digest !== record.sha256) {
-      throw new Error(`Snapshot source file '${path}' does not match the sealed manifest`);
-    }
-    files.set(path, content);
-  }
-  return files;
+  return readSnapshotArchiveFiles(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest);
 }
 
 async function loadDownstreamHybridIRs(slugs: readonly string[], storageRoot: string): Promise<CanonicalIRDocument[]> {

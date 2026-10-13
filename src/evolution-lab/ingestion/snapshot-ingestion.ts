@@ -2,7 +2,7 @@ import { spawn, type ChildProcessByStdio } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { access, chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { FrameworkSourceConfigSchema, GitCommitShaSchema, type FrameworkSourceConfig } from "../registry/schema.js";
@@ -145,15 +145,12 @@ export async function syncFrameworkSnapshot(
   const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, commitSha);
   const manifestPath = resolveSnapshotManifestPath(storageRoot, framework.framework_id, commitSha);
   const stagingPath = await mkdtemp(join(idDirectory, `.pending-${commitSha}-`));
-  const rawRoot = join(stagingPath, "raw");
   const stagedSourceTarPath = join(stagingPath, "source.tar");
-  await mkdir(rawRoot, { recursive: true });
   const startedAt = Date.now();
   const files: SnapshotFileRecord[] = [];
   const excludedFiles: SnapshotManifest["excluded_files"] = [];
-  const createdDirectories = new Set<string>();
   let archiveBytesRead = 0;
-  let rawBytesWritten = 0;
+  let totalSourceBytes = 0;
 
   try {
     const archive = spawnGitArchive(mirrorPath, commitSha, cwd);
@@ -163,15 +160,13 @@ export async function syncFrameworkSnapshot(
     if (result.exitCode !== 0) throw new GitCommandFailure("git archive", result.exitCode, result.stderr);
     archiveBytesRead = await consumeTarArchive(
       createReadStream(stagedSourceTarPath),
-      rawRoot,
       framework,
       files,
       excludedFiles,
-      createdDirectories,
     );
     files.sort((left, right) => comparePath(left.path, right.path));
     excludedFiles.sort((left, right) => comparePath(left.path, right.path));
-    rawBytesWritten = files.reduce((sum, file) => sum + file.byte_size, 0);
+    totalSourceBytes = files.reduce((sum, file) => sum + file.byte_size, 0);
 
     const manifest = SnapshotManifestSchema.parse({
       manifest_version: SNAPSHOT_MANIFEST_SCHEMA_VERSION,
@@ -185,21 +180,21 @@ export async function syncFrameworkSnapshot(
       files,
       excluded_files: excludedFiles,
       total_files: files.length,
-      total_bytes: rawBytesWritten,
+      total_bytes: totalSourceBytes,
       overall_sha256: computeSnapshotMerkleRoot(files),
       performance: {
         duration_ms: Math.max(0, Date.now() - startedAt),
         git_plumbing_calls: gitCalls,
         stat_calls_count: 0,
         bytes_read: archiveBytesRead,
-        bytes_written: rawBytesWritten,
+        bytes_written: archiveBytesRead,
         cache_hit: false,
       },
       sealed: true,
     });
 
     await writeFile(join(stagingPath, "snapshot-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o444 });
-    await sealSnapshot(stagingPath, files, createdDirectories);
+    await sealSnapshot(stagingPath);
     try {
       await rename(stagingPath, targetPath);
     } catch (error) {
@@ -430,11 +425,9 @@ function waitForChild(
 
 async function consumeTarArchive(
   stream: NodeJS.ReadableStream,
-  rawRoot: string,
   framework: FrameworkSourceConfig,
   files: SnapshotFileRecord[],
   excluded: SnapshotManifest["excluded_files"],
-  createdDirectories: Set<string>,
 ): Promise<number> {
   const reader = new TarStreamReader(stream);
   let paxPath: string | undefined;
@@ -493,14 +486,6 @@ async function consumeTarArchive(
     if (symlink) await reader.skip(size + paddingFor(size));
     else await reader.skip(paddingFor(size));
 
-    const destination = resolve(rawRoot, ...path.split("/"));
-    const relativeToRoot = relative(rawRoot, destination);
-    if (relativeToRoot === ".." || relativeToRoot.startsWith(`..${sep}`) || isAbsolute(relativeToRoot)) {
-      throw new Error(`Archive path escapes snapshot root: '${path}'`);
-    }
-    await mkdir(dirname(destination), { recursive: true });
-    await writeFile(destination, bytes, { mode: 0o644 });
-    recordCreatedDirectories(rawRoot, dirname(destination), createdDirectories);
     files.push({
       path,
       byte_size: bytes.byteLength,
@@ -586,19 +571,8 @@ function globMatches(pattern: string, path: string): boolean {
   return new RegExp(`${expression}$`).test(path);
 }
 
-function recordCreatedDirectories(root: string, directory: string, output: Set<string>): void {
-  let cursor = directory;
-  while (cursor !== root && cursor.startsWith(`${root}${sep}`)) {
-    output.add(cursor);
-    cursor = dirname(cursor);
-  }
-}
-
-async function sealSnapshot(stagingPath: string, files: readonly SnapshotFileRecord[], directories: ReadonlySet<string>): Promise<void> {
-  for (const file of files) await chmod(resolve(stagingPath, "raw", ...file.path.split("/")), 0o444);
-  for (const directory of [...directories].sort((left, right) => right.length - left.length)) await chmod(directory, 0o555);
+async function sealSnapshot(stagingPath: string): Promise<void> {
   await chmod(join(stagingPath, "source.tar"), 0o444);
-  await chmod(join(stagingPath, "raw"), 0o555);
   await chmod(join(stagingPath, "snapshot-manifest.json"), 0o444);
   await chmod(stagingPath, 0o555);
 }

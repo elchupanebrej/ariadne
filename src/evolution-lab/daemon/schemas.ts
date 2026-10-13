@@ -80,16 +80,27 @@ export type ModalityTransition = z.infer<typeof ModalityTransitionSchema>;
 export const DownstreamHybridEvaluationSchema = z.object({
   hybrid_slug: z.string(),
   hybrid_name: z.string(),
-  baseline_safety_score: z.number().min(0).max(1),
-  updated_safety_score: z.number().min(0).max(1),
-  safety_delta: z.number(),
-  baseline_success_score: z.number().min(0).max(1),
-  updated_success_score: z.number().min(0).max(1),
-  success_delta: z.number(),
+  measurement_status: z.enum(["measured", "unavailable"]),
+  baseline_safety_score: z.number().min(0).max(1).nullable(),
+  updated_safety_score: z.number().min(0).max(1).nullable(),
+  safety_delta: z.number().nullable(),
+  baseline_success_score: z.number().min(0).max(1).nullable(),
+  updated_success_score: z.number().min(0).max(1).nullable(),
+  success_delta: z.number().nullable(),
   fatal_violations: z.array(z.string()),
-  is_broken: z.boolean(),
+  is_broken: z.boolean().nullable(),
+  unavailable_reason: z.string().optional(),
 });
 export type DownstreamHybridEvaluation = z.infer<typeof DownstreamHybridEvaluationSchema>;
+
+export const DownstreamImpactMeasurementSchema = z.object({
+  baseline_safety_score: z.number().min(0).max(1),
+  updated_safety_score: z.number().min(0).max(1),
+  baseline_success_score: z.number().min(0).max(1),
+  updated_success_score: z.number().min(0).max(1),
+  fatal_violations: z.array(z.string()),
+});
+export type DownstreamImpactMeasurement = z.infer<typeof DownstreamImpactMeasurementSchema>;
 
 export const DriftEvaluationResultSchema = z.object({
   evaluation_id: z.string(),

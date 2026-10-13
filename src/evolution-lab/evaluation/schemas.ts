@@ -58,6 +58,7 @@ export type SafetyViolation = z.infer<typeof SafetyViolationSchema>;
 
 export const BenchmarkTrialSchema = z.object({
   iteration: z.number().int().positive(),
+  task_id: z.string().min(1).optional(),
   passed: z.boolean(),
   latency_ms: z.number().finite().min(0),
   input_tokens: z.number().int().min(0),
@@ -88,6 +89,7 @@ export const BenchmarkEvaluationResultSchema = z.object({
   harness_config_id: z.string().regex(/^sha256:[a-f0-9]{64}$/),
   runner_kind: z.enum(["empirical", "surrogate"]),
   task: BenchmarkTaskSchema,
+  task_ids: z.array(z.string().min(1)).default([]),
   iterations: z.number().int().positive(),
   metrics: BenchmarkEvaluationMetricsSchema,
   trials: z.array(BenchmarkTrialSchema).min(1),

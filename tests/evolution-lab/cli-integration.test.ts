@@ -84,8 +84,7 @@ describe("evolution-lab command integration", () => {
     expect(files.get("skills/check/SKILL.md")?.toString("utf8")).toContain("MUST verify");
 
     const snapshotPath = join(fixture.storageRoot, "snapshots", fixture.framework.framework_id, fixture.commitSha);
-    await makeWritable(snapshotPath);
-    await rename(join(snapshotPath, "raw"), join(fixture.root, "raw-unavailable"));
+    await expect(readdir(join(snapshotPath, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
 
     const result = await runEvolutionLabCli(["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"], {
       cwd: fixture.root,

@@ -1,4 +1,12 @@
 export { FrameworkRegistry, createDefaultFrameworkRegistry } from "./registry/framework-registry.js";
+export {
+  EVOLUTION_LAB_QUALITY_GATES,
+  runEvolutionLabQualityAudit,
+  type EvolutionLabQualityAuditCheck,
+  type EvolutionLabQualityAuditInput,
+  type EvolutionLabQualityAuditReport,
+  type EvolutionLabQualityGateReport,
+} from "./audit.js";
 export { REFERENCE_FRAMEWORKS } from "./registry/reference-frameworks.js";
 export {
   FrameworkIdSchema,
@@ -43,7 +51,32 @@ export {
   type Tier2Classifier,
   type Tier2ClassifierInput,
 } from "./extraction/decomposition.js";
+export {
+  parseMarkdownAST,
+  tokenizeBashSyntax,
+  type BashSyntaxToken,
+  type ParsedASTNode,
+  type ParsedDocumentAST,
+} from "./extraction/pipeline.js";
 export { discoverUnits, DiscoveryManifestSchema, type DiscoveryManifest, type DiscoverUnitsInput } from "./extraction/discovery.js";
+export {
+  runAllBenchmarkSuites,
+  runBenchmarkSuite,
+  type BenchmarkRunner,
+  type BenchmarkRunnerInput,
+  type RunBenchmarkSuiteOptions,
+} from "./evaluation/engine.js";
+export { getBenchmarkTasks, STANDARD_BENCHMARK_TASK_SUITES } from "./evaluation/catalog.js";
+export {
+  evaluateDownstreamImpact,
+  evaluateDriftAndDownstreamImpact,
+} from "./daemon/engine.js";
+export {
+  DownstreamImpactMeasurementSchema,
+  DownstreamHybridEvaluationSchema,
+  type DownstreamImpactMeasurement,
+  type DownstreamHybridEvaluation,
+} from "./daemon/schemas.js";
 export {
   BehavioralFidelityMetricsSchema,
   BehavioralFidelityReportSchema,

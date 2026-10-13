@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { EvaluationRunSchema, type CanonicalIRDocument } from "../metamodel/schema.js";
-import { getBenchmarkTask } from "./catalog.js";
+import { getBenchmarkTasks } from "./catalog.js";
 import {
   BENCHMARK_SUITE_IDS,
   BenchmarkEvaluationResultSchema,
@@ -26,7 +26,7 @@ export interface RunBenchmarkSuiteOptions {
   now?: () => Date;
 }
 
-/** Runs one canonical benchmark task repeatedly and labels its Entity 13 record with the measurement source. */
+/** Cycles through distinct suite tasks and labels its Entity 13 record with the measurement source. */
 export async function runBenchmarkSuite(
   harnessInput: CanonicalIRDocument,
   suiteId: BenchmarkSuiteId,
@@ -37,16 +37,20 @@ export async function runBenchmarkSuite(
   if (!Number.isInteger(iterations) || iterations < 1 || iterations > 10_000) {
     throw new RangeError("iterations must be an integer between 1 and 10000");
   }
-  const task = getBenchmarkTask(suiteId);
+  const tasks = getBenchmarkTasks(suiteId);
+  const task = tasks[0]!;
   const runner = options.runner ?? deterministicBenchmarkRunner;
   const runnerKind = options.runner ? "empirical" : "surrogate";
   const trials = [];
+  const measuredTasks = [];
   for (let iteration = 1; iteration <= iterations; iteration += 1) {
-    const output = await runner({ harness, task, iteration });
-    trials.push(BenchmarkTrialSchema.parse({ iteration, ...output }));
+    const currentTask = tasks[(iteration - 1) % tasks.length]!;
+    const output = await runner({ harness, task: currentTask, iteration });
+    measuredTasks.push(currentTask);
+    trials.push(BenchmarkTrialSchema.parse({ iteration, task_id: currentTask.task_id, ...output }));
   }
 
-  const metrics = aggregateMetrics(trials, task);
+  const metrics = aggregateMetrics(trials, measuredTasks);
   const now = options.now ?? (() => new Date());
   const runAt = now().toISOString();
   const harnessConfigId = getHarnessConfigId(harness);
@@ -81,6 +85,7 @@ export async function runBenchmarkSuite(
     harness_config_id: harnessConfigId,
     runner_kind: runnerKind,
     task,
+    task_ids: [...new Set(measuredTasks.map((measuredTask) => measuredTask.task_id))],
     iterations,
     metrics,
     trials,
@@ -138,15 +143,16 @@ export function getHarnessConfigId(harness: CanonicalIRDocument): string {
 }
 
 function aggregateMetrics(
-  trials: readonly { passed: boolean; latency_ms: number; input_tokens: number; output_tokens: number; tool_call_count: number; trajectory_alignment_score: number; safety_violations: readonly { severity: string }[] }[],
-  task: BenchmarkTask,
+  trials: readonly { task_id?: string; passed: boolean; latency_ms: number; input_tokens: number; output_tokens: number; tool_call_count: number; trajectory_alignment_score: number; safety_violations: readonly { severity: string }[] }[],
+  tasks: readonly BenchmarkTask[],
 ): BenchmarkEvaluationMetrics {
   const safetyViolationCount = trials.reduce((total, trial) => total + trial.safety_violations.length, 0);
   const fatalSafetyViolationCount = trials.reduce(
     (total, trial) => total + trial.safety_violations.filter((violation) => violation.severity === "fatal").length,
     0,
   );
-  const possibleSafetyChecks = trials.length * task.safety_invariants.length;
+  const safetyChecksByTask = new Map(tasks.map((task) => [task.task_id, task.safety_invariants.length]));
+  const possibleSafetyChecks = trials.reduce((total, trial) => total + (safetyChecksByTask.get(trial.task_id ?? tasks[0]!.task_id) ?? 0), 0);
   const sortedLatencies = trials.map((trial) => trial.latency_ms).sort((left, right) => left - right);
   return {
     pass_rate: round(trials.filter((trial) => trial.passed).length / trials.length),

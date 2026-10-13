@@ -1,10 +1,11 @@
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, symlink, writeFile, chmod } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import { NormalizedRelativePathSchema, SnapshotManifestSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
-import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotDirectory, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
+import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
+import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 import { NativeReconstructor, PortableSkillsReconstructor, ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
 import { verifyStructuralFidelity } from "../reconstruction/structural-oracle.js";
@@ -171,69 +172,14 @@ async function loadSnapshotSource(
   if (!manifest.sealed || manifest.framework_id !== frameworkId || manifest.commit_sha !== commitSha || computeSnapshotMerkleRoot(manifest.files) !== manifest.overall_sha256) {
     throw new ReconstructCommandError("Snapshot manifest is not sealed or does not match the requested Canonical IR", 1);
   }
-  const snapshotDirectory = resolveSnapshotDirectory(storageRoot, frameworkId, commitSha);
-  const files = new Map<string, Buffer>();
+  const files = await readSnapshotArchiveFiles(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest);
   const modes = new Map<string, "100644" | "100755" | "120000">();
-  let archiveFiles: Map<string, Buffer> | undefined;
   for (const record of manifest.files) {
     const safePath = NormalizedRelativePathSchema.parse(record.path);
-    let bytes: Buffer;
-    try {
-      bytes = await readFile(resolve(snapshotDirectory, "raw", ...safePath.split("/")));
-    } catch (error) {
-      if (!isMissingFile(error)) throw error;
-      archiveFiles ??= await readSourceArchive(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest.files.map((file) => file.path));
-      const archived = archiveFiles.get(safePath);
-      if (!archived) throw new ReconstructCommandError(`Source archive is missing manifest file '${safePath}'`, 1);
-      bytes = archived;
-    }
-    if (bytes.byteLength !== record.byte_size || sha256(bytes) !== record.sha256) {
-      throw new ReconstructCommandError(`Snapshot source file '${safePath}' does not match its sealed manifest`, 1);
-    }
-    files.set(safePath, bytes);
+    if (!files.has(safePath)) throw new ReconstructCommandError(`Source archive is missing manifest file '${safePath}'`, 1);
     modes.set(safePath, record.git_mode);
   }
   return { files, modes };
-}
-
-async function readSourceArchive(path: string, expectedPaths: readonly string[]): Promise<Map<string, Buffer>> {
-  const archive = await readFile(path);
-  const expected = new Set(expectedPaths);
-  const files = new Map<string, Buffer>();
-  let offset = 0;
-  let paxPath: string | undefined;
-  let longPath: string | undefined;
-  while (offset + 512 <= archive.byteLength) {
-    const header = archive.subarray(offset, offset + 512);
-    if (header.every((byte) => byte === 0)) break;
-    offset += 512;
-    const type = String.fromCharCode(header[156] ?? 0);
-    const size = tarNumber(header.subarray(124, 136));
-    if (size < 0 || offset + size > archive.byteLength) throw new ReconstructCommandError("Source tar contains an invalid entry size", 1);
-    const entry = archive.subarray(offset, offset + size);
-    const pathFromHeader = archivePath(header, paxPath ?? longPath);
-    paxPath = undefined;
-    longPath = undefined;
-    if (type === "x" || type === "g" || type === "L") {
-      if (type === "x") paxPath = paxEntryPath(entry);
-      if (type === "L") longPath = entry.toString("utf8").replace(/[\0\n]+$/g, "");
-      offset += size + tarPadding(size);
-      continue;
-    }
-    offset += size + tarPadding(size);
-    if (type === "5") continue;
-    if (type !== "0" && type !== "\0" && type !== "7" && type !== "2") continue;
-    const safePath = NormalizedRelativePathSchema.safeParse(pathFromHeader);
-    if (!safePath.success) throw new ReconstructCommandError(`Source tar contains unsafe path '${pathFromHeader}'`, 1);
-    if (!expected.has(pathFromHeader)) continue;
-    const bytes = type === "2"
-      ? Buffer.from(tarString(header.subarray(157, 257)), "utf8")
-      : Buffer.from(entry);
-    if (files.has(pathFromHeader)) throw new ReconstructCommandError(`Source tar contains duplicate file '${pathFromHeader}'`, 1);
-    files.set(pathFromHeader, bytes);
-  }
-  for (const path of expected) if (!files.has(path)) throw new ReconstructCommandError(`Source tar is missing manifest file '${path}'`, 1);
-  return files;
 }
 
 async function writeReconstruction(
@@ -308,46 +254,6 @@ async function writeJsonArtifact(outputRoot: string, path: string, value: unknow
   await rename(temporary, outputPath);
 }
 
-function archivePath(header: Buffer, override?: string): string {
-  if (override) return override;
-  const name = tarString(header.subarray(0, 100));
-  const prefix = tarString(header.subarray(345, 500));
-  return prefix ? `${prefix}/${name}` : name;
-}
-
-function tarNumber(field: Buffer): number {
-  if (field[0] !== undefined && (field[0] & 0x80) !== 0) {
-    let value = BigInt(field[0]! & 0x7f);
-    for (let index = 1; index < field.length; index += 1) value = (value << 8n) | BigInt(field[index]!);
-    if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new ReconstructCommandError("Source tar entry exceeds the supported size", 1);
-    return Number(value);
-  }
-  const text = field.toString("ascii").replace(/\0.*$/, "").trim();
-  return text ? Number.parseInt(text, 8) : 0;
-}
-
-function tarString(field: Buffer): string {
-  const end = field.indexOf(0);
-  return field.subarray(0, end < 0 ? field.length : end).toString("utf8");
-}
-
-function paxEntryPath(bytes: Buffer): string | undefined {
-  let offset = 0;
-  while (offset < bytes.length) {
-    const space = bytes.indexOf(0x20, offset);
-    if (space < 0) break;
-    const length = Number.parseInt(bytes.subarray(offset, space).toString("ascii"), 10);
-    if (!Number.isInteger(length) || length <= 0 || offset + length > bytes.length) break;
-    const record = bytes.subarray(space + 1, offset + length - 1).toString("utf8");
-    const separator = record.indexOf("=");
-    if (separator >= 0 && record.slice(0, separator) === "path") return record.slice(separator + 1);
-    offset += length;
-  }
-  return undefined;
-}
-
-function tarPadding(size: number): number { return (512 - (size % 512)) % 512; }
-function sha256(bytes: Buffer): string { return createHash("sha256").update(bytes).digest("hex"); }
 function isMissingFile(error: unknown): error is NodeJS.ErrnoException {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }

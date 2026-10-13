@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { discoverUnits } from "../../src/evolution-lab/extraction/discovery.js";
 import { analyzeSnapshotFiles, enrichCanonicalIRWithTier2 } from "../../src/evolution-lab/extraction/decomposition.js";
+import { parseMarkdownAST, tokenizeBashSyntax } from "../../src/evolution-lab/index.js";
 import {
   calculateLosslessRemainderAndMetrics,
   mergeIntervals,
-  parseMarkdownAST,
   sha256,
   sliceSourceFile,
   verifySourceProvenanceSlice,
@@ -241,6 +241,51 @@ describe("deterministic extraction primitives", () => {
     expect(line.raw_text).toBe("The agent MUST verify every change.");
     expect(line.content_hash).toBe(sha256(line.raw_text));
     expect(verifySourceProvenanceSlice(markdown, { ...sourceReference, line_range: { start: 6, end: 6 }, content_hash: line.content_hash }).valid).toBe(true);
+  });
+
+  it("tokenizes nested Markdown blocks and Bash syntax without losing source spans", () => {
+    const source = [
+      "Quality",
+      "=======",
+      "",
+      "> The agent MUST preserve this invariant.",
+      "",
+      "- first item",
+      "- second item",
+      "",
+      "This paragraph spans",
+      "two lines and links to [the guide](https://example.test/guide).",
+      "",
+      "```bash",
+      "set -euo pipefail",
+      "for file in \"$@\"; do",
+      "  grep -E 'TODO|FIXME' \"$file\" | tee -a \"$REPORT\"",
+      "done",
+      "```",
+      "",
+      "<!--",
+      "multi-line directive",
+      "-->",
+    ].join("\n");
+    const ast = parseMarkdownAST(source, "skills/quality/SKILL.md");
+    const heading = ast.nodes.find((node) => node.node_type === "heading");
+    const paragraph = ast.nodes.find((node) => node.node_type === "prose_paragraph" && node.parsed_payload.block_kind === "paragraph");
+    const code = ast.nodes.find((node) => node.node_type === "code_block");
+    const directive = ast.nodes.find((node) => node.node_type === "directive");
+
+    expect(heading).toMatchObject({ heading_level: 1, parsed_payload: { title: "Quality", heading_style: "setext" }, slice: { line_start: 1, line_end: 2 } });
+    expect(ast.nodes.filter((node) => node.node_type === "prose_paragraph").map((node) => node.parsed_payload.block_kind)).toContain("blockquote");
+    expect(ast.nodes.filter((node) => node.node_type === "prose_paragraph").map((node) => node.parsed_payload.block_kind)).toContain("list_item");
+    expect(paragraph?.slice.raw_text).toContain("This paragraph spans\ntwo lines");
+    expect(ast.nodes.some((node) => node.node_type === "link" && node.parsed_payload.target === "https://example.test/guide")).toBe(true);
+    expect(directive?.slice.line_start).toBe(19);
+    expect(directive?.slice.line_end).toBe(21);
+    const bashTokens = code?.parsed_payload.bash_tokens as Array<{ kind: string; value: string }> | undefined;
+    expect(bashTokens?.some((token) => token.kind === "keyword" && token.value === "for")).toBe(true);
+    expect(bashTokens?.some((token) => token.kind === "variable" && token.value === "$@" )).toBe(true);
+    expect(bashTokens?.some((token) => token.kind === "operator" && token.value === "|" )).toBe(true);
+    expect(bashTokens?.some((token) => token.kind === "quoted" && token.value === "'TODO|FIXME'" )).toBe(true);
+    expect(tokenizeBashSyntax("if test \"$HOME\"; then echo ready; fi").map((token) => token.kind)).toContain("keyword");
   });
 
   it("merges mapped line intervals and accounts for every source byte in the complement", () => {
