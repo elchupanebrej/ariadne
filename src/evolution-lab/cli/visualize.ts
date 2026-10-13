@@ -117,7 +117,9 @@ export async function runVisualizeCommand(
     const exitCode: 1 | 2 | 3 = error instanceof VisualizeCommandError ? error.exitCode
       : error instanceof ZodError || error instanceof SyntaxError ? 1
         : isMissingFile(error) ? 2 : 3;
-    const code = exitCode === 1 ? "VALIDATION_FAILURE" : exitCode === 2 ? "IR_NOT_FOUND" : "EXPORT_FAILURE";
+    const code = exitCode === 1 ? "VALIDATION_FAILURE"
+      : error instanceof VisualizeCommandError && exitCode === 2 ? "INVALID_ARGUMENTS"
+        : exitCode === 2 ? "IR_NOT_FOUND" : "EXPORT_FAILURE";
     const message = error instanceof ZodError
       ? error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")
       : error instanceof SyntaxError ? "Canonical IR input is not valid JSON"
@@ -146,29 +148,29 @@ function parseArguments(argv: readonly string[]): VisualizeArguments {
     if (argument === "--json") continue;
     if (["--ir", "--matrix-with", "--mode", "--out"].includes(argument)) {
       const value = argv[index + 1];
-      if (!value || value.startsWith("--")) throw new VisualizeCommandError(`${argument} requires a value`, 1);
+      if (!value || value.startsWith("--")) throw new VisualizeCommandError(`${argument} requires a value`, 2);
       index += 1;
       if (argument === "--ir") {
-        if (ir !== undefined) throw new VisualizeCommandError("--ir may only be supplied once", 1);
+        if (ir !== undefined) throw new VisualizeCommandError("--ir may only be supplied once", 2);
         ir = value;
       } else if (argument === "--matrix-with") {
-        if (matrixWith !== undefined) throw new VisualizeCommandError("--matrix-with may only be supplied once", 1);
+        if (matrixWith !== undefined) throw new VisualizeCommandError("--matrix-with may only be supplied once", 2);
         matrixWith = value;
       } else if (argument === "--mode") {
-        if (modeSet) throw new VisualizeCommandError("--mode may only be supplied once", 1);
-        if (!["html", "tui", "svg", "json"].includes(value)) throw new VisualizeCommandError(`Unsupported visualization mode '${value}'`, 1);
+        if (modeSet) throw new VisualizeCommandError("--mode may only be supplied once", 2);
+        if (!["html", "tui", "svg", "json"].includes(value)) throw new VisualizeCommandError(`Unsupported visualization mode '${value}'`, 2);
         mode = value as VisualizeMode;
         modeSet = true;
       } else {
-        if (out !== undefined) throw new VisualizeCommandError("--out may only be supplied once", 1);
+        if (out !== undefined) throw new VisualizeCommandError("--out may only be supplied once", 2);
         out = value;
       }
       continue;
     }
-    throw new VisualizeCommandError(`Unknown visualize argument '${argument}'`, 1);
+    throw new VisualizeCommandError(`Unknown visualize argument '${argument}'`, 2);
   }
-  if (!ir) throw new VisualizeCommandError("visualize requires --ir <canonical-ir.json>", 1);
-  if (!out) throw new VisualizeCommandError("visualize requires --out <directory>", 1);
+  if (!ir) throw new VisualizeCommandError("visualize requires --ir <canonical-ir.json>", 2);
+  if (!out) throw new VisualizeCommandError("visualize requires --out <directory>", 2);
   return { ir, matrixWith, mode, out };
 }
 

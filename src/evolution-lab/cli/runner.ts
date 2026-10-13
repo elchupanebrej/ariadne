@@ -8,6 +8,47 @@ import {
 } from "../registry/framework-registry.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 import { SnapshotSyncError, syncFrameworkSnapshot } from "../ingestion/snapshot-ingestion.js";
+import { runAnalyzeCommand } from "./analyze.js";
+import { runCompareCommand } from "./compare.js";
+import { runDaemonCommand } from "./daemon.js";
+import { runDiscoverCommand } from "./discover.js";
+import { runEvalCommand } from "./eval.js";
+import { runReconstructCommand } from "./reconstruct.js";
+import { runSynthesizeCommand } from "./synthesize.js";
+import { runValidateCommand } from "./validate.js";
+import { runVisualizeCommand } from "./visualize.js";
+
+export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
+
+Usage:
+  evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
+  evolution-lab discover    --repo <id> [--commit <sha>]
+  evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
+  evolution-lab validate    --ir <path> [--strict]
+  evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
+  evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir>
+  evolution-lab visualize   --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
+  evolution-lab synthesize  --recipe <recipe_path> --out <dir>
+  evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>]
+  evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
+
+Options:
+  -h, --help  Show command help
+  --json      Emit the standard JSON execution envelope
+`;
+
+const COMMAND_HELP: Readonly<Record<string, string>> = {
+  sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
+  discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
+  analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
+  validate: "Usage: evolution-lab validate --ir <path> [--strict]",
+  compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
+  reconstruct: "Usage: evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir>",
+  visualize: "Usage: evolution-lab visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>",
+  synthesize: "Usage: evolution-lab synthesize --recipe <recipe_path> --out <dir>",
+  eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>]",
+  daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
+};
 
 export interface EvolutionLabCliOptions {
   cwd?: string;
@@ -47,26 +88,42 @@ export async function runEvolutionLabCli(
 ): Promise<EvolutionLabCliResult> {
   const startedAt = Date.now();
   const command = argv[0] ?? "";
+  if (command === "--help" || command === "-h") return helpResult(EVOLUTION_LAB_HELP);
+  if (!command) return failureResult("evolution-lab", 2, "INVALID_ARGUMENTS", "Missing subcommand; use --help to list commands", startedAt);
+  const commandHelp = COMMAND_HELP[command];
+  if (!commandHelp) return failureResult(command, 2, "INVALID_ARGUMENTS", `Unknown command '${command}'`, startedAt);
+  if (argv.slice(1).some((argument) => argument === "--help" || argument === "-h")) return helpResult(`${commandHelp}\n`);
+
   try {
-    if (command !== "sync") throw new InvalidArgumentsError(`Unknown command '${command || "<missing>"}'`);
-    const parsed = parseSyncArguments(argv.slice(1));
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot
       ? isAbsolute(options.storageRoot)
         ? options.storageRoot
         : resolve(cwd, options.storageRoot)
       : resolve(cwd, DEFAULT_HARNESS_LAB_DIR);
-    const registry = options.registry ?? await loadRegistry(storageRoot);
-    const framework = registry.get(parsed.repo);
-    if (!framework) throw new InvalidArgumentsError(`Unknown framework '${parsed.repo}'`);
-
-    const data = await syncFrameworkSnapshot(framework, {
-      storageRoot,
-      cwd,
-      commitSha: parsed.commitSha,
-      mirrorOnly: parsed.mirrorOnly,
-    });
-    return successResult(command, startedAt, data);
+    const commandArgs = argv.slice(1);
+    if (command === "sync") {
+      const parsed = parseSyncArguments(commandArgs);
+      const registry = options.registry ?? await loadRegistry(storageRoot);
+      const framework = registry.get(parsed.repo);
+      if (!framework) throw new InvalidArgumentsError(`Unknown framework '${parsed.repo}'`);
+      const data = await syncFrameworkSnapshot(framework, {
+        storageRoot,
+        cwd,
+        commitSha: parsed.commitSha,
+        mirrorOnly: parsed.mirrorOnly,
+      });
+      return successResult(command, startedAt, data);
+    }
+    if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
+    if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
+    if (command === "reconstruct") return await runReconstructCommand(commandArgs, { cwd, storageRoot });
+    if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
+    if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot });
+    if (command === "eval") return await runEvalCommand(commandArgs, { cwd });
+    return await runDaemonCommand(commandArgs, { cwd });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
       return failureResult(command || "sync", 2, "INVALID_ARGUMENTS", error.message, startedAt);
@@ -146,6 +203,10 @@ function successResult(command: string, startedAt: number, data: unknown): Evolu
     diagnostics: [],
   };
   return { exitCode: 0, stdout: `${JSON.stringify(envelope)}\n`, stderr: "" };
+}
+
+function helpResult(stdout: string): EvolutionLabCliResult {
+  return { exitCode: 0, stdout, stderr: "" };
 }
 
 function failureResult(

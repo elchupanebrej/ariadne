@@ -32,6 +32,7 @@ Usage:
   ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]
+  ariadne lab <subcommand> [flags]
   ariadne merge-driver <ancestor> <current> <other> <result>
   ariadne merge-resolve [--auto]
   ariadne merge-setup [--hooks]

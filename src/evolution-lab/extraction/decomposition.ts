@@ -52,6 +52,16 @@ export interface AnalyzeSnapshotArchiveInput {
   generatedAt?: string;
 }
 
+/** Reads and verifies the regular files in a sealed Git archive without decomposing them. */
+export async function readSnapshotArchiveFiles(
+  sourceTarPath: string,
+  inputManifest: SnapshotManifest,
+): Promise<Map<string, Buffer>> {
+  const manifest = SnapshotManifestSchema.parse(inputManifest);
+  if (!manifest.sealed) throw new Error("Snapshot manifest is not sealed");
+  return readGitArchive(sourceTarPath, manifest);
+}
+
 /** Reads Git's source.tar stream directly; no checkout directory is created. */
 export async function analyzeSnapshotArchive(input: AnalyzeSnapshotArchiveInput): Promise<SnapshotDecompositionResult> {
   const framework = FrameworkSourceConfigSchema.parse(input.framework);
@@ -59,7 +69,7 @@ export async function analyzeSnapshotArchive(input: AnalyzeSnapshotArchiveInput)
   if (manifest.framework_id !== framework.framework_id || manifest.commit_sha !== input.commitSha || !manifest.sealed) {
     throw new Error("Snapshot manifest does not match the selected framework and commit or is not sealed");
   }
-  const archivedFiles = await readGitArchive(input.sourceTarPath, manifest);
+  const archivedFiles = await readSnapshotArchiveFiles(input.sourceTarPath, manifest);
   return analyzeSnapshotFiles({ framework, commitSha: input.commitSha, files: archivedFiles, snapshotHash: manifest.overall_sha256, generatedAt: input.generatedAt });
 }
 

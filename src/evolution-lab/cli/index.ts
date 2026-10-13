@@ -1,0 +1,10 @@
+export { EVOLUTION_LAB_HELP, runEvolutionLabCli, type EvolutionLabCliOptions, type EvolutionLabCliResult } from "./runner.js";
+export { runAnalyzeCommand, type AnalyzeCommandOptions, type AnalyzeCommandResult } from "./analyze.js";
+export { runCompareCommand, type CompareCommandOptions, type CompareCommandResult } from "./compare.js";
+export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";
+export { runDiscoverCommand, type DiscoverCommandOptions, type DiscoverCommandResult } from "./discover.js";
+export { runEvalCommand, type EvalCommandOptions, type EvalCommandResult } from "./eval.js";
+export { runReconstructCommand, type ReconstructCommandOptions, type ReconstructCommandResult } from "./reconstruct.js";
+export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";
+export { runValidateCommand, type ValidateCommandOptions, type ValidateCommandResult } from "./validate.js";
+export { runVisualizeCommand, type VisualizeCommandOptions, type VisualizeCommandResult } from "./visualize.js";
