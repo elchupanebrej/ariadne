@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { CanonicalIRDocument } from "../metamodel/schema.js";
+import type { ReconstructionPackage } from "./reconstructors.js";
 
 export const BenchmarkExecutionTraceSchema = z.object({
   task_id: z.string().min(1),
@@ -32,6 +34,21 @@ export const BehavioralFidelityReportSchema = z.object({
 export type BenchmarkExecutionTrace = z.infer<typeof BenchmarkExecutionTraceSchema>;
 export type BehavioralFidelityMetrics = z.infer<typeof BehavioralFidelityMetricsSchema>;
 export type BehavioralFidelityReport = z.infer<typeof BehavioralFidelityReportSchema>;
+
+export interface DifferentialBehavioralRunnerInput {
+  readonly document: CanonicalIRDocument;
+  readonly reconstruction: ReconstructionPackage;
+}
+
+export interface DifferentialBehavioralRunnerOutput {
+  readonly baseline: readonly BenchmarkExecutionTrace[];
+  readonly reconstructed: readonly BenchmarkExecutionTrace[];
+}
+
+/** Host adapter that executes baseline and reconstructed harnesses against the same benchmark tasks. */
+export type DifferentialBehavioralRunner = (
+  input: DifferentialBehavioralRunnerInput,
+) => DifferentialBehavioralRunnerOutput | Promise<DifferentialBehavioralRunnerOutput>;
 
 /** Tier 2 differential oracle for baseline and reconstructed benchmark executions. */
 export class DifferentialBehavioralOracle {

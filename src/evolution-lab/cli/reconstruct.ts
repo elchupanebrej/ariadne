@@ -8,10 +8,12 @@ import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotDirectory, resolveSnapshotManif
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 import { NativeReconstructor, PortableSkillsReconstructor, ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
 import { verifyStructuralFidelity } from "../reconstruction/structural-oracle.js";
+import { DifferentialBehavioralOracle, type DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
 
 export interface ReconstructCommandOptions {
   cwd?: string;
   storageRoot?: string;
+  behavioralRunner?: DifferentialBehavioralRunner;
 }
 
 export interface ReconstructCommandResult {
@@ -24,6 +26,7 @@ interface ReconstructArguments {
   irPath: string;
   targetFormat: "native" | "portable-skills";
   outputPath: string;
+  behavioral: boolean;
 }
 
 interface JsonEnvelope {
@@ -49,6 +52,9 @@ export async function runReconstructCommand(
   const startedAt = Date.now();
   try {
     const parsed = parseArguments(argv);
+    if (parsed.behavioral && !options.behavioralRunner) {
+      throw new ReconstructCommandError("--behavioral requires a configured behavioralRunner; inject one through the Evolution Lab API", 2);
+    }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot
       ? isAbsolute(options.storageRoot) ? options.storageRoot : resolve(cwd, options.storageRoot)
@@ -66,9 +72,15 @@ export async function runReconstructCommand(
     }
     reconstructed = ReconstructionPackageSchema.parse(reconstructed);
     const structuralReport = verifyStructuralFidelity(document, reconstructed);
+    const behavioralExecutions = parsed.behavioral
+      ? await options.behavioralRunner!({ document, reconstruction: reconstructed })
+      : undefined;
+    const behavioralReport = behavioralExecutions
+      ? new DifferentialBehavioralOracle().compare(behavioralExecutions.baseline, behavioralExecutions.reconstructed)
+      : undefined;
     const reconstructionId = `${document.framework.slug}-${document.framework_version.commit_sha.slice(0, 12)}-${reconstructed.target_format}`;
     const metadataPath = join(storageRoot, "reconstructions", reconstructionId);
-    await writeReconstruction(outputPath, metadataPath, reconstructed, structuralReport);
+    await writeReconstruction(outputPath, metadataPath, reconstructed, structuralReport, behavioralReport);
     const data = {
       framework_id: reconstructed.framework_id,
       commit_sha: reconstructed.commit_sha,
@@ -79,8 +91,18 @@ export async function runReconstructCommand(
       structural_verdict: structuralReport.verdict,
       manifest_path: join(metadataPath, "reconstruction-manifest.json"),
       structural_report_path: join(metadataPath, "structural-fidelity.json"),
+      ...(behavioralReport ? {
+        behavioral_verdict: behavioralReport.verdict,
+        behavioral_report_path: join(metadataPath, "behavioral-fidelity.json"),
+      } : {}),
     };
-    return envelopeResult(structuralReport.verdict === "PASS" ? 0 : 1, data, [], startedAt);
+    const passed = structuralReport.verdict === "PASS" && (behavioralReport?.verdict ?? "PASS") === "PASS";
+    const diagnostics = behavioralReport?.verdict === "FAIL"
+      ? [{ code: "BEHAVIORAL_FIDELITY_FAILURE", message: behavioralReport.violations.join("; ") }]
+      : structuralReport.verdict === "FAIL"
+        ? [{ code: "STRUCTURAL_FIDELITY_FAILURE", message: structuralReport.violations.join("; ") }]
+        : [];
+    return envelopeResult(passed ? 0 : 1, data, diagnostics, startedAt);
   } catch (error) {
     if (error instanceof ReconstructCommandError) {
       const code = error.exitCode === 2 ? "INVALID_ARGUMENTS" : error.exitCode === 1 ? "VALIDATION_FAILURE" : "INTERNAL_ERROR";
@@ -103,9 +125,15 @@ function parseArguments(args: readonly string[]): ReconstructArguments {
   let irPath: string | undefined;
   let targetFormat: ReconstructArguments["targetFormat"] | undefined;
   let outputPath: string | undefined;
+  let behavioral = false;
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index]!;
     if (argument === "--json") continue;
+    if (argument === "--behavioral") {
+      if (behavioral) throw new ReconstructCommandError("--behavioral may only be supplied once", 2);
+      behavioral = true;
+      continue;
+    }
     if (argument === "--ir" || argument === "--target-format" || argument === "--out") {
       const value = args[index + 1];
       if (!value || value.startsWith("--")) throw new ReconstructCommandError(`${argument} requires a value`, 2);
@@ -130,7 +158,7 @@ function parseArguments(args: readonly string[]): ReconstructArguments {
   if (!irPath) throw new ReconstructCommandError("reconstruct requires --ir <path>", 2);
   if (!targetFormat) throw new ReconstructCommandError("reconstruct requires --target-format <native|portable-skills>", 2);
   if (!outputPath) throw new ReconstructCommandError("reconstruct requires --out <dir>", 2);
-  return { irPath, targetFormat, outputPath };
+  return { irPath, targetFormat, outputPath, behavioral };
 }
 
 async function loadSnapshotSource(
@@ -213,6 +241,7 @@ async function writeReconstruction(
   metadataRoot: string,
   reconstructed: ReconstructionPackage,
   structuralReport: ReturnType<typeof verifyStructuralFidelity>,
+  behavioralReport?: ReturnType<DifferentialBehavioralOracle["compare"]>,
 ): Promise<void> {
   await mkdir(outputRoot, { recursive: true });
   for (const file of reconstructed.files) {
@@ -247,6 +276,7 @@ async function writeReconstruction(
   await mkdir(metadataRoot, { recursive: true });
   await writeJsonArtifact(metadataRoot, "reconstruction-manifest.json", manifest);
   await writeJsonArtifact(metadataRoot, "structural-fidelity.json", structuralReport);
+  if (behavioralReport) await writeJsonArtifact(metadataRoot, "behavioral-fidelity.json", behavioralReport);
 }
 
 async function resolveSafeOutputPath(outputRoot: string, relativePath: string): Promise<string> {

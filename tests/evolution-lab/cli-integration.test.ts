@@ -308,7 +308,20 @@ async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): 
 }
 
 async function invokeLab(fixture: Awaited<ReturnType<typeof createFixture>>, args: string[]) {
-  return runEvolutionLabCli(args, { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry });
+  return runEvolutionLabCli(args, {
+    cwd: fixture.root,
+    storageRoot: fixture.storageRoot,
+    registry: fixture.registry,
+    benchmarkRunner: () => ({
+      passed: true,
+      latency_ms: 20,
+      input_tokens: 100,
+      output_tokens: 30,
+      tool_call_count: 1,
+      trajectory_alignment_score: 1,
+      safety_violations: [],
+    }),
+  });
 }
 
 function parseEnvelope(stdout: string): {

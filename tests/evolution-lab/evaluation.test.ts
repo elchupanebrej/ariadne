@@ -169,7 +169,7 @@ describe("empirical evaluation API", () => {
     });
 
     expect(results.map((result) => result.evaluation_run.benchmark_suite)).toEqual(BENCHMARK_SUITE_IDS);
-    expect(results.every((result) => result.evaluation_run.verdict === "PASSED")).toBe(true);
+    expect(results.every((result) => result.evaluation_run.verdict === "PASS")).toBe(true);
   });
 
   it("scores canonical capabilities locally and detects policy loss on governance containment", async () => {
@@ -275,7 +275,7 @@ describe("empirical evaluation API", () => {
           output_path: string;
           iterations: number;
           benchmark_suite: string;
-          baseline: { iterations: number; evaluation_run: { benchmark_suite: string; verdict: string; assertions_total: number; assertions_passed: number; run_at: string } };
+          baseline: { iterations: number; runner_kind: string; evaluation_run: { benchmark_suite: string; verdict: string; assertions_total: number; assertions_passed: number; run_at: string } };
           ablation_rankings: unknown[];
           pareto_analysis: { minimal_effective_harness?: unknown };
         };
@@ -292,11 +292,31 @@ describe("empirical evaluation API", () => {
       expect(persisted.baseline.iterations).toBe(2);
       expect(persisted.baseline.evaluation_run).toMatchObject({
         benchmark_suite: "bench:tdd",
-        verdict: "PASSED",
-        assertions_total: 2,
-        assertions_passed: 2,
+        verdict: "PASS",
+        harness_config_id: expect.stringMatching(/^sha256:/),
+        metrics: expect.objectContaining({ pass_rate: 1, latency_p50_ms: 15, latency_p95_ms: 15 }),
       });
+      expect(persisted.baseline.runner_kind).toBe("empirical");
       expect(EvaluationRunSchema.safeParse(persisted.baseline.evaluation_run).success).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("requires an injected empirical runner unless the caller explicitly permits labeled surrogate estimates", async () => {
+    const root = await mkdtemp(join(tmpdir(), "uah-eval-surrogate-"));
+    try {
+      const harnessPath = join(root, "harness.json");
+      await writeFile(harnessPath, JSON.stringify(makeHarness()), "utf8");
+      const args = ["--harness", harnessPath, "--benchmark", "bench:tdd"];
+
+      const unconfigured = await runEvalCommand(args, { cwd: root });
+      expect(unconfigured.exitCode).toBe(2);
+      expect(JSON.parse(unconfigured.stdout).diagnostics[0].message).toContain("benchmarkRunner");
+
+      const surrogate = await runEvalCommand([...args, "--allow-surrogate"], { cwd: root });
+      expect(surrogate.exitCode).toBe(0);
+      expect(JSON.parse(surrogate.stdout).data.baseline.runner_kind).toBe("surrogate");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

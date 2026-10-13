@@ -64,10 +64,10 @@ evolution-lab discover --repo my-framework [--commit <sha>]
 evolution-lab analyze --repo my-framework [--commit <sha>] --deterministic-only
 evolution-lab validate --ir .harness-lab/ir/<framework-id>/<sha>/canonical.json
 evolution-lab compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
-evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir>
+evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir> [--behavioral]
 evolution-lab visualize --ir <ir.json> [--matrix-with <ir-b.json>] --mode <html|tui|svg|json> --out <dir>
 evolution-lab synthesize --recipe <recipe.json|recipe.yaml> --out <dir>
-evolution-lab eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>]
+evolution-lab eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
 evolution-lab daemon --config <config.json> [--poll-interval <sec>] [--once]
 ```
 
@@ -78,8 +78,24 @@ indented lists. The parser rejects YAML features outside this recipe shape.
 
 `discover` reads the sealed snapshot archive and does not run decomposition or
 write Canonical IR. `analyze` performs deterministic extraction and persists
-the result. The `--enable-llm` spelling is reserved by the command grammar but
-is currently rejected because LLM extraction is not available.
+the result. `--enable-llm` activates an injected `tier2Classifier` supplied to
+`runEvolutionLabCli`; it classifies unnormalized remainder slices and records
+`llm-structured` provenance in the resulting IR. Evolution Lab does not select
+or invoke a model provider. Without an injected classifier, the command returns
+an actionable configuration error.
+
+`reconstruct --behavioral` additionally compares baseline and reconstructed
+execution traces against the Tier 2 thresholds. Hosts provide a
+`behavioralRunner` through `runEvolutionLabCli`; it must execute both forms on
+the same benchmark tasks. The option fails with a configuration error when no
+runner is injected. Structural fidelity remains the default.
+
+`eval` requires an injected `benchmarkRunner` to produce empirical metrics.
+`runEvolutionLabCli` accepts this runner as an API option. The standalone CLI
+has no benchmark provider, so it requires `--allow-surrogate` for local
+substring-based estimates. Reports label each measurement `empirical` or
+`surrogate`; an `EvaluationRun` records its harness configuration hash and
+complete metrics.
 
 `validate --strict` fails when the unnormalized remainder ratio is above zero
 or any source-reference extraction confidence is below `1.0`. When the

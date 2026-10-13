@@ -43,7 +43,8 @@ export interface ArbitrationResult {
 
 export class UnresolvedSynthesisConflictError extends Error {
   constructor(readonly conflicts: readonly DetectedPolicyConflict[]) {
-    super(`Synthesis stopped: ${conflicts.length} fatal conflict(s) could not be arbitrated`);
+    const details = conflicts.map((conflict) => `${conflict.category}: ${conflict.description}`).join("; ");
+    super(`Synthesis stopped: ${conflicts.length} unresolved conflict(s) could not be arbitrated. Add explicit recipe rules to resolve them. ${details}`);
     this.name = "UnresolvedSynthesisConflictError";
   }
 }
@@ -67,12 +68,15 @@ export function reconcilePolicies(
     const left = byId.get(conflict.entity_a_id);
     const right = byId.get(conflict.entity_b_id);
     if (!left || !right) {
-      if (conflict.severity === "fatal") unresolvedFatalCount += 1;
+      const dimension = left?.dimension ?? right?.dimension;
+      const configuredStrategy = (dimension ? recipe.dimension_arbitration_defaults[dimension] : undefined) ?? recipe.arbitration_strategy;
+      const unresolved = conflict.severity === "fatal" || configuredStrategy === "fail-closed";
+      if (unresolved) unresolvedFatalCount += 1;
       resolutions.push(ReconciledResolutionSchema.parse({
         conflict_id: conflict.conflict_id,
         category: conflict.category,
-        status: conflict.severity === "fatal" ? "unresolved_fatal" : "suppressed",
-        strategy_applied: recipe.arbitration_strategy,
+        status: unresolved ? "unresolved_fatal" : "suppressed",
+        strategy_applied: configuredStrategy,
         justification: "The conflict references a component that is not part of the selected hybrid graph.",
       }));
       continue;
@@ -93,6 +97,7 @@ export function reconcilePolicies(
       : configuredStrategy === "explicit-override"
         ? "conservative-most-restrictive"
         : configuredStrategy;
+    const failClosedConfigured = configuredStrategy === "fail-closed";
     let winner: HybridComponentDefinition | undefined;
     let loser: HybridComponentDefinition | undefined;
     let union = false;
@@ -101,11 +106,11 @@ export function reconcilePolicies(
     let status: ReconciledResolution["status"] = "resolved";
 
     if (!explicitRule && strategy === "fail-closed") {
-      if (conflict.severity === "fatal") unresolvedFatalCount += 1;
+      unresolvedFatalCount += 1;
       resolutions.push(ReconciledResolutionSchema.parse({
         conflict_id: conflict.conflict_id,
         category: conflict.category,
-        status: conflict.severity === "fatal" ? "unresolved_fatal" : "suppressed",
+        status: "unresolved_fatal",
         strategy_applied: strategy,
         justification: "Fail-closed arbitration does not resolve conflicts without an explicit recipe rule.",
       }));
@@ -119,8 +124,9 @@ export function reconcilePolicies(
     } else if (explicitRule) {
       winner = componentForPrefix(explicitRule.winning_source_prefix, left, right);
       if (!winner) {
-        if (conflict.severity === "fatal") unresolvedFatalCount += 1;
-        status = conflict.severity === "fatal" ? "unresolved_fatal" : "suppressed";
+        const unresolved = conflict.severity === "fatal" || failClosedConfigured;
+        if (unresolved) unresolvedFatalCount += 1;
+        status = unresolved ? "unresolved_fatal" : "suppressed";
         justification = `Explicit rule '${explicitRule.rule_id}' names a source outside this conflict.`;
         resolutions.push(ReconciledResolutionSchema.parse({
           conflict_id: conflict.conflict_id,
@@ -226,7 +232,7 @@ export function detectPolicyConflicts(
 
       if (sharedScope.length > 0 && leftPolarity !== "none" && rightPolarity !== "none" && leftPolarity !== rightPolarity) {
         addConflict(conflicts, {
-          category: "invariant_collision",
+          category: "GUARDRAIL_COLLISION",
           severity: leftPolarity.startsWith("mandatory") && rightPolarity.startsWith("mandatory") ? "fatal" : "warning",
           left,
           right,
@@ -240,7 +246,7 @@ export function detectPolicyConflicts(
       const permissionB = permissionMode(rightText);
       if ((permissionA === "permissive" && permissionB === "restricted") || (permissionB === "permissive" && permissionA === "restricted")) {
         addConflict(conflicts, {
-          category: "precedence_collision",
+          category: "PRECEDENCE_COLLISION",
           severity: "warning",
           left,
           right,
@@ -252,7 +258,7 @@ export function detectPolicyConflicts(
 
       if (resourceDimensionsOverlap(left, right) && resourcesOverlap(left, right) && resourceConfiguration(left) !== resourceConfiguration(right)) {
         addConflict(conflicts, {
-          category: "resource_state_collision",
+          category: "RESOURCE_COLLISION",
           severity: "warning",
           left,
           right,
@@ -266,7 +272,7 @@ export function detectPolicyConflicts(
       const pathB = executionPathMode(rightText);
       if (left.dimension === "Workflows" && right.dimension === "Workflows" && pathA && pathB && pathA !== pathB) {
         addConflict(conflicts, {
-          category: "execution_path_collision",
+          category: "LIFECYCLE_COLLISION",
           severity: "fatal",
           left,
           right,
@@ -285,7 +291,7 @@ export function detectPolicyConflicts(
     const right = componentById.get(relationship.target_id);
     if (!left || !right || namespaceOf(left) === namespaceOf(right)) continue;
     addConflict(conflicts, {
-      category: "invariant_collision",
+      category: "GUARDRAIL_COLLISION",
       severity: "warning",
       left,
       right,

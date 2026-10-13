@@ -21,3 +21,16 @@ inside many hosts without becoming their runtime.
 - A host integration begins as one documented, falsifiable pilot. It becomes a
   supported adapter only after that pilot preserves single ownership of both
   workflow state and epistemic state.
+
+## Scope clarification: Evolution Lab
+
+The co-located Evolution Lab is a bounded analysis tool for versioned agent
+harness sources. Its repository archives, Canonical IR, comparison results,
+and synthesis outputs are analysis artifacts; they are not host-owned runtime
+snapshots, session state, or general-purpose memory. Its CLI and `ariadne lab`
+bridge perform explicit analysis commands and do not run an agent loop, own a
+task queue, or define delivery workflow semantics. Drift monitoring observes
+source repositories for analysis, while the calling host retains ownership of
+agent execution, scheduling, permissions, and task state. Behavioral
+reconstruction and evaluation use host-injected runners, so execution remains
+with the host.

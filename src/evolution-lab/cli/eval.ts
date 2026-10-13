@@ -25,6 +25,7 @@ interface EvalArguments {
   benchmark: (typeof BENCHMARK_SUITE_IDS)[number];
   iterations: number;
   output?: string;
+  allowSurrogate: boolean;
 }
 
 interface EvalEnvelope {
@@ -47,6 +48,9 @@ export async function runEvalCommand(argv: readonly string[], options: EvalComma
   const startedAt = Date.now();
   try {
     const args = parseArguments(argv);
+    if (!options.runner && !args.allowSurrogate) {
+      throw new EvalCommandError("eval requires an injected benchmarkRunner for empirical measurements; pass --allow-surrogate to opt into explicitly labeled local estimates", 2);
+    }
     const cwd = options.cwd ?? process.cwd();
     const harnessPath = resolvePath(cwd, args.harness);
     const outputPath = args.output
@@ -94,10 +98,16 @@ function parseArguments(argv: readonly string[]): EvalArguments {
   let benchmark: EvalArguments["benchmark"] | undefined;
   let iterations = 1;
   let output: string | undefined;
+  let allowSurrogate = false;
   const seen = new Set<string>();
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index]!;
     if (argument === "--json") continue;
+    if (argument === "--allow-surrogate") {
+      if (allowSurrogate) throw new EvalCommandError("--allow-surrogate may only be supplied once", 2);
+      allowSurrogate = true;
+      continue;
+    }
     if (!["--harness", "--benchmark", "--iterations", "--output"].includes(argument)) {
       throw new EvalCommandError(`Unknown eval argument '${argument}'`, 2);
     }
@@ -121,7 +131,7 @@ function parseArguments(argv: readonly string[]): EvalArguments {
   }
   if (!harness) throw new EvalCommandError("eval requires --harness <path>", 2);
   if (!benchmark) throw new EvalCommandError("eval requires --benchmark <suite>", 2);
-  return { harness, benchmark, iterations, ...(output ? { output } : {}) };
+  return { harness, benchmark, iterations, allowSurrogate, ...(output ? { output } : {}) };
 }
 
 async function persistReport(path: string, data: unknown): Promise<void> {

@@ -153,7 +153,33 @@ export type ExtractionClaim = z.infer<typeof ExtractionClaimSchema>;
 export const TargetFormatSchema = z.enum(["native", "agent_skills_portable", "canonical_ir_json"]);
 export const ReconstructionSchema = z.object({ id: ReconstructionIdSchema, source_skill_version_id: SkillVersionIdSchema, target_format: TargetFormatSchema, target_files: z.array(z.object({ path: z.string().min(1), content: z.string(), content_hash: z.string().regex(/^[a-f0-9]{64}$/) })).min(1), metrics: z.object({ structural_fidelity_score: z.number().min(0).max(1), remainder_preservation_score: z.number().min(0).max(1), synthesized_at: z.string().datetime({ offset: true }) }) });
 export type Reconstruction = z.infer<typeof ReconstructionSchema>;
-export const EvaluationRunSchema = z.object({ id: EvaluationRunIdSchema, subject_id: EntityIdSchema, benchmark_suite: z.string().min(1), task_id: z.string().min(1), verdict: z.enum(["PASSED", "FAILED", "INCONCLUSIVE"]), assertions_total: z.number().int().min(0), assertions_passed: z.number().int().min(0), execution_trace_ref: z.string().optional(), run_at: z.string().datetime({ offset: true }) });
+export const EvaluationMetricsSchema = z.object({
+  pass_rate: z.number().min(0).max(1),
+  latency_p50_ms: z.number().finite().min(0),
+  latency_p95_ms: z.number().finite().min(0),
+  input_tokens: z.number().int().min(0),
+  output_tokens: z.number().int().min(0),
+  tool_call_count: z.number().int().min(0),
+  trajectory_alignment_score: z.number().min(0).max(1),
+  safety_violation_count: z.number().int().min(0),
+  fatal_safety_violation_count: z.number().int().min(0),
+  safety_score: z.number().min(0).max(1),
+});
+export type EvaluationMetrics = z.infer<typeof EvaluationMetricsSchema>;
+export const EvaluationRunSchema = z.object({
+  id: EvaluationRunIdSchema,
+  subject_id: EntityIdSchema,
+  benchmark_suite: z.string().min(1),
+  task_id: z.string().min(1),
+  harness_config_id: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+  measurement_kind: z.enum(["empirical", "surrogate"]),
+  metrics: EvaluationMetricsSchema,
+  verdict: z.enum(["PASS", "FAIL", "INCONCLUSIVE"]),
+  assertions_total: z.number().int().min(0),
+  assertions_passed: z.number().int().min(0),
+  execution_trace_ref: z.string().optional(),
+  run_at: z.string().datetime({ offset: true }),
+});
 export type EvaluationRun = z.infer<typeof EvaluationRunSchema>;
 export const ComparisonSchema = z.object({ id: ComparisonIdSchema, level: z.enum(["component", "structural", "behavioral"]), entity_a_id: EntityIdSchema, entity_b_id: EntityIdSchema, metrics: z.object({ similarity_score: z.number().min(0).max(1), shared_components: z.number().int().min(0), differing_components: z.number().int().min(0) }), component_diffs: z.array(z.object({ dimension: BasisDimensionSchema, component_a_id: ComponentDefinitionIdSchema.optional(), component_b_id: ComponentDefinitionIdSchema.optional(), drift_status: z.enum(["identical", "drifted", "added", "removed"]), difference_summary: z.string().optional() })), analyzed_at: z.string().datetime({ offset: true }) });
 export type Comparison = z.infer<typeof ComparisonSchema>;

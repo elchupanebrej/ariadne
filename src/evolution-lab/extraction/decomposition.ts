@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
+import { z } from "zod";
 import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "../registry/schema.js";
 import {
   ANALYZER_VERSION,
@@ -28,7 +29,31 @@ import {
   sliceSourceFile,
   type LineCoverageReport,
   type LineInterval,
+  type ParsedASTNode,
 } from "./pipeline.js";
+
+export interface Tier2Classification {
+  remainder_id: string;
+  dimension: BasisDimension;
+  name: string;
+  description: string;
+  normative_statement: string;
+  attributes: Record<string, unknown>;
+  confidence: number;
+  rationale: string;
+}
+
+export interface Tier2ClassifierInput {
+  readonly document: CanonicalIRDocument;
+  readonly remainder_slices: CanonicalIRDocument["remainder"]["slices"];
+  /** Deterministically ordered structural tokens parsed from every UTF-8 source file. */
+  readonly structured_ast_tokens: readonly ParsedASTNode[];
+}
+
+/** Host-provided semantic classifier. Evolution Lab never selects or invokes a model provider itself. */
+export interface Tier2Classifier {
+  classify(input: Tier2ClassifierInput): readonly Tier2Classification[] | Promise<readonly Tier2Classification[]>;
+}
 
 export interface AnalyzeSnapshotFilesInput {
   framework: FrameworkSourceConfig;
@@ -42,6 +67,7 @@ export interface SnapshotDecompositionResult {
   document: CanonicalIRDocument;
   discovery: DiscoveryManifest;
   coverageReports: LineCoverageReport[];
+  structured_ast_tokens: ParsedASTNode[];
 }
 
 export interface AnalyzeSnapshotArchiveInput {
@@ -96,6 +122,7 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
   const components: ComponentDefinition[] = [];
   const remainders: SnapshotDecompositionResult["document"]["remainder"]["slices"] = [];
   const coverageReports: LineCoverageReport[] = [];
+  const structuredAstTokens: ParsedASTNode[] = [];
   let normalizedBytes = 0;
   let remainderBytes = 0;
   let totalSourceBytes = 0;
@@ -137,6 +164,7 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
       continue;
     }
     const ast = parseMarkdownAST(content, path);
+    structuredAstTokens.push(...ast.nodes);
     const unit = unitByPath.get(path);
     const skillSlug = "root";
     const mapped = unit?.kind === "skill"
@@ -252,7 +280,93 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
     remainder: { slices: remainders, metrics },
   });
 
-  return { document, discovery, coverageReports };
+  return { document, discovery, coverageReports, structured_ast_tokens: structuredAstTokens };
+}
+
+/** Adds validated Tier 2 classifications while retaining the original lossless remainder and provenance. */
+export async function enrichCanonicalIRWithTier2(
+  inputDocument: CanonicalIRDocument,
+  classifier: Tier2Classifier,
+  structuredAstTokens: readonly ParsedASTNode[] = [],
+): Promise<CanonicalIRDocument> {
+  const document = CanonicalIRDocumentSchema.parse(inputDocument);
+  const classifications = await classifier.classify({
+    document,
+    remainder_slices: document.remainder.slices,
+    structured_ast_tokens: structuredAstTokens,
+  });
+  const remainderById = new Map(document.remainder.slices.map((slice) => [slice.id, slice]));
+  const seen = new Set<string>();
+  const components: ComponentDefinition[] = [];
+  for (const rawClassification of classifications) {
+    const classification = Tier2ClassificationSchema.parse(rawClassification);
+    const remainder = remainderById.get(classification.remainder_id);
+    if (!remainder) throw new Error(`Tier 2 classifier referenced unknown remainder '${classification.remainder_id}'`);
+    if (seen.has(remainder.id)) throw new Error(`Tier 2 classifier returned more than one classification for '${remainder.id}'`);
+    seen.add(remainder.id);
+    const source = remainder.source_reference;
+    const provenance = SourceReferenceSchema.parse({
+      ...source,
+      extraction_method: "llm-structured",
+      confidence: classification.confidence,
+      rationale: classification.rationale,
+    });
+    const suffix = sha256(`${remainder.id}:${classification.name}`).slice(0, 12);
+    const skillSlug = document.skills[0]?.slug ?? "root";
+    const idPart = normalizeComponentPart(classification.name);
+    const attributes = { ...defaultAttributes(classification.dimension, classification.normative_statement), ...classification.attributes };
+    components.push(ComponentDefinitionSchema.parse({
+      id: `cmp:${normalizeComponentPart(document.framework.slug)}:${normalizeComponentPart(skillSlug)}:${classification.dimension}:${idPart}-${suffix}`,
+      dimension: classification.dimension,
+      name: classification.name,
+      description: classification.description,
+      normative_statement: classification.normative_statement,
+      attributes,
+      provenance,
+    }));
+  }
+  return CanonicalIRDocumentSchema.parse({
+    ...document,
+    component_definitions: [...document.component_definitions, ...components],
+    framework_version: {
+      ...document.framework_version,
+      components_count: document.component_definitions.length + components.length,
+    },
+    skill_versions: document.skill_versions.map((version, index) => index === 0
+      ? { ...version, component_ids: [...version.component_ids, ...components.map((component) => component.id)] }
+      : version),
+  });
+}
+
+const Tier2ClassificationSchema = z.object({
+  remainder_id: z.string().min(1),
+  dimension: z.enum(["Contracts", "Operations", "Workflows", "Traits", "Policies", "Artifacts", "State", "Adapters", "Verification"]),
+  name: z.string().min(1),
+  description: z.string(),
+  normative_statement: z.string().min(1),
+  attributes: z.record(z.string(), z.unknown()).default({}),
+  confidence: z.number().min(0).max(1),
+  rationale: z.string().min(1),
+});
+
+function defaultAttributes(dimension: BasisDimension, statement: string): Record<string, unknown> {
+  switch (dimension) {
+    case "Contracts": return { preconditions: [], postconditions: [], invariants: [], required_capabilities: [] };
+    case "Operations": return { execution_type: "command", side_effects: [] };
+    case "Workflows": return { workflow_type: "sequential", phases: [statement], terminal_conditions: [], transition_edges: [] };
+    case "Traits": return { heuristics: [statement] };
+    case "Policies": return { guardrail_type: "policy", enforcement_level: "unspecified", rules: [statement] };
+    case "Artifacts": return { artifact_type: "document", persistence_scope: "workspace" };
+    case "State": return { state_scope: "session", storage_backend: "unspecified", keys: [] };
+    case "Adapters": return { target_platform: "unspecified", connection_config: {} };
+    case "Verification": return { oracle_type: "assertion", pass_criteria: [statement], assertion_rules: [], verdict_mapping: {} };
+  }
+}
+
+function normalizeComponentPart(value: string): string {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!normalized) throw new Error("Tier 2 component name must contain an identifier character");
+  return normalized;
 }
 
 function dimensionForUnit(kind: DiscoveredUnitKind): BasisDimension {
