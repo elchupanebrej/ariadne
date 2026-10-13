@@ -29,6 +29,16 @@ const sourceReference = {
   rationale: "Deterministically extracted source evidence.",
 };
 
+type TestMdastNode = {
+  type: string;
+  children?: TestMdastNode[];
+  position?: {
+    start: { line: number; offset?: number };
+    end: { line: number; offset?: number };
+  };
+  [field: string]: unknown;
+};
+
 describe("deterministic discovery API", () => {
   it("classifies the eight canonical unit kinds with stable paths and content hashes", () => {
     const files = new Map([
@@ -310,7 +320,7 @@ describe("deterministic extraction primitives", () => {
     expect(unsupportedBash?.unsupported_constructs).toContain("conditional expression [[ ]]");
   });
 
-  it("emits a dependency-free MDAST-shaped tree with positioned block and inline nodes", () => {
+  it("parses CommonMark and YAML frontmatter into a positioned Remark MDAST tree", () => {
     const source = [
       "# Heading",
       "A paragraph with [a link](https://example.test).",
@@ -347,6 +357,43 @@ describe("deterministic extraction primitives", () => {
     });
   });
 
+  it("preserves nested list and inline MDAST constructs that the former subset parser missed", () => {
+    const source = [
+      "---",
+      "title: Nested syntax",
+      "---",
+      "",
+      "1. outer **strong**",
+      "   - nested [link](https://example.test/guide \"guide title\")",
+      "     - deepest with `inline code` and *emphasis*",
+      "",
+      "> quoted plain text",
+    ].join("\n");
+    const ast = parseMarkdownAST(source, "skills/nested/SKILL.md");
+    const tree = ast.mdast as unknown as TestMdastNode;
+    const children = tree.children ?? [];
+    const flattened = flattenMdast(children);
+    const nodeOf = (type: string) => flattened.find((node) => node.type === type);
+    const rootList = children.find((node) => node.type === "list");
+
+    expect(tree.type).toBe("root");
+    expect(children[0]).toMatchObject({ type: "yaml", value: "title: Nested syntax" });
+    expect(rootList).toMatchObject({ type: "list", ordered: true, start: 1 });
+    expect(flattened.filter((node) => node.type === "list")).toHaveLength(3);
+    expect(nodeOf("strong")).toBeDefined();
+    expect(nodeOf("link")).toMatchObject({ title: "guide title", url: "https://example.test/guide" });
+    expect(nodeOf("inlineCode")).toMatchObject({ value: "inline code" });
+    expect(nodeOf("emphasis")).toBeDefined();
+    expect(flattened.every((node) => {
+      const position = node.position;
+      return position !== undefined
+        && position.start.line > 0
+        && typeof position.start.offset === "number"
+        && typeof position.end.offset === "number"
+        && position.end.offset >= position.start.offset;
+    })).toBe(true);
+  });
+
   it("merges mapped line intervals and accounts for every source byte in the complement", () => {
     expect(mergeIntervals([{ start: 5, end: 6 }, { start: 1, end: 2 }, { start: 3, end: 4 }])).toEqual([{ start: 1, end: 6 }]);
     const result = calculateLosslessRemainderAndMetrics(
@@ -361,6 +408,10 @@ describe("deterministic extraction primitives", () => {
     expect(result.remainderSlices.map((slice) => slice.source_reference.line_range)).toEqual([{ start: 5, end: 5 }, { start: 7, end: 8 }, { start: 12, end: 12 }]);
   });
 });
+
+function flattenMdast(nodes: TestMdastNode[]): TestMdastNode[] {
+  return nodes.flatMap((node) => [node, ...flattenMdast(node.children ?? [])]);
+}
 
 describe("snapshot decomposition API", () => {
   it("creates validated Canonical IR with provenance, typed relationships, and exact remainder accounting", () => {

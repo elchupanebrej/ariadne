@@ -161,10 +161,15 @@ export async function runEvolutionLabQualityAudit(
 
   const structuredNodes = parsedFiles.flatMap((ast) => ast.nodes);
   const markdownProbe = parseMarkdownAST([
-    "# Audit heading",
-    "Audit paragraph with [a link](https://audit.example.test).",
+    "---",
+    "title: Audit tree",
+    "---",
     "",
-    "- list item",
+    "# Audit heading",
+    "Audit paragraph with **strong text** and [a link](https://audit.example.test \"audit guide\").",
+    "",
+    "1. outer item",
+    "   - nested `inline code` and *emphasis*",
     "",
     "> quoted block",
     "",
@@ -173,10 +178,12 @@ export async function runEvolutionLabQualityAudit(
     "```",
   ].join("\n"), "audit/markdown-tree.md");
   const mdastTypes = new Set(flattenMarkdownAst(markdownProbe.mdast).map((node) => node.type));
-  const requiredMdastTypes = ["root", "heading", "paragraph", "list", "blockquote", "link", "code"];
+  const requiredMdastTypes = ["root", "yaml", "heading", "paragraph", "list", "listItem", "blockquote", "link", "strong", "inlineCode", "emphasis", "code"];
+  const positionedMdastNodes = flattenMarkdownAst(markdownProbe.mdast).every((node) => node.position?.start.line !== undefined
+    && node.position.end.line !== undefined && node.position.start.offset !== undefined && node.position.end.offset !== undefined);
   const mdastTreePass = markdownProbe.mdast.type === "root"
     && requiredMdastTypes.every((type) => mdastTypes.has(type))
-    && markdownProbe.mdast.children?.every((node) => node.position.start.line > 0 && node.position.end.offset >= node.position.start.offset) === true;
+    && positionedMdastNodes;
   const bashNodes = structuredNodes.filter((node) => node.node_type === "code_block" && /^(bash|sh|shell)$/i.test(node.code_language ?? ""));
   const bashTokenCount = bashNodes.reduce((total, node) => total + (Array.isArray(node.parsed_payload.bash_tokens) ? node.parsed_payload.bash_tokens.length : 0), 0);
   const bashAsts = bashNodes.map((node) => node.parsed_payload.bash_ast as BashSyntaxAST | undefined);
@@ -184,7 +191,7 @@ export async function runEvolutionLabQualityAudit(
   const extractionComplete = bashNodes.length > 0 && supportedBashAstCount === bashNodes.length;
   addGate("stage1.extraction", [
     check("markdown_ast_tokens", parsedFiles.length === files.size && structuredNodes.length > 0, "Every UTF-8 source has structured Markdown tokens", `${parsedFiles.length} files; ${structuredNodes.length} AST nodes`, `nodes=${structuredNodes.map((node) => node.node_type).join(",")}`),
-    check("mdast_shaped_tree", mdastTreePass, `Positioned MDAST-shaped subset contains ${requiredMdastTypes.join(", ")}`, [...mdastTypes].join(", "), "dependency-free internal MDAST representation; no full CommonMark/Remark compatibility claim"),
+    check("remark_mdast_tree", mdastTreePass, `Remark MDAST parser emits positioned nodes: ${requiredMdastTypes.join(", ")}`, [...mdastTypes].join(", "), `parser=unified+remark-parse+remark-frontmatter; positioned_nodes=${positionedMdastNodes}`),
     check("bash_command_ast", extractionComplete, "Every Bash fence has a complete supported-subset AST with command and compound nodes", `${supportedBashAstCount}/${bashNodes.length} fences parsed; ${bashTokenCount} lexical tokens`, bashAsts.map((ast, index) => `fence_${index + 1}: nodes=${ast?.nodes.length ?? 0}; complete=${ast?.complete ?? false}; unsupported=${ast?.unsupported_constructs.join(",") ?? "AST missing"}`).join("; ")),
   ], extractionComplete ? "FAIL" : "PARTIAL");
 

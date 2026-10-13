@@ -68,12 +68,12 @@ archive reader.
 
 ## Extraction scope
 
-Markdown extraction uses a dependency-free block parser and produces Ariadne's
-source-spanned structured representation for frontmatter, fenced code, headings,
-paragraphs, blockquotes, list items, links, and directives. It also exposes an
-internal MDAST-shaped `root`/`children`/`position` tree with heading, paragraph,
-list, blockquote, link, and code nodes. This is a parser subset and does not claim
-full CommonMark or Remark compatibility. Bash, `sh`, and
+Markdown extraction keeps Ariadne's deterministic source-spanned representation
+for frontmatter, fenced code, headings, paragraphs, blockquotes, list items,
+links, and directives. Its `mdast` field is the real Remark tree produced by
+`unified`, `remark-parse`, and `remark-frontmatter` (YAML); standard node fields
+and source positions are retained. This parser supports CommonMark plus YAML
+frontmatter; no GFM extensions are configured. Bash, `sh`, and
 `shell` fences receive lexical tokens and a non-executing Bash subset syntax AST.
 The AST models simple commands, pipelines, `&&`/`||` lists, common compound
 commands (`if`, loops, `case`, groups, and functions), and redirections. Its

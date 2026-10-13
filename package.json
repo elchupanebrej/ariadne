@@ -67,6 +67,9 @@
     "release:evidence": "node scripts/assemble-release-evidence.mjs"
   },
   "dependencies": {
+    "remark-frontmatter": "5.0.0",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5",
     "zod": "^4.1.5"
   },
   "devDependencies": {

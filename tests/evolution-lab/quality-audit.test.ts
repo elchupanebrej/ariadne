@@ -114,9 +114,9 @@ describe("Evolution Lab quality audit API", () => {
     ]);
     expect(report.gates.filter((gate) => gate.verdict !== "PASS")).toEqual([]);
     const extractionGate = report.gates.find((gate) => gate.gate_id === "stage1.extraction");
-    const mdastCheck = extractionGate?.checks.find((check) => check.check_id === "mdast_shaped_tree");
+    const mdastCheck = extractionGate?.checks.find((check) => check.check_id === "remark_mdast_tree");
     expect(mdastCheck?.passed).toBe(true);
-    for (const nodeType of ["root", "heading", "paragraph", "list", "blockquote", "link", "code"]) {
+    for (const nodeType of ["root", "yaml", "heading", "paragraph", "list", "listItem", "blockquote", "link", "strong", "inlineCode", "emphasis", "code"]) {
       expect(mdastCheck?.actual).toContain(nodeType);
     }
     const cliFixtureGate = report.gates.find((gate) => gate.gate_id === "stage1.cli-fixtures");
