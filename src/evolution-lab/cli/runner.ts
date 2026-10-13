@@ -121,7 +121,7 @@ export async function runEvolutionLabCli(
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
     if (command === "reconstruct") return await runReconstructCommand(commandArgs, { cwd, storageRoot });
     if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
-    if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot });
+    if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "eval") return await runEvalCommand(commandArgs, { cwd });
     return await runDaemonCommand(commandArgs, { cwd });
   } catch (error) {

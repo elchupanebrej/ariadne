@@ -85,17 +85,32 @@ export function reconcilePolicies(
         pattern.test(conflict.description) || pattern.test(conflict.normative_a ?? "") || pattern.test(conflict.normative_b ?? "");
     });
 
+    const configuredStrategy = recipe.dimension_arbitration_defaults[left.dimension]
+      ?? recipe.dimension_arbitration_defaults[right.dimension]
+      ?? recipe.arbitration_strategy;
     const strategy = explicitRule
       ? "explicit-override"
-      : recipe.arbitration_strategy === "explicit-override"
+      : configuredStrategy === "explicit-override"
         ? "conservative-most-restrictive"
-        : recipe.arbitration_strategy;
+        : configuredStrategy;
     let winner: HybridComponentDefinition | undefined;
     let loser: HybridComponentDefinition | undefined;
     let union = false;
     let reconciledText: string | undefined;
     let justification: string;
     let status: ReconciledResolution["status"] = "resolved";
+
+    if (!explicitRule && strategy === "fail-closed") {
+      if (conflict.severity === "fatal") unresolvedFatalCount += 1;
+      resolutions.push(ReconciledResolutionSchema.parse({
+        conflict_id: conflict.conflict_id,
+        category: conflict.category,
+        status: conflict.severity === "fatal" ? "unresolved_fatal" : "suppressed",
+        strategy_applied: strategy,
+        justification: "Fail-closed arbitration does not resolve conflicts without an explicit recipe rule.",
+      }));
+      continue;
+    }
 
     if (explicitRule?.action === "combine_multiplexed") {
       union = true;
@@ -154,10 +169,10 @@ export function reconcilePolicies(
       justification = strategy === "strict-precedence"
         ? selected.unresolved ? `Equal source priorities; stable component ID ordering selected ${namespaceOf(winner)}.` : `Source priority rank ${selected.rank} wins under strict precedence.`
         : `The more restrictive source policy wins (${namespaceOf(winner)}).`;
-      if (recipe.arbitration_strategy === "explicit-override") {
+      if (configuredStrategy === "explicit-override") {
         justification = `No explicit rule matched; ${justification}`;
       }
-      if (recipe.arbitration_strategy === "explicit-override") reconciledText = winner.normative_statement;
+      if (configuredStrategy === "explicit-override") reconciledText = winner.normative_statement;
     }
 
     if (union) {
