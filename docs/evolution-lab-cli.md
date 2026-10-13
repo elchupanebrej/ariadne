@@ -1,0 +1,96 @@
+# Evolution Lab CLI
+
+The Evolution Lab collects a pinned repository snapshot, discovers its units,
+builds and validates Canonical IR, then compares, reconstructs, visualizes,
+synthesizes, or evaluates that IR. It has no runtime LLM dependency.
+
+## Build and install
+
+The standalone binary imports the compiled `dist/` files. In a repository
+checkout, build before running it:
+
+```sh
+npm ci
+npm run build
+node bin/evolution-lab --help
+```
+
+The npm package registers both `ariadne` and `evolution-lab` binaries. After
+installing `ariadne-reasoning`, run `evolution-lab --help` or
+`ariadne lab --help`. Package preparation builds the distribution before it is
+packed.
+
+## Registry and storage
+
+Commands use `.harness-lab/` under the current working directory unless the
+handler is given another storage root through its API. The first `sync`
+creates a default registry at `.harness-lab/registry.json`. Add local or remote
+frameworks there, or edit the generated registry. For example:
+
+```json
+{
+  "registry_version": "1.0.0",
+  "updated_at": "2026-10-13T00:00:00.000Z",
+  "frameworks": [
+    {
+      "framework_id": "fmk:my-framework",
+      "name": "My Framework",
+      "slug": "my-framework",
+      "description": "A local framework repository",
+      "repository_url": "/absolute/path/to/my-framework",
+      "default_ref": "main",
+      "adapter_type": "agent-skills",
+      "discovery_patterns": ["skills/**/SKILL.md"],
+      "exclude_patterns": [".git/**", "node_modules/**", "dist/**"],
+      "max_file_size_bytes": 5242880,
+      "tags": [],
+      "enabled": true,
+      "reference_role": "primary"
+    }
+  ]
+}
+```
+
+`--repo` accepts either the registry slug or its `framework_id`. `--commit`
+pins a full commit SHA; without it, the default ref is resolved. Snapshots are
+stored under `.harness-lab/snapshots/<framework-id>/<commit-sha>/` and Canonical
+IR under `.harness-lab/ir/<framework-id>/<commit-sha>/canonical.json`.
+
+## Command workflow
+
+```sh
+evolution-lab sync --repo my-framework [--commit <sha>]
+evolution-lab discover --repo my-framework [--commit <sha>]
+evolution-lab analyze --repo my-framework [--commit <sha>] --deterministic-only
+evolution-lab validate --ir .harness-lab/ir/<framework-id>/<sha>/canonical.json
+evolution-lab compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
+evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir>
+evolution-lab visualize --ir <ir.json> [--matrix-with <ir-b.json>] --mode <html|tui|svg|json> --out <dir>
+evolution-lab synthesize --recipe <recipe.json> --out <dir>
+evolution-lab eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>]
+evolution-lab daemon --config <config.json> [--poll-interval <sec>] [--once]
+```
+
+`discover` reads the sealed snapshot archive and does not run decomposition or
+write Canonical IR. `analyze` performs deterministic extraction and persists
+the result. The `--enable-llm` spelling is reserved by the command grammar but
+is currently rejected because LLM extraction is not available.
+
+`validate --strict` fails when the unnormalized remainder ratio is above zero
+or any source-reference extraction confidence is below `1.0`. When the
+matching sealed source archive is present, it also checks source hashes,
+remainder contents, and byte conservation against that archive. If the
+archive is unavailable, validation reports that provenance was not re-read.
+
+Every command accepts `--json` for the versioned execution envelope. Process
+exit codes are `0` for success, `1` for validation or quality-gate failure,
+`2` for invalid arguments, and `3` for an internal error. Help is plain text:
+
+```sh
+evolution-lab --help
+evolution-lab validate --help
+ariadne lab --help
+```
+
+`ariadne lab <subcommand> [flags]` forwards to the same runner and preserves
+its output and exit code.

@@ -16,6 +16,7 @@ a selected root—the next epistemic operation.
 - [Canonical Use Cases](#canonical-use-cases)
 - [Usage](#usage)
   - [CLI](#cli)
+  - [Evolution Lab CLI](#evolution-lab-cli)
   - [Falsification demonstration](#falsification-demonstration)
   - [Library](#library)
   - [Local benchmark preflight](#local-benchmark-preflight)
@@ -116,6 +117,14 @@ ariadne gate <name>                   # run a validation gate
 
 `FRAME-id` is a graph node ID, normally a `FRAME-*` root. Without it, `status`
 and `report` describe the graph but do not choose a continuation.
+
+### Evolution Lab CLI
+
+The package also provides the standalone `evolution-lab` command and the
+`ariadne lab` bridge for snapshotting and analyzing agent-framework
+repositories. See the [Evolution Lab CLI guide](./docs/evolution-lab-cli.md)
+for build and install instructions, registry setup, the full command workflow,
+JSON output, and exit codes.
 
 ### Falsification demonstration
 

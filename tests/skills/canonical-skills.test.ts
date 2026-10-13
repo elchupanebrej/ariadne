@@ -29,14 +29,15 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       expect(pkg.engines?.node).toBe("^22.0.0 || ^24.0.0 || ^26.0.0");
     });
 
-    it("restricts bin to a single binary 'ariadne'", () => {
+    it("registers both Ariadne and Evolution Lab command binaries", () => {
       expect(pkg.bin).toEqual({
         ariadne: "dist/cli/index.js",
+        "evolution-lab": "bin/evolution-lab",
       });
     });
 
-    it("explicitly enumerates dist, the Skill Bundle, README.md, and LICENSE in files", () => {
-      expect(pkg.files).toEqual(["dist", ...bundlePackageFiles(), "README.md", "LICENSE"]);
+    it("explicitly enumerates both CLI assets, dist, the Skill Bundle, and public docs in files", () => {
+      expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), "docs/evolution-lab-cli.md", "README.md", "LICENSE"]);
     });
 
     it("keeps external skills out of the published package", () => {
@@ -117,7 +118,7 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       expect(SKILL_BUNDLE).toEqual(["ariadne", "ariadne-prime"]);
       expect(SKILL_BUNDLE).toHaveLength(2);
 
-      const expectedFiles = ["dist", ...bundlePackageFiles(), "README.md", "LICENSE"];
+      const expectedFiles = ["bin", "dist", ...bundlePackageFiles(), "docs/evolution-lab-cli.md", "README.md", "LICENSE"];
       expect(pkg.files).toEqual(expectedFiles);
 
       const packagedSkillEntries = pkg.files.filter((entry: string) =>

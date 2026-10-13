@@ -32,7 +32,12 @@ export {
   type SnapshotSyncResult,
 } from "./ingestion/snapshot-ingestion.js";
 export {
-  runEvolutionLabCli,
-  type EvolutionLabCliOptions,
-  type EvolutionLabCliResult,
-} from "./cli/runner.js";
+  analyzeSnapshotArchive,
+  analyzeSnapshotFiles,
+  readSnapshotArchiveFiles,
+  type AnalyzeSnapshotArchiveInput,
+  type AnalyzeSnapshotFilesInput,
+  type SnapshotDecompositionResult,
+} from "./extraction/decomposition.js";
+export { discoverUnits, DiscoveryManifestSchema, type DiscoveryManifest, type DiscoverUnitsInput } from "./extraction/discovery.js";
+export * from "./cli/index.js";

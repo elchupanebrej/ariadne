@@ -12,12 +12,15 @@
     }
   },
   "bin": {
-    "ariadne": "dist/cli/index.js"
+    "ariadne": "dist/cli/index.js",
+    "evolution-lab": "bin/evolution-lab"
   },
   "files": [
+    "bin",
     "dist",
     ".agents/skills/ariadne",
     ".agents/skills/ariadne-prime",
+    "docs/evolution-lab-cli.md",
     "README.md",
     "LICENSE"
   ],
