@@ -5,6 +5,7 @@ import { Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
+import { runEvolutionLabCli } from "../../src/evolution-lab/cli/index.js";
 
 const capture = () => {
   let output = "";
@@ -59,6 +60,8 @@ describe("canonical CLI contract", () => {
       "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
       "ariadne template (init|apply|list) [options]",
       "ariadne migrate [--dry-run] [--rollback <id>]",
+      "ariadne lab <subcommand> [flags]",
+      "evolution-lab <subcommand> [flags]",
       "ariadne merge-driver <ancestor> <current> <other> <result>",
       "ariadne merge-resolve [--auto]",
       "ariadne merge-setup [--hooks]",
@@ -82,6 +85,15 @@ describe("canonical CLI contract", () => {
 
     const version = await invoke(cwd, ["--version"]);
     expect(version).toMatchObject({ code: 0, stdout: "0.2.0\n", stderr: "" });
+
+    const packageJson = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8")) as { bin: Record<string, string> };
+    expect(packageJson.bin).toEqual({ ariadne: "dist/cli/index.js", "evolution-lab": "bin/evolution-lab" });
+    const installedBinaryLine = help.stdout.split("\n").find((line) => line.startsWith("Installed binaries:"));
+    expect(installedBinaryLine).toBe(`Installed binaries: ${Object.keys(packageJson.bin).join(", ")}`);
+    const evolutionLabHelp = await runEvolutionLabCli(["--help"]);
+    expect(evolutionLabHelp).toMatchObject({ exitCode: 0, stderr: "" });
+    expect(evolutionLabHelp.stdout).toContain("evolution-lab sync");
+    expect(evolutionLabHelp.stdout).toContain("evolution-lab daemon");
   });
 
   it("accepts the canonical root and format options", async () => {

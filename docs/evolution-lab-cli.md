@@ -55,6 +55,22 @@ frameworks there, or edit the generated registry. For example:
 pins a full commit SHA; without it, the default ref is resolved. Snapshots are
 stored under `.harness-lab/snapshots/<framework-id>/<commit-sha>/` and Canonical
 IR under `.harness-lab/ir/<framework-id>/<commit-sha>/canonical.json`.
+The sealed snapshot contains `source.tar` and its manifest. Ingestion does not
+extract archive members to a `raw/` directory; discovery, validation, daemon
+processing, and reconstruction read files through the manifest-verifying
+archive reader.
+
+## Extraction scope
+
+Markdown extraction uses a dependency-free block tokenizer and produces
+Ariadne's source-spanned structured representation for frontmatter, fenced
+code, headings, paragraphs, blockquotes, list items, links, and directives.
+This is a documented subset parser, not a full CommonMark/Remark MDAST
+implementation. Bash, `sh`, and `shell` fences receive non-executing lexical
+tokens for words, assignments, keywords, quoted strings, variables,
+substitutions, operators, redirects, and comments. Tokens retain offsets within
+the fenced block. The tokenizer does not run shell commands or claim to validate
+the complete Bash grammar.
 
 ## Command workflow
 
@@ -95,7 +111,18 @@ runner is injected. Structural fidelity remains the default.
 has no benchmark provider, so it requires `--allow-surrogate` for local
 substring-based estimates. Reports label each measurement `empirical` or
 `surrogate`; an `EvaluationRun` records its harness configuration hash and
-complete metrics.
+complete metrics. Each of the five benchmark suites contains three distinct
+representative tasks. Iterations cycle through those tasks in stable catalog
+order, and each trial records its task ID. Surrogate results are estimates and
+must not be described as empirical measurements.
+
+The exported `runEvolutionLabQualityAudit` API returns a gate report with
+observable checks and evidence. It executes all 11 entries in the §13 table;
+the section's prose says 10, so reports preserve and disclose that count
+discrepancy. Empirical evaluation is `INCONCLUSIVE` when no benchmark runner is
+injected. Downstream hybrid scores are also explicitly unavailable until the
+host supplies a measured baseline and updated result; the daemon does not infer
+scores from component or policy presence.
 
 `validate --strict` fails when the unnormalized remainder ratio is above zero
 or any source-reference extraction confidence is below `1.0`. When the

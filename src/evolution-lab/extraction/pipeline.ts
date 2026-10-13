@@ -46,6 +46,13 @@ export const ParsedDocumentASTSchema = z.object({
 });
 export type ParsedDocumentAST = z.infer<typeof ParsedDocumentASTSchema>;
 
+export interface BashSyntaxToken {
+  kind: "word" | "assignment" | "keyword" | "quoted" | "variable" | "operator" | "redirect" | "comment" | "substitution";
+  value: string;
+  start_offset: number;
+  end_offset: number;
+}
+
 export const LineIntervalSchema = z.object({ start: z.number().int().min(1), end: z.number().int().min(1) }).refine((range) => range.end >= range.start);
 export type LineInterval = z.infer<typeof LineIntervalSchema>;
 export const LineCoverageReportSchema = z.object({
@@ -184,63 +191,283 @@ export function parseMarkdownAST(fileContent: string, filePath: string): ParsedD
   const lines = fileContent.split("\n");
   const nodes: ParsedASTNode[] = [];
   let line = 1;
+  const emit = (nodeType: ParsedASTNode["node_type"], start: number, end: number, payload: Record<string, unknown>, extra: Partial<ParsedASTNode> = {}): void => {
+    const slice = sliceSourceFile(fileContent, filePath, start, end);
+    const prefix = nodeType === "frontmatter" ? "fm" : nodeType === "heading" ? "head" : nodeType === "code_block" ? "code" : nodeType === "normative_statement" ? "norm" : nodeType === "directive" ? "dir" : nodeType === "link" ? "link" : "prose";
+    nodes.push({ node_id: `ast:${prefix}:${slice.content_hash.slice(0, 12)}`, node_type: nodeType, slice, parsed_payload: payload, ...extra });
+  };
+
   while (line <= lines.length) {
     const text = lines[line - 1]!;
-    const trimmed = text.trim();
-    if (!trimmed) { line += 1; continue; }
-    if (line === 1 && trimmed === "---") {
+    if (!text.trim()) { line += 1; continue; }
+
+    if (line === 1 && text.trim() === "---") {
       let end = line + 1;
-      while (end <= lines.length && lines[end - 1]!.trim() !== "---") end += 1;
+      while (end <= lines.length && !/^\s*(?:---|\.\.\.)\s*$/.test(lines[end - 1]!)) end += 1;
       if (end <= lines.length) {
-        const slice = sliceSourceFile(fileContent, filePath, line, end);
-        nodes.push({ node_id: `ast:fm:${slice.content_hash.slice(0, 12)}`, node_type: "frontmatter", slice, parsed_payload: parseFrontmatter(lines.slice(line, end - 1)) });
+        emit("frontmatter", line, end, parseFrontmatter(lines.slice(line, end - 1)));
         line = end + 1;
         continue;
       }
     }
-    const fence = /^\s*(`{3,}|~{3,})(.*)$/.exec(text);
+
+    const fence = markdownFence(text);
     if (fence) {
-      const marker = fence[1]!;
-      const language = fence[2]!.trim().split(/\s+/, 1)[0] ?? "text";
       let end = line + 1;
       const code: string[] = [];
-      while (end <= lines.length && !new RegExp(`^\\s*${marker[0]}{${marker.length},}\\s*$`).test(lines[end - 1]!)) {
+      while (end <= lines.length && !isClosingFence(lines[end - 1]!, fence.marker)) {
         code.push(lines[end - 1]!);
         end += 1;
       }
       const closed = end <= lines.length;
-      const slice = sliceSourceFile(fileContent, filePath, line, closed ? end : lines.length);
-      nodes.push({ node_id: `ast:code:${slice.content_hash.slice(0, 12)}`, node_type: "code_block", slice, code_language: language || "text", parsed_payload: { code: code.join("\n") } });
+      const endLine = closed ? end : lines.length;
+      const language = fence.info.trim().split(/\s+/, 1)[0] || "text";
+      const codeContent = code.join("\n");
+      const payload: Record<string, unknown> = { code: codeContent, fence: fence.marker[0], fence_length: fence.marker.length, closed };
+      if (/^(bash|sh|shell)$/i.test(language)) payload.bash_tokens = tokenizeBashSyntax(codeContent);
+      emit("code_block", line, endLine, payload, { code_language: language });
       line = closed ? end + 1 : lines.length + 1;
       continue;
     }
-    const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(trimmed);
-    if (heading) {
-      const slice = sliceSourceFile(fileContent, filePath, line, line);
-      nodes.push({ node_id: `ast:head:${slice.content_hash.slice(0, 12)}`, node_type: "heading", slice, heading_level: heading[1]!.length, parsed_payload: { title: heading[2]! } });
+
+    const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.+?)\s*#*\s*|[ \t]*)$/.exec(text);
+    if (atx) {
+      const title = (atx[2] ?? "").replace(/\s+#+\s*$/, "").trim();
+      emit("heading", line, line, { title, heading_style: "atx" }, { heading_level: atx[1]!.length });
       line += 1;
       continue;
     }
-    if (trimmed.startsWith("<!--")) {
-      const slice = sliceSourceFile(fileContent, filePath, line, line);
-      nodes.push({ node_id: `ast:dir:${slice.content_hash.slice(0, 12)}`, node_type: "directive", slice, parsed_payload: { text } });
+
+    if (line < lines.length && isSetextUnderline(lines[line]!)) {
+      const underline = /^ {0,3}(=+|-+)\s*$/.exec(lines[line]!);
+      const level = underline?.[1]?.startsWith("=") ? 1 : 2;
+      emit("heading", line, line + 1, { title: text.trim(), heading_style: "setext" }, { heading_level: level });
+      line += 2;
+      continue;
+    }
+
+    if (/^ {0,3}<!--/.test(text)) {
+      let end = line;
+      while (end <= lines.length && !lines[end - 1]!.includes("-->")) end += 1;
+      emit("directive", line, Math.min(end, lines.length), { text: lines.slice(line - 1, Math.min(end, lines.length)).join("\n"), closed: end <= lines.length });
+      line = end <= lines.length ? end + 1 : lines.length + 1;
+      continue;
+    }
+
+    if (/^ {0,3}>/.test(text)) {
+      let end = line;
+      while (end < lines.length && /^ {0,3}>/.test(lines[end]!)) end += 1;
+      const raw = lines.slice(line - 1, end).join("\n");
+      emit("prose_paragraph", line, end, { text: raw, block_kind: "blockquote", inline_links: extractMarkdownLinks(raw) });
+      const normative = classifyNormativeStatement(raw);
+      if (normative) emit("normative_statement", line, end, { block_kind: "blockquote" }, { normative: { ...normative, slice: sliceSourceFile(fileContent, filePath, line, end) } });
+      line = end + 1;
+      continue;
+    }
+
+    if (isListMarker(text)) {
+      let end = line;
+      while (end < lines.length && isListMarker(lines[end]!)) end += 1;
+      for (let itemLine = line; itemLine < end; itemLine += 1) {
+        const itemText = lines[itemLine - 1]!;
+        emit("prose_paragraph", itemLine, itemLine, { text: itemText, block_kind: "list_item", inline_links: extractMarkdownLinks(itemText) });
+        const normative = classifyNormativeStatement(itemText);
+        if (normative) emit("normative_statement", itemLine, itemLine, { block_kind: "list_item" }, { normative: { ...normative, slice: sliceSourceFile(fileContent, filePath, itemLine, itemLine) } });
+      }
+      line = end + 1;
+      continue;
+    }
+
+    if (isThematicBreak(text)) {
+      emit("prose_paragraph", line, line, { text, block_kind: "thematic_break" });
       line += 1;
       continue;
     }
-    const normative = classifyNormativeStatement(text);
-    if (normative) {
-      const slice = sliceSourceFile(fileContent, filePath, line, line);
-      nodes.push({ node_id: `ast:norm:${slice.content_hash.slice(0, 12)}`, node_type: "normative_statement", slice, parsed_payload: {}, normative: { ...normative, slice } });
-      line += 1;
-      continue;
-    }
-    const markdownLink = /\[([^\]]+)\]\(([^)]+)\)/.exec(text);
-    const slice = sliceSourceFile(fileContent, filePath, line, line);
-    if (markdownLink) nodes.push({ node_id: `ast:link:${slice.content_hash.slice(0, 12)}`, node_type: "link", slice, parsed_payload: { label: markdownLink[1], target: markdownLink[2] } });
-    else nodes.push({ node_id: `ast:prose:${slice.content_hash.slice(0, 12)}`, node_type: "prose_paragraph", slice, parsed_payload: { text } });
-    line += 1;
+
+    let end = line;
+    while (end < lines.length && lines[end]!.trim() && !startsMarkdownBlock(lines, end + 1)) end += 1;
+    const paragraph = lines.slice(line - 1, end).join("\n");
+    const links = extractMarkdownLinks(paragraph);
+    const normative = classifyNormativeStatement(paragraph);
+    if (normative) emit("normative_statement", line, end, { block_kind: "paragraph", inline_links: links }, { normative: { ...normative, slice: sliceSourceFile(fileContent, filePath, line, end) } });
+    for (const link of links) emit("link", line, end, { text: paragraph, ...link });
+    if (!normative) emit("prose_paragraph", line, end, { text: paragraph, block_kind: "paragraph", inline_links: links });
+    line = end + 1;
   }
   return ParsedDocumentASTSchema.parse({ file_path: filePath, content_hash: sha256(fileContent), total_lines: lines.length, total_bytes: Buffer.byteLength(fileContent, "utf8"), nodes });
+}
+
+const BASH_KEYWORDS = new Set(["if", "then", "elif", "else", "fi", "case", "esac", "for", "select", "while", "until", "do", "done", "in", "function", "time", "coproc", "return", "break", "continue", "exit", "local", "export", "readonly", "declare", "typeset", "set", "unset", "shift", "trap"]);
+const BASH_OPERATORS = [";;&", "<<<", "<<-", "&&", "||", ";;", ";&", "|&", "&>>", ">>&", "<&", ">&", "<<", ">>", "&>", "|", ";", "&", "(", ")", "{", "}", "<", ">"] as const;
+
+/** Tokenizes shell syntax without executing it; offsets are UTF-16 positions within the fenced block. */
+export function tokenizeBashSyntax(source: string): BashSyntaxToken[] {
+  const tokens: BashSyntaxToken[] = [];
+  let index = 0;
+  const add = (kind: BashSyntaxToken["kind"], start: number, end: number): void => {
+    tokens.push({ kind, value: source.slice(start, end), start_offset: start, end_offset: end });
+  };
+  while (index < source.length) {
+    const char = source[index]!;
+    if (char === " " || char === "\t" || char === "\r") { index += 1; continue; }
+    if (char === "\n") { add("operator", index, index + 1); index += 1; continue; }
+    if (char === "#" && (index === 0 || /[\s;|&(){}]/.test(source[index - 1]!))) {
+      let end = index + 1;
+      while (end < source.length && source[end] !== "\n") end += 1;
+      add("comment", index, end);
+      index = end;
+      continue;
+    }
+    if (char === "'" || char === "\"") {
+      const quote = char;
+      const start = index++;
+      while (index < source.length) {
+        if (quote === "\"" && source[index] === "\\") { index = Math.min(source.length, index + 2); continue; }
+        if (source[index] === quote) { index += 1; break; }
+        index += 1;
+      }
+      add("quoted", start, index);
+      if (quote === "\"") {
+        const bodyStart = start + 1;
+        const bodyEnd = source[index - 1] === quote ? index - 1 : index;
+        for (const [offset, length] of shellVariableSpans(source.slice(bodyStart, bodyEnd))) add("variable", bodyStart + offset, bodyStart + offset + length);
+      }
+      continue;
+    }
+    if (char === "$") {
+      const end = shellExpansionEnd(source, index);
+      if (end > index) {
+        const kind = source[index + 1] === "(" ? "substitution" : "variable";
+        add(kind, index, end);
+        index = end;
+        continue;
+      }
+    }
+    const operator = BASH_OPERATORS.find((candidate) => source.startsWith(candidate, index));
+    if (operator) {
+      const kind = /^(?:<|>|&>|<<|>>)/.test(operator) ? "redirect" : "operator";
+      add(kind, index, index + operator.length);
+      index += operator.length;
+      continue;
+    }
+    if (char === "\\" && index + 1 < source.length) {
+      const start = index;
+      index += 2;
+      while (index < source.length && !/[\s;|&(){}<>]/.test(source[index]!)) index += 1;
+      add("word", start, index);
+      continue;
+    }
+    const start = index;
+    while (index < source.length && !/[\s;|&(){}<>"']/ .test(source[index]!)) {
+      if (source[index] === "\\" && index + 1 < source.length) index += 2;
+      else if (source[index] === "$" && shellExpansionEnd(source, index) > index) break;
+      else index += 1;
+    }
+    if (index === start && source[index] === "$") continue;
+    const value = source.slice(start, index);
+    const assignment = /^[A-Za-z_][A-Za-z0-9_]*=/.test(value);
+    const kind: BashSyntaxToken["kind"] = assignment ? "assignment" : BASH_KEYWORDS.has(value) ? "keyword" : "word";
+    add(kind, start, index);
+  }
+  return tokens;
+}
+
+function markdownFence(line: string): { marker: string; info: string } | undefined {
+  const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+  if (!match) return undefined;
+  if (match[1]![0] === "`" && match[2]!.includes("`")) return undefined;
+  return { marker: match[1]!, info: match[2]! };
+}
+
+function isClosingFence(line: string, marker: string): boolean {
+  const match = /^ {0,3}(`+|~+)\s*$/.exec(line);
+  return Boolean(match && match[1]![0] === marker[0] && match[1]!.length >= marker.length);
+}
+
+function isSetextUnderline(line: string): boolean { return /^ {0,3}(?:=+|-+)\s*$/.test(line); }
+function isListMarker(line: string): boolean { return /^ {0,3}(?:[-+*]|\d+[.)])[ \t]+/.test(line); }
+function isThematicBreak(line: string): boolean { return /^ {0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(line); }
+
+function startsMarkdownBlock(lines: readonly string[], oneIndexedLine: number): boolean {
+  const line = lines[oneIndexedLine - 1] ?? "";
+  return markdownFence(line) !== undefined || /^ {0,3}#{1,6}(?:\s|$)/.test(line) ||
+    /^ {0,3}>/.test(line) || isListMarker(line) || isThematicBreak(line) || /^ {0,3}<!--/.test(line) ||
+    isSetextUnderline(line);
+}
+
+function extractMarkdownLinks(text: string): Array<{ label: string; target: string }> {
+  const links: Array<{ label: string; target: string }> = [];
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] !== "[") continue;
+    let labelEnd = index + 1;
+    let depth = 1;
+    while (labelEnd < text.length && depth > 0) {
+      if (text[labelEnd] === "\\") { labelEnd += 2; continue; }
+      if (text[labelEnd] === "[") depth += 1;
+      else if (text[labelEnd] === "]") depth -= 1;
+      labelEnd += 1;
+    }
+    if (depth !== 0 || text[labelEnd] !== "(") continue;
+    let targetEnd = labelEnd + 1;
+    let parentheses = 1;
+    let quote: string | undefined;
+    while (targetEnd < text.length && parentheses > 0) {
+      const char = text[targetEnd]!;
+      if (quote) { if (char === quote && text[targetEnd - 1] !== "\\") quote = undefined; }
+      else if (char === "\"" || char === "'") quote = char;
+      else if (char === "\\") targetEnd += 1;
+      else if (char === "(") parentheses += 1;
+      else if (char === ")") parentheses -= 1;
+      targetEnd += 1;
+    }
+    if (parentheses !== 0) continue;
+    const label = text.slice(index + 1, labelEnd - 1);
+    const destination = text.slice(labelEnd + 1, targetEnd - 1).trim().replace(/\s+["'][^"']*["']\s*$/, "").replace(/^<(.+)>$/, "$1");
+    links.push({ label, target: destination });
+    index = targetEnd - 1;
+  }
+  return links;
+}
+
+function shellExpansionEnd(source: string, start: number): number {
+  if (source[start] !== "$" || start + 1 >= source.length) return start;
+  const next = source[start + 1]!;
+  if (next === "{") {
+    let depth = 1;
+    let index = start + 2;
+    while (index < source.length && depth > 0) {
+      if (source[index] === "{") depth += 1;
+      else if (source[index] === "}") depth -= 1;
+      index += 1;
+    }
+    return depth === 0 ? index : source.length;
+  }
+  if (next === "(") {
+    let depth = 1;
+    let index = start + 2;
+    while (index < source.length && depth > 0) {
+      if (source[index] === "(") depth += 1;
+      else if (source[index] === ")") depth -= 1;
+      index += 1;
+    }
+    return depth === 0 ? index : source.length;
+  }
+  if (/[A-Za-z_]/.test(next)) {
+    let index = start + 2;
+    while (index < source.length && /[A-Za-z0-9_]/.test(source[index]!)) index += 1;
+    return index;
+  }
+  return /[0-9@*#?$!-]/.test(next) ? start + 2 : start;
+}
+
+function shellVariableSpans(text: string): Array<[number, number]> {
+  const spans: Array<[number, number]> = [];
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] !== "$" || text[index - 1] === "\\") continue;
+    const end = shellExpansionEnd(text, index);
+    if (end > index) { spans.push([index, end - index]); index = end - 1; }
+  }
+  return spans;
 }
 
 function classifyNormativeStatement(text: string): { keyword: string; modality: "mandatory" | "advisory" | "optional" | "prohibitive"; statement_text: string } | undefined {

@@ -8,6 +8,8 @@ export const CLI_VERSION = "0.2.0";
 
 export const CLI_HELP = `Ariadne ${CLI_VERSION}
 
+Installed binaries: ariadne, evolution-lab
+
 Usage:
   ariadne init [--root <path>]
   ariadne install [--global] [--check]
@@ -33,6 +35,7 @@ Usage:
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]
   ariadne lab <subcommand> [flags]
+  evolution-lab <subcommand> [flags]
   ariadne merge-driver <ancestor> <current> <other> <result>
   ariadne merge-resolve [--auto]
   ariadne merge-setup [--hooks]

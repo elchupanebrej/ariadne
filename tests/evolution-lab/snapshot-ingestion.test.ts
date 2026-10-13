@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createDefaultFrameworkRegistry,
+  readSnapshotArchiveFiles,
   syncFrameworkSnapshot,
 } from "../../src/evolution-lab/index.js";
 
@@ -61,7 +62,10 @@ describe("snapshot ingestion", () => {
     expect(first.manifest?.sealed).toBe(true);
     expect(first.source_tar_path).toBe(join(first.snapshot_path, "source.tar"));
     expect(await readFile(first.source_tar_path!)).toEqual(runGitBuffer(repository, ["archive", "--format=tar", commitSha]));
-    expect(await readFile(join(first.snapshot_path, "raw", "README.md"), "utf8")).toBe("Harness snapshot\n");
+    await expect(readdir(join(first.snapshot_path, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
+    const archivedFiles = await readSnapshotArchiveFiles(first.source_tar_path!, first.manifest!);
+    expect(archivedFiles.get("README.md")?.toString("utf8")).toBe("Harness snapshot\n");
+    expect(archivedFiles.get("skills/example/SKILL.md")?.toString("utf8")).toBe("---\nname: example\n---\n");
     expect(JSON.parse(await readFile(first.manifest_path, "utf8")).overall_sha256).toBe(
       first.manifest?.overall_sha256,
     );

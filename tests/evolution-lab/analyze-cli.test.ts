@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, mkdir, readFile, readdir, rm, chmod, rename, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, chmod, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -52,9 +52,8 @@ describe("analyze command handler", () => {
     const snapshot = await syncFrameworkSnapshot(framework, { storageRoot, cwd: root, commitSha: commitSha.trim() });
     expect(snapshot.source_tar_path).toBeTruthy();
 
-    // The analyze command is intentionally backed by source.tar and the sealed manifest only.
-    await makeWritable(snapshot.snapshot_path!);
-    await rename(join(snapshot.snapshot_path!, "raw"), join(root, "raw-unavailable"));
+    // The analyze command is backed by source.tar and the sealed manifest only.
+    await expect(readdir(join(snapshot.snapshot_path!, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
     const result = await runAnalyzeCommand(["--repo", framework.framework_id, "--deterministic-only"], { cwd: root, storageRoot, registry });
 
     expect(result.exitCode).toBe(0);
@@ -81,7 +80,7 @@ describe("analyze command handler", () => {
     const repository = join(root, "upstream");
     const storageRoot = join(root, ".harness-lab");
     await mkdir(join(repository, "skills", "check"), { recursive: true });
-    await writeFile(join(repository, "skills", "check", "SKILL.md"), "# Check\nThe agent MUST verify every change.\nAn informal note says to retain reviewer context.\n");
+    await writeFile(join(repository, "skills", "check", "SKILL.md"), "# Check\nThe agent MUST verify every change.\n\nAn informal note says to retain reviewer context.\n");
     await execFileAsync("git", ["init", "--quiet", repository]);
     await execFileAsync("git", ["-C", repository, "config", "user.name", "Harness Test"]);
     await execFileAsync("git", ["-C", repository, "config", "user.email", "harness@example.test"]);

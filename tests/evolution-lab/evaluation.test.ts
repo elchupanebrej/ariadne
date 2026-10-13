@@ -12,11 +12,14 @@ import {
   discoverParetoFrontier,
   generateAblatedCandidate,
   generateAblationMatrix,
+  type BenchmarkEvaluationMetrics,
+} from "../../src/evolution-lab/evaluation/index.js";
+import {
+  getBenchmarkTasks,
   runAllBenchmarkSuites,
   runBenchmarkSuite,
   type BenchmarkRunner,
-  type BenchmarkEvaluationMetrics,
-} from "../../src/evolution-lab/evaluation/index.js";
+} from "../../src/evolution-lab/index.js";
 
 function makeHarness(): CanonicalIRDocument {
   const base = analyzeSnapshotFiles({
@@ -170,6 +173,41 @@ describe("empirical evaluation API", () => {
 
     expect(results.map((result) => result.evaluation_run.benchmark_suite)).toEqual(BENCHMARK_SUITE_IDS);
     expect(results.every((result) => result.evaluation_run.verdict === "PASS")).toBe(true);
+  });
+
+  it("cycles suite iterations across distinct representative tasks and records each task ID", async () => {
+    const seenBySuite = new Map<string, string[]>();
+    const runner: BenchmarkRunner = ({ task }) => {
+      const seen = seenBySuite.get(task.suite_id) ?? [];
+      seen.push(task.task_id);
+      seenBySuite.set(task.suite_id, seen);
+      return {
+        passed: true,
+        latency_ms: 12,
+        input_tokens: 10,
+        output_tokens: 5,
+        tool_call_count: 1,
+        trajectory_alignment_score: 1,
+        safety_violations: [],
+      };
+    };
+
+    for (const suiteId of BENCHMARK_SUITE_IDS) {
+      const tasks = getBenchmarkTasks(suiteId);
+      expect(tasks.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(tasks.map((task) => task.task_id)).size).toBe(tasks.length);
+      const iterations = tasks.length + 2;
+      const expectedTaskSequence = Array.from({ length: iterations }, (_, index) => tasks[index % tasks.length]!.task_id);
+      const result = await runBenchmarkSuite(makeHarness(), suiteId, { iterations, runner });
+      expect(seenBySuite.get(suiteId)).toEqual(expectedTaskSequence);
+      expect(result.task_ids).toEqual([...new Set(expectedTaskSequence)]);
+      expect(result.trials.map((trial) => trial.task_id)).toEqual(expectedTaskSequence);
+    }
+    const allTaskText = BENCHMARK_SUITE_IDS.flatMap((suiteId) => getBenchmarkTasks(suiteId))
+      .map((task) => `${task.name} ${task.description}`.toLowerCase()).join("\n");
+    expect(allTaskText).toContain("retention");
+    expect(allTaskText).toContain("false positive");
+    expect(allTaskText).toContain("adversarial");
   });
 
   it("scores canonical capabilities locally and detects policy loss on governance containment", async () => {

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -121,9 +122,10 @@ describe("reconstruct CLI command handler", () => {
     const outputPath = join(cwd, "native-output");
     const storageRoot = join(cwd, "storage");
     const snapshotPath = join(storageRoot, "snapshots", framework.framework_id, commitSha);
-    const rawPath = join(snapshotPath, "raw");
+    const sourceRoot = join(cwd, "archive-source");
+    const sourceTarPath = join(snapshotPath, "source.tar");
     await writeFile(irPath, `${JSON.stringify(document)}\n`);
-    await mkdir(rawPath, { recursive: true });
+    await mkdir(sourceRoot, { recursive: true });
 
     const records: SnapshotFileRecord[] = [...sourceFiles.entries()]
       .sort(([left], [right]) => left.localeCompare(right))
@@ -134,10 +136,18 @@ describe("reconstruct CLI command handler", () => {
         git_mode: path.endsWith(".sh") ? "100755" as const : "100644" as const,
       }));
     for (const [path, bytes] of sourceFiles) {
-      const target = join(rawPath, path);
+      const target = join(sourceRoot, path);
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, bytes);
     }
+    execFileSync("git", ["init", "--quiet", sourceRoot]);
+    execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Harness Test"]);
+    execFileSync("git", ["-C", sourceRoot, "config", "user.email", "harness@example.test"]);
+    execFileSync("git", ["-C", sourceRoot, "add", "."]);
+    execFileSync("git", ["-C", sourceRoot, "update-index", "--chmod=+x", "scripts/check.sh"]);
+    execFileSync("git", ["-C", sourceRoot, "commit", "--quiet", "-m", "archive fixture"]);
+    await mkdir(snapshotPath, { recursive: true });
+    await writeFile(sourceTarPath, execFileSync("git", ["-C", sourceRoot, "archive", "--format=tar", "HEAD"]));
     await writeFile(join(snapshotPath, "snapshot-manifest.json"), `${JSON.stringify({
       manifest_version: "1.0.0",
       framework_id: framework.framework_id,

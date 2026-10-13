@@ -10,8 +10,6 @@ import {
   computeWebhookHmacSignature,
   computeFileDiff,
   dispatchDriftAlert,
-  evaluateDownstreamImpact,
-  evaluateDriftAndDownstreamImpact,
   executeIncrementalDecomposition,
   executePollCycle,
   generateDaemonAuditReport,
@@ -21,6 +19,7 @@ import {
   releaseDaemonLock,
   verifyWebhookHmacSignature,
 } from "../../src/evolution-lab/daemon/engine.js";
+import { evaluateDownstreamImpact, evaluateDriftAndDownstreamImpact } from "../../src/evolution-lab/index.js";
 import type { AuditLedgerEntry, DaemonLockfile, DriftEvaluationResult, WebhookConfig } from "../../src/evolution-lab/daemon/schemas.js";
 import { createDefaultFrameworkRegistry } from "../../src/evolution-lab/registry/framework-registry.js";
 import { analyzeSnapshotFiles } from "../../src/evolution-lab/extraction/decomposition.js";
@@ -261,8 +260,54 @@ describe("normative drift and downstream regression gates", () => {
     expect(result.modality_transitions).toContainEqual(expect.objectContaining({ transition: "weakened", old_modality: "MUST NOT", new_modality: "SHOULD NOT", dimension: "Policies" }));
     expect(result.is_breaking).toBe(true);
     expect(["ALERT", "CRITICAL"]).toContain(result.severity);
-    expect(gate.is_broken).toBe(true);
-    expect(gate.fatal_violations).toContain("POLICY_GUARDRAIL_WEAKENED");
+    expect(gate).toMatchObject({
+      measurement_status: "unavailable",
+      baseline_safety_score: null,
+      updated_safety_score: null,
+      safety_delta: null,
+      baseline_success_score: null,
+      updated_success_score: null,
+      success_delta: null,
+      is_broken: null,
+    });
+    expect(gate.unavailable_reason).toContain("benchmark measurement");
+    expect(result.downstream_impacts[0]?.measurement_status).toBe("unavailable");
+
+    const measuredResult = evaluateDriftAndDownstreamImpact(
+      framework.slug,
+      policyIR,
+      weakened,
+      [policyIR],
+      new Date("2026-10-13T12:00:00.000Z"),
+      new Map([[policyIR.framework.slug, {
+        baseline_safety_score: 1,
+        updated_safety_score: 0.7,
+        baseline_success_score: 1,
+        updated_success_score: 0.9,
+        fatal_violations: ["POLICY_GUARDRAIL_WEAKENED"],
+      }]]),
+    );
+    expect(measuredResult.downstream_impacts[0]).toMatchObject({
+      measurement_status: "measured",
+      safety_delta: -0.3,
+      success_delta: -0.1,
+      is_broken: true,
+    });
+
+    const measured = evaluateDownstreamImpact(framework.slug, policyIR, weakened, policyIR, {
+      baseline_safety_score: 1,
+      updated_safety_score: 0.7,
+      baseline_success_score: 1,
+      updated_success_score: 0.9,
+      fatal_violations: ["POLICY_GUARDRAIL_WEAKENED"],
+    });
+    expect(measured).toMatchObject({
+      measurement_status: "measured",
+      safety_delta: -0.3,
+      success_delta: -0.1,
+      is_broken: true,
+      fatal_violations: ["POLICY_GUARDRAIL_WEAKENED"],
+    });
   });
 });
 
