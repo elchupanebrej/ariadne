@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -22,6 +22,16 @@ const packageVersion = packageJson.version;
 const npm = npmRunner();
 const runNpm = (args, cwd) => run(npm.cmd, [...npm.prefixArgs, ...args], cwd);
 const runNpx = (args, cwd) => runNpm(["exec", "--", ...args], cwd);
+const runNpxCapture = (args, cwd) => {
+  const result = spawnSync(npm.cmd, [...npm.prefixArgs, "exec", "--", ...args], {
+    cwd,
+    encoding: "utf8",
+    env: process.env,
+    shell: false,
+  });
+  if (result.error) throw result.error;
+  return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
+};
 const tarCmd = process.platform === "win32" ? "tar.exe" : "tar";
 const buildConfig = join(repoRoot, "tsconfig.build.json");
 const typeScriptCompiler = join(repoRoot, "node_modules", "typescript", "bin", "tsc");
@@ -66,19 +76,200 @@ function getPmRunner(name) {
 }
 
 function assertEvolutionLabCliSmoke(cwd, packageManager) {
-  const expectedCommands = ["evolution-lab sync", "evolution-lab daemon"];
+  const evolutionLabCommands = [
+    "sync",
+    "discover",
+    "analyze",
+    "validate",
+    "compare",
+    "reconstruct",
+    "visualize",
+    "synthesize",
+    "eval",
+    "daemon",
+  ];
+  const expectedAriadneHelp = [
+    "ariadne init [--root <path>]",
+    "ariadne install [--global] [--check]",
+    "ariadne status [FRAME-id] [--format json]",
+    "ariadne node (add|update|get|list|remove) [options]",
+    "ariadne edge (add|remove|list) [options]",
+    "ariadne waive <node-id> --by <decision-id>",
+    "ariadne supersede <node-id> --by <decision-id>",
+    "ariadne invalidate <node-id> --by <evidence-id>",
+    "ariadne gate <name> [--format json]",
+    "ariadne verify [--format json]",
+    "ariadne ingest <file> [--type <type>]",
+    "ariadne submit-evidence <artifact-file> [--storage <path>]",
+    "ariadne freshness <FRAME-id> [--storage <path>] [--format json]",
+    "ariadne coverage <FRAME-id> [--format (json|markdown)]",
+    "ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]",
+    "ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]",
+    "ariadne doctor [--format (json|human)]",
+    "ariadne transition advance <TRANS-id> --to <STATE> --receipt <json>",
+    "ariadne report [FRAME-id] [--format (json|markdown)] [--out <path>]",
+    "ariadne narrate [FRAME-id] [--frame <id>] [--format (json|markdown)] [--out <path>]",
+    "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
+    "ariadne template (init|apply|list) [options]",
+    "ariadne migrate [--dry-run] [--rollback <id>]",
+    "ariadne lab <subcommand> [flags]",
+    "ariadne merge-driver <ancestor> <current> <other> <result>",
+    "ariadne merge-resolve [--auto]",
+    "ariadne merge-setup [--hooks]",
+    "ariadne merge-doctor",
+    "ariadne merge-check",
+    "ariadne merge-sync",
+  ];
+  const ariadneHelp = runNpx(["ariadne", "--help"], cwd).toString();
+  for (const grammar of expectedAriadneHelp) {
+    if (!ariadneHelp.includes(grammar)) {
+      throw new Error(`${packageManager}: ariadne --help is missing grammar "${grammar}"`);
+    }
+  }
+
   for (const [label, args] of [
     ["evolution-lab", ["evolution-lab", "--help"]],
     ["ariadne lab", ["ariadne", "lab", "--help"]],
   ]) {
     const help = runNpx(args, cwd).toString();
-    for (const command of expectedCommands) {
-      if (!help.includes(command)) {
-        throw new Error(`${packageManager}: ${label} --help is missing command grammar "${command}"`);
+    for (const command of evolutionLabCommands) {
+      if (!help.includes(`evolution-lab ${command}`)) {
+        throw new Error(`${packageManager}: ${label} --help is missing command grammar "evolution-lab ${command}"`);
+      }
+      const subcommandHelp = runNpx([...args.slice(0, label === "ariadne lab" ? 2 : 1), command, "--help"], cwd).toString();
+      if (!subcommandHelp.includes(`Usage: evolution-lab ${command}`)) {
+        throw new Error(`${packageManager}: ${label} ${command} --help has an unexpected grammar`);
       }
     }
   }
-  console.log(`  ${packageManager}: evolution-lab and ariadne lab command grammar verified`);
+
+  const ariadneRoot = join(cwd, "ariadne-root-contract");
+  mkdirSync(ariadneRoot, { recursive: true });
+  const initialized = runNpxCapture(["ariadne", "init"], ariadneRoot);
+  if (initialized.status !== 0) {
+    throw new Error(`${packageManager}: ariadne init failed\n${initialized.stdout}\n${initialized.stderr}`);
+  }
+  const rootStatus = runNpxCapture(["ariadne", "status", "--format", "json"], ariadneRoot);
+  if (rootStatus.status !== 0 || JSON.parse(rootStatus.stdout).graph_health?.healthy !== true) {
+    throw new Error(`${packageManager}: ariadne status did not return a healthy JSON report\n${rootStatus.stdout}\n${rootStatus.stderr}`);
+  }
+  const addedHypothesis = runNpxCapture([
+    "ariadne",
+    "node",
+    "add",
+    "HYP",
+    "HYP-1",
+    "--title",
+    "Unfalsifiable",
+    "--payload",
+    JSON.stringify({ statement: "A hypothesis without falsification conditions" }),
+  ], ariadneRoot);
+  if (addedHypothesis.status !== 0) {
+    throw new Error(`${packageManager}: ariadne node add failed\n${addedHypothesis.stdout}\n${addedHypothesis.stderr}`);
+  }
+  const negativeGate = runNpxCapture(["ariadne", "gate", "semantic", "--strict", "--format", "json"], ariadneRoot);
+  if (negativeGate.status !== 1 || JSON.parse(negativeGate.stdout).passed !== false) {
+    throw new Error(`${packageManager}: ariadne semantic gate did not return exit 1 with structured output\n${negativeGate.stdout}\n${negativeGate.stderr}`);
+  }
+  const rootArgumentError = runNpxCapture(["ariadne", "invalid-command-xyz"], ariadneRoot);
+  if (rootArgumentError.status !== 2 || !rootArgumentError.stderr.includes("INVALID_INPUT")) {
+    throw new Error(`${packageManager}: ariadne invalid command did not return exit 2\n${rootArgumentError.stdout}\n${rootArgumentError.stderr}`);
+  }
+
+  const fixtureRoot = join(cwd, "evolution-lab-contract");
+  mkdirSync(fixtureRoot, { recursive: true });
+  const generatedAt = "2026-10-13T00:00:00.000Z";
+  const commitSha = "a".repeat(40);
+  const metrics = {
+    total_source_bytes: 0,
+    normalized_bytes: 0,
+    unnormalized_bytes: 0,
+    unnormalized_remainder_ratio: 0,
+    normative_coverage_ratio: 1,
+  };
+  const validIrPath = join(fixtureRoot, "valid-ir.json");
+  const invalidIrPath = join(fixtureRoot, "invalid-ir.json");
+  writeFileSync(validIrPath, JSON.stringify({
+    metamodel_version: "1.0.0",
+    basis_version: "1.0.0",
+    analyzer_version: "1.0.0",
+    generated_at: generatedAt,
+    framework: {
+      id: "fmk:pack-smoke",
+      name: "Pack Smoke",
+      slug: "pack-smoke",
+      description: "Packed consumer CLI fixture",
+      repository_url: "https://example.test/pack-smoke.git",
+      default_adapter: "generic",
+      created_at: generatedAt,
+    },
+    framework_version: {
+      id: `fmk-ver:pack-smoke:${commitSha}`,
+      framework_id: "fmk:pack-smoke",
+      commit_sha: commitSha,
+      basis_version: "1.0.0",
+      analyzer_version: "1.0.0",
+      snapshot_hash: "b".repeat(64),
+      extracted_at: generatedAt,
+      skills_count: 0,
+      components_count: 0,
+      remainder_metrics: metrics,
+    },
+    skills: [],
+    skill_versions: [],
+    component_definitions: [],
+    component_instances: [],
+    relationships: [],
+    artifact_definitions: [],
+    workflow_definitions: [],
+    extraction_claims: [],
+    remainder: { slices: [], metrics },
+  }));
+  writeFileSync(invalidIrPath, JSON.stringify({ not_a_canonical_ir: true }));
+  const internalErrorPath = fixtureRoot;
+
+  for (const route of [
+    { label: "evolution-lab", prefix: ["evolution-lab"], internalErrorStatus: 3 },
+    { label: "ariadne lab", prefix: ["ariadne", "lab"], internalErrorStatus: 2 },
+  ]) {
+    const invoke = (args, expectedStatus) => {
+      const result = runNpxCapture([...route.prefix, ...args], cwd);
+      if (result.status !== expectedStatus) {
+        throw new Error(
+          `${packageManager}: ${route.label} exited ${result.status}, expected ${expectedStatus}\n${result.stdout}\n${result.stderr}`,
+        );
+      }
+      let envelope;
+      try {
+        envelope = JSON.parse(result.stdout.trim());
+      } catch (error) {
+        throw new Error(`${packageManager}: ${route.label} did not emit one JSON envelope: ${error.message}\n${result.stdout}`);
+      }
+      return envelope;
+    };
+
+    const success = invoke(["validate", "--ir", validIrPath, "--json"], 0);
+    if (success.status !== "success" || success.data?.valid !== true) {
+      throw new Error(`${packageManager}: ${route.label} did not validate the packed Canonical IR fixture`);
+    }
+
+    const negative = invoke(["validate", "--ir", invalidIrPath, "--json"], 1);
+    if (negative.status !== "error" || negative.diagnostics?.[0]?.code !== "VALIDATION_FAILURE") {
+      throw new Error(`${packageManager}: ${route.label} did not report the invalid IR as a validation failure`);
+    }
+
+    const argumentError = invoke(["unknown-command", "--json"], 2);
+    if (argumentError.status !== "error" || argumentError.diagnostics?.[0]?.code !== "INVALID_ARGUMENTS") {
+      throw new Error(`${packageManager}: ${route.label} did not report invalid arguments`);
+    }
+
+    const internalError = invoke(["validate", "--ir", internalErrorPath, "--json"], route.internalErrorStatus);
+    if (internalError.status !== "error" || internalError.diagnostics?.[0]?.code !== "INTERNAL_ERROR") {
+      throw new Error(`${packageManager}: ${route.label} did not report the internal error class`);
+    }
+  }
+
+  console.log(`  ${packageManager}: Ariadne and Evolution Lab help, success, negative, argument, internal-error, JSON, and exit-code checks passed`);
 }
 
 const REQUIRED_FILES = [

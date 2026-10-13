@@ -67,6 +67,11 @@ RunCliOptions
 
 Everything not listed is unavailable from the package root. In particular, concrete storage drivers, command handlers, migration and notice writers, capability detection, concrete adapters, adapter lifecycle types and pointer helpers, `WorktreeManager`, merge implementation functions, low-level helpers, `AriadneHarnessController`, and `createHarnessController` are internal. The controller and adapter seams may become public only after a distinct owner-neutral interface exists and a real external adapter passes conformance tests.
 
+The Evolution Lab source subsystem may export its runner and domain APIs from
+`src/evolution-lab/index.ts` for repository-level integrations and tests. These
+are not package-root exports or public package subpaths; the exact root
+allowlists above remain unchanged.
+
 ### CLI interface
 
 The installed binaries are `ariadne` and `evolution-lab`; the undocumented `ariadne-reasoning` alias is removed in `0.2.0`. `ariadne lab <subcommand> [flags]` forwards to the same Evolution Lab runner as `evolution-lab <subcommand> [flags]`. The public commands are:
@@ -86,6 +91,13 @@ list both installed binary names consistently.
 
 Command and option names, required operands, JSON shapes, stdout/stderr roles, and exit semantics are public. Exact human-readable prose is not. Structured stdout contains one parseable JSON value. Exit status `0` means successful completion or help; `1` means a valid invocation completed with a negative domain verdict; `2` means invalid invocation, invalid input, configuration or permission failure, or another runtime failure. The error-and-diagnostics decision may refine categories and payload fields without changing these three classes.
 
+The standalone `evolution-lab` binary has its own specification-defined exit
+classes: `0` success, `1` validation or quality-gate failure, `2` invalid
+arguments, and `3` internal error. The `ariadne lab` bridge maps Evolution Lab
+status `3` to Ariadne's runtime-error class `2`; statuses `0`, `1`, and `2` pass
+through unchanged. This additive CLI extension ships in a compatible minor
+release and does not change the package-root export contract.
+
 ### Packaged skills
 
 The tested package bundles `ariadne`, `methodize`, `methodize-ariadne`, and `methodize-harness`. Their public contracts include skill names, `SKILL.md` entrypoints and invocation mode, required relative artifacts, routing targets, and runnable-check behavior; compatible instructional prose may change.
@@ -104,7 +116,7 @@ Publication is blocked unless one SHA-256-pinned `npm pack` tarball passes from 
 
 1. Assert the exact runtime and type allowlists; reject removed names and subpath imports.
 2. Exercise every public `EpistemicGraph`, gate, Method Contract, and `runCli` operation through installed JavaScript and declarations.
-3. Exercise both installed binaries and the `ariadne lab` forwarding grammar, all public help grammars, representative successful, negative-verdict, and error paths, structured output, and exit statuses `0`, `1`, and `2`.
+3. Exercise both installed binaries and the `ariadne lab` forwarding grammar, all public help grammars, representative successful, negative-verdict, and error paths, and structured output. Verify Ariadne and the bridge at exit statuses `0`, `1`, and `2`; verify standalone `evolution-lab` at `0`, `1`, `2`, and `3`.
 4. Resolve and run all four packaged skill checks wholly from installed content.
 5. In temporary real Git repositories, verify Merge Protocol setup, doctor, idempotency, incompatible-configuration refusal, fresh-clone recovery, clean/diverged/failed merges, conflict safety, hooks, and deterministic receipts.
 6. Run the artifact on the supported Node and operating-system matrix already selected by the runtime decision.

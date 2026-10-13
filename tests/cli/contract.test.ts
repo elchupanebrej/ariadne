@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Writable } from "node:stream";
@@ -94,6 +94,26 @@ describe("canonical CLI contract", () => {
     expect(evolutionLabHelp).toMatchObject({ exitCode: 0, stderr: "" });
     expect(evolutionLabHelp.stdout).toContain("evolution-lab sync");
     expect(evolutionLabHelp.stdout).toContain("evolution-lab daemon");
+  });
+
+  it("keeps the standalone internal-error code separate from Ariadne's runtime-error code", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "ariadne-lab-exit-map-"));
+    const directoryPath = join(cwd, "directory-ir");
+    await mkdir(directoryPath);
+
+    const standalone = await runEvolutionLabCli(["validate", "--ir", directoryPath, "--json"], { cwd });
+    expect(standalone.exitCode).toBe(3);
+    expect(JSON.parse(standalone.stdout)).toMatchObject({
+      status: "error",
+      diagnostics: [{ code: "INTERNAL_ERROR" }],
+    });
+
+    const bridged = await invoke(cwd, ["lab", "validate", "--ir", directoryPath, "--json"]);
+    expect(bridged.code).toBe(2);
+    expect(JSON.parse(bridged.stdout)).toMatchObject({
+      status: "error",
+      diagnostics: [{ code: "INTERNAL_ERROR" }],
+    });
   });
 
   it("accepts the canonical root and format options", async () => {

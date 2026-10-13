@@ -1,4 +1,4 @@
-// Runtime values (Exactly 26)
+// Runtime values (Exactly 24)
 export {
   NODE_TYPES,
   PROVENANCE_TYPES,
@@ -49,15 +49,11 @@ export {
   runCli,
 } from "./cli/index.js";
 
-// Evolution Lab host entry points
-export { runEvolutionLabCli } from "./evolution-lab/cli/runner.js";
-export { runEvolutionLabQualityAudit } from "./evolution-lab/audit.js";
-
 export {
   AriadneError,
 } from "./core/errors.js";
 
-// Types (Exactly 55)
+// Types (Exactly 32)
 export type {
   Node,
   NodeId,
@@ -114,38 +110,3 @@ export type {
 } from "./core/errors.js";
 
 export type { RunCliOptions } from "./cli/index.js";
-
-export type { EvolutionLabCliOptions, EvolutionLabCliResult } from "./evolution-lab/cli/runner.js";
-export type {
-  EvolutionLabQualityAuditCheck,
-  EvolutionLabQualityAuditInput,
-  EvolutionLabQualityAuditReport,
-  EvolutionLabQualityGateReport,
-} from "./evolution-lab/audit.js";
-export type { FrameworkSourceConfig } from "./evolution-lab/registry/schema.js";
-export type { SnapshotManifest } from "./evolution-lab/ingestion/manifest.js";
-export type { CanonicalIRDocument } from "./evolution-lab/metamodel/schema.js";
-export type {
-  Tier2Classification,
-  Tier2Classifier,
-  Tier2ClassifierInput,
-} from "./evolution-lab/extraction/decomposition.js";
-export type {
-  BenchmarkRunner,
-  BenchmarkRunnerInput,
-} from "./evolution-lab/evaluation/engine.js";
-export type {
-  BenchmarkTask,
-  BenchmarkTrialInput,
-} from "./evolution-lab/evaluation/schemas.js";
-export type {
-  BenchmarkExecutionTrace,
-  DifferentialBehavioralRunner,
-  DifferentialBehavioralRunnerInput,
-  DifferentialBehavioralRunnerOutput,
-} from "./evolution-lab/reconstruction/behavioral-oracle.js";
-export type {
-  DownstreamImpactBenchmarkInput,
-  DownstreamImpactBenchmarkRunner,
-} from "./evolution-lab/daemon/engine.js";
-export type { DownstreamImpactMeasurement } from "./evolution-lab/daemon/schemas.js";

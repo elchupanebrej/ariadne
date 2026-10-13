@@ -126,7 +126,7 @@ representative tasks. Iterations cycle through those tasks in stable catalog
 order, and each trial records its task ID. Surrogate results are estimates and
 must not be described as empirical measurements.
 
-The exported `runEvolutionLabQualityAudit` API returns a gate report with
+The subsystem-level `runEvolutionLabQualityAudit` function returns a gate report with
 observable checks and evidence. It executes all 11 entries in the §13 table;
 the section's prose says 10, so reports preserve and disclose that count
 discrepancy. It validates an actual Canonical IR fixture through the CLI,
@@ -144,9 +144,10 @@ matching sealed source archive is present, it also checks source hashes,
 remainder contents, and byte conservation against that archive. If the
 archive is unavailable, validation reports that provenance was not re-read.
 
-Every command accepts `--json` for the versioned execution envelope. Process
-exit codes are `0` for success, `1` for validation or quality-gate failure,
-`2` for invalid arguments, and `3` for an internal error. Help is plain text:
+Every command accepts `--json` for the versioned execution envelope. The
+standalone `evolution-lab` process exits `0` for success, `1` for validation or
+quality-gate failure, `2` for invalid arguments, and `3` for an internal error.
+Help is plain text:
 
 ```sh
 evolution-lab --help
@@ -155,4 +156,10 @@ ariadne lab --help
 ```
 
 `ariadne lab <subcommand> [flags]` forwards to the same runner and preserves
-its output and exit code.
+its output. It maps Evolution Lab's internal-error status `3` to Ariadne's
+runtime-error status `2`; statuses `0`, `1`, and `2` pass through unchanged.
+
+The Evolution Lab runner and audit functions are exported from the source
+subsystem entrypoint for repository integrations and tests. They are not
+exports of the installed package root; package consumers use the installed
+`evolution-lab` binary or the `ariadne lab` bridge.

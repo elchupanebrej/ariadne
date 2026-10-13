@@ -22,8 +22,6 @@ import {
   resolveMethodContract,
   resolveProfile,
   runCli,
-  runEvolutionLabCli,
-  runEvolutionLabQualityAudit,
   validateMethodContract,
 } from "ariadne-reasoning";
 import * as publicApi from "ariadne-reasoning";
@@ -52,8 +50,6 @@ const expectedRuntimeValues = [
   "resolveMethodContract",
   "resolveProfile",
   "runCli",
-  "runEvolutionLabCli",
-  "runEvolutionLabQualityAudit",
   "validateMethodContract",
 ].sort();
 
@@ -84,8 +80,6 @@ for (const [name, value] of Object.entries({
   resolveMethodContract,
   resolveProfile,
   runCli,
-  runEvolutionLabCli,
-  runEvolutionLabQualityAudit,
   validateMethodContract,
 })) {
   if (typeof value !== "function" && typeof value !== "object") {
@@ -104,34 +98,6 @@ const error = new AriadneError({
 });
 if (error.code !== "INVALID_INPUT") {
   throw new Error("AriadneError did not preserve its diagnostic code");
-}
-
-const labCliResult = await runEvolutionLabCli(["--help"]);
-if (labCliResult.exitCode !== 0 || !labCliResult.stdout.includes("Evolution Lab")) {
-  throw new Error("Root Evolution Lab CLI API could not produce its help envelope");
-}
-
-const labAuditReport = await runEvolutionLabQualityAudit({
-  framework: {
-    framework_id: "fmk:clean-consumer",
-    name: "Clean Consumer",
-    slug: "clean-consumer",
-    description: "Packaged API verification",
-    repository_url: "https://example.test/clean-consumer.git",
-    default_ref: "main",
-    adapter_type: "generic",
-    discovery_patterns: ["**/*"],
-    exclude_patterns: [],
-    max_file_size_bytes: 100_000,
-    tags: [],
-    enabled: true,
-    reference_role: "primary",
-  },
-  commitSha: "a".repeat(40),
-  files: new Map([["README.md", "# Packed parser\nA **clean** consumer checks [links](https://example.test).\n"]]),
-});
-if (labAuditReport.spec_section !== "§13" || labAuditReport.gates.length !== 11) {
-  throw new Error("Root Evolution Lab quality audit API did not return its public report");
 }
 
 try {
