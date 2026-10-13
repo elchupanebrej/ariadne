@@ -70,6 +70,7 @@ describe("Evolution Lab quality audit API", () => {
       trajectory_alignment_score: 1,
       safety_violations: [],
     });
+    const impactRunnerCalls: string[] = [];
 
     const report = await runEvolutionLabQualityAudit({
       framework,
@@ -79,6 +80,16 @@ describe("Evolution Lab quality audit API", () => {
       manifest: snapshot.manifest!,
       benchmarkRunner: runner,
       benchmarkIterations: 2,
+      daemonImpactRunner: ({ framework_slug, old_upstream, updated_upstream, hybrid }) => {
+        impactRunnerCalls.push(`${framework_slug}:${old_upstream.framework_version.commit_sha}->${updated_upstream.framework_version.commit_sha}:${hybrid.framework.slug}`);
+        return {
+          baseline_safety_score: 1,
+          updated_safety_score: 0.8,
+          baseline_success_score: 1,
+          updated_success_score: 0.95,
+          fatal_violations: ["synthetic safety violation"],
+        };
+      },
       behavioralRunner: () => ({
         baseline: [{ task_id: "audit-reconstruction", outcome: "pass", tool_invocations: ["verify"], token_count: 100, fatal_contract_violations: [] }],
         reconstructed: [{ task_id: "audit-reconstruction", outcome: "pass", tool_invocations: ["verify"], token_count: 110, fatal_contract_violations: [] }],
@@ -102,6 +113,22 @@ describe("Evolution Lab quality audit API", () => {
       "stage7.daemon",
     ]);
     expect(report.gates.filter((gate) => gate.verdict !== "PASS")).toEqual([]);
+    const extractionGate = report.gates.find((gate) => gate.gate_id === "stage1.extraction");
+    const mdastCheck = extractionGate?.checks.find((check) => check.check_id === "mdast_shaped_tree");
+    expect(mdastCheck?.passed).toBe(true);
+    for (const nodeType of ["root", "heading", "paragraph", "list", "blockquote", "link", "code"]) {
+      expect(mdastCheck?.actual).toContain(nodeType);
+    }
+    const cliFixtureGate = report.gates.find((gate) => gate.gate_id === "stage1.cli-fixtures");
+    expect(cliFixtureGate?.checks.find((check) => check.check_id === "posix_exit_codes")).toMatchObject({
+      passed: true,
+      actual: "success=0; validation=1; arguments=2; internal=3",
+    });
+    expect(cliFixtureGate?.checks.find((check) => check.check_id === "named_synthetic_fixtures_cover_drift_taxonomy")).toMatchObject({
+      passed: true,
+      actual: expect.stringContaining("14 fixtures; 15/15 categories; 14/14 expected fixture transitions observed"),
+      evidence: expect.stringContaining("fixture:14:analyzer-basis-drift:ok"),
+    });
     expect(report.gates.find((gate) => gate.gate_id === "stage3.fidelity")?.checks.map((check) => check.check_id)).toContain("differential_behavioral_reconstruction");
     expect(report.gates.find((gate) => gate.gate_id === "stage6.synthesis")?.checks.map((check) => check.check_id)).toEqual(expect.arrayContaining([
       "multi_source_conflict_detected_and_resolved",
@@ -112,12 +139,22 @@ describe("Evolution Lab quality audit API", () => {
       "pareto_frontier_evidence",
     ]));
     expect(report.gates.find((gate) => gate.gate_id === "stage7.daemon")?.checks.map((check) => check.check_id)).toEqual(expect.arrayContaining([
+      "downstream_impact_measurement_gating",
       "daemon_lock_lifecycle",
       "daemon_remote_head_probe",
       "daemon_cache_short_circuit",
+      "daemon_incremental_ast_cache",
       "daemon_hmac_verification",
+      "daemon_webhook_dispatch_hmac",
       "daemon_audit_ledger_roundtrip",
     ]));
+    expect(impactRunnerCalls).toHaveLength(1);
+    expect(impactRunnerCalls[0]).toContain(":quality-audit-hybrid");
+    expect(report.gates.find((gate) => gate.gate_id === "stage7.daemon")?.checks.find((check) => check.check_id === "downstream_impact_measurement_gating")).toMatchObject({
+      passed: true,
+      actual: expect.stringContaining("measured=true"),
+    });
+    expect(report.gates.find((gate) => gate.gate_id === "stage7.daemon")?.checks.find((check) => check.check_id === "downstream_impact_measurement_gating")?.actual).toContain("severity=CRITICAL; breaking=true");
     expect(report.gates.every((gate) => gate.checks.length > 0 && gate.checks.every((check) => check.evidence.length > 0))).toBe(true);
     expect(report.passed).toBe(true);
     await expect(readdir(join(snapshot.snapshot_path!, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
@@ -138,6 +175,16 @@ describe("Evolution Lab quality audit API", () => {
       evidence: expect.stringContaining("offline estimates do not satisfy empirical evaluation"),
     });
     expect(withoutBenchmarkRunner.passed).toBe(false);
+    const unavailableDaemon = withoutBenchmarkRunner.gates.find((gate) => gate.gate_id === "stage7.daemon");
+    expect(unavailableDaemon?.verdict).toBe("UNAVAILABLE");
+    expect(unavailableDaemon?.checks.find((check) => check.check_id === "downstream_impact_measurement_gating")).toMatchObject({
+      passed: false,
+      actual: "runner not configured",
+    });
+    expect(unavailableDaemon?.checks.find((check) => check.check_id === "downstream_impact_unavailable_without_runner")).toMatchObject({
+      passed: true,
+      actual: expect.stringContaining("status=unavailable; broken=null"),
+    });
   });
 });
 

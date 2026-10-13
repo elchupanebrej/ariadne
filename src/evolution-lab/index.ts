@@ -55,6 +55,8 @@ export {
   parseMarkdownAST,
   parseBashSyntaxAST,
   tokenizeBashSyntax,
+  type MarkdownAstNode,
+  type MarkdownPosition,
   type BashSyntaxAST,
   type BashSyntaxNode,
   type BashSyntaxRedirect,
@@ -105,4 +107,5 @@ export {
   type DifferentialBehavioralRunnerInput,
   type DifferentialBehavioralRunnerOutput,
 } from "./reconstruction/behavioral-oracle.js";
+export { createSyntheticDriftFixtureCatalog, type SyntheticDriftFixture } from "./comparison/synthetic-fixtures.js";
 export * from "./cli/index.js";

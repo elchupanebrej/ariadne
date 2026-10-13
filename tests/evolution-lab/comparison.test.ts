@@ -3,7 +3,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { analyzeSnapshotFiles } from "../../src/evolution-lab/extraction/decomposition.js";
-import type { CanonicalIRDocument, ComponentDefinition } from "../../src/evolution-lab/metamodel/schema.js";
 import { runCompareCommand } from "../../src/evolution-lab/cli/compare.js";
 import {
   computeSemanticDiff,
@@ -20,6 +19,10 @@ import {
   generateSkillComponentMatrix,
   generateSkillSkillMatrix,
 } from "../../src/evolution-lab/comparison/index.js";
+import {
+  createSyntheticDriftFixtureCatalog,
+  SYNTHETIC_DRIFT_FIXTURE_MARKDOWN,
+} from "../../src/evolution-lab/comparison/synthetic-fixtures.js";
 
 const commitA = "1".repeat(40);
 const commitB = "2".repeat(40);
@@ -45,43 +48,6 @@ function makeDocument(slug: string, commitSha: string, markdown: string) {
     files: new Map([["skills/check/SKILL.md", markdown]]),
     generatedAt: "2026-10-13T00:00:00.000Z",
   }).document;
-}
-
-const syntheticMarkdown = [
-  "---", "name: harness", "description: Synthetic agent harness", "---",
-  "# Contract", "The agent MUST preserve the accepted interface.",
-  "# Policy", "The agent MUST NOT push directly to main.",
-  "# Workflow", "The workflow executes compile then verify.",
-  "# Persona", "The agent persona tone remains concise.",
-  "# Artifact", "The output report template uses JSON.",
-  "# State", "Session memory cache retains only the current run.",
-  "# Adapter", "MCP adapter runtime uses the configured protocol.",
-  "# Evaluator", "The test oracle verifies output AST structure before acceptance.",
-  "```bash", "npm run build", "```",
-].join("\n");
-
-type ComponentDimension = ComponentDefinition["dimension"];
-type ComponentForDimension<D extends ComponentDimension> = Extract<ComponentDefinition, { dimension: D }>;
-
-function updateDimension<D extends ComponentDimension>(
-  document: CanonicalIRDocument,
-  dimension: D,
-  update: (component: ComponentForDimension<D>) => ComponentForDimension<D>,
-): CanonicalIRDocument {
-  let found = false;
-  const componentDefinitions = document.component_definitions.map((component) => {
-    if (component.dimension !== dimension || found) return component;
-    found = true;
-    return update(component as ComponentForDimension<D>);
-  });
-  if (!found) throw new Error(`Synthetic fixture is missing a ${dimension} component`);
-  return { ...document, component_definitions: componentDefinitions };
-}
-
-function withPrecedesRelationship(document: CanonicalIRDocument): CanonicalIRDocument {
-  const relation = document.relationships[0];
-  if (!relation) throw new Error("Synthetic fixture needs a source relationship for workflow tests");
-  return { ...document, relationships: [...document.relationships, { ...relation, id: `${relation.id}:branch`, kind: "precedes" }] };
 }
 
 describe("comparison matrix API", () => {
@@ -250,42 +216,26 @@ describe("compare command handler", () => {
 });
 
 describe("synthetic drift fixture cases", () => {
-  const base = makeDocument("synthetic-harness", commitA, syntheticMarkdown);
-  const targetBase = makeDocument("synthetic-harness", commitB, syntheticMarkdown);
+  const base = makeDocument("synthetic-harness", commitA, SYNTHETIC_DRIFT_FIXTURE_MARKDOWN);
+  const targetBase = makeDocument("synthetic-harness", commitB, SYNTHETIC_DRIFT_FIXTURE_MARKDOWN);
+  const fixtureCases = createSyntheticDriftFixtureCatalog(base, targetBase);
 
-  const fixtureCases = [
-    { name: "fixture:01:contract-drift", makePair: () => [base, updateDimension(targetBase, "Contracts", (component) => ({ ...component, attributes: { ...component.attributes, required_capabilities: ["repository access"] } }))] as const, primary: "contract-drift", expected: ["contract-drift", "source-drift"] },
-    { name: "fixture:02:tool-drift", makePair: () => [base, updateDimension(targetBase, "Operations", (component) => ({ ...component, attributes: { ...component.attributes, command_template: "npm run build -- --strict", tool_arguments: { strict: { type: "boolean" } }, package_dependencies: ["typescript"] } }))] as const, primary: "operation-drift", expected: ["operation-drift", "source-drift", "dependency-drift"] },
-    { name: "fixture:03:workflow-drift", makePair: () => [base, withPrecedesRelationship(updateDimension(targetBase, "Workflows", (component) => ({ ...component, attributes: { ...component.attributes, phases: [...component.attributes.phases, "approval"], transition_edges: ["execute->approval", "approval->verify"] } })))] as const, primary: "workflow-drift", expected: ["workflow-drift", "source-drift"] },
-    { name: "fixture:04:trait-drift", makePair: () => [base, updateDimension(targetBase, "Traits", (component) => ({ ...component, description: "The persona is verbose and explanatory.", attributes: { ...component.attributes, cognitive_tone: "verbose explanatory" } }))] as const, primary: "trait-drift", expected: ["trait-drift", "semantic-drift", "source-drift"] },
-    { name: "fixture:05:policy-drift", makePair: () => [base, updateDimension(targetBase, "Policies", (component) => ({ ...component, attributes: { ...component.attributes, enforcement_level: "fail-closed", rules: [...component.attributes.rules, "deny untrusted writes"] } }))] as const, primary: "policy-drift", expected: ["policy-drift", "semantic-drift", "source-drift"] },
-    { name: "fixture:06:artifact-drift", makePair: () => [base, updateDimension(targetBase, "Artifacts", (component) => ({ ...component, attributes: { ...component.attributes, schema_format: "JSON Schema", artifact_type: "typed report" } }))] as const, primary: "artifact-drift", expected: ["artifact-drift", "source-drift"] },
-    { name: "fixture:07:state-drift", makePair: () => [base, updateDimension(targetBase, "State", (component) => ({ ...component, attributes: { ...component.attributes, state_scope: "session", retention_policy: "TTL 300 seconds", keys: ["current_session"] } }))] as const, primary: "state-drift", expected: ["state-drift", "source-drift"] },
-    { name: "fixture:08:adapter-drift", makePair: () => [base, { ...updateDimension(targetBase, "Adapters", (component) => ({ ...component, attributes: { ...component.attributes, protocol: "MCP stdio", connection_config: { transport: "stdio" } } })), framework: { ...targetBase.framework, default_adapter: "mcp-stdio" } }] as const, primary: "runtime-drift", expected: ["runtime-drift", "source-drift"] },
-    { name: "fixture:09:evaluator-drift", makePair: () => [base, updateDimension(targetBase, "Verification", (component) => ({ ...component, attributes: { ...component.attributes, oracle_type: "AST structural validation", assertion_rules: ["parse output AST"] } }))] as const, primary: "behavioral-drift", expected: ["behavioral-drift", "source-drift"] },
-    { name: "fixture:10:dependency-drift", makePair: () => [base, updateDimension(targetBase, "Adapters", (component) => ({ ...component, attributes: { ...component.attributes, external_dependencies: ["mcp-adapter@2.1"] } }))] as const, primary: "runtime-drift", expected: ["dependency-drift", "runtime-drift", "source-drift"] },
-    { name: "fixture:11:prompt-drift", makePair: () => [base, updateDimension(targetBase, "Traits", (component) => ({ ...component, description: "The instructions are reorganized to retain concise operational reasoning." }))] as const, primary: "trait-drift", expected: ["trait-drift", "semantic-drift", "source-drift"] },
-    { name: "fixture:12:schema-drift", makePair: () => { const prior = targetBase.component_definitions.find((component) => component.dimension === "Operations")!; const novel = { ...prior, id: "cmp:synthetic-harness:root:Operations:tool-envelope-v2", name: "Tool output envelope v2", description: "Tool output now uses envelope schema version 2.", attributes: { ...prior.attributes, output_envelope_version: 2 } }; return [base, { ...targetBase, component_definitions: [...targetBase.component_definitions, novel] }] as const; }, primary: "structural-drift", expected: ["structural-drift", "operation-drift", "source-drift"] },
-    { name: "fixture:13:modality-drift", makePair: () => [base, updateDimension(targetBase, "Contracts", (component) => ({ ...component, normative_statement: component.normative_statement.replace("MUST", "SHOULD") }))] as const, primary: "contract-drift", expected: ["contract-drift", "policy-drift", "semantic-drift", "source-drift"] },
-    { name: "fixture:14:analyzer-basis-drift", makePair: () => [{ ...base, basis_version: "1.1.0", analyzer_version: "1.0.1" }, { ...targetBase, basis_version: "1.1.0", analyzer_version: "1.0.1", framework_version: { ...targetBase.framework_version, basis_version: "1.1.0", analyzer_version: "1.0.1" } }] as const, primary: "basis-drift", expected: ["basis-drift", "analyzer-drift"] },
-  ] as const;
-
-  it.each(fixtureCases)("detects $name", ({ makePair, primary, expected }) => {
-    const [source, target] = makePair() as unknown as [CanonicalIRDocument, CanonicalIRDocument];
-    const report = classifyCommitDrift(source, target, commitA, commitB);
-    expect(report.primary_drift).toBe(primary);
-    for (const category of expected) expect(report.drift_vector[category as keyof typeof report.drift_vector]).toBe(true);
-  });
-
-  it("uses the exact catalog to cover all 15 drift categories", () => {
-    const covered = new Set(fixtureCases.flatMap((fixture) => [...fixture.expected]));
-    expect(fixtureCases.map((fixture) => fixture.name)).toEqual([
+  it("uses the exact named fixture catalog shared with the quality audit", () => {
+    expect(fixtureCases.map((fixture) => fixture.fixture_id)).toEqual([
       "fixture:01:contract-drift", "fixture:02:tool-drift", "fixture:03:workflow-drift", "fixture:04:trait-drift",
       "fixture:05:policy-drift", "fixture:06:artifact-drift", "fixture:07:state-drift", "fixture:08:adapter-drift",
       "fixture:09:evaluator-drift", "fixture:10:dependency-drift", "fixture:11:prompt-drift", "fixture:12:schema-drift",
       "fixture:13:modality-drift", "fixture:14:analyzer-basis-drift",
     ]);
+    const covered = new Set(fixtureCases.flatMap((fixture) => fixture.expected_categories));
     expect(covered.size).toBe(DRIFT_CATEGORIES.length);
     expect([...covered].sort()).toEqual([...DRIFT_CATEGORIES].sort());
+  });
+
+  it.each(fixtureCases)("detects $fixture_id", ({ createPair, expected_categories, primary }) => {
+    const [source, target] = createPair();
+    const report = classifyCommitDrift(source, target, commitA, commitB);
+    expect(report.primary_drift).toBe(primary);
+    for (const category of expected_categories) expect(report.drift_vector[category]).toBe(true);
   });
 });
