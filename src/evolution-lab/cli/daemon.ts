@@ -8,6 +8,7 @@ import { runDaemon, type RunDaemonOptions } from "../daemon/engine.js";
 
 export interface DaemonCommandOptions {
   cwd?: string;
+  downstreamImpactRunner?: RunDaemonOptions["downstreamImpactRunner"];
   runner?: (config: DaemonConfig, options: RunDaemonOptions) => Promise<unknown>;
 }
 
@@ -58,11 +59,13 @@ export async function runDaemonCommand(
     }
     const config = DaemonConfigSchema.parse(rawConfig);
     const runner = options.runner ?? runDaemon;
-    const data = await runner(config, {
+    const runOptions: RunDaemonOptions = {
       cwd,
       once: parsed.once,
       pollIntervalSeconds: parsed.pollIntervalSeconds,
-    });
+      downstreamImpactRunner: options.downstreamImpactRunner,
+    };
+    const data = await runner(config, runOptions);
     const failures = getRunFailures(data);
     const exitCode = failures.failedCycles > 0 || failures.downstreamRegressions > 0 ? 1 : 0;
     const diagnostics = [

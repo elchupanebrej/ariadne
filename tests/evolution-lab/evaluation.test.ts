@@ -18,6 +18,7 @@ import {
   getBenchmarkTasks,
   runAllBenchmarkSuites,
   runBenchmarkSuite,
+  verifyEvaluationExecutionTrace,
   type BenchmarkRunner,
 } from "../../src/evolution-lab/index.js";
 
@@ -313,7 +314,7 @@ describe("empirical evaluation API", () => {
           output_path: string;
           iterations: number;
           benchmark_suite: string;
-          baseline: { iterations: number; runner_kind: string; evaluation_run: { benchmark_suite: string; verdict: string; assertions_total: number; assertions_passed: number; run_at: string } };
+          baseline: { iterations: number; runner_kind: string; trials: unknown[]; evaluation_run: { benchmark_suite: string; verdict: string; assertions_total: number; assertions_passed: number; execution_trace_ref: string; run_at: string }; execution_trace: { digest_sha256: string; execution_trace_ref: string; trials: unknown[] } };
           ablation_rankings: unknown[];
           pareto_analysis: { minimal_effective_harness?: unknown };
         };
@@ -336,6 +337,11 @@ describe("empirical evaluation API", () => {
       });
       expect(persisted.baseline.runner_kind).toBe("empirical");
       expect(EvaluationRunSchema.safeParse(persisted.baseline.evaluation_run).success).toBe(true);
+      expect(persisted.baseline.execution_trace.digest_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(persisted.baseline.execution_trace.execution_trace_ref).toBe(persisted.baseline.evaluation_run.execution_trace_ref);
+      expect(persisted.baseline.execution_trace.trials).toEqual(persisted.baseline.trials);
+      expect(verifyEvaluationExecutionTrace(persisted.baseline.execution_trace as never)).toBe(true);
+      expect(verifyEvaluationExecutionTrace({ ...persisted.baseline.execution_trace, trials: [] } as never)).toBe(false);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

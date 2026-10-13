@@ -11,6 +11,7 @@ import { SnapshotSyncError, syncFrameworkSnapshot } from "../ingestion/snapshot-
 import { runAnalyzeCommand } from "./analyze.js";
 import type { Tier2Classifier } from "../extraction/decomposition.js";
 import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
+import type { DownstreamImpactBenchmarkRunner } from "../daemon/engine.js";
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
@@ -59,6 +60,7 @@ export interface EvolutionLabCliOptions {
   tier2Classifier?: Tier2Classifier;
   behavioralRunner?: DifferentialBehavioralRunner;
   benchmarkRunner?: import("../evaluation/engine.js").BenchmarkRunner;
+  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
 }
 
 export interface EvolutionLabCliResult {
@@ -128,7 +130,7 @@ export async function runEvolutionLabCli(
     if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
     if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "eval") return await runEvalCommand(commandArgs, { cwd, runner: options.benchmarkRunner });
-    return await runDaemonCommand(commandArgs, { cwd });
+    return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
       return failureResult(command || "sync", 2, "INVALID_ARGUMENTS", error.message, startedAt);

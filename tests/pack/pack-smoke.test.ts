@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -15,6 +15,19 @@ const packSmokeScript = join(repoRoot, "scripts/pack-smoke.mjs");
 describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
   it("scripts/pack-smoke.mjs exists", () => {
     expect(existsSync(packSmokeScript)).toBe(true);
+  });
+
+  it("checks both Evolution Lab binaries from a clean packed consumer", () => {
+    const script = readFileSync(packSmokeScript, "utf8");
+    expect(script).toContain('["evolution-lab", ["evolution-lab", "--help"]]');
+    expect(script).toContain('["ariadne lab", ["ariadne", "lab", "--help"]]');
+    expect(script).toContain('"evolution-lab sync"');
+    expect(script).toContain('"evolution-lab daemon"');
+    expect(script).toContain('"package/bin/evolution-lab"');
+    expect(script).toContain('"package/docs/evolution-lab-cli.md"');
+    expect(script).toContain("assertEvolutionLabCliSmoke(consumerNpm, \"npm\")");
+    expect(script).toContain("assertEvolutionLabCliSmoke(consumerPnpm, \"pnpm\")");
+    expect(script).toContain("assertEvolutionLabCliSmoke(consumerYarn, \"yarn\")");
   });
 
   it("enforces zero-leakage pattern rules against disallowed files", () => {
@@ -62,6 +75,8 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       /^package\/README\.md$/,
       /^package\/LICENSE$/,
       /^package\/dist\//,
+      /^package\/bin\/evolution-lab$/,
+      /^package\/docs\/evolution-lab-cli\.md$/,
       ...bundleTarballAllowedPatterns(),
     ];
 
@@ -72,6 +87,8 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       "package/dist/index.js",
       "package/dist/index.d.ts",
       "package/dist/cli/index.js",
+      "package/bin/evolution-lab",
+      "package/docs/evolution-lab-cli.md",
       "package/.agents/skills/ariadne/SKILL.md",
       "package/.agents/skills/ariadne/example/check.mjs",
       "package/.agents/skills/ariadne-prime/SKILL.md",

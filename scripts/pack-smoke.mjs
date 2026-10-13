@@ -65,6 +65,22 @@ function getPmRunner(name) {
   }
 }
 
+function assertEvolutionLabCliSmoke(cwd, packageManager) {
+  const expectedCommands = ["evolution-lab sync", "evolution-lab daemon"];
+  for (const [label, args] of [
+    ["evolution-lab", ["evolution-lab", "--help"]],
+    ["ariadne lab", ["ariadne", "lab", "--help"]],
+  ]) {
+    const help = runNpx(args, cwd).toString();
+    for (const command of expectedCommands) {
+      if (!help.includes(command)) {
+        throw new Error(`${packageManager}: ${label} --help is missing command grammar "${command}"`);
+      }
+    }
+  }
+  console.log(`  ${packageManager}: evolution-lab and ariadne lab command grammar verified`);
+}
+
 const REQUIRED_FILES = [
   "package/package.json",
   "package/README.md",
@@ -72,6 +88,8 @@ const REQUIRED_FILES = [
   "package/dist/index.js",
   "package/dist/index.d.ts",
   "package/dist/cli/index.js",
+  "package/bin/evolution-lab",
+  "package/docs/evolution-lab-cli.md",
 ];
 
 const DISALLOWED_PATTERNS = [
@@ -91,6 +109,8 @@ const ALLOWED_PATTERNS = [
   /^package\/README\.md$/,
   /^package\/LICENSE$/,
   /^package\/dist\//,
+  /^package\/bin\/evolution-lab$/,
+  /^package\/docs\/evolution-lab-cli\.md$/,
 ];
 
 const tmpBase = mkdtempSync(join(tmpdir(), "ariadne-pack-smoke-"));
@@ -172,6 +192,8 @@ try {
       throw new Error(`npx ariadne --version returned "${cliOutput}", expected "${packageVersion}"`);
     }
 
+    assertEvolutionLabCliSmoke(consumerNpm, "npm");
+
     // Runtime Node import test
     const testImportScript = join(consumerNpm, "test-import.mjs");
     writeFileSync(testImportScript, readFileSync(join(publicConsumerFixture, "index.mjs")));
@@ -251,6 +273,8 @@ try {
     if (pnpmCliOutput !== packageVersion) {
       throw new Error(`pnpm: npx ariadne --version returned "${pnpmCliOutput}", expected "${packageVersion}"`);
     }
+
+    assertEvolutionLabCliSmoke(consumerPnpm, "pnpm");
   });
 
   // 5. Multi-Package-Manager Smoke (yarn)
@@ -271,6 +295,8 @@ try {
     if (yarnCliOutput !== packageVersion) {
       throw new Error(`yarn: npx ariadne --version returned "${yarnCliOutput}", expected "${packageVersion}"`);
     }
+
+    assertEvolutionLabCliSmoke(consumerYarn, "yarn");
   });
 
   console.log("pack-smoke: ALL SMOKE TESTS PASSED");
