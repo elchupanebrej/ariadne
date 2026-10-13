@@ -4,7 +4,7 @@
 
 **Blocked by:** 16 — Fail-closed classes, priority order, tie-breaks, blocked diagnostic.
 
-**Status:** resolved
+Status: resolved
 
 - [x] All strict Ariadne gates green before recording the DEC (`npm run verify` 680 tests green; `ariadne verify --strict`, `ariadne gate all --strict` pass).
 - [x] DEC node recorded with satisfies/answers edges to the candidates it settles; spine and dedicated-runtime candidates dispositioned as deferred, not falsified. `DEC-graph-native-frame-continuation` — satisfies → `CAN-graph-native-frame-continuation`, `CAN-persisted-active-frame-spine`, `CAN-dedicated-orchestration-runtime`; references → `EVD-graph-native-harness-contract-r1`, `EVD-frame-continuation-prototype-r3`.

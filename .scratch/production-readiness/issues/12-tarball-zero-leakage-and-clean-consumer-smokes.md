@@ -5,7 +5,7 @@ Automated release packaging verification that guarantees zero source leakage and
 
 **Blocked by:** 11 — Package Manifest Realignment and Canonical Skill Bundling
 
-**Status:** resolved
+Status: resolved
 
 - [x] `scripts/pack-smoke.mjs` is implemented and wired to `npm run pack:smoke`.
 - [x] Tarball contents validator enforces zero-leakage: packaging fails if any `src/**`, `test/**`, `tests/**`, `tsconfig*.json`, `vitest.config.ts`, `.github/**`, or `.scratch/**` file is present.

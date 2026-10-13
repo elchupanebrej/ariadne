@@ -5,7 +5,7 @@ Make the hardened persistence protocol the only active path for every library an
 
 **Blocked by:** None
 
-**Status:** resolved
+Status: resolved
 
 - [x] Every public and CLI mutation uses the same root lock and journal protocol.
 - [x] The durable commit point is reached only after the journal write is synchronized successfully.

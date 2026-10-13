@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Quarantine edge and topology divergence; 04 — Detect Decision Scope divergence without changing authority.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Reconciliation requires the contradiction ID and expected conflict digest and accepts exactly one mode: select stored base or variant by content digest, or submit one schema-valid `ariadne-delta`.
 - [ ] Selecting by branch label, providing both or neither mode, or supplying an arbitrary replacement graph is rejected without mutation.

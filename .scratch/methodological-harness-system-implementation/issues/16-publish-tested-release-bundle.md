@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Verify Ariadne fading, transfer, and recovery; 06 — Verify Methodological Guide transfer and recovery; 08 — Verify Harness Authoring transfer and deletion discipline; 10 — Run Ariadne through the shared owner lifecycle contract; 14 — Close the optional Orchestration Kernel branch; 15 — Perform staged self-application and fixed-point verification.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A bundle pins one exact owner-published version and digest for every component with compatibility evidence for that tuple.
 - [x] The bundle is non-normative and preserves owner lifecycle authority, direct capability use, and Method Contract ownership.

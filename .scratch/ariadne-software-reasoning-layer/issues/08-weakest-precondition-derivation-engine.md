@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Provenance lattice algebra and directed edges, 07 — Graph topological integrity and DAG validation
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Any derived claim with an ASSUMED premise is clamped strictly to ASSUMED provenance
 - [ ] Chains with UNKNOWN premises return UNRESOLVED_PREMISE

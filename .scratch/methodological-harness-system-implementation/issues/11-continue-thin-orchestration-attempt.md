@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 — Run a Matt skill through the owner lifecycle contract; 10 — Run Ariadne through the shared owner lifecycle contract.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The attempt retains only its identifier, opaque step, lifecycle status, revision, counter, pins, idempotency key and deadline, replay budget, cursor, cancellation intent, and owner pointers.
 - [x] A clean-session reset reconstructs one and only one valid next disposition from declared repository-visible state.

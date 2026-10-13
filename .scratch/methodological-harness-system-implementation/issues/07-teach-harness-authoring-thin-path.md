@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Validate and resolve a pinned Method Contract; 03 — Teach Ariadne through a complete parser decision.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The run begins with repository-observable success, failure, waiting, and stop outcomes for the continuation case.
 - [x] Method, workflow, Epistemic State, host permissions, owner effects, and human judgments each retain one declared owner.

@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Zero `MISSING_EVIDENCE_RESULT` diagnostics from `node dist/cli/index.js gate all --strict` at the repo root
 - [x] No fabricated receipts: every added EVD names an executed method, rung, verdict, receipt digest, and reproducible environment

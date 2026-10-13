@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-human
+Status: ready-for-human
 
 - [x] A single candidate with multiple separation principles is diagnosed as insufficient in Standard and Deep modes.
 - [x] Diagnostics report required and actual candidates plus covered and uncovered principles without mutating graph state.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 20 — Core rules and epistemic governance (00-core, evidence, invalidation, roles, depth-modes, agent-rules)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `rules/60-dependencies.md` defines change radius analysis across schema, deployment, and event coupling
 - [ ] `rules/70-dynamics.md` defines system dynamics modeling under load, queue buildup, and retry storms

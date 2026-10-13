@@ -5,7 +5,7 @@ A minimal, deep root package contract and standardized CLI interface for Ariadne
 
 **Blocked by:** 09 — Ponytail Dead-Module Trimming and Seam Internalization
 
-**Status:** resolved
+Status: resolved
 
 - [x] `src/index.ts` is rewritten to export exactly the 24 runtime values specified in Section 5.2.1 of the specification.
 - [x] `src/index.ts` is rewritten to export exactly the 24 types specified in Section 5.2.2 of the specification.

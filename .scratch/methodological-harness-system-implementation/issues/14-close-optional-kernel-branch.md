@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 — Verify Harness Authoring transfer and deletion discipline; 13 — Measure effect safety on the thin path.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The disposition lists every hard invariant, its thin-path evidence, and its supported, falsified, or inconclusive verdict without weighted averaging.
 - [x] If the thin path passes, no kernel code or state remains and an executable deletion or absence check protects that result.

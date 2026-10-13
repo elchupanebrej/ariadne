@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Accept an Evidence Request reference, verification method, checked claim and scope, observation time, declared source list, and confirmation, explicit falsification, or incomplete-verification outcome.
 - [x] Represent each declared local source by its repository-relative path and whole-file checked-content digest. Support multiple sources and uncommitted content; a Git revision or observation time cannot substitute for content binding.

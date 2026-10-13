@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Manual priming and contract continuity across skill switches.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Apply the resolved evidence and interruption contracts: independent test expectations, actual-change review before commit with separate Standards and Spec axes, bounded experiments, and preservation of unresolved product choices during merge rather than invented behavior.
 - [x] Verify the installed implement instructions against the inspected baseline and document the concrete composition points without editing it or claiming compatibility from its name alone.

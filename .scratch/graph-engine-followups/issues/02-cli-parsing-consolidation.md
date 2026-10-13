@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] No command parses flags around the shared spec-driven parser
 - [x] Duplicate detection and `=`-form work identically across all ported commands

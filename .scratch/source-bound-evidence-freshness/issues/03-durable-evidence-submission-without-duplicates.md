@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Source-Bound Evidence Round Trip.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Accept a host-assigned attempt identifier with the target graph/root and retained observation artifact through the public submission boundary.
 - [x] An identical submission for the same attempt returns the existing canonical Evidence Result reference, including after closing and reopening the graph.

@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Spec contradictions resolved by decision (code stands, spec/ticket amended, or vice versa): wholesale test migration vs spec Out of Scope; partial batch atomicity (non-atomic projections) vs story 5; domain imports of core schemas/types vs "dependency-free except zod"
 - [x] Scope creep closed out: rode-along realpath/alias hardening and the `edgeKey` rename — accepted or reverted on record

@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Canonical graph relations needed by transformation and value-selection artifacts are accepted or produce a semantically equivalent persisted relation without silent downgrade.
 - [ ] Graph mutations update the persisted frontier and open-unknown state used by a new session.

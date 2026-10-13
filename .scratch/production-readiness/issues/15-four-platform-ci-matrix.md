@@ -8,7 +8,7 @@ The primary release-blocking CI workflow (`.github/workflows/ci.yml`) enforcing 
 - 13 — Specialized Scenario Test Suites
 - 14 — Capacity Benchmark Generator and 10K Ceiling Verification
 
-**Status:** resolved
+Status: resolved
 
 - [x] `.github/workflows/ci.yml` is configured to run on PRs and pushes to `main`.
 - [x] Matrix defines the 4 release-blocking jobs:

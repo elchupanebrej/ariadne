@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Validate and resolve a pinned Method Contract.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A Clean-Session Run starts with the parser task and records every declared input in an auditable manifest.
 - [x] The lesson loads the router, uncertainty rule, selected operation rules, graph mutation contract, and relevant evidence rule only when triggered.

@@ -5,7 +5,7 @@ Make capacity and performance evidence a trustworthy release gate. The default C
 
 **Blocked by:** 18, 22
 
-**Status:** claimed
+Status: claimed
 
 - [x] CI runs the required ceiling benchmark rather than a smoke-only tier.
 - [x] The benchmark exercises the declared node, edge, event, card, report, and process capacities.

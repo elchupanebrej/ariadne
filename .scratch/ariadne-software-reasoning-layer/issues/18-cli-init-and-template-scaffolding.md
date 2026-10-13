@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Atomic file storage manager, 13 — CLI entrypoint and status command (ariadne status)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne init` creates `.ariadne/` directory with valid `STATE.yaml`, `GRAPH.jsonl`, and `INDEX.md`
 - [ ] `ariadne template <type>` outputs compliant Markdown templates (`FRAME-`, `DIAG-`, `LEAN-TASK-`, `TRANS-`)

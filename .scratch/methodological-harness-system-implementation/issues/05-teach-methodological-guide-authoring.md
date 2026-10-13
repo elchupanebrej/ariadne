@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Validate and resolve a pinned Method Contract; 03 — Teach Ariadne through a complete parser decision.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The run uses only pinned normative sources, declared repository evidence, and owner inputs listed in its manifest.
 - [x] A0 stays concise and records the observed signal that expands every required A1–A7 artifact.

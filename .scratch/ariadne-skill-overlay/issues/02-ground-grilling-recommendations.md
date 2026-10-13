@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Manual priming and contract continuity across skill switches.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Apply the resolved evidence contract: distinguish documentary support, prototype reactions, scoped observations, and contradictory results; skill identity alone cannot establish a claim.
 - [x] Ariadne's entry and handoff instructions route the invoking agent to persistent interview obligations, not just an initial preflight.

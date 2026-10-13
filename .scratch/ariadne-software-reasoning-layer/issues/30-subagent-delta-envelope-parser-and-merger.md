@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Epistemic message envelope schema and JSON schema export, 05 — Atomic file storage manager
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Extracts and parses ` ```json ariadne-delta ` blocks from subagent responses
 - [ ] Validates delta payload against Zod schema and DAG constraints before merging

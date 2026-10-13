@@ -5,7 +5,7 @@ Make workspace reopening and recovery distinguish a safely truncatable incomplet
 
 **Blocked by:** 18
 
-**Status:** resolved
+Status: resolved
 
 - [x] An incomplete final frame is repaired only when it is provably an incomplete tail.
 - [x] Malformed, schema-invalid, checksum-invalid, out-of-sequence, and middle-corrupted records fail closed.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Migrate CLI commands to the single handle; 05 — Migrate non-CLI consumers to the public interface; 06 — Migrate test seeding to the public interface.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Workspace resolution returns the environment and the engine handle only
 - [x] An automated check fails on any storage-internals import outside the graph package

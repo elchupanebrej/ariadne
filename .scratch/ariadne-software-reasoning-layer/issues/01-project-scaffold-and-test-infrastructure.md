@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Project initialized with TypeScript, Vitest, and Zod dependencies configured
 - [ ] Strict type-checking rules enabled with zero compiler errors

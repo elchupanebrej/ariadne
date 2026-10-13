@@ -5,7 +5,7 @@ A unified operational diagnostic and error architecture for Ariadne. When any in
 
 **Blocked by:** None — can start immediately
 
-**Status:** resolved
+Status: resolved
 
 - [x] All 19 stable screaming-snake `DiagnosticCode` constants (`INVALID_INPUT`, `MISSING_DATA`, `CORRUPT_PERSISTED_HISTORY`, `INCOMPLETE_TAIL`, `UNSUPPORTED_FORMAT`, `MIGRATION_REQUIRED`, `LOCK_CONTENTION`, `LOCK_OWNERSHIP_UNCERTAIN`, `PERMISSION_DENIED`, `PATH_ESCAPE`, `INVARIANT_VIOLATION`, `IDEMPOTENCY_CONFLICT`, `COMMIT_UNKNOWN`, `TIMEOUT`, `CAPACITY_EXCEEDED`, `PROJECTION_RECOVERY_NEEDED`, `COMMAND_FAILED`, `GATE_FAILED`, `MERGE_DIVERGED`) are defined and exported.
 - [x] Each diagnostic code is mapped deterministically to its exit status class (`0`, `1`, `2`) and repair tier (`mandatory`, `optional`, `none`).

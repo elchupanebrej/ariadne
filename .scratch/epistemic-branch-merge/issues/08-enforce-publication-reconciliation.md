@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Preserve node divergence as Merge Contradictions.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] The explicit merge check returns non-zero and lists conflict-card links when unresolved `branch_merge` contradictions exist.
 - [ ] The check returns zero after every relevant contradiction is resolved and does not confuse unrelated contradiction types with merge policy.

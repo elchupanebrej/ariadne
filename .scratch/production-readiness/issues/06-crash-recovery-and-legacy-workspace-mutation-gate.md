@@ -5,7 +5,7 @@ Automated crash recovery, projection reconstruction, and legacy workspace protec
 
 **Blocked by:** 05 — Framed Canonical Journal and Atomic Write Cycle
 
-**Status:** resolved
+Status: resolved
 
 - [x] Startup integrity scan checks `GRAPH.jsonl` frame lengths and checksums.
 - [x] Incomplete final frames (torn writes or truncated payloads) are safely truncated to the last verified frame offset with an audit warning and `INCOMPLETE_TAIL` diagnostic.

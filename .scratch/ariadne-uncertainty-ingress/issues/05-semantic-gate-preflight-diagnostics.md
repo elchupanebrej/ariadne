@@ -4,7 +4,7 @@
 
 **Blocked by:** None.
 
-**Status:** ready-for-human
+Status: ready-for-human
 
 **Source:** [OBS-ariadne-tooling-failures](/mnt/c/Users/bulky/Projects/ariadne/.ariadne/GRAPH.jsonl), [spec.md](/mnt/c/Users/bulky/Projects/ariadne/.scratch/ariadne-uncertainty-ingress/spec.md)
 

@@ -5,7 +5,7 @@ Verification of the migration engine against the repository's own active `.ariad
 
 **Blocked by:** 07 — Persisted-Format Migration Engine
 
-**Status:** resolved
+Status: resolved
 
 - [x] Complete pre-migration backup of the repository's `.ariadne/` directory is captured and archived into `test/fixtures/legacy-v0/`.
 - [x] `ariadne migrate --dry-run` is executed against `.ariadne/` and verified to report zero errors and match expected entity counts.

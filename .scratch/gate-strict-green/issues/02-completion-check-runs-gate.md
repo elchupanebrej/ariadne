@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Example graph speaks the CLI schema
 
-**Status:** resolved
+Status: resolved
 
 - [x] A single documented command, run from the repo root, executes the parser checks and then the strict gate on the example graph
 - [x] The command fails (nonzero exit) if either step fails

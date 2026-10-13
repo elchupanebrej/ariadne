@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `buildGraphifyJson` transforms folded graph events into a valid NetworkX node-link structure (`directed: true`, `multigraph: false`, `graph`, `nodes`, `links`).
 - [ ] Nodes are grouped into integer communities `0..6` (`Structure`, `Claims`, `Conflict`, `Mechanisms`, `Evidence`, `Transitions`, `Decisions`) matching `TYPE_GROUPS`.

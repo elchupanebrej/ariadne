@@ -5,7 +5,7 @@ The automated release and publication workflow (`.github/workflows/release.yml`)
 
 **Blocked by:** 15 — Four-Platform CI Matrix and Automated Supply-Chain Gates
 
-**Status:** resolved
+Status: resolved
 
 - [x] `.github/workflows/release.yml` is configured to trigger exclusively on `v*` tag pushes.
 - [x] Version parity check asserts Git tag (e.g. `v0.2.0`) strictly matches `package.json` `"version"`.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 20 — Core rules and epistemic governance (00-core, evidence, invalidation, roles, depth-modes, agent-rules)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `rules/30-transform.md` details all 36 software inventive techniques and trimming procedures
 - [ ] `rules/40-explore.md` specifies candidate mechanism generation across 4 contradiction separation principles

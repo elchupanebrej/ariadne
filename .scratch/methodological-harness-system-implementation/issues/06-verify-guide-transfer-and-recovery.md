@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Teach Methodological Guide authoring through dependency review.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A faded incident-handoff case produces every A0–A7 artifact triggered by its observed signals with less guidance.
 - [x] A metamethodological case transfers the method without making an active method, builder, or harness invoke or rewrite itself.

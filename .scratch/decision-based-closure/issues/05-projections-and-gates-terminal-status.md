@@ -5,7 +5,7 @@ End-to-end terminal treatment for `WAIVED` and `SUPERSEDED` nodes across all Ari
 
 **Blocked by:** 01 — Unknown waiver lifecycle and CLI (`ariadne waive <UNK> --by <DEC>`), 02 — Decision supersession lifecycle and CLI (`ariadne supersede <DEC> --by <DEC>`)
 
-**Status:** resolved
+Status: resolved
 
 - [x] `ariadne viz` recognizes `WAIVED` and `SUPERSEDED` as terminal node statuses and renders them properly styled as closed/terminal rather than active work.
 - [x] `ariadne report` renders closing references in decision tree and forest outputs (e.g., displaying `waived by <DEC>` and `superseded by <DEC>`).

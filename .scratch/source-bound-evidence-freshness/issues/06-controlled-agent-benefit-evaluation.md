@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Fresh-Session Codex Pilot.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Before running evaluation, freeze six held-out scenarios, declared inputs and capabilities, expected actions, model and configuration, permissions, budget, and scoring rules. Do not tune instructions using held-out examples.
 - [x] Cover changed-source falsification; changed-source confirmation; unchanged current support; check error or timeout; unavailable current revision; and falsification affecting only one of two independent decisions.

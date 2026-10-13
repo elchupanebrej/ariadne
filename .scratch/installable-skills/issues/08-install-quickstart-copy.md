@@ -1,4 +1,5 @@
 # Fix the user-facing installation story
+Status: ready-for-human
 
 Type: grilling
 Blocked by: 01, 04, 05, 06, 07

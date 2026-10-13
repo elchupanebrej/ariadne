@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Atomic file storage manager
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Cycle detection algorithm catches circular dependencies in deductive chains
 - [ ] Referential integrity checks verify that source and target nodes exist in the graph

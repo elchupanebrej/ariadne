@@ -1,4 +1,5 @@
 # Create the GitHub repository and push
+Status: ready-for-human
 
 Type: task
 Blocked by: 03, 05

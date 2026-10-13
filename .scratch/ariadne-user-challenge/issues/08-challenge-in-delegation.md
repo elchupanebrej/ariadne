@@ -4,7 +4,7 @@ Type: grilling
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 ## Question
 

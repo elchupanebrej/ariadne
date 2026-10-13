@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** needs-info
+Status: needs-info
 
 - [ ] Zero external importers of storage internals (lock/journal/driver/legacy modules) — verifiable by grep
 - [ ] `tsc --noEmit` clean and the full test suite green

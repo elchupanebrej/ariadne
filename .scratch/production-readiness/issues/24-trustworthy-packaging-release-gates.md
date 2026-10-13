@@ -5,7 +5,7 @@ Make the package and release workflow enforce the production contract before pub
 
 **Blocked by:** 21, 22, 23
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 
 - [ ] Required release notes exist and are checked before publication.
 - [ ] Workflow actions are pinned to immutable commit SHAs.

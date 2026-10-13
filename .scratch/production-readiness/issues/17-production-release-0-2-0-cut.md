@@ -5,7 +5,7 @@ The official execution of the Ariadne 0.2.0 production release and deprecation o
 
 **Blocked by:** 16 — OIDC Trusted Release Pipeline and Evidence Automation
 
-**Status:** claimed
+Status: claimed
 
 - [ ] Release notes for `0.2.0` are curated, reviewed, and committed to `CHANGELOG.md`.
 - [ ] Git tag `v0.2.0` is created and pushed to GitHub repository.

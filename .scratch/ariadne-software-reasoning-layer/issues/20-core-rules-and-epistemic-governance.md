@@ -4,7 +4,7 @@
 
 **Blocked by:** 19 — Root skill and two-stage rule router (.agents/skills/ariadne/)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `rules/00-core.md`, `rules/evidence.md`, `rules/invalidation.md`, `rules/roles.md`, `rules/depth-modes.md`, and `rules/agent-rules.md` authored
 - [ ] Strict ASD-STE100 technical English and RFC 2119 keyword semantics verified

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Evaluate user answers and open linked clarification branches; 04 — Implement from checked grounds and reopen invalidated decisions; 05 — Restore the task contract and carry it into delegated work.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Trace all seven resolved composition decisions to evaluations. Run interview-to-review, investigation-to-reconsideration, and handoff-to-delegation sequences with uncertainty and independent progress. Extend the original scenarios with no-interview synthesis, unsupported ready-for-agent artifacts, planning-scope violations, wrong-revision review, stale handoffs, self-confirming test expectations, and document/startup-prompt/compaction-summary continuations where supported.
 - [x] Inspect all installed skill groups, including teaching, authoring, setup, migration, and in-progress skills. Report instruction inspection, direct evaluation, group coverage, and unverified status separately; create decision tickets for newly exposed architectural choices.

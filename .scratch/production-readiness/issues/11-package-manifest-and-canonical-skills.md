@@ -5,7 +5,7 @@ Configuration of the npm package manifest for release 0.2.0 and packaging of the
 
 **Blocked by:** 10 — Public API Surface Reset and CLI Exit Status Harmonization
 
-**Status:** resolved
+Status: resolved
 
 - [x] `package.json` version is set to `"0.2.0"`.
 - [x] `package.json` `"engines"` is locked to `{ "node": "^22.0.0 || ^24.0.0" }`.

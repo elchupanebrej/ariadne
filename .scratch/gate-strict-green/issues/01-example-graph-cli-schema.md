@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `node dist/cli/index.js gate structural --strict`, run with cwd = `.agents/skills/teach-ariadne/example`, exits clean
 - [ ] Same for `semantic --strict` and `epistemic --strict`

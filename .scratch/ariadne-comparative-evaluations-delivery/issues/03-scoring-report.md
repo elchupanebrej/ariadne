@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Run and resume a bounded comparison series.
 
-**Status:** resolved
+Status: resolved
 
 ## Parent
 

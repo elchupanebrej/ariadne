@@ -5,7 +5,7 @@ An evidentiary re-open hook integrated into the falsification cascade. When empi
 
 **Blocked by:** 01 — Unknown waiver lifecycle and CLI (`ariadne waive <UNK> --by <DEC>`), 02 — Decision supersession lifecycle and CLI (`ariadne supersede <DEC> --by <DEC>`), 03 — Invalidation routing diagnostics and CLI `--by` flag unification
 
-**Status:** resolved
+Status: resolved
 
 - [x] When a falsification cascade marks a decision `RE-OPENED`, all unknowns with `waived_by` matching that decision are updated to `RE-OPENED` status in the same transaction.
 - [x] When a falsification cascade marks a decision `RE-OPENED`, all decisions with `superseded_by` matching that decision are updated to `RE-OPENED` status in the same transaction.

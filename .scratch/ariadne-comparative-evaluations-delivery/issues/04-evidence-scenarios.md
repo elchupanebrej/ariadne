@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Score retained attempts and rebuild an auditable report.
 
-**Status:** resolved
+Status: resolved
 
 ## Parent
 

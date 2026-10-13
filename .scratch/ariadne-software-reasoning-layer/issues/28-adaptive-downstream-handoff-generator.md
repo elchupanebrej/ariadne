@@ -4,7 +4,7 @@
 
 **Blocked by:** 25 — GSD semantic projector and locked decision mapping, 27 — Matt skills output ingestion and normalization
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `generateHandoff(decId)` produces complete, concise handoff artifact
 - [ ] Includes verified facts, active invariants, and next recommended user command

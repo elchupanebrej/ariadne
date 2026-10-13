@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Expand the CLI workspace resolver.
 
-**Status:** resolved
+Status: resolved
 
 - [x] No file under the CLI command layer imports storage internals or the storage driver
 - [x] Commands use the engine handle for event reads, projections, and atomic batch writes

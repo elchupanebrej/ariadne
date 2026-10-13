@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Validate and resolve a pinned Method Contract.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Unknown envelope fields, unresolved rationale, invalid predicates, bad pins, and unsupported effects are rejected before publication or use.
 - [x] Arbitrary scripts, callbacks, general expression languages, and prose-derived completion cannot enter the contract.

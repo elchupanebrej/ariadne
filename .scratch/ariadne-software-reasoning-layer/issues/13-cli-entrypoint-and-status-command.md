@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Atomic file storage manager, 06 — Compact index markdown generator
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne --help` and `--version` output formatted CLI metadata
 - [ ] `ariadne status` displays current frontier, depth mode, and open unknowns

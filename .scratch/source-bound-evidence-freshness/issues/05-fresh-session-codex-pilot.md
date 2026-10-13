@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Authorized Revalidation Against Fixed Sources.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Verify and record the actual selected client, relevant local integration surface, and tested versions before publishing invocation or onboarding commands. An installed Codex CLI alone does not establish the session UI.
 - [x] Provide a durable pilot entry document naming selected graph storage and FRAME root and referencing authorized Evidence Requests; store pointers rather than copied epistemic state.

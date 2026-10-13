@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Ambiguous requirements, unknown facts, assumptions, competing hypotheses or candidates, contradictions, and risky transitions route through the uncertainty preflight.
 - [ ] Routine known-answer questions remain outside the deep uncertainty route.

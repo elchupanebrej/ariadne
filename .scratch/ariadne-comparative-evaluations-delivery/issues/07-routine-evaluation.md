@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Evaluate six evidence-change scenarios; 05 — Evaluate diagnosis, implementation, and review scenarios; 06 — Evaluate scripted dialogue and stale continuation scenarios.
 
-**Status:** resolved
+Status: resolved
 
 ## Parent
 

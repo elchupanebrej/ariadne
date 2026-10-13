@@ -4,7 +4,7 @@
 
 **Blocked by:** 24 — GSD detector and zero-shadow state enforcement
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Reads requirements and phase context directly from GSD files into Ariadne graph representation
 - [ ] Assigns immutable `DECIDED` provenance to locked GSD decisions

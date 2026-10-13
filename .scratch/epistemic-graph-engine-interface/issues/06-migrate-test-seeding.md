@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — Migrate CLI commands to the single handle; 05 — Migrate non-CLI consumers to the public interface.
 
-**Status:** resolved
+Status: resolved
 
 - [x] No test file imports storage internals or the storage driver
 - [x] Test setup uses the public engine interface only

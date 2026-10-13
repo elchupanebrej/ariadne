@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Project scaffold and test infrastructure
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Root `SKILL.md` is strictly under 300 tokens in length
 - [ ] Contains semantic routing triggers for all 9 reasoning operations and epistemic governance

@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — Graph topological integrity and DAG validation
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Gate validates entire graph structure in < 50ms without invoking LLM tokens
 - [ ] Rejects any node or edge failing schema or reference constraints

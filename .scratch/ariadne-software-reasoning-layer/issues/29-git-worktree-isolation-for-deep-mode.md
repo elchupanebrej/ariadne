@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Atomic file storage manager, 13 — CLI entrypoint and status command (ariadne status)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Creates and cleans up isolated Git worktrees tied to candidate mechanism IDs
 - [ ] Executes candidate builds/tests independently without workspace pollution

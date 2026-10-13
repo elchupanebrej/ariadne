@@ -4,7 +4,7 @@
 
 **Blocked by:** 10 — Structural quality gate, 11 — Semantic quality gate, 12 — Epistemic quality gate and claim compatibility, 13 — CLI entrypoint and status command (ariadne status)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne gate <type>` runs the specified gate and outputs formatted diagnostic results
 - [ ] `ariadne gate all` runs all three gates in sequence

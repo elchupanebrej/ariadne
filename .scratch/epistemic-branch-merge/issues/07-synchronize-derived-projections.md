@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Preserve node divergence as Merge Contradictions; 06 — Install and diagnose Git merge integration safely.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Generated indexes and cards use a generated-file merge strategy that avoids textual conflicts and treats the canonical graph as their only semantic source.
 - [ ] One idempotent synchronization command rebuilds indexes, cards, frontier, and open-unknown projections and is the documented repair path when hooks are absent or bypassed.

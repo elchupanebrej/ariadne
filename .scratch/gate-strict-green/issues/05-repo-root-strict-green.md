@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Disposition the orphaned evidence requests; 04 — Adversarial critiques for locked decisions
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `npm run verify` passes (typecheck + existing vitest suite)
 - [ ] `node dist/cli/index.js gate all --strict` exits 0 at the repo root

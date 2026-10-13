@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 — Transitive invalidation cascade engine, 15 — CLI edge management commands (ariadne edge)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne invalidate` traces all downstream invalidated nodes and prints the affected cascade
 - [ ] Persists invalidation status to `GRAPH.jsonl` and updates `STATE.yaml`

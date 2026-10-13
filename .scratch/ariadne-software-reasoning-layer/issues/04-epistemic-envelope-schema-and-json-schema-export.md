@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Provenance lattice algebra and directed edges
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `AriadneEpistemicEnvelope` Zod schema validates message payloads across sender and target roles
 - [ ] Export utility generates compliant JSON Schema draft-2020-12 matching Spec v5 Section 11

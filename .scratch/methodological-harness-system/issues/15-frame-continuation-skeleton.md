@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Frame-scoped subgraph projection derived from existing edge semantics only; no new mutable state, no writes.
 - [x] `ready` class: candidate with all supporting value/evidence edges SUPPORTED/validating, no active contradicts/invalidates/falsifies edge, no decision node joined by answers/satisfies → one operation: record the decision.

@@ -5,7 +5,7 @@ The user-invoked `ariadne migrate` CLI command and underlying migration engine f
 
 **Blocked by:** 06 — Crash Recovery and Legacy Workspace Mutation Gate
 
-**Status:** resolved
+Status: resolved
 
 - [x] Legacy v0 schema parser and V1 framed serializer parse legacy naked JSON records into V1 framed, checksummed records without data loss.
 - [x] Root lock is acquired prior to migration and held throughout backup, staging, and atomic swap.

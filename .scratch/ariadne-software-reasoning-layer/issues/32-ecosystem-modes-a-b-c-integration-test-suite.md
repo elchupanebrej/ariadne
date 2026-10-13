@@ -4,7 +4,7 @@
 
 **Blocked by:** 26 — GSD operational notice signaling (NOT-*), 28 — Adaptive downstream handoff generator
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Mode A test verifies GSD projection and Matt skill output ingestion concurrently
 - [ ] Mode B test verifies graceful fallback to native tools when Matt skills are absent

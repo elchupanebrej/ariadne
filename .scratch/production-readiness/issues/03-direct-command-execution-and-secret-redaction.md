@@ -5,7 +5,7 @@ A secure execution module for invoking external tools (such as Git, formatters, 
 
 **Blocked by:** 01 — Unified Diagnostic Vocabulary and Error Model
 
-**Status:** resolved
+Status: resolved
 
 - [x] External commands are executed directly via `child_process.spawn()` with `shell: false`, accepting arguments as an explicit string array.
 - [x] Combined `stdout` and `stderr` output capture is capped at 1 MB; output exceeding this limit is truncated and flagged with an explicit warning banner before persistence or reporting.

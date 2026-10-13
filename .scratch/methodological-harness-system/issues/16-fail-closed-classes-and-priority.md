@@ -4,7 +4,7 @@
 
 **Blocked by:** 15 — Frame continuation skeleton (ready + insufficient-information).
 
-**Status:** resolved
+Status: resolved
 
 - [x] `blocked-contradiction`: active contradiction node with a contradicts edge to a live proposition, or merge-conflict status → resolve contradiction first; no other operation recommended.
 - [x] `blocked-evidence`: active evidence request not answered by a SUPPORTED evidence result, or required_rung above the highest answering rung → execute the pinned method and record the evidence result.

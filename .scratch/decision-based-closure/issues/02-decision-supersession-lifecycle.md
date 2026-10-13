@@ -5,7 +5,7 @@ A CLI command `ariadne supersede <DEC> --by <DEC>` that allows method users to r
 
 **Blocked by:** None — can start immediately
 
-**Status:** resolved
+Status: resolved
 
 - [x] Invoking `ariadne supersede <old-DEC> --by <new-DEC>` marks `<old-DEC>` with status `SUPERSEDED` and sets its `superseded_by` attribute to `<new-DEC>`.
 - [x] In the same atomic transaction, a `supersedes` edge from `<new-DEC>` to `<old-DEC>` is recorded in the append-only event log.

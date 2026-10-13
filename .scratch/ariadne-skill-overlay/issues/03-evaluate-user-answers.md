@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Ground grilling recommendations in the current Epistemic Graph.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Apply the resolved interruption contract: preserve authorized workflow scope and re-evaluate graph grounds before dependent work resumes; agreement alone does not clear factual invalidation.
 - [x] Significant user inputs are distinguished as preferences, requirements, factual assertions, or mechanism proposals with appropriate provenance; confidence and agreement do not establish factual truth.

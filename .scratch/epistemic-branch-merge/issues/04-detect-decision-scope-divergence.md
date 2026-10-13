@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Preserve node divergence as Merge Contradictions.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Decision nodes may declare an optional stable Decision Scope without forcing existing decisions or ordinary nodes through a migration.
 - [x] Incompatible decisions with the same Decision Scope produce one decision-scope Merge Contradiction and neither branch decision becomes globally authoritative.

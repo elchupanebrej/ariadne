@@ -1,4 +1,5 @@
 # Contract of the `ariadne install` subcommand
+Status: ready-for-human
 
 Type: grilling
 Blocked by: 01, 02

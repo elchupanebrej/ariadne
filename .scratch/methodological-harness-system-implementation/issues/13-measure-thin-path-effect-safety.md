@@ -4,7 +4,7 @@
 
 **Blocked by:** 12 — Fail closed at orchestration boundaries.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Process resets immediately before and after an owner effect test durable Dispatch Intent and duplicate-dispatch prevention.
 - [x] Replay starts at zero and is attempted only with an owner-issued operation-specific declaration, stable key, finite budget, deadline, and resolved prior effect.

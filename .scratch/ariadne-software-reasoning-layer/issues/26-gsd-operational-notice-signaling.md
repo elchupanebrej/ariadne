@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 — Transitive invalidation cascade engine, 25 — GSD semantic projector and locked decision mapping
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Appends structured `NOT-*` notice to `NOTICES.jsonl` upon assumption invalidation
 - [ ] Renders non-invasive alert banner to stdout without modifying GSD `SUMMARY.md` history

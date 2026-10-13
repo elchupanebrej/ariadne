@@ -5,7 +5,7 @@ A robust filesystem containment and path security boundary for all Ariadne files
 
 **Blocked by:** 01 — Unified Diagnostic Vocabulary and Error Model
 
-**Status:** resolved
+Status: resolved
 
 - [x] Path canonicalization resolves storage roots and target files using realpath resolution before filesystem operations.
 - [x] Boundary containment validates that target files, directories, temporary files, and locks reside strictly within the designated storage root.

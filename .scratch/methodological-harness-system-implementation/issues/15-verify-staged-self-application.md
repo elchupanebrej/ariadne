@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 — Verify Methodological Guide transfer and recovery; 08 — Verify Harness Authoring transfer and deletion discipline; 14 — Close the optional Orchestration Kernel branch.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Each bootstrap round pins exact owner versions and byte digests and never rewrites an active input.
 - [x] Build order remains guide, Method Contract, Methodology Authoring Teaching Skill, Harness Authoring Teaching Skill, optional kernel disposition, then two isolated assessments.

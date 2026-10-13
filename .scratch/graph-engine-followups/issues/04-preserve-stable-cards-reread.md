@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Decision uses the post-regen card file content, not the in-memory render
 - [x] Cards differing only by revision date are still restored

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Source-Bound Evidence Round Trip.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Expose source comparison through the public graph projection and a user-facing CLI path for explicitly selected storage and FRAME root.
 - [x] Report no detected change when every declared accessible file matches its checked digest; any changed file requires revalidation.

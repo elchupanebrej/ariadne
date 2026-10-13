@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Explicit Graphify HTML Generation & Dependency Fail-Fast
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Running default `ariadne viz` generates the canonical zero-JS HTML report in `.ariadne/reports/<ordinal>-<slug>.html`.
 - [ ] If `graphify` is detected in `PATH`, `.ariadne/reports/graphify/graph.html` is automatically built, and an "Interactive Graphify View" link badge is embedded in the static report header.

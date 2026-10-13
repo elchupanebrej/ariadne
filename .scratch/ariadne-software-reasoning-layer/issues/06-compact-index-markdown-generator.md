@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Atomic file storage manager
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `INDEX.md` renders concise summary tables of current problem state and active unknowns
 - [ ] Index generation runs automatically on any graph mutation

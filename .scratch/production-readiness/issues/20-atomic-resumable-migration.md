@@ -5,7 +5,7 @@ Make legacy workspace migration a safe end-to-end transition from discovery thro
 
 **Blocked by:** 18, 19
 
-**Status:** resolved
+Status: resolved
 
 - [x] Migration validates every source, staging, backup, and target path against the canonical workspace containment policy.
 - [x] Manifest tampering, traversal segments, symlinks, and non-regular files are rejected before mutation.

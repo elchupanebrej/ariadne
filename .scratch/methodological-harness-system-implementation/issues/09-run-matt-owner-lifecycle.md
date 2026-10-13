@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Validate and resolve a pinned Method Contract.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Capability negotiation declares supported skills, lifecycle operations, versions, and required artifact kinds before dispatch.
 - [x] Start accepts a pinned skill and request reference and returns an external run reference rather than copied owner state.

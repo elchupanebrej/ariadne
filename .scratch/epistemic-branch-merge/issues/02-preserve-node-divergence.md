@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Merge compatible Branch Epistemic Models through Git.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Different revisions of an existing node produce `DIVERGED` with exit code zero, keep the ancestor revision active, and preserve both complete variants in one unresolved `CTR-merge-*` node.
 - [x] Different add/add variants with the same new node ID remain inactive and recoverable inside the Merge Contradiction.

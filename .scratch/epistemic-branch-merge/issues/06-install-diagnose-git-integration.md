@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Merge compatible Branch Epistemic Models through Git.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Setup idempotently adds only missing repository attributes and local driver configuration for the canonical Epistemic Graph log.
 - [ ] Existing incompatible attributes or driver configuration are left unchanged and reported with exact manual integration guidance.

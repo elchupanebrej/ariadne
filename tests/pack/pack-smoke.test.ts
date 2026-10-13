@@ -21,8 +21,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     const script = readFileSync(packSmokeScript, "utf8");
     expect(script).toContain('["evolution-lab", ["evolution-lab", "--help"]]');
     expect(script).toContain('["ariadne lab", ["ariadne", "lab", "--help"]]');
-    expect(script).toContain('"evolution-lab sync"');
-    expect(script).toContain('"evolution-lab daemon"');
+    expect(script).toMatch(/const evolutionLabCommands = \[[\s\S]*?"sync"[\s\S]*?"daemon"/);
     expect(script).toContain('"package/bin/evolution-lab"');
     expect(script).toContain('"package/docs/evolution-lab-cli.md"');
     expect(script).toContain("assertEvolutionLabCliSmoke(consumerNpm, \"npm\")");

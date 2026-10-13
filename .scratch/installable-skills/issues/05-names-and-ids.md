@@ -1,4 +1,5 @@
 # Names: npm package, GitHub repo, skills
+Status: ready-for-human
 
 Type: grilling
 Blocked by: 02

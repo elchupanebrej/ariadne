@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — Graph topological integrity and DAG validation
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Enforces that active technical contradictions (`CTR-*`) have >= 3 candidate mechanisms spanning distinct separation principles
 - [ ] Rejects compensatory weighted scoring when a hard requirement fails

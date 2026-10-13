@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Graphify Node-Link Projection & JSON Export
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Running `ariadne viz --format graphify` (or `--format interactive`) checks whether `graphify` is accessible in host `PATH`.
 - [ ] When `graphify` is missing on explicit request, the command exits with code 1 and prints actionable install instructions (`uv tool install graphifyy` or `pip install graphifyy`) to stderr.

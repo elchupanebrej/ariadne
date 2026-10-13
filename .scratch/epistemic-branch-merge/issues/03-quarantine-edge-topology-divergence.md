@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Preserve node divergence as Merge Contradictions.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Opposed edge addition and removal uses normal three-way semantics, preserving the base edge state when one exists and otherwise leaving the edge inactive.
 - [x] Independently valid branch changes whose union creates a dangling reference, invalid endpoint relation, or deductive cycle return `DIVERGED` rather than `FAILED`.

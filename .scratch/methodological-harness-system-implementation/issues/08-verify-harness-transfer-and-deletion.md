@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — Teach Harness Authoring through a thin continuation path.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A faded issue-triage continuation case selects only mechanisms linked to observed lifecycle failures.
 - [x] A staged-self-application transfer case preserves the acyclic build-time boundary and treats runtime recursion as failure.

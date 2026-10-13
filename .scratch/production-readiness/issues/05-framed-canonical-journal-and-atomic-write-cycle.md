@@ -5,7 +5,7 @@ A crash-resilient canonical persistence engine and atomic write cycle. Every mut
 
 **Blocked by:** 04 — Process Mutual Exclusion and Root Locking Protocol
 
-**Status:** resolved
+Status: resolved
 
 - [x] Framed journal writer serializes mutation records with explicit length prefixes, schema versions, idempotency keys, and CRC32/SHA-256 payload digests in `GRAPH.jsonl`.
 - [x] Explicit commit point is established by awaiting `FileHandle.sync()` after appending to canonical authorities (`GRAPH.jsonl` and `NOTICES.jsonl`).

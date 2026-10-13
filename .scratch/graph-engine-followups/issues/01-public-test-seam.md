@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Test seam declared: engine batch event append + in-memory factory + event read; no new public API added
 - [x] No test imports engine internals beyond the sanctioned allowlist without a recorded reason

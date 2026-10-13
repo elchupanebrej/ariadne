@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Zod schemas for canonical epistemic nodes
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Provenance lattice ordering implements U ⊏ A ⊏ P ⊏ D ⊏ M ⊏ F ⊏ L strictly
 - [ ] `isMoreRigorous(p1, p2)` and meet operator `meetProvenance([p1, p2, ...])` implemented and tested

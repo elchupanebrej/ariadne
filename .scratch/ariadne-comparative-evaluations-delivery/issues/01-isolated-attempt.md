@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 ## Execution note (2026-09-17, live pass — all boxes demonstrated)
 

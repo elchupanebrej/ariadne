@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Read-Only Source Freshness Obligations; 03 — Durable Evidence Submission Without Duplicates.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Demonstrate a complete obligation-to-check-to-submission-to-graph-outcome path using the existing public integration surface; include confirmation, explicit falsification, and incomplete verification.
 - [x] Keep preauthorization host-owned and bound to the Evidence Request, method, declared source list, and explicit falsification criterion. Content changes retain authorization; changes to those contract elements require renewed authorization.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Deepen EpistemicGraph into the engine interface.
 
-**Status:** resolved
+Status: resolved
 
 - [x] No non-CLI source file outside the graph package imports storage internals or the storage driver
 - [x] Merge reconciliation and multi-agent delta perform their atomic writes through the public batch operation

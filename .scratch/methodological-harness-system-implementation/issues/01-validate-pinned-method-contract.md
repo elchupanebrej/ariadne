@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A valid closed UTF-8 JSON envelope produces the same normalized result on repeated validation.
 - [x] Every A0–A7 record has a stable identifier, operational role, embedded JSON Schema predicate, and resolvable rationale reference.

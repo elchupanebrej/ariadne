@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Exactly one canonical definition per node concept; types inferred from schemas
 - [x] Hand-written hierarchy deleted; no drift possible between the two dialects

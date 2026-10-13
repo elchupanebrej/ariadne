@@ -5,7 +5,7 @@ Ruthless trimming of speculative, dead, and duplicate modules across the codebas
 
 **Blocked by:** 08 — In-Repo Dogfood Migration and Golden Fixture Validation
 
-**Status:** resolved
+Status: resolved
 
 - [x] Speculative module trees `src/capabilities/`, `src/teach-harness/`, and `src/teach-methodology/` are deleted.
 - [x] Obsolete CLI commands `src/cli/commands/op.ts` and `src/cli/commands/envelope.ts` and their CLI command registrations are deleted.

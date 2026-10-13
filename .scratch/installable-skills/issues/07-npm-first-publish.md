@@ -1,4 +1,5 @@
 # npm account and first publish
+Status: ready-for-human
 
 Type: task
 Blocked by: 05

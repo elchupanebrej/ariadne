@@ -4,7 +4,7 @@
 
 **Blocked by:** 11 — Continue a thin Orchestration Attempt after a clean-session reset.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Approval, invalid artifact, pin mismatch, unsupported capability, expiry, corrupt state, and ambiguous effect each produce one stable reason and disposition.
 - [x] Every waiting or failed disposition includes authority and evidence pointers, a Pending Action, a checkable resume predicate, and any relevant deadline.

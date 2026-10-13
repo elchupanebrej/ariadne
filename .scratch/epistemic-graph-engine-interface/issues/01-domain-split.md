@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The domain module exists and has no dependency on the storage driver, recovery, or locking
 - [x] There is exactly one implementation of event folding and of frontier/terminal semantics

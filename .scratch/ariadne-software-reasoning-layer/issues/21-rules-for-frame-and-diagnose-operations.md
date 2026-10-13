@@ -4,7 +4,7 @@
 
 **Blocked by:** 20 — Core rules and epistemic governance (00-core, evidence, invalidation, roles, depth-modes, agent-rules)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `rules/10-frame.md` defines behavior vs mechanism separation operators and `FRAME-` card schema
 - [ ] `rules/20-diagnose.md` defines causal hypothesis generation, differential diagnosis, and `HYP-` card schema

@@ -7,7 +7,7 @@ Three isolated, rigorous scenario test suites in `tests/scenarios/` (or `test/sc
 - 03 — Direct Command Execution and Secret Redaction
 - 10 — Public API Surface Reset and CLI Exit Status Harmonization
 
-**Status:** resolved
+Status: resolved
 
 - [x] Every scenario test runs within a unique isolated temporary directory with guaranteed cleanup on completion.
 - [x] Persistence & Crash Recovery Suite tests:

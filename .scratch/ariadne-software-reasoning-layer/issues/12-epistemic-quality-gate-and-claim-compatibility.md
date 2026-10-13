@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 — Weakest-precondition derivation engine, 09 — Transitive invalidation cascade engine
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Rejects unit test evidence when submitted as proof for throughput/latency claims
 - [ ] Prevents locking decisions (`DEC-*`) if any underlying dependency has ASSUMED or UNKNOWN provenance

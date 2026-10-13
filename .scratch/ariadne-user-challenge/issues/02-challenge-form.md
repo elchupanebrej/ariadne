@@ -4,7 +4,7 @@ Type: grilling
 
 **Blocked by:** 01 — When must Ariadne challenge the user instead of proceeding.
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 
 ## Question
 

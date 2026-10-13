@@ -4,7 +4,7 @@
 
 **Blocked by:** 13 — CLI entrypoint and status command (ariadne status)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne node add <type> <id> --title <title> --payload <json>` validates schema before persisting
 - [ ] `ariadne node list [--type] [--provenance]` supports filtered querying

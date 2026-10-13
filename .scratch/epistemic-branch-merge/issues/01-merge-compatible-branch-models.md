@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A real temporary Git repository proves that independent compatible branch changes produce `CLEAN`, return zero, and materialize both deltas.
 - [x] Canonically identical changes deduplicate despite formatting or event-history differences, while a one-sided change becomes active normally.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 17 — Pre-first-publish package surface repair.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Script packs the current worktree, installs the tarball into a clean temporary project, and runs the check end to end.
 - [x] Documented import type-checks from the consumer project (proves declarations + `types`).

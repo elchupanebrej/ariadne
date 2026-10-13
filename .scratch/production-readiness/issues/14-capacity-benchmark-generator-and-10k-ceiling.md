@@ -5,7 +5,7 @@ A deterministic, parameterized synthetic benchmark generator and automated capac
 
 **Blocked by:** 10 — Public API Surface Reset and CLI Exit Status Harmonization
 
-**Status:** resolved
+Status: resolved
 
 - [x] Parameterized benchmark generator in `tests/benchmarks/` (or `test/benchmarks/`) synthesizes deterministic graphs using fixed random seeds.
 - [x] Benchmark suite supports configurable tiers: Smoke (100 nodes), Mid (1,000 nodes), and Ceiling (10,000 nodes, 25,000 edges, 50,000 events).

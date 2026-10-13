@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] In-memory raw state read matches filesystem fidelity (bytes, not re-serialized object)
 - [x] `patchStateJson` preservation behaviour is identical on both drivers

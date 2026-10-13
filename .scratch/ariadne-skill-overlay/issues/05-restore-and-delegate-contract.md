@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Manual priming and contract continuity across skill switches.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Preserve the required continuation payload across documents, startup prompts, and supported compaction summaries; do not universally require a fresh-session handoff file. Validate rule loading, current grounds, and unchanged authority for each supported transport.
 - [x] Apply the resolved continuation contract: proportionate same-session transfer, fresh-session reloading, current fragment/version checks, parent reconciliation by default, explicit supported direct-write scope, reviewer independence, and recovery from missing references without invented authority.

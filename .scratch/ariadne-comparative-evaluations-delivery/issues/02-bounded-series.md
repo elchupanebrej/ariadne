@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Run one isolated development task in four conditions.
 
-**Status:** resolved
+Status: resolved
 
 ## Execution note (2026-09-17, implement pass)
 

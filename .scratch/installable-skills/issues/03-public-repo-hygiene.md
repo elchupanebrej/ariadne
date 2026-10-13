@@ -1,4 +1,5 @@
 # Public repository hygiene
+Status: ready-for-human
 
 Type: grilling
 

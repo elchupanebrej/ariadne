@@ -5,7 +5,7 @@ Produce a commit-ready production-hardening change set with no unexplained verif
 
 **Blocked by:** 19, 20, 24
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 
 - [ ] Typecheck, build, unit tests, scenario tests, package smokes, and release-preflight checks pass together.
 - [ ] Existing exit-status assertions and timeout failures are either fixed or replaced by tests for the approved behavior.

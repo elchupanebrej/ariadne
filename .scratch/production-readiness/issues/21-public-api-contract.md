@@ -5,7 +5,7 @@ Resolve the conflicting public-surface counts in the approved specification and 
 
 **Blocked by:** None
 
-**Status:** resolved
+Status: resolved
 
 - [x] One authoritative runtime export list and one authoritative type export list are recorded in the specification.
 - [x] The implementation, declaration output, and export-surface tests agree with those lists.

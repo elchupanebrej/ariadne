@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Uncertainty ingress preflight; 02 — Clickable recommended grill handoff; 03 — Ariadne tooling consistency.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] An implicit ambiguous design request produces Ariadne artifacts before any grill questions.
 - [ ] An explicit unknown, assumption, contradiction, competing candidate set, and risky transition each route to the appropriate Ariadne branch.

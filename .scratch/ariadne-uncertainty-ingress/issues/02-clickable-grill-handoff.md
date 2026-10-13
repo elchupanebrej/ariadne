@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Uncertainty ingress preflight.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Every referenced artifact ID in a question, recommendation, resolution list, or handoff summary has an inline Markdown link.
 - [ ] Every link href targets an existing persisted document that can be opened directly from the dialog; labels may show card IDs, but hrefs are never ID-only or invented per-card paths.

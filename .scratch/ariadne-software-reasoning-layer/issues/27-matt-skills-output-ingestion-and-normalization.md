@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Zod schemas for canonical epistemic nodes, 03 — Provenance lattice algebra and directed edges
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Parses red-capable test artifacts from `diagnosing-bugs` into `MEASURED` evidence nodes
 - [ ] Normalizes prototype and research outputs into typed hypothesis verification results

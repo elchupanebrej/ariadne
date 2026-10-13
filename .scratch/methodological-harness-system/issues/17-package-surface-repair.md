@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately (independent of tickets 15–16).
 
-**Status:** resolved
+Status: resolved
 
 - [x] Build emits declarations; `types` entry present and resolving.
 - [x] Intentional `exports` map exposing only retained class-(c) surfaces; no accidental exports.

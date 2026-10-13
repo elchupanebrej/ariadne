@@ -5,7 +5,7 @@ A CLI command `ariadne waive <UNK> --by <DEC>` that allows method users to close
 
 **Blocked by:** None — can start immediately
 
-**Status:** resolved
+Status: resolved
 
 - [x] Invoking `ariadne waive <UNK> --by <DEC>` sets the target node's status to `WAIVED` and sets its `waived_by` attribute to the closing decision's ID.
 - [x] The command runs atomically under the storage lock and emits a node event to the append-only event log.

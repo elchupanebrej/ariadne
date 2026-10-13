@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Reject unsafe Method Contract changes; 04 — Verify Ariadne fading, transfer, and recovery; 06 — Verify Methodological Guide transfer and recovery; 08 — Verify Harness Authoring transfer and deletion discipline; 10 — Run Ariadne through the shared owner lifecycle contract; 14 — Close the optional Orchestration Kernel branch; 15 — Perform staged self-application and fixed-point verification; 16 — Publish a federated Tested Release Bundle.
 
-**Status:** ready-for-human
+Status: ready-for-human
 
 Agent deliverable complete: matrix published, deletion rules applied, traceability gate merged. Remaining checklist items require evidence classes only humans or new infrastructure can produce (blinded semantic review, independent isolation audit, Rung 5 mutation runs, held-out task pools) — see Comments.
 

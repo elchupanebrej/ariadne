@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Deepen EpistemicGraph into the engine interface.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The resolver returns the environment and the engine handle
 - [x] The legacy storage field still exists and still works (old path not yet removed)

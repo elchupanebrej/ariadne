@@ -4,7 +4,7 @@ Type: grilling
 
 **Blocked by:** 02 — What form does a User Challenge take; 03 — How is a signaled inconsistency recorded and referenced.
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 
 ## Question
 

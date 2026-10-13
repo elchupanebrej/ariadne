@@ -4,7 +4,7 @@ Type: grilling
 
 **Blocked by:** 10 — When do machine-generated outputs trigger a challenge.
 
-**Status:** open
+Status: ready-for-human
 
 ## Question
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** 14 — CLI node management commands (ariadne node)
 
-**Status:** resolved
+Status: resolved
 
 - [ ] `ariadne edge add <from_id> <relation> <to_id>` validates relationship validity and creates edge
 - [ ] `ariadne edge list [--from] [--to] [--relation]` outputs matching directed relations

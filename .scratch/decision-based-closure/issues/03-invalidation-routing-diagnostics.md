@@ -5,7 +5,7 @@ Clear routing diagnostics in `ariadne invalidate` when invoked against UNK or DE
 
 **Blocked by:** 01 — Unknown waiver lifecycle and CLI (`ariadne waive <UNK> --by <DEC>`), 02 — Decision supersession lifecycle and CLI (`ariadne supersede <DEC> --by <DEC>`)
 
-**Status:** resolved
+Status: resolved
 
 - [x] Running `ariadne invalidate <UNK> --by <EVD>` fails with a diagnostic explicitly pointing to `ariadne waive <UNK> --by <DEC>`.
 - [x] Running `ariadne invalidate <DEC> --by <EVD>` fails with a diagnostic explicitly pointing to `ariadne supersede <DEC> --by <DEC>`.

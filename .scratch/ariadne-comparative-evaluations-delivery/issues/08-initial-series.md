@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — Support routine reruns and versioned corpus use.
 
-**Status:** resolved
+Status: resolved
 
 ## Parent
 

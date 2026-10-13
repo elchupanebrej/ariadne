@@ -7,7 +7,7 @@ A robust process-coordination engine using a single root lock at `.ariadne/.lock
 - 01 — Unified Diagnostic Vocabulary and Error Model
 - 02 — Storage Root Containment and Path Security
 
-**Status:** resolved
+Status: resolved
 
 - [x] Atomic lock acquisition is implemented using `fs.mkdir` (`O_EXCL` semantics) at `.ariadne/.lock`.
 - [x] Lock payload `.ariadne/.lock/owner.json` is written containing `schemaVersion: 1`, `pid`, `ownerToken` (UUID), and ISO `acquiredAt` timestamp.

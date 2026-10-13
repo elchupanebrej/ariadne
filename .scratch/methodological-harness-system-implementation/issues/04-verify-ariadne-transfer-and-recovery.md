@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — Teach Ariadne through a complete parser decision.
 
-**Status:** resolved
+Status: resolved
 
 - [x] A faded native query-string case reproduces the candidate-selection and evidence shape with materially less guidance.
 - [x] A duplicate-effect retry case selects the changed Diagnose and Dynamics route rather than copying the parser route.

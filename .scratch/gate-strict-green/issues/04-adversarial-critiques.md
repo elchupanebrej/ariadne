@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [ ] Zero `MISSING_ADVERSARIAL_CRITIQUE` diagnostics from `node dist/cli/index.js gate all --strict` at the repo root
 - [ ] Each critique names at least one concrete attack (failure mode, cost shift, or ownership gap) and its response

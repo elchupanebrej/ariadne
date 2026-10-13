@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 — Run a Matt skill through the owner lifecycle contract.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Capability negotiation declares supported Ariadne operations, lifecycle behavior, versions, and required owner artifacts.
 - [x] Start, resume, cancel, and events exchange pointers and normalized lifecycle data without copying graph payloads.

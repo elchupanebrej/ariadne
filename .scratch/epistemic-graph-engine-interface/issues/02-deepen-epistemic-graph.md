@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Domain split inside the graph package.
 
-**Status:** resolved
+Status: resolved
 
 - [x] The engine handle exposes event-log reads and projection regeneration
 - [x] A purpose-built batch operation performs atomic multi-event writes with the storage lock held internally

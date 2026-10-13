@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** resolved
+Status: resolved
 
 - [x] Honor the resolved applicability and artifact-authority decisions: use versioned fragment references, distinguish tracker status from epistemic readiness, and review semantic changes without treating typo corrections as new decisions.
 - [x] The primer is discoverable and usable through the repository's supported skill packaging conventions; its name and invocation are documented.
