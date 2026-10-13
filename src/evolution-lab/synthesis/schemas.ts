@@ -21,6 +21,7 @@ export const ArbitrationStrategySchema = z.enum([
   "conservative-most-restrictive",
   "explicit-override",
   "synthesis-union",
+  "fail-closed",
 ]);
 export type ArbitrationStrategy = z.infer<typeof ArbitrationStrategySchema>;
 
@@ -70,6 +71,19 @@ export const ExplicitConflictRuleSchema = z.object({
 });
 export type ExplicitConflictRule = z.infer<typeof ExplicitConflictRuleSchema>;
 
+export const PublicHybridRecipeSchema = z.object({
+  name: z.string().min(1),
+  version: z.string().min(1),
+  sources: z.array(z.object({
+    framework: z.string().min(1),
+    commit: z.string().regex(/^[a-f0-9]{7,40}$/),
+    include: z.array(z.string().min(1)).default([]),
+  })).min(1),
+  overrides: z.object({ dimension_defaults: z.record(z.string(), z.string()).default({}) }).default({ dimension_defaults: {} }),
+  target_export: SynthesisTargetFormatSchema,
+});
+export type PublicHybridRecipe = z.infer<typeof PublicHybridRecipeSchema>;
+
 export const ComponentRewiringRuleSchema = z.object({
   rule_id: z.string().min(1),
   kind: RelationshipKindSchema,
@@ -86,6 +100,7 @@ export const HybridizationRecipeSchema = z.object({
   sources: z.array(SourceFrameworkSelectionSchema).min(1),
   objective: OptimizationObjectiveSchema,
   arbitration_strategy: ArbitrationStrategySchema,
+  dimension_arbitration_defaults: z.record(z.string(), ArbitrationStrategySchema).default({}),
   dimension_overrides: z.array(DimensionOverrideSchema).default([]),
   explicit_rules: z.array(ExplicitConflictRuleSchema).default([]),
   rewiring_rules: z.array(ComponentRewiringRuleSchema).default([]),

@@ -173,6 +173,36 @@ describe("evolution-lab command integration", () => {
     expect(synthesize.exitCode).toBe(0);
     expect(await readFile(join(synthesizedPath, "canonical-ir.json"), "utf8")).toContain('"synthesis"');
 
+    const documentedRecipePath = join(fixture.root, "documented-recipe.yaml");
+    await writeFile(documentedRecipePath, [
+      'name: "hybrid-tdd-secure-harness"',
+      'version: "1.0.0"',
+      "sources:",
+      '  - framework: "example/fixture"',
+      `    commit: "${fixture.commitSha.slice(0, 7)}"`,
+      '    include: ["skill:root"]',
+      "overrides:",
+      "  dimension_defaults:",
+      '    B5_Policies: "STRICTEST_WINS"',
+      'target_export: "portable-skills"',
+      "",
+    ].join("\n"));
+    await rm(join(fixture.storageRoot, "registry.json"));
+    const documentedSynthesisPath = join(fixture.root, "documented-synthesis");
+    const recipeRegistry = new FrameworkRegistry({
+      registry_version: "1.0.0",
+      updated_at: "2026-10-13T00:00:00.000Z",
+      frameworks: [{ ...fixture.framework, repository_url: "https://github.com/example/fixture.git" }],
+    });
+    const documentedSynthesis = await runEvolutionLabCli(["synthesize", "--recipe", documentedRecipePath, "--out", documentedSynthesisPath], {
+      cwd: fixture.root,
+      storageRoot: fixture.storageRoot,
+      registry: recipeRegistry,
+    });
+    expect(documentedSynthesis.exitCode).toBe(0);
+    expect(await readFile(join(documentedSynthesisPath, "canonical-ir.json"), "utf8")).toContain('"synthesis"');
+    expect(JSON.parse(await readFile(join(documentedSynthesisPath, "reconstruction-manifest.json"), "utf8"))).toMatchObject({ target_format: "portable-skills" });
+
     const evaluationPath = join(fixture.root, "evaluation.json");
     const evaluate = await invokeLab(fixture, ["eval", "--harness", join(synthesizedPath, "canonical-ir.json"), "--benchmark", "bench:tdd", "--iterations", "1", "--output", evaluationPath]);
     expect(evaluate.exitCode).toBe(0);

@@ -1,18 +1,26 @@
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, rename, rm, symlink, writeFile, chmod } from "node:fs/promises";
+import { lstat, mkdir, readFile, readdir, rename, rm, symlink, writeFile, chmod } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { NormalizedRelativePathSchema } from "../ingestion/manifest.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
-import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
+import { ANALYZER_VERSION, BASIS_VERSION, BasisDimensionSchema, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 import { ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
 import { synthesizeHybridHarness, UnresolvedSynthesisConflictError } from "../synthesis/engine.js";
-import { HybridCanonicalIRDocumentSchema, HybridizationRecipeSchema, type HybridCanonicalIRDocument, type HybridizationRecipe } from "../synthesis/schemas.js";
+import {
+  HybridCanonicalIRDocumentSchema,
+  HybridizationRecipeSchema,
+  PublicHybridRecipeSchema,
+  type HybridCanonicalIRDocument,
+  type HybridizationRecipe,
+} from "../synthesis/schemas.js";
 
 export interface SynthesizeCommandOptions {
   cwd?: string;
   storageRoot?: string;
+  registry?: FrameworkRegistry;
 }
 
 export interface SynthesizeCommandResult {
@@ -55,13 +63,8 @@ export async function runSynthesizeCommand(
       : resolve(cwd, DEFAULT_HARNESS_LAB_DIR);
     const recipePath = isAbsolute(parsed.recipePath) ? parsed.recipePath : resolve(cwd, parsed.recipePath);
     const outputPath = isAbsolute(parsed.outputPath) ? parsed.outputPath : resolve(cwd, parsed.outputPath);
-    const recipe = HybridizationRecipeSchema.parse(JSON.parse(await readFile(recipePath, "utf8")) as unknown);
-    const sourceDocuments = new Map<string, ReturnType<typeof CanonicalIRDocumentSchema.parse>>();
-    for (const source of recipe.sources) {
-      const sourcePath = join(storageRoot, "ir", source.framework_id, source.commit_sha, "canonical.json");
-      const document = CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(sourcePath, "utf8")) as unknown);
-      sourceDocuments.set(source.framework_id, document);
-    }
+    const recipeInput = parseRecipeDocument(await readFile(recipePath, "utf8"));
+    const { recipe, sourceDocuments } = await loadRecipeAndSources(recipeInput, storageRoot, options.registry);
 
     const result = synthesizeHybridHarness(sourceDocuments, recipe);
     const canonicalDocument = result.document;
@@ -88,7 +91,7 @@ export async function runSynthesizeCommand(
     if (error instanceof ZodError || error instanceof SyntaxError) {
       const message = error instanceof ZodError
         ? error.issues.map((issue) => issue.message).join("; ")
-        : "Recipe or Canonical IR input is not valid JSON";
+        : "Recipe or Canonical IR input is not valid JSON or supported YAML";
       return envelopeResult(1, null, [{ code: "VALIDATION_FAILURE", message: redactSecrets(message) }], startedAt);
     }
     if (isMissingFile(error)) {
@@ -98,6 +101,192 @@ export async function runSynthesizeCommand(
     const message = error instanceof Error ? error.message : String(error);
     return envelopeResult(3, null, [{ code: "INTERNAL_ERROR", message: redactSecrets(message) }], startedAt);
   }
+}
+
+/** Parses JSON recipes and the documented, dependency-free YAML recipe subset. */
+function parseRecipeDocument(source: string): unknown {
+  const trimmed = source.trimStart();
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) return JSON.parse(source) as unknown;
+
+  const recipe: Record<string, unknown> = {};
+  let section: "sources" | "overrides" | undefined;
+  let currentSource: Record<string, unknown> | undefined;
+  let includeListOpen = false;
+  let dimensionDefaults: Record<string, unknown> | undefined;
+
+  for (const [index, rawLine] of source.replace(/^\uFEFF/, "").split(/\r?\n/).entries()) {
+    if (/^\s*\t/.test(rawLine)) throw recipeYamlError(index + 1, "tabs are not supported for indentation");
+    const withoutComment = stripRecipeYamlComment(rawLine);
+    if (!withoutComment.trim() || withoutComment.trim() === "---" || withoutComment.trim() === "...") continue;
+    const indentation = withoutComment.length - withoutComment.trimStart().length;
+    const text = withoutComment.trim();
+
+    if (indentation === 0) {
+      section = undefined;
+      currentSource = undefined;
+      includeListOpen = false;
+      dimensionDefaults = undefined;
+      const [key, value] = parseRecipeYamlEntry(text, index + 1);
+      if (!["name", "version", "sources", "overrides", "target_export"].includes(key)) {
+        throw recipeYamlError(index + 1, `unsupported recipe field '${key}'`);
+      }
+      if (Object.hasOwn(recipe, key)) throw recipeYamlError(index + 1, `duplicate field '${key}'`);
+      if (key === "sources" && value === "") {
+        recipe.sources = [];
+        section = "sources";
+      } else if (key === "overrides" && value === "") {
+        recipe.overrides = {};
+        section = "overrides";
+      } else {
+        recipe[key] = parseRecipeYamlValue(value, index + 1);
+      }
+      continue;
+    }
+
+    if (section === "sources") {
+      if (indentation === 2 && (text === "-" || text.startsWith("- "))) {
+        const sources = recipe.sources as Array<Record<string, unknown>>;
+        currentSource = {};
+        sources.push(currentSource);
+        includeListOpen = false;
+        const firstEntry = text.slice(1).trim();
+        if (firstEntry) {
+          const [key, value] = parseRecipeYamlEntry(firstEntry, index + 1);
+          assignRecipeSourceField(currentSource, key, value, index + 1);
+        }
+        continue;
+      }
+      if (indentation === 4 && currentSource) {
+        const [key, value] = parseRecipeYamlEntry(text, index + 1);
+        includeListOpen = key === "include" && value === "";
+        assignRecipeSourceField(currentSource, key, value, index + 1);
+        continue;
+      }
+      if (indentation === 6 && currentSource && includeListOpen && text.startsWith("-")) {
+        const include = currentSource.include as unknown[];
+        include.push(parseRecipeYamlValue(text.slice(1).trim(), index + 1));
+        continue;
+      }
+      throw recipeYamlError(index + 1, "expected a source entry or source field at the documented indentation");
+    }
+
+    if (section === "overrides") {
+      if (indentation === 2) {
+        const [key, value] = parseRecipeYamlEntry(text, index + 1);
+        if (key !== "dimension_defaults" || value !== "") {
+          throw recipeYamlError(index + 1, "only overrides.dimension_defaults is supported");
+        }
+        const overrides = recipe.overrides as Record<string, unknown>;
+        if (Object.hasOwn(overrides, key)) throw recipeYamlError(index + 1, `duplicate field '${key}'`);
+        dimensionDefaults = {};
+        overrides[key] = dimensionDefaults;
+        continue;
+      }
+      if (indentation === 4 && dimensionDefaults) {
+        const [key, value] = parseRecipeYamlEntry(text, index + 1);
+        if (Object.hasOwn(dimensionDefaults, key)) throw recipeYamlError(index + 1, `duplicate dimension default '${key}'`);
+        dimensionDefaults[key] = parseRecipeYamlValue(value, index + 1);
+        continue;
+      }
+      throw recipeYamlError(index + 1, "expected overrides.dimension_defaults at the documented indentation");
+    }
+
+    throw recipeYamlError(index + 1, "unexpected indented value");
+  }
+  return recipe;
+}
+
+function assignRecipeSourceField(source: Record<string, unknown>, key: string, value: string, line: number): void {
+  if (!["framework", "commit", "include"].includes(key)) throw recipeYamlError(line, `unsupported source field '${key}'`);
+  if (Object.hasOwn(source, key)) throw recipeYamlError(line, `duplicate source field '${key}'`);
+  source[key] = key === "include" && value === "" ? [] : parseRecipeYamlValue(value, line);
+}
+
+function parseRecipeYamlEntry(text: string, line: number): [string, string] {
+  const match = /^([A-Za-z0-9_-]+):(?:\s*(.*))?$/.exec(text);
+  if (!match) throw recipeYamlError(line, "expected a key/value entry");
+  return [match[1]!, match[2] ?? ""];
+}
+
+function parseRecipeYamlValue(value: string, line: number): unknown {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("[") || trimmed.endsWith("]")) {
+    if (!trimmed.startsWith("[") || !trimmed.endsWith("]")) throw recipeYamlError(line, "unterminated inline list");
+    const contents = trimmed.slice(1, -1).trim();
+    return contents ? splitRecipeYamlList(contents, line).map((item) => parseRecipeYamlString(item, line)) : [];
+  }
+  return parseRecipeYamlString(trimmed, line);
+}
+
+function splitRecipeYamlList(value: string, line: number): string[] {
+  const items: string[] = [];
+  let quote: "'" | '"' | undefined;
+  let escaped = false;
+  let start = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index]!;
+    if (quote === '"') {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') quote = undefined;
+    } else if (quote === "'") {
+      if (character === "'" && value[index + 1] === "'") index += 1;
+      else if (character === "'") quote = undefined;
+    } else if (character === '"' || character === "'") {
+      quote = character;
+    } else if (character === ",") {
+      items.push(value.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  if (quote) throw recipeYamlError(line, "unterminated quoted list value");
+  items.push(value.slice(start).trim());
+  if (items.some((item) => !item)) throw recipeYamlError(line, "inline lists cannot contain empty values");
+  return items;
+}
+
+function parseRecipeYamlString(value: string, line: number): string {
+  if (value.startsWith('"')) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (typeof parsed !== "string") throw recipeYamlError(line, "recipe values must be strings");
+      return parsed;
+    } catch (error) {
+      if (error instanceof SynthesizeCommandError) throw error;
+      throw recipeYamlError(line, "invalid double-quoted string");
+    }
+  }
+  if (value.startsWith("'")) {
+    if (!value.endsWith("'") || value.length < 2) throw recipeYamlError(line, "unterminated single-quoted string");
+    return value.slice(1, -1).replace(/''/g, "'");
+  }
+  if (/^[&*!>|]/.test(value)) throw recipeYamlError(line, "YAML tags, aliases, and block scalars are not supported");
+  return value;
+}
+
+function stripRecipeYamlComment(line: string): string {
+  let quote: "'" | '"' | undefined;
+  let escaped = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index]!;
+    if (quote === '"') {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') quote = undefined;
+    } else if (quote === "'") {
+      if (character === "'" && line[index + 1] === "'") index += 1;
+      else if (character === "'") quote = undefined;
+    } else if (character === '"' || character === "'") {
+      quote = character;
+    } else if (character === "#" && (index === 0 || /\s/.test(line[index - 1]!))) {
+      return line.slice(0, index);
+    }
+  }
+  return line;
+}
+
+function recipeYamlError(line: number, message: string): SynthesizeCommandError {
+  return new SynthesizeCommandError(`Recipe YAML line ${line}: ${message}`, 1);
 }
 
 function parseArguments(args: readonly string[]): SynthesizeArguments {
@@ -124,6 +313,190 @@ function parseArguments(args: readonly string[]): SynthesizeArguments {
   if (!recipePath) throw new SynthesizeCommandError("synthesize requires --recipe <path>", 2);
   if (!outputPath) throw new SynthesizeCommandError("synthesize requires --out <dir>", 2);
   return { recipePath, outputPath };
+}
+
+type SynthesisSourceIR = ReturnType<typeof CanonicalIRDocumentSchema.parse>;
+
+async function loadRecipeAndSources(
+  input: unknown,
+  storageRoot: string,
+  registryOverride?: FrameworkRegistry,
+): Promise<{ recipe: HybridizationRecipe; sourceDocuments: Map<string, SynthesisSourceIR> }> {
+  const internalRecipe = HybridizationRecipeSchema.safeParse(input);
+  if (internalRecipe.success) {
+    const sourceDocuments = new Map<string, SynthesisSourceIR>();
+    for (const source of internalRecipe.data.sources) {
+      sourceDocuments.set(source.framework_id, await readSourceIR(storageRoot, source.framework_id, source.commit_sha));
+    }
+    return { recipe: internalRecipe.data, sourceDocuments };
+  }
+
+  const publicRecipe = PublicHybridRecipeSchema.parse(input);
+  const registry = registryOverride ?? await loadRegistry(storageRoot);
+  const sourceDocuments = new Map<string, SynthesisSourceIR>();
+  const sources: HybridizationRecipe["sources"] = [];
+  for (const [index, source] of publicRecipe.sources.entries()) {
+    const framework = resolvePublicFramework(registry, source.framework);
+    if (!framework) throw new SynthesizeCommandError(`Unknown source framework '${source.framework}'`, 2);
+    const commitSha = await resolveAnalyzedCommit(storageRoot, framework.framework_id, source.commit);
+    const document = await readSourceIR(storageRoot, framework.framework_id, commitSha);
+    sourceDocuments.set(framework.framework_id, document);
+    const includeComponentIds = resolveIncludeSelectors(source.include, document);
+    sources.push({
+      framework_id: framework.framework_id,
+      commit_sha: commitSha,
+      namespace_prefix: framework.slug,
+      priority_rank: index + 1,
+      exclude_component_ids: [],
+      ...(includeComponentIds ? { include_component_ids: includeComponentIds } : {}),
+    });
+  }
+
+  const dimensionArbitrationDefaults: Record<string, HybridizationRecipe["arbitration_strategy"]> = {};
+  for (const [rawDimension, rawStrategy] of Object.entries(publicRecipe.overrides.dimension_defaults)) {
+    const dimensionName = rawDimension.replace(/^B\d+_/, "");
+    const dimension = BasisDimensionSchema.safeParse(dimensionName);
+    if (!dimension.success) throw new SynthesizeCommandError(`Unknown basis dimension '${rawDimension}'`, 1);
+    dimensionArbitrationDefaults[dimension.data] = normalizePublicArbitrationStrategy(rawStrategy);
+  }
+
+  const recipeId = `synth:recipe:${slugify(publicRecipe.name)}-${slugify(publicRecipe.version)}`;
+  const recipe = HybridizationRecipeSchema.parse({
+    recipe_id: recipeId,
+    name: publicRecipe.name,
+    description: `Public hybridization recipe version ${publicRecipe.version}`,
+    target_format: publicRecipe.target_export,
+    sources,
+    objective: "balanced-governance",
+    arbitration_strategy: "conservative-most-restrictive",
+    dimension_arbitration_defaults: dimensionArbitrationDefaults,
+    dimension_overrides: [],
+    explicit_rules: [],
+    rewiring_rules: [],
+  });
+  return { recipe, sourceDocuments };
+}
+
+function resolvePublicFramework(registry: FrameworkRegistry, reference: string) {
+  const directMatch = registry.get(reference);
+  if (directMatch) return directMatch;
+  const normalizedReference = normalizeRepositoryReference(reference);
+  return registry.list().find((framework) => normalizeRepositoryReference(framework.repository_url) === normalizedReference);
+}
+
+function normalizeRepositoryReference(reference: string): string {
+  const trimmed = reference.trim().replace(/^git@[^:]+:/, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+  try {
+    return new URL(trimmed).pathname.replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "").toLowerCase();
+  } catch {
+    return trimmed.replace(/^\/+|\/+$/g, "").toLowerCase();
+  }
+}
+
+function resolveIncludeSelectors(selectors: readonly string[], document: SynthesisSourceIR): string[] | undefined {
+  if (selectors.length === 0) return undefined;
+  const selected = new Set<string>();
+  for (const selector of selectors) {
+    if (document.component_definitions.some((component) => component.id === selector)) {
+      selected.add(selector);
+      continue;
+    }
+    const separator = selector.indexOf(":");
+    if (separator < 1 || separator === selector.length - 1) {
+      throw new SynthesizeCommandError(`Invalid recipe include selector '${selector}'`, 1);
+    }
+    const kind = selector.slice(0, separator).toLowerCase();
+    const slug = slugify(selector.slice(separator + 1));
+    if (kind === "skill") {
+      const skill = document.skills.find((candidate) => candidate.slug === slug || slugify(candidate.name) === slug);
+      if (!skill) throw new SynthesizeCommandError(`Recipe selector '${selector}' does not match a skill (available: ${document.skills.map((candidate) => candidate.slug).join(", ") || "none"})`, 1);
+      for (const version of document.skill_versions.filter((candidate) => candidate.skill_id === skill.id)) {
+        for (const componentId of version.component_ids) selected.add(componentId);
+      }
+      continue;
+    }
+
+    const dimensionName = selectorDimension(kind);
+    if (!dimensionName) throw new SynthesizeCommandError(`Unsupported recipe include kind '${kind}'`, 1);
+    const matchingComponents = document.component_definitions.filter((component) => {
+      if (component.dimension !== dimensionName) return false;
+      const searchable = `${component.name} ${component.id} ${component.provenance.file_path}`;
+      return slugify(searchable).includes(slug);
+    });
+    if (matchingComponents.length === 0) {
+      throw new SynthesizeCommandError(`Recipe selector '${selector}' does not match a source component`, 1);
+    }
+    for (const component of matchingComponents) selected.add(component.id);
+  }
+  return [...selected].sort();
+}
+
+function selectorDimension(kind: string): string | undefined {
+  const aliases: Record<string, string> = {
+    contract: "Contracts",
+    operation: "Operations",
+    tool: "Operations",
+    workflow: "Workflows",
+    trait: "Traits",
+    policy: "Policies",
+    artifact: "Artifacts",
+    state: "State",
+    adapter: "Adapters",
+    evaluator: "Verification",
+    verification: "Verification",
+  };
+  return aliases[kind];
+}
+
+function normalizePublicArbitrationStrategy(value: string): HybridizationRecipe["arbitration_strategy"] {
+  const strategies: Record<string, HybridizationRecipe["arbitration_strategy"]> = {
+    STRICTEST_WINS: "conservative-most-restrictive",
+    STRICT_PRECEDENCE: "strict-precedence",
+    EXPLICIT_OVERRIDE: "explicit-override",
+    UNION_MERGE: "synthesis-union",
+    FAIL_CLOSED: "fail-closed",
+  };
+  const strategy = strategies[value.toUpperCase()];
+  if (!strategy) throw new SynthesizeCommandError(`Unsupported dimension default strategy '${value}'`, 1);
+  return strategy;
+}
+
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+async function resolveAnalyzedCommit(storageRoot: string, frameworkId: string, commitReference: string): Promise<string> {
+  const irRoot = join(storageRoot, "ir", frameworkId);
+  let entries;
+  try {
+    entries = await readdir(irRoot, { withFileTypes: true });
+  } catch (error) {
+    if (isMissingFile(error)) throw new SynthesizeCommandError(`No analyzed IR snapshots exist for '${frameworkId}'`, 2);
+    throw error;
+  }
+  const matches = entries
+    .filter((entry) => entry.isDirectory() && /^[a-f0-9]{40}$/.test(entry.name) && entry.name.startsWith(commitReference))
+    .map((entry) => entry.name);
+  if (matches.length !== 1) {
+    const reason = matches.length === 0 ? "does not match an analyzed commit" : "is ambiguous across analyzed commits";
+    throw new SynthesizeCommandError(`Commit '${commitReference}' ${reason} for '${frameworkId}'`, 2);
+  }
+  return matches[0]!;
+}
+
+async function readSourceIR(storageRoot: string, frameworkId: string, commitSha: string): Promise<SynthesisSourceIR> {
+  const sourcePath = join(storageRoot, "ir", frameworkId, commitSha, "canonical.json");
+  return CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(sourcePath, "utf8")) as unknown);
+}
+
+async function loadRegistry(storageRoot: string): Promise<FrameworkRegistry> {
+  const registryPath = join(storageRoot, "registry.json");
+  try {
+    return FrameworkRegistry.fromJSON(JSON.parse(await readFile(registryPath, "utf8")) as unknown);
+  } catch (error) {
+    if (!isMissingFile(error)) throw error;
+    return createDefaultFrameworkRegistry();
+  }
 }
 
 async function writeSynthesisPackage(

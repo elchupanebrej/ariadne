@@ -132,6 +132,7 @@ describe("visualization drift timeline API", () => {
     expect(view.transitions[0]?.drift_categories).toContain("policy-drift");
     expect(Object.keys(view.drift_distribution)).toEqual(DRIFT_CATEGORIES);
     expect(view.drift_distribution["policy-drift"]).toBeGreaterThan(0);
+    expect(renderDriftTimelineSVG(view)).toContain('data-timeline-severity="breaking"');
   });
 });
 
@@ -199,6 +200,8 @@ describe("unified visualization API", () => {
     expect(html).toContain('id="tab-timeline"');
     expect(html).toContain('id="tab-diff"');
     expect(html).toContain('id="graph-filter"');
+    expect(html).toContain('id="severity-filter"');
+    expect(html).toContain('id="drift-velocity-chart"');
     expect(html).toContain('class="graph-node"');
     expect(html).toContain('data-matrix-cell=""');
     expect(html).toMatch(/<script(?![^>]*\bsrc\s*=)/i);
@@ -267,6 +270,29 @@ describe("visualize CLI handler", () => {
       expect(Object.keys(jsonPayload.matrix_visualizer.matrices)).toHaveLength(6);
       expect(jsonPayload.drift_timeline.transitions).toHaveLength(1);
       expect(jsonPayload.lineage_diff.view_type).toBe("lineage_diff");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("wraps terminal output in the standard envelope when --json is supplied", async () => {
+    const root = await mkdtemp(join(tmpdir(), "uah-visualize-tui-json-"));
+    try {
+      await writeFile(join(root, "input.json"), JSON.stringify(makeDocument()));
+      const result = await runVisualizeCommand(
+        ["--ir", "input.json", "--mode", "tui", "--out", "tui", "--json"],
+        { cwd: root },
+      );
+      const envelope = JSON.parse(result.stdout) as {
+        status: string;
+        command: string;
+        data: { mode: string; terminal_output: string };
+      };
+
+      expect(result.exitCode).toBe(0);
+      expect(envelope).toMatchObject({ status: "success", command: "visualize", data: { mode: "tui" } });
+      expect(envelope.data.terminal_output).toContain("METAMODEL GRAPH EXPLORER");
+      expect(await readFile(join(root, "tui", "report.txt"), "utf8")).toContain("Mean Similarity:");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

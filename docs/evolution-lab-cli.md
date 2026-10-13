@@ -66,10 +66,15 @@ evolution-lab validate --ir .harness-lab/ir/<framework-id>/<sha>/canonical.json
 evolution-lab compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
 evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir>
 evolution-lab visualize --ir <ir.json> [--matrix-with <ir-b.json>] --mode <html|tui|svg|json> --out <dir>
-evolution-lab synthesize --recipe <recipe.json> --out <dir>
+evolution-lab synthesize --recipe <recipe.json|recipe.yaml> --out <dir>
 evolution-lab eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>]
 evolution-lab daemon --config <config.json> [--poll-interval <sec>] [--once]
 ```
+
+Synthesis accepts the internal recipe JSON schema and the documented YAML
+recipe shape (`name`, `version`, `sources`, `overrides.dimension_defaults`,
+and `target_export`). YAML source `include` selectors may use inline or
+indented lists. The parser rejects YAML features outside this recipe shape.
 
 `discover` reads the sealed snapshot archive and does not run decomposition or
 write Canonical IR. `analyze` performs deterministic extraction and persists

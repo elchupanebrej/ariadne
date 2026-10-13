@@ -43,6 +43,7 @@ interface VisualizeArguments {
   matrixWith?: string;
   mode: VisualizeMode;
   out: string;
+  json: boolean;
 }
 
 interface VisualizeEnvelope {
@@ -98,10 +99,20 @@ export async function runVisualizeCommand(
     await mkdir(outputDirectory, { recursive: true });
     const files = await writeModeArtifacts(outputDirectory, args.mode, payload);
     if (args.mode === "tui") {
-      const stdout = ["metamodel_graph", "matrix_visualizer", "drift_timeline", "lineage_diff"]
+      const terminalOutput = ["metamodel_graph", "matrix_visualizer", "drift_timeline", "lineage_diff"]
         .map((viewType) => renderTerminalTUI(payload, viewType as "metamodel_graph" | "matrix_visualizer" | "drift_timeline" | "lineage_diff"))
         .join("\n\n");
-      return { exitCode: 0, stdout: `${stdout}\n`, stderr: "" };
+      if (!args.json) return { exitCode: 0, stdout: `${terminalOutput}\n`, stderr: "" };
+      return envelopeResult(0, {
+        status: "success",
+        command: "visualize",
+        metamodel_version: METAMODEL_VERSION,
+        basis_version: basisVersion,
+        analyzer_version: analyzerVersion,
+        execution_time_ms: Math.max(0, Date.now() - startedAt),
+        data: { mode: args.mode, files, views: 4, matrix_permutations: 6, terminal_output: terminalOutput },
+        diagnostics: [],
+      });
     }
     return envelopeResult(0, {
       status: "success",
@@ -143,9 +154,13 @@ function parseArguments(argv: readonly string[]): VisualizeArguments {
   let mode: VisualizeMode = "html";
   let modeSet = false;
   let out: string | undefined;
+  let json = false;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index]!;
-    if (argument === "--json") continue;
+    if (argument === "--json") {
+      json = true;
+      continue;
+    }
     if (["--ir", "--matrix-with", "--mode", "--out"].includes(argument)) {
       const value = argv[index + 1];
       if (!value || value.startsWith("--")) throw new VisualizeCommandError(`${argument} requires a value`, 2);
@@ -171,7 +186,7 @@ function parseArguments(argv: readonly string[]): VisualizeArguments {
   }
   if (!ir) throw new VisualizeCommandError("visualize requires --ir <canonical-ir.json>", 2);
   if (!out) throw new VisualizeCommandError("visualize requires --out <directory>", 2);
-  return { ir, matrixWith, mode, out };
+  return { ir, matrixWith, mode, out, json };
 }
 
 function resolveInputPath(cwd: string, path: string): string {
