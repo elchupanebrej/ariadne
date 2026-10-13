@@ -82,11 +82,16 @@ describe("no Orchestration Kernel is retained", () => {
     expect(controllerSource).not.toContain("./attempt.ts");
   });
 
-  it("adds no runtime dependency beyond zod", async () => {
+  it("keeps runtime dependencies limited to validation and the required Markdown parser", async () => {
     const pkg = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
     // Key-set equality only: version bumps are not kernel infrastructure.
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual([
+      "remark-frontmatter",
+      "remark-parse",
+      "unified",
+      "zod",
+    ]);
   });
 });

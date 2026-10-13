@@ -9,10 +9,33 @@ import { runCli } from "../../src/cli/index.js";
 import type {
   DiagnosticCode,
   DiagnosticPayload,
+  BenchmarkRunner,
+  BenchmarkRunnerInput,
+  BenchmarkTask,
+  BenchmarkTrialInput,
+  BenchmarkExecutionTrace,
+  CanonicalIRDocument,
+  DifferentialBehavioralRunner,
+  DifferentialBehavioralRunnerInput,
+  DifferentialBehavioralRunnerOutput,
+  DownstreamImpactBenchmarkInput,
+  DownstreamImpactBenchmarkRunner,
+  DownstreamImpactMeasurement,
+  EvolutionLabCliOptions,
+  EvolutionLabCliResult,
+  EvolutionLabQualityAuditCheck,
+  EvolutionLabQualityAuditInput,
+  EvolutionLabQualityAuditReport,
+  EvolutionLabQualityGateReport,
+  FrameworkSourceConfig,
   ProfileCompletionResult,
   ProfileCompletionState,
   ResolvedProfile,
   RunCliOptions,
+  SnapshotManifest,
+  Tier2Classification,
+  Tier2Classifier,
+  Tier2ClassifierInput,
   ValidateMethodContractOptions,
   MethodContractValidationResult,
 } from "../../src/index.js";
@@ -27,6 +50,35 @@ type PublicApiTypeContract = {
   validateMethodContractOptions: ValidateMethodContractOptions;
   methodContractValidationResult: MethodContractValidationResult;
 };
+
+type EvolutionLabTypeContract = {
+  evolutionLabCliOptions: EvolutionLabCliOptions;
+  evolutionLabCliResult: EvolutionLabCliResult;
+  evolutionLabQualityAuditCheck: EvolutionLabQualityAuditCheck;
+  evolutionLabQualityAuditInput: EvolutionLabQualityAuditInput;
+  evolutionLabQualityAuditReport: EvolutionLabQualityAuditReport;
+  evolutionLabQualityGateReport: EvolutionLabQualityGateReport;
+  benchmarkRunner: BenchmarkRunner;
+  benchmarkRunnerInput: BenchmarkRunnerInput;
+  benchmarkTask: BenchmarkTask;
+  benchmarkTrialInput: BenchmarkTrialInput;
+  benchmarkExecutionTrace: BenchmarkExecutionTrace;
+  canonicalIrDocument: CanonicalIRDocument;
+  differentialBehavioralRunner: DifferentialBehavioralRunner;
+  differentialBehavioralRunnerInput: DifferentialBehavioralRunnerInput;
+  differentialBehavioralRunnerOutput: DifferentialBehavioralRunnerOutput;
+  downstreamImpactBenchmarkInput: DownstreamImpactBenchmarkInput;
+  downstreamImpactBenchmarkRunner: DownstreamImpactBenchmarkRunner;
+  downstreamImpactMeasurement: DownstreamImpactMeasurement;
+  frameworkSourceConfig: FrameworkSourceConfig;
+  snapshotManifest: SnapshotManifest;
+  tier2Classification: Tier2Classification;
+  tier2Classifier: Tier2Classifier;
+  tier2ClassifierInput: Tier2ClassifierInput;
+};
+
+const evolutionLabTypeContract: EvolutionLabTypeContract | undefined = undefined;
+void evolutionLabTypeContract;
 
 const capture = () => {
   let output = "";
@@ -87,12 +139,15 @@ describe("Public API Surface Reset (src/index.ts)", () => {
     "runCli",
     // Unified Error Class
     "AriadneError",
+    // Evolution Lab host APIs
+    "runEvolutionLabCli",
+    "runEvolutionLabQualityAudit",
   ].sort();
 
-  it("exports exactly the 24 public runtime values", () => {
+  it("exports exactly the 26 public runtime values", () => {
     const exportedKeys = Object.keys(publicApi).sort();
     expect(exportedKeys).toEqual(EXPECTED_RUNTIME_VALUES);
-    expect(exportedKeys.length).toBe(24);
+    expect(exportedKeys.length).toBe(26);
   });
 
   it("exports runtime values with valid types and definitions", () => {
@@ -124,7 +179,37 @@ describe("Public API Surface Reset (src/index.ts)", () => {
     expect(typeof publicApi.resolveProfile).toBe("function");
     expect(typeof publicApi.checkProfileCompletion).toBe("function");
     expect(typeof publicApi.runCli).toBe("function");
+    expect(typeof publicApi.runEvolutionLabCli).toBe("function");
+    expect(typeof publicApi.runEvolutionLabQualityAudit).toBe("function");
     expect(typeof publicApi.AriadneError).toBe("function");
+  });
+
+  it("runs both Evolution Lab host APIs from the package root", async () => {
+    const cliResult = await publicApi.runEvolutionLabCli(["--help"]);
+    expect(cliResult.exitCode).toBe(0);
+    expect(cliResult.stdout).toContain("Evolution Lab");
+
+    const auditReport = await publicApi.runEvolutionLabQualityAudit({
+      framework: {
+        framework_id: "fmk:root-api-audit",
+        name: "Root API Audit",
+        slug: "root-api-audit",
+        description: "Minimal public API fixture",
+        repository_url: "https://example.test/root-api-audit.git",
+        default_ref: "main",
+        adapter_type: "generic",
+        discovery_patterns: ["**/*"],
+        exclude_patterns: [],
+        max_file_size_bytes: 100_000,
+        tags: [],
+        enabled: true,
+        reference_role: "primary",
+      },
+      commitSha: "1".repeat(40),
+      files: new Map([["README.md", "# Root API fixture\n" ]]),
+    });
+    expect(auditReport.spec_section).toBe("§13");
+    expect(auditReport.gates).toHaveLength(11);
   });
 
   it("keeps the canonical error payload usable alongside the public error class", () => {
@@ -379,6 +464,8 @@ describe("Declaration Completeness (dist/index.d.ts)", () => {
     "checkProfileCompletion",
     "runCli",
     "AriadneError",
+    "runEvolutionLabCli",
+    "runEvolutionLabQualityAudit",
   ].sort();
 
   const expectedTypeOnlyExports = [
@@ -414,6 +501,29 @@ describe("Declaration Completeness (dist/index.d.ts)", () => {
     "RunCliOptions",
     "DiagnosticCode",
     "DiagnosticPayload",
+    "EvolutionLabCliOptions",
+    "EvolutionLabCliResult",
+    "EvolutionLabQualityAuditCheck",
+    "EvolutionLabQualityAuditInput",
+    "EvolutionLabQualityAuditReport",
+    "EvolutionLabQualityGateReport",
+    "BenchmarkRunner",
+    "BenchmarkRunnerInput",
+    "BenchmarkTask",
+    "BenchmarkTrialInput",
+    "BenchmarkExecutionTrace",
+    "CanonicalIRDocument",
+    "DifferentialBehavioralRunner",
+    "DifferentialBehavioralRunnerInput",
+    "DifferentialBehavioralRunnerOutput",
+    "DownstreamImpactBenchmarkInput",
+    "DownstreamImpactBenchmarkRunner",
+    "DownstreamImpactMeasurement",
+    "FrameworkSourceConfig",
+    "SnapshotManifest",
+    "Tier2Classification",
+    "Tier2Classifier",
+    "Tier2ClassifierInput",
   ].sort();
 
   const exportedNames = (content: string, typeOnly: boolean): string[] => {
