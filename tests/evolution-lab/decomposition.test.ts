@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { discoverUnits } from "../../src/evolution-lab/extraction/discovery.js";
-import { analyzeSnapshotFiles } from "../../src/evolution-lab/extraction/decomposition.js";
+import { analyzeSnapshotFiles, enrichCanonicalIRWithTier2 } from "../../src/evolution-lab/extraction/decomposition.js";
 import {
   calculateLosslessRemainderAndMetrics,
   mergeIntervals,
@@ -157,6 +157,61 @@ describe("canonical metamodel validation", () => {
     };
 
     expect(CanonicalIRDocumentSchema.safeParse(document).success).toBe(false);
+  });
+});
+
+describe("Tier 2 classifier API", () => {
+  it("enriches only returned lossless remainder slices with classifier provenance", async () => {
+    const result = analyzeSnapshotFiles({
+      framework: {
+        framework_id: "fmk:tier-two-api",
+        name: "Tier Two API",
+        slug: "tier-two-api",
+        description: "Classifier API fixture",
+        repository_url: "https://example.test/tier-two-api.git",
+        default_ref: "main",
+        adapter_type: "agent-skills",
+        discovery_patterns: ["skills/**/SKILL.md"],
+        exclude_patterns: [],
+        max_file_size_bytes: 100_000,
+        tags: [],
+        enabled: true,
+        reference_role: "primary",
+      },
+      commitSha: sourceReference.commit_sha,
+      files: new Map([["README.md", "Unclassified note: preserve review context.\n"]]),
+      generatedAt: "2026-10-13T00:00:00.000Z",
+    });
+    const { document } = result;
+    let receivedSliceCount = 0;
+    let receivedTokenCount = 0;
+    const enriched = await enrichCanonicalIRWithTier2(document, {
+      classify({ remainder_slices, structured_ast_tokens }) {
+        receivedSliceCount = remainder_slices.length;
+        receivedTokenCount = structured_ast_tokens.length;
+        const slice = remainder_slices[0]!;
+        return [{
+          remainder_id: slice.id,
+          dimension: "Traits",
+          name: "review-context",
+          description: "Preserve reviewer context.",
+          normative_statement: "Preserve reviewer context.",
+          attributes: { heuristics: ["retain context"] },
+          confidence: 0.87,
+          rationale: "The prose describes a recurring preference.",
+        }];
+      },
+    }, result.structured_ast_tokens);
+
+    expect(receivedSliceCount).toBeGreaterThan(0);
+    expect(receivedTokenCount).toBeGreaterThan(0);
+    expect(enriched.remainder.slices).toEqual(document.remainder.slices);
+    expect(enriched.component_definitions.at(-1)).toMatchObject({
+      dimension: "Traits",
+      provenance: { extraction_method: "llm-structured", confidence: 0.87 },
+    });
+    expect(enriched.framework_version.components_count).toBe(enriched.component_definitions.length);
+    expect(enriched.skill_versions[0]?.component_ids).toContain(enriched.component_definitions.at(-1)?.id);
   });
 });
 

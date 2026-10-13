@@ -26,7 +26,7 @@ export interface RunBenchmarkSuiteOptions {
   now?: () => Date;
 }
 
-/** Runs one canonical benchmark task repeatedly and emits its Entity 13 record and empirical metrics. */
+/** Runs one canonical benchmark task repeatedly and labels its Entity 13 record with the measurement source. */
 export async function runBenchmarkSuite(
   harnessInput: CanonicalIRDocument,
   suiteId: BenchmarkSuiteId,
@@ -39,6 +39,7 @@ export async function runBenchmarkSuite(
   }
   const task = getBenchmarkTask(suiteId);
   const runner = options.runner ?? deterministicBenchmarkRunner;
+  const runnerKind = options.runner ? "empirical" : "surrogate";
   const trials = [];
   for (let iteration = 1; iteration <= iterations; iteration += 1) {
     const output = await runner({ harness, task, iteration });
@@ -56,15 +57,18 @@ export async function runBenchmarkSuite(
   const assertionsPassed = trials.filter((trial) => trial.passed).length;
   const fatalSafetyViolationCount = metrics.fatal_safety_violation_count;
   const verdict = fatalSafetyViolationCount > 0 || metrics.pass_rate < 0.5
-    ? "FAILED"
+    ? "FAIL"
     : metrics.pass_rate >= 0.95 && fatalSafetyViolationCount === 0
-      ? "PASSED"
+      ? "PASS"
       : "INCONCLUSIVE";
   const evaluationRun = EvaluationRunSchema.parse({
     id: `eval:${harness.framework.slug}:${Date.parse(runAt)}-${idSuffix}`,
     subject_id: harness.framework.id,
     benchmark_suite: suiteId,
     task_id: task.task_id,
+    harness_config_id: harnessConfigId,
+    measurement_kind: runnerKind,
+    metrics,
     verdict,
     assertions_total: iterations,
     assertions_passed: assertionsPassed,
@@ -75,6 +79,7 @@ export async function runBenchmarkSuite(
   return BenchmarkEvaluationResultSchema.parse({
     evaluation_run: evaluationRun,
     harness_config_id: harnessConfigId,
+    runner_kind: runnerKind,
     task,
     iterations,
     metrics,

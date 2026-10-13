@@ -33,10 +33,10 @@ export const OptimizationObjectiveSchema = z.enum([
 ]);
 
 export const ConflictCategorySchema = z.enum([
-  "invariant_collision",
-  "precedence_collision",
-  "resource_state_collision",
-  "execution_path_collision",
+  "GUARDRAIL_COLLISION",
+  "PRECEDENCE_COLLISION",
+  "LIFECYCLE_COLLISION",
+  "RESOURCE_COLLISION",
 ]);
 export type ConflictCategory = z.infer<typeof ConflictCategorySchema>;
 

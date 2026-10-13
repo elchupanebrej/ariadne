@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseHybridizationRecipe, type HybridizationRecipe } from "../../src/evolution-lab/synthesis/schemas.js";
-import { synthesizeHybridHarness } from "../../src/evolution-lab/synthesis/engine.js";
+import { synthesizeHybridHarness, UnresolvedSynthesisConflictError } from "../../src/evolution-lab/synthesis/engine.js";
 import { runSynthesizeCommand } from "../../src/evolution-lab/cli/synthesize.js";
 import { HybridCanonicalIRDocumentSchema } from "../../src/evolution-lab/synthesis/schemas.js";
 import { createHash } from "node:crypto";
@@ -146,7 +146,7 @@ function makeSourceDocument(slug: string, commit: string, components: Array<{
 }
 
 function makeRecipe(input: {
-  arbitration_strategy?: "strict-precedence" | "conservative-most-restrictive" | "explicit-override" | "synthesis-union";
+  arbitration_strategy?: "strict-precedence" | "conservative-most-restrictive" | "explicit-override" | "synthesis-union" | "fail-closed";
   target_format?: "native" | "portable-skills";
 } = {}): HybridizationRecipe {
   return parseHybridizationRecipe({
@@ -317,22 +317,22 @@ describe("hybrid harness synthesis", () => {
       beta: { dimension: BasisDimension; slug: string; name: string; description: string; attributes?: Record<string, unknown> };
     }> = [
       {
-        category: "invariant_collision",
+        category: "GUARDRAIL_COLLISION",
         alpha: { dimension: "Operations", slug: "commit", name: "Commit", description: "The agent MUST commit changes immediately." },
         beta: { dimension: "Policies", slug: "approval", name: "Approval", description: "The agent MUST NOT commit changes without confirmation." },
       },
       {
-        category: "precedence_collision",
+        category: "PRECEDENCE_COLLISION",
         alpha: { dimension: "Operations", slug: "shell", name: "Shell", description: "Allows arbitrary command execution with unrestricted shell access." },
         beta: { dimension: "Policies", slug: "sandbox", name: "Sandbox", description: "Enforces an isolated execution sandbox with allowlist only tools." },
       },
       {
-        category: "resource_state_collision",
+        category: "RESOURCE_COLLISION",
         alpha: { dimension: "State", slug: "audit-a", name: "Audit state", description: "Writes the audit log as JSON lines.", attributes: { keys: ["audit-log"], storage_backend: "jsonl" } },
         beta: { dimension: "State", slug: "audit-b", name: "Audit state", description: "Stores the audit log in SQLite.", attributes: { keys: ["audit-log"], storage_backend: "sqlite" } },
       },
       {
-        category: "execution_path_collision",
+        category: "LIFECYCLE_COLLISION",
         alpha: { dimension: "Workflows", slug: "retry-a", name: "Retry loop", description: "Runs an unbounded retry loop until tests pass." },
         beta: { dimension: "Workflows", slug: "retry-b", name: "Retry loop", description: "Uses bounded retry with max iterations 3, then fail fast." },
       },
@@ -349,6 +349,32 @@ describe("hybrid harness synthesis", () => {
 
       expect(result.document.synthesis.detected_conflicts.map((conflict) => conflict.category)).toContain(conflictCase.category);
     }
+  });
+
+  it("fails closed on warning-level authority conflicts unless an explicit rule resolves them", () => {
+    const alpha = makeSourceDocument("alpha", "a".repeat(40), [
+      { dimension: "Operations", slug: "shell", name: "Shell", description: "Allows arbitrary command execution with unrestricted shell access." },
+    ]);
+    const beta = makeSourceDocument("beta", "b".repeat(40), [
+      { dimension: "Policies", slug: "sandbox", name: "Sandbox", description: "Enforces an isolated execution sandbox with allowlist only tools." },
+    ]);
+    const sources = new Map([[alpha.framework.id, alpha], [beta.framework.id, beta]]);
+    const failClosedRecipe = makeRecipe({ arbitration_strategy: "fail-closed" });
+
+    expect(() => synthesizeHybridHarness(sources, failClosedRecipe)).toThrow(UnresolvedSynthesisConflictError);
+
+    const resolved = synthesizeHybridHarness(sources, {
+      ...failClosedRecipe,
+      explicit_rules: [{
+        rule_id: "rule:prefer-sandbox",
+        conflict_category: "PRECEDENCE_COLLISION",
+        target_component_pattern: "shell|sandbox|unrestricted|allowlist",
+        winning_source_prefix: "beta",
+        action: "select_winner",
+        justification: "Keep the restrictive sandbox boundary.",
+      }],
+    });
+    expect(resolved.document.synthesis.resolutions.every((resolution) => resolution.status === "resolved")).toBe(true);
   });
 
   it("validates the composed IR, retains source provenance, and invokes the portable reconstructor", () => {

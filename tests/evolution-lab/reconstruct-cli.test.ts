@@ -56,6 +56,59 @@ describe("reconstruct CLI command handler", () => {
     expect(report.verdict).toBe("PASS");
   });
 
+  it("requires an injected runner for opt-in behavioral reconstruction and persists the threshold report", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "ariadne-reconstruct-behavioral-"));
+    temporaryDirectories.push(cwd);
+    const { document } = analyzeSnapshotFiles({
+      framework,
+      commitSha,
+      files: new Map([["skills/tdd/SKILL.md", "# TDD\nThe agent MUST verify changes.\n"]]),
+    });
+    const irPath = join(cwd, "canonical.json");
+    const storageRoot = join(cwd, "storage");
+    await writeFile(irPath, `${JSON.stringify(document)}\n`);
+    const args = ["--ir", irPath, "--target-format", "portable-skills", "--out", "portable-output", "--behavioral"];
+
+    const missingRunner = await runReconstructCommand(args, { cwd, storageRoot });
+    expect(missingRunner.exitCode).toBe(2);
+    expect(JSON.parse(missingRunner.stdout).diagnostics[0].message).toContain("behavioralRunner");
+
+    const result = await runReconstructCommand(args, {
+      cwd,
+      storageRoot,
+      behavioralRunner: () => ({
+        baseline: [{ task_id: "bench:tdd:one", outcome: "pass", tool_invocations: ["inspect", "test"], token_count: 100, fatal_contract_violations: [] }],
+        reconstructed: [{ task_id: "bench:tdd:one", outcome: "pass", tool_invocations: ["inspect", "test"], token_count: 110, fatal_contract_violations: [] }],
+      }),
+    });
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout).data.behavioral_verdict).toBe("PASS");
+    expect(JSON.parse(result.stdout).data.behavioral_report_path).toContain("behavioral-fidelity.json");
+    const reportPath = JSON.parse(result.stdout).data.behavioral_report_path as string;
+    expect(JSON.parse(await readFile(reportPath, "utf8")).metrics).toMatchObject({
+      pass_rate_delta: 0,
+      trajectory_similarity: 1,
+      token_consumption_ratio: 1.1,
+    });
+
+    const degraded = await runReconstructCommand(
+      ["--ir", irPath, "--target-format", "portable-skills", "--out", "degraded-output", "--behavioral"],
+      {
+        cwd,
+        storageRoot,
+        behavioralRunner: () => ({
+          baseline: [{ task_id: "bench:tdd:one", outcome: "pass", tool_invocations: ["inspect", "test"], token_count: 100, fatal_contract_violations: [] }],
+          reconstructed: [{ task_id: "bench:tdd:one", outcome: "fail", tool_invocations: ["write"], token_count: 120, fatal_contract_violations: ["must verify tests"] }],
+        }),
+      },
+    );
+    expect(degraded.exitCode).toBe(1);
+    expect(JSON.parse(degraded.stdout)).toMatchObject({
+      data: { behavioral_verdict: "FAIL" },
+      diagnostics: [{ code: "BEHAVIORAL_FIDELITY_FAILURE", message: expect.stringContaining("pass rate regressed") }],
+    });
+  });
+
   it("restores native snapshot files from the sealed manifest and preserves executable modes", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "ariadne-native-reconstruct-cli-"));
     temporaryDirectories.push(cwd);

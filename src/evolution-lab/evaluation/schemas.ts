@@ -86,6 +86,7 @@ export type BenchmarkEvaluationMetrics = z.infer<typeof BenchmarkEvaluationMetri
 export const BenchmarkEvaluationResultSchema = z.object({
   evaluation_run: EvaluationRunSchema,
   harness_config_id: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+  runner_kind: z.enum(["empirical", "surrogate"]),
   task: BenchmarkTaskSchema,
   iterations: z.number().int().positive(),
   metrics: BenchmarkEvaluationMetricsSchema,

@@ -34,10 +34,27 @@ export {
 export {
   analyzeSnapshotArchive,
   analyzeSnapshotFiles,
+  enrichCanonicalIRWithTier2,
   readSnapshotArchiveFiles,
   type AnalyzeSnapshotArchiveInput,
   type AnalyzeSnapshotFilesInput,
   type SnapshotDecompositionResult,
+  type Tier2Classification,
+  type Tier2Classifier,
+  type Tier2ClassifierInput,
 } from "./extraction/decomposition.js";
 export { discoverUnits, DiscoveryManifestSchema, type DiscoveryManifest, type DiscoverUnitsInput } from "./extraction/discovery.js";
+export {
+  BehavioralFidelityMetricsSchema,
+  BehavioralFidelityReportSchema,
+  BenchmarkExecutionTraceSchema,
+  DifferentialBehavioralOracle,
+  compareDifferentialBehavior,
+  type BenchmarkExecutionTrace,
+  type BehavioralFidelityMetrics,
+  type BehavioralFidelityReport,
+  type DifferentialBehavioralRunner,
+  type DifferentialBehavioralRunnerInput,
+  type DifferentialBehavioralRunnerOutput,
+} from "./reconstruction/behavioral-oracle.js";
 export * from "./cli/index.js";

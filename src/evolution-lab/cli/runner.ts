@@ -9,6 +9,8 @@ import {
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 import { SnapshotSyncError, syncFrameworkSnapshot } from "../ingestion/snapshot-ingestion.js";
 import { runAnalyzeCommand } from "./analyze.js";
+import type { Tier2Classifier } from "../extraction/decomposition.js";
+import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
@@ -26,10 +28,10 @@ Usage:
   evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
   evolution-lab validate    --ir <path> [--strict]
   evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
-  evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir>
+  evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
   evolution-lab visualize   --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
   evolution-lab synthesize  --recipe <recipe_path> --out <dir>
-  evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>]
+  evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
 
 Options:
@@ -43,10 +45,10 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
-  reconstruct: "Usage: evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir>",
+  reconstruct: "Usage: evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]",
   visualize: "Usage: evolution-lab visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>",
   synthesize: "Usage: evolution-lab synthesize --recipe <recipe_path> --out <dir>",
-  eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>]",
+  eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
 };
 
@@ -54,6 +56,9 @@ export interface EvolutionLabCliOptions {
   cwd?: string;
   storageRoot?: string;
   registry?: FrameworkRegistry;
+  tier2Classifier?: Tier2Classifier;
+  behavioralRunner?: DifferentialBehavioralRunner;
+  benchmarkRunner?: import("../evaluation/engine.js").BenchmarkRunner;
 }
 
 export interface EvolutionLabCliResult {
@@ -116,13 +121,13 @@ export async function runEvolutionLabCli(
       return successResult(command, startedAt, data);
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
-    if (command === "reconstruct") return await runReconstructCommand(commandArgs, { cwd, storageRoot });
+    if (command === "reconstruct") return await runReconstructCommand(commandArgs, { cwd, storageRoot, behavioralRunner: options.behavioralRunner });
     if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
     if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "eval") return await runEvalCommand(commandArgs, { cwd });
+    if (command === "eval") return await runEvalCommand(commandArgs, { cwd, runner: options.benchmarkRunner });
     return await runDaemonCommand(commandArgs, { cwd });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {

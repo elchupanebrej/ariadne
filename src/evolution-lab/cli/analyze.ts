@@ -7,13 +7,14 @@ import { SnapshotManifestSchema } from "../ingestion/manifest.js";
 import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
-import { analyzeSnapshotArchive } from "../extraction/decomposition.js";
+import { analyzeSnapshotArchive, enrichCanonicalIRWithTier2, type Tier2Classifier } from "../extraction/decomposition.js";
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 
 export interface AnalyzeCommandOptions {
   cwd?: string;
   storageRoot?: string;
   registry?: FrameworkRegistry;
+  tier2Classifier?: Tier2Classifier;
 }
 
 export interface AnalyzeCommandResult {
@@ -26,6 +27,7 @@ interface AnalyzeArguments {
   repo: string;
   commitSha?: string;
   deterministicOnly: boolean;
+  enableLlm: boolean;
 }
 
 interface AnalyzeEnvelope {
@@ -48,6 +50,9 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
   const startedAt = Date.now();
   try {
     const parsed = parseArguments(argv);
+    if (parsed.enableLlm && !options.tier2Classifier) {
+      throw new AnalyzeCommandError("--enable-llm requires a tier2Classifier; configure a tier2Classifier through the Evolution Lab API", 2);
+    }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot
       ? isAbsolute(options.storageRoot) ? options.storageRoot : resolve(cwd, options.storageRoot)
@@ -63,7 +68,9 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
     }
     const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, commitSha);
     const result = await analyzeSnapshotArchive({ framework, commitSha, sourceTarPath, manifest });
-    const canonical = CanonicalIRDocumentSchema.parse(result.document);
+    const canonical = parsed.enableLlm
+      ? await enrichCanonicalIRWithTier2(result.document, options.tier2Classifier!, result.structured_ast_tokens)
+      : CanonicalIRDocumentSchema.parse(result.document);
     const irPath = join(storageRoot, "ir", framework.framework_id, commitSha, "canonical.json");
     await persistCanonicalIR(irPath, canonical);
     return envelopeResult(0, {
@@ -101,12 +108,18 @@ function parseArguments(args: readonly string[]): AnalyzeArguments {
   let repo: string | undefined;
   let commitSha: string | undefined;
   let deterministicOnly = false;
+  let enableLlm = false;
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index]!;
     if (argument === "--json") continue;
     if (argument === "--deterministic-only") {
       if (deterministicOnly) throw new AnalyzeCommandError("--deterministic-only may only be supplied once", 2);
       deterministicOnly = true;
+      continue;
+    }
+    if (argument === "--enable-llm") {
+      if (enableLlm) throw new AnalyzeCommandError("--enable-llm may only be supplied once", 2);
+      enableLlm = true;
       continue;
     }
     if (argument === "--repo" || argument === "--commit") {
@@ -123,11 +136,11 @@ function parseArguments(args: readonly string[]): AnalyzeArguments {
       }
       continue;
     }
-    if (argument === "--enable-llm") throw new AnalyzeCommandError("LLM extraction is not available in this deterministic analyzer", 2);
     throw new AnalyzeCommandError(`Unknown analyze argument '${argument}'`, 2);
   }
   if (!repo) throw new AnalyzeCommandError("analyze requires --repo <id>", 2);
-  return { repo, commitSha, deterministicOnly };
+  if (deterministicOnly && enableLlm) throw new AnalyzeCommandError("--deterministic-only cannot be combined with --enable-llm", 2);
+  return { repo, commitSha, deterministicOnly, enableLlm };
 }
 
 async function findLatestSnapshotCommit(storageRoot: string, frameworkId: string, pinnedCommit?: string): Promise<string> {
