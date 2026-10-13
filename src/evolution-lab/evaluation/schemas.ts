@@ -70,6 +70,22 @@ export const BenchmarkTrialSchema = z.object({
 export type BenchmarkTrial = z.infer<typeof BenchmarkTrialSchema>;
 export type BenchmarkTrialInput = Omit<BenchmarkTrial, "iteration">;
 
+export const EvaluationExecutionTracePayloadSchema = z.object({
+  schema_version: z.literal("1.0.0"),
+  harness_config_id: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+  benchmark_suite: BenchmarkSuiteIdSchema,
+  runner_kind: z.enum(["empirical", "surrogate"]),
+  task_ids: z.array(z.string().min(1)).min(1),
+  iterations: z.number().int().positive(),
+  trials: z.array(BenchmarkTrialSchema).min(1),
+}).strict();
+export const EvaluationExecutionTraceSchema = EvaluationExecutionTracePayloadSchema.extend({
+  digest_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  execution_trace_ref: z.string().regex(/^trace:sha256:[a-f0-9]{64}$/),
+}).strict();
+export type EvaluationExecutionTracePayload = z.infer<typeof EvaluationExecutionTracePayloadSchema>;
+export type EvaluationExecutionTrace = z.infer<typeof EvaluationExecutionTraceSchema>;
+
 export const BenchmarkEvaluationMetricsSchema = z.object({
   pass_rate: z.number().min(0).max(1),
   latency_p50_ms: z.number().finite().min(0),
@@ -93,6 +109,7 @@ export const BenchmarkEvaluationResultSchema = z.object({
   iterations: z.number().int().positive(),
   metrics: BenchmarkEvaluationMetricsSchema,
   trials: z.array(BenchmarkTrialSchema).min(1),
+  execution_trace: EvaluationExecutionTraceSchema,
 });
 export type BenchmarkEvaluationResult = z.infer<typeof BenchmarkEvaluationResultSchema>;
 

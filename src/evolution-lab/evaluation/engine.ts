@@ -5,11 +5,14 @@ import {
   BENCHMARK_SUITE_IDS,
   BenchmarkEvaluationResultSchema,
   BenchmarkTrialSchema,
+  EvaluationExecutionTracePayloadSchema,
+  EvaluationExecutionTraceSchema,
   type BenchmarkEvaluationMetrics,
   type BenchmarkEvaluationResult,
   type BenchmarkSuiteId,
   type BenchmarkTask,
   type BenchmarkTrialInput,
+  type EvaluationExecutionTrace,
 } from "./schemas.js";
 
 export interface BenchmarkRunnerInput {
@@ -54,6 +57,21 @@ export async function runBenchmarkSuite(
   const now = options.now ?? (() => new Date());
   const runAt = now().toISOString();
   const harnessConfigId = getHarnessConfigId(harness);
+  const executionTracePayload = EvaluationExecutionTracePayloadSchema.parse({
+    schema_version: "1.0.0",
+    harness_config_id: harnessConfigId,
+    benchmark_suite: suiteId,
+    runner_kind: runnerKind,
+    task_ids: [...new Set(measuredTasks.map((measuredTask) => measuredTask.task_id))],
+    iterations,
+    trials,
+  });
+  const traceDigest = createHash("sha256").update(stableStringify(executionTracePayload)).digest("hex");
+  const executionTrace = EvaluationExecutionTraceSchema.parse({
+    ...executionTracePayload,
+    digest_sha256: traceDigest,
+    execution_trace_ref: `trace:sha256:${traceDigest}`,
+  });
   const idSuffix = createHash("sha256")
     .update(`${harnessConfigId}:${suiteId}:${runAt}`)
     .digest("hex")
@@ -76,7 +94,7 @@ export async function runBenchmarkSuite(
     verdict,
     assertions_total: iterations,
     assertions_passed: assertionsPassed,
-    execution_trace_ref: `trace:${idSuffix}`,
+    execution_trace_ref: executionTrace.execution_trace_ref,
     run_at: runAt,
   });
 
@@ -89,7 +107,17 @@ export async function runBenchmarkSuite(
     iterations,
     metrics,
     trials,
+    execution_trace: executionTrace,
   });
+}
+
+/** Verifies that a persisted execution trace still matches its content digest and reference. */
+export function verifyEvaluationExecutionTrace(traceInput: EvaluationExecutionTrace): boolean {
+  const parsed = EvaluationExecutionTraceSchema.safeParse(traceInput);
+  if (!parsed.success) return false;
+  const { digest_sha256, execution_trace_ref, ...payload } = parsed.data;
+  const actualDigest = createHash("sha256").update(stableStringify(payload)).digest("hex");
+  return digest_sha256 === actualDigest && execution_trace_ref === `trace:sha256:${actualDigest}`;
 }
 
 /** Executes the complete standardized five-suite catalog in its declared stable order. */

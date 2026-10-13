@@ -53,7 +53,12 @@ export {
 } from "./extraction/decomposition.js";
 export {
   parseMarkdownAST,
+  parseBashSyntaxAST,
   tokenizeBashSyntax,
+  type BashSyntaxAST,
+  type BashSyntaxNode,
+  type BashSyntaxRedirect,
+  type BashSyntaxSimpleCommand,
   type BashSyntaxToken,
   type ParsedASTNode,
   type ParsedDocumentAST,
@@ -62,14 +67,24 @@ export { discoverUnits, DiscoveryManifestSchema, type DiscoveryManifest, type Di
 export {
   runAllBenchmarkSuites,
   runBenchmarkSuite,
+  verifyEvaluationExecutionTrace,
   type BenchmarkRunner,
   type BenchmarkRunnerInput,
   type RunBenchmarkSuiteOptions,
 } from "./evaluation/engine.js";
+export {
+  EvaluationExecutionTracePayloadSchema,
+  EvaluationExecutionTraceSchema,
+  type EvaluationExecutionTrace,
+  type EvaluationExecutionTracePayload,
+} from "./evaluation/schemas.js";
 export { getBenchmarkTasks, STANDARD_BENCHMARK_TASK_SUITES } from "./evaluation/catalog.js";
 export {
   evaluateDownstreamImpact,
   evaluateDriftAndDownstreamImpact,
+  type DownstreamImpactBenchmarkInput,
+  type DownstreamImpactBenchmarkRunner,
+  type RunDaemonOptions,
 } from "./daemon/engine.js";
 export {
   DownstreamImpactMeasurementSchema,

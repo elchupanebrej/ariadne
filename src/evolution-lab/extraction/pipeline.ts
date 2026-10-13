@@ -53,6 +53,55 @@ export interface BashSyntaxToken {
   end_offset: number;
 }
 
+export interface BashSyntaxRedirect {
+  operator: string;
+  target: string;
+  start_offset: number;
+  end_offset: number;
+}
+
+export interface BashSyntaxSimpleCommand {
+  node_type: "simple_command";
+  words: string[];
+  redirects: BashSyntaxRedirect[];
+  start_offset: number;
+  end_offset: number;
+}
+
+export interface BashSyntaxBranch {
+  condition_tokens: string[];
+  children: BashSyntaxNode[];
+}
+
+export interface BashSyntaxCompoundCommand {
+  node_type: "compound_command";
+  construct: "if" | "for" | "select" | "while" | "until" | "case" | "function" | "brace_group" | "subshell" | "and_or";
+  header_tokens: string[];
+  operators?: string[];
+  branches?: BashSyntaxBranch[];
+  children: BashSyntaxNode[];
+  else_children?: BashSyntaxNode[];
+  start_offset: number;
+  end_offset: number;
+}
+
+export interface BashSyntaxPipeline {
+  node_type: "pipeline";
+  commands: BashSyntaxSimpleCommand[];
+  operators: string[];
+  start_offset: number;
+  end_offset: number;
+}
+
+export type BashSyntaxNode = BashSyntaxSimpleCommand | BashSyntaxCompoundCommand | BashSyntaxPipeline;
+
+export interface BashSyntaxAST {
+  parser: "bash-subset-v1";
+  complete: boolean;
+  unsupported_constructs: string[];
+  nodes: BashSyntaxNode[];
+}
+
 export const LineIntervalSchema = z.object({ start: z.number().int().min(1), end: z.number().int().min(1) }).refine((range) => range.end >= range.start);
 export type LineInterval = z.infer<typeof LineIntervalSchema>;
 export const LineCoverageReportSchema = z.object({
@@ -224,7 +273,10 @@ export function parseMarkdownAST(fileContent: string, filePath: string): ParsedD
       const language = fence.info.trim().split(/\s+/, 1)[0] || "text";
       const codeContent = code.join("\n");
       const payload: Record<string, unknown> = { code: codeContent, fence: fence.marker[0], fence_length: fence.marker.length, closed };
-      if (/^(bash|sh|shell)$/i.test(language)) payload.bash_tokens = tokenizeBashSyntax(codeContent);
+      if (/^(bash|sh|shell)$/i.test(language)) {
+        payload.bash_tokens = tokenizeBashSyntax(codeContent);
+        payload.bash_ast = parseBashSyntaxAST(codeContent);
+      }
       emit("code_block", line, endLine, payload, { code_language: language });
       line = closed ? end + 1 : lines.length + 1;
       continue;
@@ -370,6 +422,285 @@ export function tokenizeBashSyntax(source: string): BashSyntaxToken[] {
     add(kind, start, index);
   }
   return tokens;
+}
+
+/** Parses a non-executing subset of Bash into command, compound-command, pipeline, and redirection nodes. */
+export function parseBashSyntaxAST(source: string): BashSyntaxAST {
+  class Parser {
+    private readonly tokens = tokenizeBashSyntax(source).filter((token) => token.kind !== "comment");
+    private index = 0;
+    private readonly unsupported = new Set<string>();
+
+    parse(): BashSyntaxAST {
+      const nodes = this.parseList(new Set());
+      if (this.index < this.tokens.length) {
+        this.unsupported.add(`unparsed token ${JSON.stringify(this.current()?.value)}`);
+      }
+      for (const pattern of [
+        { expression: /\[\[|\]\]/, name: "conditional expression [[ ]]" },
+        { expression: /(^|[;\n])\s*\(\(/, name: "arithmetic command (( ))" },
+        { expression: /`[^`]*`/, name: "backtick command substitution" },
+        { expression: /\$\(/, name: "command substitution $( )" },
+        { expression: /(?:^|\s)(?:<<<|<<-?)(?:\s|$)/, name: "here-document or here-string body" },
+      ]) {
+        if (pattern.expression.test(source)) this.unsupported.add(pattern.name);
+      }
+      return {
+        parser: "bash-subset-v1",
+        complete: this.unsupported.size === 0,
+        unsupported_constructs: [...this.unsupported],
+        nodes,
+      };
+    }
+
+    private current(): BashSyntaxToken | undefined { return this.tokens[this.index]; }
+    private at(value: string): boolean { return this.current()?.value === value; }
+    private take(): BashSyntaxToken | undefined { return this.tokens[this.index++]; }
+
+    private parseList(stops: ReadonlySet<string>): BashSyntaxNode[] {
+      const nodes: BashSyntaxNode[] = [];
+      this.skipSeparators();
+      while (this.current()) {
+        const value = this.current()!.value;
+        if (stops.has(value)) break;
+        if (value === "}" || value === ")" || value === "fi" || value === "done" || value === "esac") {
+          this.unsupported.add(`unexpected closing token ${value}`);
+          break;
+        }
+        const before = this.index;
+        const node = this.parseCommand();
+        if (node) nodes.push(node);
+        if (this.index === before) {
+          this.unsupported.add(`could not parse token ${JSON.stringify(value)}`);
+          this.take();
+        }
+        this.skipSeparators();
+      }
+      return nodes;
+    }
+
+    private parseCommand(): BashSyntaxNode | undefined {
+      const token = this.current();
+      if (!token) return undefined;
+      if (token.value === "if") return this.parseIf();
+      if (token.value === "for" || token.value === "select" || token.value === "while" || token.value === "until") return this.parseLoop();
+      if (token.value === "case") return this.parseCase();
+      if (token.value === "{") return this.parseGroup("brace_group", "}");
+      if (token.value === "(") return this.parseGroup("subshell", ")");
+      if (token.value === "function") return this.parseFunction();
+      if (this.looksLikeFunctionDefinition()) return this.parseNamedFunction();
+      return this.parseAndOr();
+    }
+
+    private parseIf(): BashSyntaxCompoundCommand {
+      const start = this.take()!;
+      const branches: BashSyntaxBranch[] = [];
+      let condition = this.consumeHeader("then");
+      let children = this.parseList(new Set(["elif", "else", "fi"]));
+      branches.push({ condition_tokens: condition, children });
+      while (this.at("elif")) {
+        this.take();
+        condition = this.consumeHeader("then");
+        children = this.parseList(new Set(["elif", "else", "fi"]));
+        branches.push({ condition_tokens: condition, children });
+      }
+      let elseChildren: BashSyntaxNode[] | undefined;
+      if (this.at("else")) {
+        this.take();
+        elseChildren = this.parseList(new Set(["fi"]));
+      }
+      if (this.at("fi")) this.take();
+      else this.unsupported.add("if block missing fi");
+      return this.compound("if", [], branches.flatMap((branch) => branch.children), start, this.tokens[this.index - 1], {
+        branches,
+        ...(elseChildren ? { else_children: elseChildren } : {}),
+      });
+    }
+
+    private parseLoop(): BashSyntaxCompoundCommand {
+      const start = this.take()!;
+      const construct = start.value as "for" | "select" | "while" | "until";
+      const header = this.consumeHeader("do");
+      const children = this.parseList(new Set(["done"]));
+      if (this.at("done")) this.take();
+      else this.unsupported.add(`${construct} block missing done`);
+      return this.compound(construct, header, children, start, this.tokens[this.index - 1]);
+    }
+
+    private parseCase(): BashSyntaxCompoundCommand {
+      const start = this.take()!;
+      const header = this.consumeHeader("in");
+      const branches: BashSyntaxBranch[] = [];
+      while (this.current() && !this.at("esac")) {
+        this.skipSeparators();
+        if (this.at("esac") || !this.current()) break;
+        const pattern: string[] = [];
+        while (this.current() && !this.at(")") && !this.at("esac")) pattern.push(this.take()!.value);
+        if (this.at(")")) this.take();
+        else {
+          this.unsupported.add("case branch missing )");
+          break;
+        }
+        const children = this.parseList(new Set([";;", ";&", ";;&", "esac"]));
+        branches.push({ condition_tokens: pattern, children });
+        if (this.at(";;") || this.at(";&") || this.at(";;&")) this.take();
+      }
+      if (this.at("esac")) this.take();
+      else this.unsupported.add("case block missing esac");
+      return this.compound("case", header, branches.flatMap((branch) => branch.children), start, this.tokens[this.index - 1], { branches });
+    }
+
+    private parseGroup(construct: "brace_group" | "subshell", close: "}" | ")"): BashSyntaxCompoundCommand {
+      const start = this.take()!;
+      const children = this.parseList(new Set([close]));
+      if (this.at(close)) this.take();
+      else this.unsupported.add(`${construct} missing ${close}`);
+      return this.compound(construct, [], children, start, this.tokens[this.index - 1]);
+    }
+
+    private parseFunction(): BashSyntaxCompoundCommand {
+      const start = this.take()!;
+      const header: string[] = [];
+      while (this.current() && !this.at("{") && !this.at("(")) header.push(this.take()!.value);
+      let children: BashSyntaxNode[] = [];
+      if (this.at("(")) {
+        this.take();
+        if (this.at(")")) this.take();
+      }
+      if (this.at("{")) children = this.parseGroup("brace_group", "}").children;
+      else this.unsupported.add("function body is not a brace group");
+      return this.compound("function", header, children, start, this.tokens[this.index - 1]);
+    }
+
+    private looksLikeFunctionDefinition(): boolean {
+      return Boolean(this.tokens[this.index]?.kind === "word" && this.tokens[this.index + 1]?.value === "(" && this.tokens[this.index + 2]?.value === ")" && (this.tokens[this.index + 3]?.value === "{" || this.tokens[this.index + 4]?.value === "{"));
+    }
+
+    private parseNamedFunction(): BashSyntaxCompoundCommand {
+      const name = this.take()!;
+      this.take();
+      this.take();
+      const header = [name.value];
+      while (this.current() && !this.at("{")) this.take();
+      const group = this.at("{") ? this.parseGroup("brace_group", "}") : undefined;
+      if (!group) this.unsupported.add("named function body is not a brace group");
+      return this.compound("function", header, group?.children ?? [], name, this.tokens[this.index - 1]);
+    }
+
+    private parseAndOr(): BashSyntaxNode {
+      const first = this.parsePipeline();
+      if (!first) return this.emptyCommand();
+      const children: BashSyntaxNode[] = [first];
+      const operators: string[] = [];
+      while (this.at("&&") || this.at("||")) {
+        operators.push(this.take()!.value);
+        const next = this.parsePipeline();
+        if (next) children.push(next);
+        else this.unsupported.add("and/or list missing command");
+      }
+      if (children.length === 1) return first;
+      return this.compound("and_or", [], children, children[0]!, children.at(-1), { operators });
+    }
+
+    private parsePipeline(): BashSyntaxNode | undefined {
+      const commands: BashSyntaxSimpleCommand[] = [];
+      const operators: string[] = [];
+      const first = this.parseSimpleCommand();
+      if (first) commands.push(first);
+      while (this.at("|") || this.at("|&")) {
+        operators.push(this.take()!.value);
+        const next = this.parseSimpleCommand();
+        if (next) commands.push(next);
+        else this.unsupported.add("pipeline missing command");
+      }
+      if (commands.length === 0) return undefined;
+      if (commands.length === 1) return commands[0];
+      return {
+        node_type: "pipeline",
+        commands,
+        operators,
+        start_offset: commands[0]!.start_offset,
+        end_offset: commands.at(-1)!.end_offset,
+      };
+    }
+
+    private parseSimpleCommand(): BashSyntaxSimpleCommand | undefined {
+      const words: string[] = [];
+      const redirects: BashSyntaxRedirect[] = [];
+      let start: number | undefined;
+      let end: number | undefined;
+      while (this.current() && !this.isCommandBoundary(this.current()!.value)) {
+        const token = this.take()!;
+        if (start === undefined) start = token.start_offset;
+        end = token.end_offset;
+        if (token.kind === "redirect") {
+          let operator = token.value;
+          const previousWord = words.at(-1);
+          if (previousWord && /^\d+$/.test(previousWord)) {
+            words.pop();
+            operator = `${previousWord}${operator}`;
+          }
+          const target = this.take();
+          if (!target || this.isCommandBoundary(target.value)) {
+            this.unsupported.add(`redirection ${operator} missing target`);
+            continue;
+          }
+          end = target.end_offset;
+          redirects.push({ operator, target: target.value, start_offset: token.start_offset, end_offset: target.end_offset });
+        } else {
+          words.push(token.value);
+        }
+      }
+      if (start === undefined || end === undefined) return undefined;
+      return { node_type: "simple_command", words, redirects, start_offset: start, end_offset: end };
+    }
+
+    private consumeHeader(stop: string): string[] {
+      const values: string[] = [];
+      while (this.current() && !this.at(stop)) {
+        if (this.current()!.value !== ";" && this.current()!.value !== "\n") values.push(this.take()!.value);
+        else this.take();
+      }
+      if (this.at(stop)) this.take();
+      else this.unsupported.add(`compound command missing ${stop}`);
+      return values;
+    }
+
+    private skipSeparators(): void {
+      while (this.current() && (this.current()!.value === ";" || this.current()!.value === "\n" || this.current()!.value === "&")) this.take();
+    }
+
+    private isCommandBoundary(value: string): boolean {
+      return ["\n", ";", "&", "&&", "||", "|", "|&", ")", "}", ";;", ";&", ";;&", "then", "do", "elif", "else", "fi", "done", "esac"].includes(value);
+    }
+
+    private emptyCommand(): BashSyntaxSimpleCommand {
+      const offset = this.current()?.start_offset ?? source.length;
+      this.unsupported.add("empty command");
+      return { node_type: "simple_command", words: [], redirects: [], start_offset: offset, end_offset: offset };
+    }
+
+    private compound(
+      construct: BashSyntaxCompoundCommand["construct"],
+      headerTokens: string[],
+      children: BashSyntaxNode[],
+      start: BashSyntaxToken | BashSyntaxNode,
+      end: BashSyntaxToken | BashSyntaxNode | undefined,
+      extra: Pick<BashSyntaxCompoundCommand, "branches" | "else_children" | "operators"> = {},
+    ): BashSyntaxCompoundCommand {
+      return {
+        node_type: "compound_command",
+        construct,
+        header_tokens: headerTokens,
+        children,
+        start_offset: start.start_offset,
+        end_offset: end?.end_offset ?? start.end_offset,
+        ...extra,
+      };
+    }
+  }
+
+  return new Parser().parse();
 }
 
 function markdownFence(line: string): { marker: string; info: string } | undefined {

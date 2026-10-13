@@ -828,7 +828,20 @@ export interface RunDaemonOptions {
   pollIntervalSeconds?: number;
   runGit?: GitRunner;
   fetch?: typeof fetch;
+  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
 }
+
+export interface DownstreamImpactBenchmarkInput {
+  readonly framework_slug: string;
+  readonly old_upstream: CanonicalIRDocument;
+  readonly updated_upstream: CanonicalIRDocument;
+  readonly hybrid: CanonicalIRDocument;
+}
+
+/** Host adapter that measures a registered hybrid against the old and updated upstream IR. */
+export type DownstreamImpactBenchmarkRunner = (
+  input: DownstreamImpactBenchmarkInput,
+) => DownstreamImpactMeasurement | Promise<DownstreamImpactMeasurement>;
 
 export interface DaemonSnapshotIndexEntry {
   framework_id: string;
@@ -996,6 +1009,7 @@ export async function runDaemon(configInput: DaemonConfig, options: RunDaemonOpt
             cwd,
             indexPath,
             snapshotIndex,
+            downstreamImpactRunner: options.downstreamImpactRunner,
           }),
         });
         cycles.push(cycle);
@@ -1036,6 +1050,7 @@ interface ProcessTargetChangeOptions {
   cwd: string;
   indexPath: string;
   snapshotIndex: DaemonSnapshotIndex;
+  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
 }
 
 async function processTargetChange(options: ProcessTargetChangeOptions): Promise<DriftEvaluationResult | null> {
@@ -1110,8 +1125,20 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
   }
 
   const downstream = oldDocument ? await loadDownstreamHybridIRs(target.downstream_hybrids, storageRoot) : [];
+  const downstreamMeasurements = new Map<string, DownstreamImpactMeasurement>();
+  if (oldDocument && options.downstreamImpactRunner) {
+    for (const hybrid of downstream) {
+      const measurement = await options.downstreamImpactRunner({
+        framework_slug: target.framework_slug,
+        old_upstream: oldDocument,
+        updated_upstream: nextDocument,
+        hybrid,
+      });
+      downstreamMeasurements.set(hybrid.framework.slug, DownstreamImpactMeasurementSchema.parse(measurement));
+    }
+  }
   const evaluation = oldDocument
-    ? evaluateDriftAndDownstreamImpact(target.framework_slug, oldDocument, nextDocument, downstream)
+    ? evaluateDriftAndDownstreamImpact(target.framework_slug, oldDocument, nextDocument, downstream, new Date(), downstreamMeasurements)
     : null;
   const irPath = join(storageRoot, "ir", framework.framework_id, probe.remote_commit_sha, "canonical.json");
   await persistJsonAtomically(irPath, CanonicalIRDocumentSchema.parse(nextDocument));

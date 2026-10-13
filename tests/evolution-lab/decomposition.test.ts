@@ -259,7 +259,7 @@ describe("deterministic extraction primitives", () => {
       "```bash",
       "set -euo pipefail",
       "for file in \"$@\"; do",
-      "  grep -E 'TODO|FIXME' \"$file\" | tee -a \"$REPORT\"",
+      "  grep -E 'TODO|FIXME' \"$file\" | tee -a \"$REPORT\" > \"$REPORT_OUTPUT\"",
       "done",
       "```",
       "",
@@ -285,7 +285,29 @@ describe("deterministic extraction primitives", () => {
     expect(bashTokens?.some((token) => token.kind === "variable" && token.value === "$@" )).toBe(true);
     expect(bashTokens?.some((token) => token.kind === "operator" && token.value === "|" )).toBe(true);
     expect(bashTokens?.some((token) => token.kind === "quoted" && token.value === "'TODO|FIXME'" )).toBe(true);
+    const bashAst = code?.parsed_payload.bash_ast as {
+      complete: boolean;
+      nodes: Array<{
+        node_type: string;
+        construct?: string;
+        commands?: Array<{ node_type: string; redirects?: Array<{ operator: string; target: string }> }>;
+        children?: Array<{ node_type: string; commands?: Array<{ node_type: string; redirects?: Array<{ operator: string; target: string }> }> }>;
+      }>;
+    } | undefined;
+    expect(bashAst?.complete).toBe(true);
+    expect(bashAst?.nodes.some((node) => node.node_type === "compound_command" && node.construct === "for")).toBe(true);
+    const loop = bashAst?.nodes.find((node) => node.node_type === "compound_command" && node.construct === "for");
+    expect(loop?.children?.some((child) => child.node_type === "pipeline")).toBe(true);
+    expect(loop?.children?.flatMap((child) => child.commands ?? []).flatMap((command) => command.redirects ?? [])).toContainEqual(expect.objectContaining({ operator: ">", target: "\"$REPORT_OUTPUT\"" }));
     expect(tokenizeBashSyntax("if test \"$HOME\"; then echo ready; fi").map((token) => token.kind)).toContain("keyword");
+
+    const unsupportedAst = parseMarkdownAST("```bash\n[[ -n \"$HOME\" ]]\n```", "skills/unsupported/SKILL.md");
+    const unsupportedBash = unsupportedAst.nodes.find((node) => node.node_type === "code_block")?.parsed_payload.bash_ast as {
+      complete: boolean;
+      unsupported_constructs: string[];
+    } | undefined;
+    expect(unsupportedBash?.complete).toBe(false);
+    expect(unsupportedBash?.unsupported_constructs).toContain("conditional expression [[ ]]");
   });
 
   it("merges mapped line intervals and accounts for every source byte in the complement", () => {
