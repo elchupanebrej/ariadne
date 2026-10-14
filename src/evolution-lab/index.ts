@@ -40,6 +40,16 @@ export {
   type SnapshotSyncResult,
 } from "./ingestion/snapshot-ingestion.js";
 export {
+  SnapshotReadError,
+  readVerifiedSnapshotFiles,
+  readVerifiedSnapshotManifest,
+  verifySnapshotManifest,
+  type ExpectedSnapshotIdentity,
+  type SnapshotReadFailureKind,
+  type VerifiedSnapshotReadOptions,
+  type VerifiedSnapshotReadResult,
+} from "./ingestion/verified-read.js";
+export {
   analyzeSnapshotArchive,
   analyzeSnapshotFiles,
   enrichCanonicalIRWithTier2,

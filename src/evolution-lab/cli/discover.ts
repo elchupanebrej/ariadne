@@ -3,8 +3,11 @@ import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import { discoverUnits } from "../extraction/discovery.js";
-import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
-import { SnapshotManifestSchema } from "../ingestion/manifest.js";
+import {
+  readVerifiedSnapshotFiles,
+  readVerifiedSnapshotManifest,
+  SnapshotReadError,
+} from "../ingestion/verified-read.js";
 import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
@@ -59,13 +62,22 @@ export async function runDiscoverCommand(
     if (!framework) throw new DiscoverCommandError(`Unknown framework '${args.repo}'`, 2);
     const commitSha = args.commitSha ?? await findLatestSnapshotCommit(storageRoot, framework.framework_id, framework.pinned_commit_sha);
     const manifestPath = resolveSnapshotManifestPath(storageRoot, framework.framework_id, commitSha);
-    const manifest = await readManifest(manifestPath);
-    if (manifest.framework_id !== framework.framework_id || manifest.commit_sha !== commitSha || !manifest.sealed) {
-      throw new DiscoverCommandError(`Snapshot manifest does not match '${framework.framework_id}@${commitSha}' or is not sealed`, 1);
-    }
-
     const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, commitSha);
-    const sourceBuffers = await readSnapshotArchiveFiles(sourceTarPath, manifest);
+    let manifest;
+    let sourceBuffers;
+    try {
+      ({ manifest, files: sourceBuffers } = await readVerifiedSnapshotFiles({
+        manifestPath,
+        sourceTarPath,
+        expectedFrameworkId: framework.framework_id,
+        expectedCommitSha: commitSha,
+      }));
+    } catch (error) {
+      if (error instanceof SnapshotReadError) {
+        throw new DiscoverCommandError(error.message, error.kind === "manifest-missing" ? 2 : 1);
+      }
+      throw error;
+    }
     const files = new Map<string, string | Buffer>();
     for (const [path, bytes] of sourceBuffers) {
       const text = bytes.toString("utf8");
@@ -156,11 +168,15 @@ async function findLatestSnapshotCommit(storageRoot: string, frameworkId: string
   for (const entry of entries) {
     if (!entry.isDirectory() || !GitCommitShaSchema.safeParse(entry.name).success) continue;
     try {
-      const manifest = await readManifest(resolveSnapshotManifestPath(storageRoot, frameworkId, entry.name));
-      if (manifest.framework_id === frameworkId && manifest.commit_sha === entry.name && manifest.sealed) {
-        candidates.push({ commitSha: entry.name, capturedAt: manifest.captured_at });
-      }
+      const manifest = await readVerifiedSnapshotManifest(
+        resolveSnapshotManifestPath(storageRoot, frameworkId, entry.name),
+        { frameworkId, commitSha: entry.name },
+      );
+      candidates.push({ commitSha: entry.name, capturedAt: manifest.captured_at });
     } catch (error) {
+      // Unverifiable candidates (missing, unsealed, or tampered) are skipped
+      // like unsealed snapshots were before; the explicit --commit path fails closed.
+      if (error instanceof SnapshotReadError) continue;
       if (!isMissingFile(error)) throw error;
     }
   }
@@ -168,18 +184,6 @@ async function findLatestSnapshotCommit(storageRoot: string, frameworkId: string
   const selected = candidates[0]?.commitSha;
   if (!selected) throw new DiscoverCommandError(`No ingested snapshots found for '${frameworkId}'; run sync first`, 2);
   return selected;
-}
-
-async function readManifest(path: string) {
-  try {
-    return SnapshotManifestSchema.parse(JSON.parse(await readFile(path, "utf8")) as unknown);
-  } catch (error) {
-    if (isMissingFile(error)) throw new DiscoverCommandError(`Snapshot manifest does not exist: ${path}`, 2);
-    if (error instanceof SyntaxError || error instanceof ZodError) {
-      throw new DiscoverCommandError(`Snapshot manifest is invalid: ${error instanceof Error ? error.message : String(error)}`, 1);
-    }
-    throw error;
-  }
 }
 
 async function loadRegistry(storageRoot: string): Promise<FrameworkRegistry> {
