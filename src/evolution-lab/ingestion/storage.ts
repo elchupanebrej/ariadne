@@ -17,3 +17,15 @@ export function resolveSnapshotSourceTarPath(storageRoot: string, frameworkId: s
 export function resolveBareMirrorPath(storageRoot: string, frameworkId: string): string {
   return join(storageRoot, "snapshots", frameworkId, "git-bare");
 }
+
+export function resolveEvidenceDirectory(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(storageRoot, "evidence", frameworkId, commitSha);
+}
+
+export function resolveEvidenceManifestPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "evidence-manifest.json");
+}
+
+export function resolveEvidenceBundlePath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "evidence.json");
+}

@@ -15,6 +15,7 @@ import type { DownstreamImpactBenchmarkRunner } from "../daemon/engine.js";
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
+import { runPrepareCommand } from "./prepare.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
 import { runSynthesizeCommand } from "./synthesize.js";
@@ -26,6 +27,7 @@ export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 Usage:
   evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
   evolution-lab discover    --repo <id> [--commit <sha>]
+  evolution-lab prepare     --repo <id> [--commit <sha>]
   evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
   evolution-lab validate    --ir <path> [--strict]
   evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
@@ -43,6 +45,7 @@ Options:
 const COMMAND_HELP: Readonly<Record<string, string>> = {
   sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
   discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
+  prepare: "Usage: evolution-lab prepare --repo <id> [--commit <sha>]",
   analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
@@ -123,6 +126,7 @@ export async function runEvolutionLabCli(
       return successResult(command, startedAt, data);
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "prepare") return await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });

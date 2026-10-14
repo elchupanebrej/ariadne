@@ -41,6 +41,8 @@ describe("snapshot ingestion", () => {
     const framework = createDefaultFrameworkRegistry().get("mattpocock-skills");
     if (!framework) throw new Error("expected canonical framework configuration");
     framework.repository_url = repository;
+    // The fixture swaps in a local repository, so the upstream pinned revision no longer applies.
+    framework.pinned_commit_sha = undefined;
     framework.max_file_size_bytes = 24;
 
     const first = await syncFrameworkSnapshot(framework, { storageRoot });

@@ -29,6 +29,9 @@ export {
 export {
   DEFAULT_HARNESS_LAB_DIR,
   resolveBareMirrorPath,
+  resolveEvidenceBundlePath,
+  resolveEvidenceDirectory,
+  resolveEvidenceManifestPath,
   resolveSnapshotDirectory,
   resolveSnapshotManifestPath,
   resolveSnapshotSourceTarPath,
@@ -76,6 +79,24 @@ export {
   type ParsedDocumentAST,
 } from "./extraction/pipeline.js";
 export { discoverUnits, DiscoveryManifestSchema, type DiscoveryManifest, type DiscoverUnitsInput } from "./extraction/discovery.js";
+export {
+  EVIDENCE_MANIFEST_VERSION,
+  EvidenceBundleSchema,
+  EvidenceChunkSchema,
+  EvidenceManifestFileSchema,
+  EvidenceManifestSchema,
+  EvidenceManifestUnitSchema,
+  EvidencePreparationError,
+  PreservedRemainderSliceSchema,
+  prepareEvidence,
+  type EvidenceBundle,
+  type EvidenceChunk,
+  type EvidenceManifest,
+  type EvidenceManifestFile,
+  type PrepareEvidenceInput,
+  type PrepareEvidenceResult,
+  type PreservedRemainderSlice,
+} from "./evidence/prepare.js";
 export {
   runAllBenchmarkSuites,
   runBenchmarkSuite,

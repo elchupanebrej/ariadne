@@ -3,6 +3,7 @@ export { runAnalyzeCommand, type AnalyzeCommandOptions, type AnalyzeCommandResul
 export { runCompareCommand, type CompareCommandOptions, type CompareCommandResult } from "./compare.js";
 export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";
 export { runDiscoverCommand, type DiscoverCommandOptions, type DiscoverCommandResult } from "./discover.js";
+export { runPrepareCommand, type PrepareCommandOptions, type PrepareCommandResult } from "./prepare.js";
 export { runEvalCommand, type EvalCommandOptions, type EvalCommandResult } from "./eval.js";
 export { runReconstructCommand, type ReconstructCommandOptions, type ReconstructCommandResult } from "./reconstruct.js";
 export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";
