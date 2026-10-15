@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
 import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
+import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
 import { analyzeSnapshotArchive, enrichCanonicalIRWithTier2, type Tier2Classifier } from "../extraction/decomposition.js";
@@ -62,11 +63,21 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
     if (!framework) throw new AnalyzeCommandError(`Unknown framework '${parsed.repo}'`, 2);
     const commitSha = parsed.commitSha ?? await findLatestSnapshotCommit(storageRoot, framework.framework_id, framework.pinned_commit_sha);
     const manifestPath = resolveSnapshotManifestPath(storageRoot, framework.framework_id, commitSha);
-    const manifest = await readManifest(manifestPath);
-    if (manifest.framework_id !== framework.framework_id || manifest.commit_sha !== commitSha || !manifest.sealed) {
-      throw new AnalyzeCommandError(`Snapshot manifest does not match '${framework.framework_id}@${commitSha}' or is not sealed`, 1);
-    }
     const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, commitSha);
+    let manifest;
+    try {
+      ({ manifest } = await readVerifiedSnapshotFiles({
+        manifestPath,
+        sourceTarPath,
+        expectedFrameworkId: framework.framework_id,
+        expectedCommitSha: commitSha,
+      }));
+    } catch (error) {
+      if (error instanceof SnapshotReadError) {
+        throw new AnalyzeCommandError(error.message, error.kind === "manifest-missing" ? 2 : 1);
+      }
+      throw error;
+    }
     const result = await analyzeSnapshotArchive({ framework, commitSha, sourceTarPath, manifest });
     const canonical = parsed.enableLlm
       ? await enrichCanonicalIRWithTier2(result.document, options.tier2Classifier!, result.structured_ast_tokens)

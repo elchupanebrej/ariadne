@@ -19,6 +19,7 @@ import {
   type SourceReference,
 } from "../metamodel/schema.js";
 import { SnapshotManifestSchema, type SnapshotFileRecord, type SnapshotManifest } from "../ingestion/manifest.js";
+import { verifySnapshotManifest } from "../ingestion/verified-read.js";
 import { discoverUnits, type DiscoveredUnitKind, type DiscoveryManifest } from "./discovery.js";
 import {
   calculateLosslessRemainderAndMetrics,
@@ -91,10 +92,7 @@ export async function readSnapshotArchiveFiles(
 /** Reads Git's source.tar stream directly; no checkout directory is created. */
 export async function analyzeSnapshotArchive(input: AnalyzeSnapshotArchiveInput): Promise<SnapshotDecompositionResult> {
   const framework = FrameworkSourceConfigSchema.parse(input.framework);
-  const manifest = SnapshotManifestSchema.parse(input.manifest);
-  if (manifest.framework_id !== framework.framework_id || manifest.commit_sha !== input.commitSha || !manifest.sealed) {
-    throw new Error("Snapshot manifest does not match the selected framework and commit or is not sealed");
-  }
+  const manifest = verifySnapshotManifest(input.manifest, { frameworkId: framework.framework_id, commitSha: input.commitSha });
   const archivedFiles = await readSnapshotArchiveFiles(input.sourceTarPath, manifest);
   return analyzeSnapshotFiles({ framework, commitSha: input.commitSha, files: archivedFiles, snapshotHash: manifest.overall_sha256, generatedAt: input.generatedAt });
 }
