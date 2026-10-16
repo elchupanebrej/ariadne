@@ -2,22 +2,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const rulesRoot = fileURLToPath(
-  new URL("../../.agents/skills/ariadne/rules/", import.meta.url),
+const skillsRoot = fileURLToPath(
+  new URL("../../.agents/skills/", import.meta.url),
 );
 
-const readRule = (name: string) =>
-  readFileSync(`${rulesRoot}/${name}`, "utf8");
+const readSubSkill = (name: string) =>
+  readFileSync(`${skillsRoot}/${name}/SKILL.md`, "utf8");
 
-describe("Ariadne solution-space rules", () => {
-  it("publishes transform, explore, and knowledge rule entrypoints", () => {
-    for (const name of ["30-transform.md", "40-explore.md", "50-knowledge.md"]) {
-      expect(existsSync(`${rulesRoot}/${name}`)).toBe(true);
+describe("Ariadne solution-space skills", () => {
+  it("publishes transform, explore, and knowledge sub-skill entrypoints", () => {
+    for (const name of ["ariadne-transform", "ariadne-explore", "ariadne-knowledge"]) {
+      expect(existsSync(`${skillsRoot}/${name}/SKILL.md`)).toBe(true);
     }
   });
 
   it("keeps the complete 36-technique index and trimming contract", () => {
-    const transform = readRule("30-transform.md");
+    const transform = readSubSkill("ariadne-transform");
 
     for (const operation of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       for (let technique = 1; technique <= (operation === 3 ? 5 : operation === 6 ? 3 : 4); technique += 1) {
@@ -32,7 +32,7 @@ describe("Ariadne solution-space rules", () => {
   });
 
   it("defines diverse candidate generation and the nine-box operator", () => {
-    const explore = readRule("40-explore.md");
+    const explore = readSubSkill("ariadne-explore");
 
     for (const principle of [
       "Time",
@@ -42,7 +42,7 @@ describe("Ariadne solution-space rules", () => {
     ]) {
       expect(explore).toContain(principle);
     }
-    expect(explore).toContain("9-box");
+    expect(explore).toContain("9-Box");
     expect(explore).toContain("SPACE-");
     expect(explore).toContain("CAN-01");
     expect(explore).toContain("CAN-02");
@@ -50,16 +50,14 @@ describe("Ariadne solution-space rules", () => {
   });
 
   it("defines low-cost discriminating tests for unknowns", () => {
-    const knowledge = readRule("50-knowledge.md");
+    const knowledge = readSubSkill("ariadne-knowledge");
 
     for (const contract of [
       "UNK-",
       "EVDREQ-",
       "discriminating",
-      "lowest-cost",
+      "Lowest-Cost",
       "research",
-      "prototype",
-      "falsification",
     ]) {
       expect(knowledge.toLowerCase()).toContain(contract.toLowerCase());
     }

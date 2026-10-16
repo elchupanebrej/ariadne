@@ -2,21 +2,21 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const rulesRoot = fileURLToPath(
-  new URL("../../.agents/skills/ariadne/rules/", import.meta.url),
+const skillsRoot = fileURLToPath(
+  new URL("../../.agents/skills/", import.meta.url),
 );
 
-const readRule = (name: string) =>
-  readFileSync(`${rulesRoot}/${name}`, "utf8");
+const readSubSkill = (name: string) =>
+  readFileSync(`${skillsRoot}/${name}/SKILL.md`, "utf8");
 
-describe("Ariadne operation rules", () => {
-  it("publishes frame and diagnose rule entrypoints", () => {
-    expect(existsSync(`${rulesRoot}/10-frame.md`)).toBe(true);
-    expect(existsSync(`${rulesRoot}/20-diagnose.md`)).toBe(true);
+describe("Ariadne operation skills", () => {
+  it("publishes frame and diagnose sub-skill entrypoints", () => {
+    expect(existsSync(`${skillsRoot}/ariadne-frame/SKILL.md`)).toBe(true);
+    expect(existsSync(`${skillsRoot}/ariadne-diagnose/SKILL.md`)).toBe(true);
   });
 
   it("defines the public frame artifact and separation contract", () => {
-    const frame = readRule("10-frame.md").toLowerCase();
+    const frame = readSubSkill("ariadne-frame").toLowerCase();
 
     for (const contract of [
       "FRAME-",
@@ -31,7 +31,7 @@ describe("Ariadne operation rules", () => {
   });
 
   it("defines falsifiable diagnosis and differential hypotheses", () => {
-    const diagnose = readRule("20-diagnose.md");
+    const diagnose = readSubSkill("ariadne-diagnose");
 
     for (const contract of [
       "HYP-",

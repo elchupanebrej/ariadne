@@ -2,27 +2,27 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const rulesRoot = fileURLToPath(
-  new URL("../../.agents/skills/ariadne/rules/", import.meta.url),
+const skillsRoot = fileURLToPath(
+  new URL("../../.agents/skills/", import.meta.url),
 );
 
-const readRule = (name: string) =>
-  readFileSync(`${rulesRoot}/${name}`, "utf8");
+const readSubSkill = (name: string) =>
+  readFileSync(`${skillsRoot}/${name}/SKILL.md`, "utf8");
 
-describe("Ariadne system operation rules", () => {
+describe("Ariadne system operation skills", () => {
   it("publishes dependencies, dynamics, value, and validate entrypoints", () => {
     for (const name of [
-      "60-dependencies.md",
-      "70-dynamics.md",
-      "80-value.md",
-      "90-validate.md",
+      "ariadne-dependencies",
+      "ariadne-dynamics",
+      "ariadne-value",
+      "ariadne-validate",
     ]) {
-      expect(existsSync(`${rulesRoot}/${name}`)).toBe(true);
+      expect(existsSync(`${skillsRoot}/${name}/SKILL.md`)).toBe(true);
     }
   });
 
   it("defines change-radius coupling and dependency records", () => {
-    const dependencies = readRule("60-dependencies.md");
+    const dependencies = readSubSkill("ariadne-dependencies");
 
     for (const contract of [
       "DEP-",
@@ -38,7 +38,7 @@ describe("Ariadne system operation rules", () => {
   });
 
   it("defines dynamic queues, retries, and metastable failures", () => {
-    const dynamics = readRule("70-dynamics.md");
+    const dynamics = readSubSkill("ariadne-dynamics");
 
     for (const contract of [
       "DYN-",
@@ -54,8 +54,8 @@ describe("Ariadne system operation rules", () => {
   });
 
   it("defines hard-requirement filtering and transition lifecycle gates", () => {
-    const value = readRule("80-value.md");
-    const validate = readRule("90-validate.md");
+    const value = readSubSkill("ariadne-value");
+    const validate = readSubSkill("ariadne-validate");
 
     for (const contract of [
       "VAL-SELECT-",

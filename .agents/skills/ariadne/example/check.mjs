@@ -28,28 +28,13 @@ const rulesDir = join(skillDir, "rules");
 assert.ok(existsSync(rulesDir), "rules directory must exist");
 
 const expectedRules = [
-  "00-core.md",
-  "05-uncertainty.md",
-  "10-frame.md",
-  "20-diagnose.md",
-  "30-transform.md",
-  "40-explore.md",
-  "50-knowledge.md",
-  "60-dependencies.md",
-  "70-dynamics.md",
-  "80-value.md",
-  "90-validate.md",
-  "agent-rules.md",
   "composition-answers.md",
   "composition-continuation.md",
   "composition-grilling.md",
   "composition-implementation.md",
   "composition.md",
-  "depth-modes.md",
-  "evidence.md",
-  "invalidation.md",
+  "governance.md",
   "narrative.md",
-  "roles.md",
   "user-challenge.md",
 ];
 

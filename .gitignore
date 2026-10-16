@@ -8,6 +8,16 @@ dist/
 .agents/skills/*
 !.agents/skills/ariadne/
 !.agents/skills/ariadne-prime/
+!.agents/skills/ariadne-uncertainty/
+!.agents/skills/ariadne-frame/
+!.agents/skills/ariadne-diagnose/
+!.agents/skills/ariadne-transform/
+!.agents/skills/ariadne-explore/
+!.agents/skills/ariadne-knowledge/
+!.agents/skills/ariadne-dependencies/
+!.agents/skills/ariadne-dynamics/
+!.agents/skills/ariadne-value/
+!.agents/skills/ariadne-validate/
 !.agents/skills/parallel-worktree-executor/
 !.agents/skills/product-graph/
 !.agents/skills/methodize/

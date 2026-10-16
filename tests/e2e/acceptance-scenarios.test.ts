@@ -46,9 +46,9 @@ const invokeCli = (root: string, ...args: string[]): string =>
 describe("normative acceptance scenarios A-J", () => {
   it("A: routes model-invoked framing to the requirement/mechanism contract", async () => {
     const skill = await readFile(join(repoRoot, ".agents", "skills", "ariadne", "SKILL.md"), "utf8");
-    const frame = await readFile(join(repoRoot, ".agents", "skills", "ariadne", "rules", "10-frame.md"), "utf8");
+    const frame = await readFile(join(repoRoot, ".agents", "skills", "ariadne-frame", "SKILL.md"), "utf8");
 
-    expect(skill).toContain("rules/10-frame.md");
+    expect(skill).toContain("ariadne-frame");
     expect(frame).toMatch(/behavioral requirement/i);
     expect(frame).toMatch(/mechanism/i);
   });
@@ -237,11 +237,11 @@ describe("normative acceptance scenarios A-J", () => {
   it("I: routes high change radius to dependencies analysis with DSM and Parnas", async () => {
     const skill = await readFile(join(repoRoot, ".agents", "skills", "ariadne", "SKILL.md"), "utf8");
     const dependencies = await readFile(
-      join(repoRoot, ".agents", "skills", "ariadne", "rules", "60-dependencies.md"),
+      join(repoRoot, ".agents", "skills", "ariadne-dependencies", "SKILL.md"),
       "utf8",
     );
 
-    expect(skill).toContain("rules/60-dependencies.md");
+    expect(skill).toContain("ariadne-dependencies");
     expect(dependencies).toMatch(/DSM/i);
     expect(dependencies).toMatch(/Parnas/i);
     expect(dependencies).toMatch(/change radius/i);
