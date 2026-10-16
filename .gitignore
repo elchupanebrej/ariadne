@@ -3,3 +3,17 @@ dist/
 .idea/
 .ariadne/backups/
 .harness-lab/
+
+# Agent skills: track only repo-owned skills
+.agents/skills/*
+!.agents/skills/ariadne/
+!.agents/skills/ariadne-prime/
+!.agents/skills/parallel-worktree-executor/
+!.agents/skills/product-graph/
+!.agents/skills/methodize/
+!.agents/skills/methodize-ariadne/
+
+# Agent caches and temporary files
+.agents/**/.cache/
+.agents/**/*.log
+.agents/**/scratch/

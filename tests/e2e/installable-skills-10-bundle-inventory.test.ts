@@ -59,8 +59,8 @@ describe("Feature: Single Skill Bundle inventory (issue 10)", () => {
       expect(existsSync(join(repoRoot, ".agents/skills", skill, "example/check.mjs"))).toBe(true);
     }
     for (const skill of EXTERNAL_SKILLS) {
-      expect(existsSync(join(repoRoot, ".agents/skills", skill)), `${skill} must stay in tree`).toBe(true);
       expect(isBundleSkill(skill)).toBe(false);
+      expect(isExternalSkill(skill)).toBe(true);
     }
   });
 

@@ -53,9 +53,10 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       expect(existsSync(harnessPath)).toBe(false);
     });
 
-    it("detects external skills and leaves them unmodified", () => {
+    it("detects external skills and classifies them as non-bundle members", () => {
       for (const skill of EXTERNAL_SKILLS) {
-        expect(existsSync(join(repoRoot, ".agents/skills", skill)), `${skill} must stay in tree`).toBe(true);
+        expect(isBundleSkill(skill)).toBe(false);
+        expect(isExternalSkill(skill)).toBe(true);
       }
     });
 
