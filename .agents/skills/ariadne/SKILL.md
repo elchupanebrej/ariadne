@@ -7,66 +7,13 @@ description: Model-invoked reasoning for decision-significant uncertainty, ambig
 
 Ariadne is an Epistemic Overlay. It records engineering claims, assumptions, hypotheses, contradictions, unknowns, candidate mechanisms, evidence, and decisions. It does not manage delivery work, task queues, workflow semantics, sessions, retries, compaction, or general-purpose memory. Ariadne supplies the validated epistemic graph artifacts and continuations used by the host agent.
 
----
-
-## 1. Problem State Tuple & Canonical Vocabulary
-
-Every operation MUST preserve the Problem State Tuple:
-`⟨Behavioral Requirements, Invariants, Contradictions, Candidate Mechanisms, Epistemic Graph⟩`.
-
-Significant statements MUST carry an Epistemic State, stable ID, title, payload/statement, provenance, and revision metadata. IDs MUST use canonical prefixes:
-
-* `FRAME-*`: Problem and architectural domain frame.
-* `INV-*`: System behavioral invariant.
-* `CLM-*`: Engineering claim.
-* `ASM-*`: Unverified working premise / assumption.
-* `HYP-*`: Causal hypothesis.
-* `CTR-*`: Technical or physical contradiction.
-* `UNK-*`: Decision-significant unknown fact.
-* `CAN-*`: Candidate mechanism under evaluation.
-* `EVDREQ-*`: Structured evidence request.
-* `EVD-*`: Empirical evidence result receipt.
-* `TRANS-*`: Transition architecture (migration/rollback).
-* `DEC-*`: Locked architectural decision.
-* `NOT-*`: Operational notice (invalidation/drift).
-* `EXP-*`: Empirical experiment or spike.
+Core epistemic governance, Problem State Tuple, Canonical Vocabulary, Provenance Lattice, Weakest-Precondition Rule, and Graph Invariants are defined in `rules/governance.md`.
+Unsupported premises, claims, and conflicts are governed by `rules/user-challenge.md`.
+Cross-skill composition is activated by `ariadne-prime` and governed by `rules/composition.md`, with interviews in `rules/composition-grilling.md`, user answers in `rules/composition-answers.md`, implementation in `rules/composition-implementation.md`, and continuation handoffs in `rules/composition-continuation.md`.
 
 ---
 
-## 2. Provenance Lattice & Weakest Precondition
-
-The Provenance Lattice follows the strict order of empirical groundedness:
-
-$$\text{UNKNOWN} \sqsubset \text{ASSUMED} \sqsubset \text{PROPOSED} \sqsubset \text{DERIVED} \sqsubset \text{MEASURED} \sqsubset \text{FACT} \sqsubset \text{DECIDED}$$
-
-* **UNKNOWN:** Required information is missing.
-* **ASSUMED:** Working premise in use without direct proof.
-* **PROPOSED:** Candidate mechanism under consideration.
-* **DERIVED:** Deductive conclusion following strictly from verified antecedents.
-* **MEASURED:** Reproducible quantitative observation (metrics, benchmarks, tests).
-* **FACT:** Directly observed repository code, configuration, or active environment evidence.
-* **DECIDED:** Locked choice verified by human decision or quality gate.
-
-### Weakest-Precondition Rule
-For a deductive claim $C$ based on premises $P_1, \dots, P_n$:
-$$\text{prov}(C) = \bigsqcap_{i=1}^n \text{prov}(P_i)$$
-
-The meet ($\sqcap$) clamps the result to `UNKNOWN` if any premise is `UNKNOWN`, and to `ASSUMED` if any premise is `ASSUMED`. `DERIVED` is valid only when all premises are `FACT`, `MEASURED`, or `DERIVED`. An `ASSUMED` premise MUST NOT justify a locked `DEC-*` node in Standard or Deep modes.
-
----
-
-## 3. Graph Invariants & Governance
-
-* **DAG Integrity:** `derived_from` and `depends_on` edges MUST form a Directed Acyclic Graph. Logical cycles MUST be represented as `CTR-*` contradiction nodes, never deductive cycles.
-* **Append-Only History:** Historical events are append-only. Invalidation adds a new event without deleting nodes.
-* **Storage Authority:** In Standalone mode, state lives in `.ariadne/`. When GSD owns the project, `.planning/` files are canonical and Ariadne writes only under `.planning/ariadne/`.
-* **Governance Standard:** Refer to `rules/governance.md` for the 12 Developer Agent Operational Standards, the 10-Rung Evidentiary Ladder, Transitive Invalidation cascades, Depth Modes (Fast, Standard, Deep), and Role Contracts.
-* **User Challenges:** `rules/user-challenge.md` governs unsupported premises, claims, and conflicts.
-* **Composition:** `ariadne-prime` activates cross-skill composition governed by `rules/composition.md`, interviews in `rules/composition-grilling.md`, user answers in `rules/composition-answers.md`, implementation in `rules/composition-implementation.md`, and handoffs/delegation in `rules/composition-continuation.md`.
-
----
-
-## 4. Sub-Skill Router
+## 1. Sub-Skill Router
 
 Route tasks to specialized sub-skills in priority order. Each sub-skill owns its operational procedure:
 
@@ -112,7 +59,7 @@ Route tasks to specialized sub-skills in priority order. Each sub-skill owns its
 
 ---
 
-## 5. CLI Guard & Freshness
+## 2. CLI Guard & Freshness
 
 **CLI guard.** Graph artifact operations (`ariadne init|status|report|viz|narrate`)
 require the `ariadne` binary from the `ariadne-reasoning` package. Before any

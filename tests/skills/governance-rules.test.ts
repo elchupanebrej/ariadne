@@ -61,9 +61,30 @@ describe("Ariadne governance rules", () => {
     }
   });
 
-  it("states the core provenance and invalidation contracts", () => {
-    const rootSkill = readFileSync(rootSkillPath, "utf8");
+  it("states the core provenance, problem state tuple, and invalidation contracts", () => {
     const governance = readRule("governance.md");
+    const rootSkill = readFileSync(rootSkillPath, "utf8");
+
+    expect(governance).toContain("Problem State Tuple");
+    expect(governance).toContain("Provenance Lattice");
+    expect(governance).toContain("Weakest-Precondition Rule");
+    expect(rootSkill).toContain("rules/governance.md");
+
+    for (const prefix of [
+      "FRAME-*",
+      "INV-*",
+      "CLM-*",
+      "ASM-*",
+      "HYP-*",
+      "CTR-*",
+      "UNK-*",
+      "CAN-*",
+      "EVDREQ-*",
+      "EVD-*",
+      "DEC-*",
+    ]) {
+      expect(governance).toContain(prefix);
+    }
 
     for (const provenance of [
       "UNKNOWN",
@@ -74,9 +95,8 @@ describe("Ariadne governance rules", () => {
       "FACT",
       "DECIDED",
     ]) {
-      expect(rootSkill).toContain(provenance);
+      expect(governance).toContain(provenance);
     }
-    expect(rootSkill).toContain("Weakest-Precondition Rule");
     expect(governance).toContain("FALSIFIED");
     expect(governance).toContain("NEEDS_REVIEW");
     expect(governance).toContain("Operational Notice");

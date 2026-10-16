@@ -23,20 +23,18 @@ describe("Ariadne root skill", () => {
   it("is a concise model-invoked router", () => {
     const skill = readFileSync(skillPath, "utf8");
 
-    expect(skill.split(/\s+/u).filter(Boolean).length).toBeLessThan(1200);
+    expect(skill.split(/\s+/u).filter(Boolean).length).toBeLessThan(800);
     expect(skill).toMatch(/^---[\s\S]*?description:\s*\S+[\s\S]*?---/u);
     expect(skill).not.toMatch(/^disable-model-invocation:/mu);
   });
 
-  it("contains core vocabulary and provenance lattice inlined", () => {
+  it("routes core vocabulary and governance to governance.md", () => {
     const skill = readFileSync(skillPath, "utf8");
 
+    expect(skill).toContain("rules/governance.md");
     expect(skill).toContain("Problem State Tuple");
     expect(skill).toContain("Provenance Lattice");
     expect(skill).toContain("Weakest-Precondition Rule");
-    for (const prefix of ["FRAME-*", "INV-*", "CLM-*", "ASM-*", "HYP-*", "CTR-*", "UNK-*", "CAN-*", "EVDREQ-*", "EVD-*", "DEC-*"]) {
-      expect(skill).toContain(prefix);
-    }
   });
 
   it("points each operation trigger to its dedicated sub-skill", () => {
