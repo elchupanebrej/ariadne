@@ -708,7 +708,7 @@ describe("Feature: Machine evidence and thin workflow wrappers preserve epistemi
   });
 
   it("Given a decision-significant machine citation is used, When the shared workflow rules are loaded, Then evidence stays within demonstrated scope and EVDREQs accept reproducible existing artifacts", () => {
-    const challenge = readRepoFile(".agents/skills/ariadne/rules/user-challenge.md");
+    const challenge = readRepoFile(".agents/skills/ariadne-user-challenge/SKILL.md");
     const evidence = readRepoFile(".agents/skills/ariadne/rules/governance.md");
     const composition = readRepoFile(".agents/skills/ariadne/rules/composition.md");
     const flattenedChallenge = challenge.replace(/\s+/gu, " ");

@@ -55,7 +55,7 @@ The meet ($\sqcap$) clamps the result to `UNKNOWN` if any premise is `UNKNOWN`, 
 * **DAG Integrity:** `derived_from` and `depends_on` edges MUST form a Directed Acyclic Graph. Logical cycles MUST be represented as `CTR-*` contradiction nodes, never deductive cycles.
 * **Append-Only History:** Historical events are append-only. Invalidation adds a new event without deleting nodes.
 * **Storage Authority:** In Standalone mode, state lives in `.ariadne/`. When GSD owns the project, `.planning/` files are canonical and Ariadne writes only under `.planning/ariadne/`.
-* **User Challenges:** `rules/user-challenge.md` governs unsupported premises, claims, and conflicts.
+* **User Challenges:** The `ariadne-user-challenge` skill governs unsupported premises, claims, and conflicts.
 * **Composition:** `rules/composition.md`, `rules/composition-grilling.md`, `rules/composition-answers.md`, `rules/composition-implementation.md`, and `rules/composition-continuation.md` govern multi-agent workflows.
 
 ---

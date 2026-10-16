@@ -1,4 +1,11 @@
-# User Challenge Contract
+---
+name: ariadne-user-challenge
+description: "Ariadne: User Challenge contract. Detects unsupported decision-significant premises, conflicts with hard constraints, and enforces severity holds, insistence limits, and structured 5-slot challenges."
+---
+
+# Ariadne: User Challenge Contract
+
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Purpose and scope
 
@@ -42,16 +49,16 @@ or phrased confidently.
 ## Severity and execution hold
 
 - **`Question` — default for missing grounds.** Ask for the missing ground or a
-  chosen eligible resolution path. Hold only dependent nodes or actions outside
-  the active frontier; independent grounded work continues.
+   chosen eligible resolution path. Hold only dependent nodes or actions outside
+   the active frontier; independent grounded work continues.
 - **`Warning` — escalated signal.** Use after user insistence on proceeding
-  without grounds or when evidence falsifies a decision-significant premise.
-  Keep dependent work held. A warning does not clear an invalidation or
-  authorize the disputed step.
+   without grounds or when evidence falsifies a decision-significant premise.
+   Keep dependent work held. A warning does not clear an invalidation or
+   authorize the disputed step.
 - **`Block` — hard-constraint conflict only.** Use exclusively when a requested
-  action or candidate conflicts with an active hard requirement or invariant.
-  Keep dependent work suspended until the solution satisfies the constraint or
-  its owner explicitly revises the requirement.
+   action or candidate conflicts with an active hard requirement or invariant.
+   Keep dependent work suspended until the solution satisfies the constraint or
+   its owner explicitly revises the requirement.
 
 Derive the held scope from graph dependencies; do not hold unrelated work or
 invent a static task-wide hold. The host enforces its own frontier. A grade
@@ -374,3 +381,14 @@ Open or link the challenge node and evidence request according to
 `composition-answers.md` and `50-knowledge.md`. Use the relevant workflow
 wrapper for its native presentation; the five slots, grades, exits, ownership
 guards, and hold boundary stay the same.
+
+## CLI Operations
+
+* `ariadne node add UNK <UNK-id> --title "<Title>" --payload '{"statement": "<Issue>", "provenance_type": "UNKNOWN", "issue_statement": "...", "cited_grounds": ["<NODE-id>"], "resolution_conditions": "...", "author": "user", "premise_origin": "user", "challenge_severity": "Question"}'` — Persist challenge node for unsupported premise or missing ground.
+* `ariadne node add CTR <CTR-id> --title "<Title>" --payload '{"statement": "<Conflict>", "provenance_type": "CONTRADICTION", "issue_statement": "...", "cited_grounds": ["<INV-id>"], "resolution_conditions": "...", "author": "user", "premise_origin": "user", "challenge_severity": "Block"}'` — Persist challenge node for hard-constraint conflict.
+* `ariadne node add EVDREQ <EVDREQ-id> --title "<Title>" --payload '{"statement": "<Required evidence>", "target_claim_id": "<UNK-id>", "min_rung": "TEST"}'` — Record concrete evidence request linked to challenge.
+* `ariadne edge add <DEP-id> <CHALLENGE-id> depends_on` — Link dependent work to open challenge to establish dynamic execution hold.
+* `ariadne waive <UNK-id> --by "<Author>" --reason "<Reversible risk acceptance bounds>"` — Accept bounded risk on qualifying Question/Warning (forbidden on Block).
+* `ariadne status [FRAME-id]` — Inspect open challenges and dynamic execution holds across active frontier.
+
+Run `ariadne node add --help` or `ariadne edge add --help` to discover payload schemas and edge options.

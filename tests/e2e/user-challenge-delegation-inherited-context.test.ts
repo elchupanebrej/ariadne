@@ -408,7 +408,7 @@ describe("Feature: User Challenges cross delegation and inherited-context bounda
       ".agents/skills/ariadne/rules/composition-continuation.md",
     ).replace(/\s+/gu, " ");
     const challenge = readRepoFile(
-      ".agents/skills/ariadne/rules/user-challenge.md",
+      ".agents/skills/ariadne-user-challenge/SKILL.md",
     ).replace(/\s+/gu, " ");
 
     expect(continuation).toMatch(/primed subagent sends the parent a challenge.{0,120}dependent use/is);

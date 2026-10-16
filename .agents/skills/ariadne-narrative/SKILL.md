@@ -1,4 +1,11 @@
-# Deliberative Narrative Projection
+---
+name: ariadne-narrative
+description: "Ariadne: Deliberative narrative projection. Voices first-person reflective summaries of epistemic inquiry, trade-offs, dead ends, and locked decisions from deterministic CLI projections."
+---
+
+# Ariadne: Deliberative Narrative Projection
+
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger and scope
 
@@ -38,6 +45,14 @@ host voicing).
 - **Scope integrity**: state unresolved unknowns and waived risks candidly,
   including each waived unknown's `waived_by`; mark revisit steps as
   references to their primary step, not new claims.
+
+## CLI Operations
+
+* `ariadne narrate [FRAME-id] [--format (json|markdown)]` — Generate deterministic first-person narrative audit trail across the 8 canonical phases.
+* `ariadne narrate [FRAME-id] --json` — Emit structured `NarrativeProjectionSchema` steps for host voicing.
+* `ariadne report [FRAME-id]` — Complement narrative with tabular decision tree and change log.
+
+Run `ariadne narrate --help` to discover all options, phase filters, and output schemas.
 
 ## Boundaries
 

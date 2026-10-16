@@ -34,8 +34,6 @@ const expectedRules = [
   "composition-implementation.md",
   "composition.md",
   "governance.md",
-  "narrative.md",
-  "user-challenge.md",
 ];
 
 const foundRules = readdirSync(rulesDir).sort();

@@ -8,7 +8,7 @@ description: Model-invoked reasoning for decision-significant uncertainty, ambig
 Ariadne is an Epistemic Overlay. It records engineering claims, assumptions, hypotheses, contradictions, unknowns, candidate mechanisms, evidence, and decisions. It does not manage delivery work, task queues, workflow semantics, sessions, retries, compaction, or general-purpose memory. Ariadne supplies the validated epistemic graph artifacts and continuations used by the host agent.
 
 Core epistemic governance, Problem State Tuple, Canonical Vocabulary, Provenance Lattice, Weakest-Precondition Rule, and Graph Invariants are defined in `rules/governance.md`.
-Unsupported premises, claims, and conflicts are governed by `rules/user-challenge.md`.
+Unsupported premises, claims, and conflicts are governed by the `ariadne-user-challenge` skill.
 Cross-skill composition is activated by `ariadne-prime` and governed by `rules/composition.md`, with interviews in `rules/composition-grilling.md`, user answers in `rules/composition-answers.md`, implementation in `rules/composition-implementation.md`, and continuation handoffs in `rules/composition-continuation.md`.
 
 ---
@@ -71,7 +71,7 @@ skill offers, the agent executes only with the user's word. Never fabricate a
 decision tree, change log, card ID, or `.ariadne/` state; mark artifacts
 unavailable and continue with rule-based reasoning only.
 
-Mandate running `ariadne freshness` (or `ariadne freshness --assert-clean`) before starting code modifications to catch drift against recorded evidence. Embed `ariadne report`'s decision tree and change log with artifact links; use `ariadne viz` for HTML; `rules/narrative.md` governs `ariadne narrate`.
+Mandate running `ariadne freshness` (or `ariadne freshness --assert-clean`) before starting code modifications to catch drift against recorded evidence. Embed `ariadne report`'s decision tree and change log with artifact links; use `ariadne viz` for HTML; the `ariadne-narrative` skill governs `ariadne narrate`.
 
 ### Router CLI Commands
 * `ariadne status [FRAME-id] [--format json]` — Inspect graph health, unresolved frontier, and next operational continuation.

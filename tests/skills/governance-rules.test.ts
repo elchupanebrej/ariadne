@@ -102,7 +102,7 @@ describe("Ariadne governance rules", () => {
     expect(governance).toContain("Operational Notice");
   });
 
-  it("ensures all 12 ariadne skills reference governance.md", () => {
+  it("ensures all 14 ariadne skills reference governance.md", () => {
     const ariadneSkills = [
       "ariadne",
       "ariadne-prime",
@@ -116,6 +116,8 @@ describe("Ariadne governance rules", () => {
       "ariadne-dynamics",
       "ariadne-value",
       "ariadne-validate",
+      "ariadne-narrative",
+      "ariadne-user-challenge",
     ];
 
     for (const skill of ariadneSkills) {

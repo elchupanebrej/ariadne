@@ -8,7 +8,7 @@ const readRepoFile = (path: string): string =>
   readFileSync(resolve(repoRoot, path), "utf8");
 
 const challenge = () =>
-  readRepoFile(".agents/skills/ariadne/rules/user-challenge.md");
+  readRepoFile(".agents/skills/ariadne-user-challenge/SKILL.md");
 const flattenedChallenge = () => challenge().replace(/\s+/gu, " ");
 
 const section = (document: string, title: string): string => {
@@ -45,8 +45,8 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
       ".agents/skills/ariadne/rules/composition.md",
     );
 
-    expect(skill).toContain("rules/user-challenge.md");
-    expect(prime).toContain("rules/user-challenge.md");
+    expect(skill).toContain("ariadne-user-challenge");
+    expect(prime).toContain("ariadne-user-challenge");
     expect(composition).toContain("rules/user-challenge.md");
   });
 

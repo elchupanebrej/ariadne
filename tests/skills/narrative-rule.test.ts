@@ -2,26 +2,29 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const skillRoot = fileURLToPath(
-  new URL("../../.agents/skills/ariadne/", import.meta.url),
+const narrativeSkillRoot = fileURLToPath(
+  new URL("../../.agents/skills/ariadne-narrative/", import.meta.url),
+);
+const rootSkillPath = fileURLToPath(
+  new URL("../../.agents/skills/ariadne/SKILL.md", import.meta.url),
 );
 
-const readSkill = (rel: string) =>
-  readFileSync(`${skillRoot}/${rel}`, "utf8");
+const readNarrativeSkill = (rel = "SKILL.md") =>
+  readFileSync(`${narrativeSkillRoot}/${rel}`, "utf8");
 
-describe("Ariadne narrative rule", () => {
-  it("publishes rules/narrative.md and routes it from SKILL.md", () => {
-    expect(existsSync(`${skillRoot}/rules/narrative.md`)).toBe(true);
-    expect(readSkill("rules/narrative.md").trim().length).toBeGreaterThan(0);
-    expect(readSkill("SKILL.md")).toContain("rules/narrative.md");
+describe("Ariadne narrative sub-skill", () => {
+  it("publishes SKILL.md and routes it from root SKILL.md", () => {
+    expect(existsSync(`${narrativeSkillRoot}/SKILL.md`)).toBe(true);
+    expect(readNarrativeSkill("SKILL.md").trim().length).toBeGreaterThan(0);
+    expect(readFileSync(rootSkillPath, "utf8")).toContain("ariadne-narrative");
   });
 
-  it("stays registered in example/check.mjs", () => {
-    expect(readSkill("example/check.mjs")).toContain("narrative.md");
+  it("references governance.md", () => {
+    expect(readNarrativeSkill("SKILL.md")).toContain("governance.md");
   });
 
   it("runs ariadne narrate and voices first-person prose on request or conclusion", () => {
-    const rule = readSkill("rules/narrative.md").toLowerCase();
+    const rule = readNarrativeSkill("SKILL.md").toLowerCase();
 
     expect(rule).toContain("ariadne narrate");
     expect(rule).toContain("--json");
@@ -31,7 +34,7 @@ describe("Ariadne narrative rule", () => {
   });
 
   it("enforces host voicing, dead ends, card links, and scope integrity", () => {
-    const rule = readSkill("rules/narrative.md").toLowerCase();
+    const rule = readNarrativeSkill("SKILL.md").toLowerCase();
 
     expect(rule).toMatch(/zero llm|no llm|deterministic/);
     expect(rule).toContain("host");
@@ -41,7 +44,7 @@ describe("Ariadne narrative rule", () => {
   });
 
   it("honors the epistemic focus boundary", () => {
-    const rule = readSkill("rules/narrative.md");
+    const rule = readNarrativeSkill("SKILL.md");
 
     expect(rule).toMatch(/Epistemic Focus Boundary|ADR-0018|ADR-0019/);
     expect(rule).toMatch(/[Hh]allucinat|only facts|fact fidelity/);

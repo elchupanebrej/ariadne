@@ -3,7 +3,6 @@ name: ariadne-prime
 description: "Manually activate Ariadne's epistemic contract for the current task so its obligations persist across downstream skill switches. Requires the `ariadne-reasoning` CLI."
 disable-model-invocation: true
 ---
-
 # Ariadne Prime
 
 Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic contract for the entire lifecycle of the current task. It introduces no separate runtime, scheduler, or queue system, and inherits all core vocabulary and invariants from the **`ariadne`** skill (`.agents/skills/ariadne/rules/governance.md`).
@@ -41,6 +40,7 @@ For every decision-significant action across any active skill (e.g., `tdd`, `imp
 Routine mechanical edits, simple explanations, or formatting do not require creating graph nodes.
 
 ### Primary CLI Operations
+
 * `ariadne status [FRAME-id]` — Verify active frontier, ungrounded premises, and operation continuation.
 * `ariadne report <FRAME-id> [--format json]` — Export decision tree and change log projection.
 * `ariadne node get <id>` — Inspect a specific graph card's statement, provenance, and payload.
@@ -57,15 +57,17 @@ Run `ariadne <command> --help` (e.g. `ariadne node --help`, `ariadne edge --help
 ## 3. Delegation & Subagent Priming
 
 Subagents do not automatically inherit conversation history or epistemic context. When delegating:
+
 - **Explicit Primer:** The parent agent MUST explicitly prime each subagent with `ariadne-prime`, relevant task scope, authorized actions, active graph references, open decision gates, and expected evidence receipts (`rules/composition-continuation.md`).
 - **Default Authority:** By default, subagents return evidence and proposed graph mutations to the parent; direct writes to canonical records require explicit authorization.
-- **Challenge Protocol:** A primed subagent checks brief premises and sends upward challenges for unsupported premises using `rules/user-challenge.md`.
+- **Challenge Protocol:** A primed subagent checks brief premises and sends upward challenges for unsupported premises using the `ariadne-user-challenge` skill.
 
 ---
 
 ## 4. Composition Rules Reference
 
 Detailed composition protocols are governed by:
+
 - General composition & artifact linking: `rules/composition.md`
 - Grilling interviews & recommended answers: `rules/composition-grilling.md`
 - Parsing user answers: `rules/composition-answers.md`
