@@ -29,3 +29,7 @@ export function resolveEvidenceManifestPath(storageRoot: string, frameworkId: st
 export function resolveEvidenceBundlePath(storageRoot: string, frameworkId: string, commitSha: string): string {
   return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "evidence.json");
 }
+
+export function resolveJudgmentsPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "judgments.json");
+}

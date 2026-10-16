@@ -32,6 +32,7 @@ export {
   resolveEvidenceBundlePath,
   resolveEvidenceDirectory,
   resolveEvidenceManifestPath,
+  resolveJudgmentsPath,
   resolveSnapshotDirectory,
   resolveSnapshotManifestPath,
   resolveSnapshotSourceTarPath,
@@ -97,6 +98,23 @@ export {
   type PrepareEvidenceResult,
   type PreservedRemainderSlice,
 } from "./evidence/prepare.js";
+export {
+  JUDGMENTS_VERSION,
+  JudgmentSubmissionError,
+  JudgmentSubmissionFileSchema,
+  PersistedJudgmentsSchema,
+  SubmittedComponentJudgmentSchema,
+  SubmittedRelationshipJudgmentSchema,
+  describeDecompositionStatus,
+  mergeSubmission,
+  validateSubmission,
+  type DecompositionStatus,
+  type JudgmentSubmissionFile,
+  type JudgmentVerdict,
+  type PersistedJudgments,
+  type SubmittedComponentJudgment,
+  type SubmittedRelationshipJudgment,
+} from "./evidence/submit.js";
 export {
   runAllBenchmarkSuites,
   runBenchmarkSuite,

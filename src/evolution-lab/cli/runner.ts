@@ -16,6 +16,8 @@ import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
 import { runPrepareCommand } from "./prepare.js";
+import { runSubmitCommand } from "./submit.js";
+import { runContinueCommand } from "./continue.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
 import { runSynthesizeCommand } from "./synthesize.js";
@@ -28,6 +30,8 @@ Usage:
   evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
   evolution-lab discover    --repo <id> [--commit <sha>]
   evolution-lab prepare     --repo <id> [--commit <sha>]
+  evolution-lab submit      --repo <id> [--commit <sha>] --judgments <path>
+  evolution-lab continue    --repo <id> [--commit <sha>]
   evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
   evolution-lab validate    --ir <path> [--strict]
   evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
@@ -46,6 +50,8 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
   discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
   prepare: "Usage: evolution-lab prepare --repo <id> [--commit <sha>]",
+  submit: "Usage: evolution-lab submit --repo <id> [--commit <sha>] --judgments <path>",
+  continue: "Usage: evolution-lab continue --repo <id> [--commit <sha>]",
   analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
@@ -127,6 +133,8 @@ export async function runEvolutionLabCli(
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "prepare") return await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "submit") return await runSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "continue") return await runContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
