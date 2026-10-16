@@ -1,9 +1,9 @@
 ---
 name: ariadne-uncertainty
-description: "Ariadne Operation 05: Preflight for decision-significant uncertainty, ambiguity, unverified working premises, or competing interpretations. Prepares the epistemic substrate before specification, grilling, or implementation."
+description: "Ariadne: Preflight for decision-significant uncertainty, ambiguity, unverified working premises, or competing interpretations. Prepares the epistemic substrate before specification, grilling, or implementation."
 ---
 
-# Ariadne: Uncertainty Ingress (Operation 05)
+# Ariadne: Uncertainty Ingress
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -36,6 +36,17 @@ Before handing control to a downstream skill, provide:
 - Inline Markdown links whose href targets an existing persisted artifact file (`.ariadne/cards/<ID>.md` or `.planning/ariadne/cards/<ID>.md`).
 
 Run `ariadne report <FRAME-id>` and embed its output — the decision tree and change log — in the response. When a visual rendering is requested, run `ariadne viz <FRAME-id>`.
+
+## CLI Operations
+
+* `ariadne status [FRAME-id]` — Inspect open unknowns (`UNK-*`) and active assumptions (`ASM-*`) on the frontier.
+* `ariadne report <FRAME-id>` — View the current decision tree and unverified branches.
+* `ariadne freshness <FRAME-id> [--assert-clean]` — Verify source files have not drifted before uncertainty analysis.
+* `ariadne template init LEAN-TASK` — Scaffold a lightweight task passport with explicit invariants and assumptions.
+* `ariadne node add UNK <UNK-id> --title "<Title>" --payload '{"statement": "<Unknown>", "provenance_type": "UNKNOWN"}'` — Record decision-significant unknown.
+* `ariadne node add ASM <ASM-id> --title "<Title>" --payload '{"statement": "<Premise>", "provenance_type": "ASSUMED"}'` — Record unverified working premise.
+
+Run `ariadne <command> --help` (e.g. `ariadne node add --help`, `ariadne template --help`) to view available options and payloads.
 
 ## Handoff Boundary
 

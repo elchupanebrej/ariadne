@@ -40,6 +40,18 @@ For every decision-significant action across any active skill (e.g., `tdd`, `imp
 
 Routine mechanical edits, simple explanations, or formatting do not require creating graph nodes.
 
+### Primary CLI Operations
+* `ariadne status [FRAME-id]` — Verify active frontier, ungrounded premises, and operation continuation.
+* `ariadne report <FRAME-id> [--format json]` — Export decision tree and change log projection.
+* `ariadne node get <id>` — Inspect a specific graph card's statement, provenance, and payload.
+* `ariadne node (add|update|remove)` — Mutate epistemic nodes (e.g. `ariadne node add <TYPE> <ID> --title "<Title>" --payload '<json>'`).
+* `ariadne edge (add|remove|list)` — Manage typed relations between nodes (e.g. `ariadne edge add <SRC> <TGT> <REL>`).
+* `ariadne invalidate <node-id> --by <evidence-id>` — Trigger deterministic transitive invalidation cascade.
+* `ariadne supersede <node-id> --by <decision-id>` — Atomically replace prior candidates or decisions.
+* `ariadne waive <node-id> --by <decision-id>` — Explicitly waive unresolved unknowns with documented rationale.
+
+Run `ariadne <command> --help` (e.g. `ariadne node --help`, `ariadne edge --help`, `ariadne invalidate --help`) to view subcommand flags and JSON payload specifications.
+
 ---
 
 ## 3. Delegation & Subagent Priming

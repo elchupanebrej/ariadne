@@ -1,9 +1,9 @@
 ---
 name: ariadne-frame
-description: "Ariadne Operation 10: Problem and requirements framing. Strips premature technical implementation nouns, separates behavioral requirements from proposed mechanisms, and defines system invariants."
+description: "Ariadne: Problem and requirements framing. Strips premature technical implementation nouns, separates behavioral requirements from proposed mechanisms, and defines system invariants."
 ---
 
-# Ariadne: Frame (Operation 10)
+# Ariadne: Frame
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -49,6 +49,15 @@ A FRAME card that contains only a library or product name is invalid.
 - **Required from actual behavior:** State the expected invariant and the observed violation separately.
 - **System boundary:** Move the analysis boundary until the function and its ownership are explicit.
 - **Perspective:** Inspect user, data owner, operator, adversary, downstream, and maintainer effects.
+
+## CLI Operations
+
+* `ariadne template init FRAME` — Output the canonical FRAME card markdown template.
+* `ariadne node add FRAME <FRAME-id> --title "<Title>" --payload '{"statement": "<Behavior>", "provenance_type": "FACT", "required_behavior": "...", "proposed_mechanism": "..."}'` — Register problem frame.
+* `ariadne node add INV <INV-id> --title "<Title>" --payload '{"statement": "<Invariant>", "provenance_type": "FACT"}'` — Register guaranteed behavioral invariant.
+* `ariadne edge add <FRAME-id> <INV-id> requires` — Link required invariant to frame.
+
+Run `ariadne template --help` or `ariadne node add --help` to inspect template formats and node options.
 
 ## Handoff & Semantic Gate
 

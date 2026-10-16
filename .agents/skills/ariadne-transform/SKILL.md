@@ -1,9 +1,9 @@
 ---
 name: ariadne-transform
-description: "Ariadne Operation 30: System transformation, trimming, and refactoring. Searches for structural changes before parameter tuning, simplifies interfaces, and preserves behavioral invariants."
+description: "Ariadne: System transformation, trimming, and refactoring. Searches for structural changes before parameter tuning, simplifies interfaces, and preserves behavioral invariants."
 ---
 
-# Ariadne: Transform (Operation 30)
+# Ariadne: Transform
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -107,4 +107,13 @@ A `TRF-*` card MUST contain:
 34. **Technique 9.2 — Turn Assertions into Executable Verifications:** choose the Evidentiary Ladder rung that matches the claim class.
 35. **Technique 9.3 — Plan Transition as a Distinct System:** design version compatibility, dual-running, cutover, rollback, and decommissioning.
 36. **Technique 9.4 — Anchor Results with Continuous Observation:** retain telemetry, rollback triggers, and cleanup receipts after cutover.
+
+## CLI Operations
+
+* `ariadne node add TRF <TRF-id> --title "<Title>" --payload '{"statement": "<Transformation>", "provenance_type": "PROPOSED", "technique": "Technique 3.1: Separation in Time"}'` — Record transformation mechanism.
+* `ariadne edge add <TRF-id> <INV-id> preserves` — Record formal invariant preservation link.
+* `ariadne gate arch` (or `ariadne verify`) — Execute automated architectural and import invariant gates.
+* `ariadne delta <from> [<to>]` — Compute structural epistemic delta before and after refactoring.
+
+Run `ariadne node add --help` or `ariadne gate --help` to inspect payload schemas and available verification gates.
 

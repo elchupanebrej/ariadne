@@ -173,3 +173,43 @@ Epistemic roles are responsibility contracts, not permanent agents. One agent ma
 * **ImplementationAgent:** Implements only verified/proposed candidates; preserves invariants; exposes executable evidence requests. MUST NOT self-approve or lock its own `DEC-*`.
 * **VerificationAgent:** Selects matching Evidentiary Ladder rung; executes checks; tests invariants rather than private implementation details.
 * **AdversarialReviewerAgent:** Attacks shifted complexity, hidden mutable state, unverified assumptions, and degraded failure modes before a candidate becomes `DECIDED`.
+
+---
+
+## 9. Global CLI Infrastructure & Lifecycle Reference
+
+The `ariadne` CLI provides system lifecycle, workspace initialization, multi-agent Git synchronization, diagnostics, and quality gates that cross individual operation boundaries:
+
+### Workspace & Skill Management
+* `ariadne init [--root <path>]` — Initialize an epistemic workspace (`.ariadne/` or `.planning/ariadne/`) with append-only event log and projections.
+* `ariadne install [--global] [--check]` — Unpack canonical skill bundle into `.agents/skills` or verify channel drift between npm package and local skills.
+
+### System Diagnostics & Graph Delta
+* `ariadne doctor [--format (json|human)]` — Perform comprehensive environment, workspace integrity, and storage checks.
+* `ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>]` — Compute structured epistemic graph changes across revisions or branches.
+* `ariadne briefing <FRAME-id> [--prev-digest <digest>]` — Generate compact incremental resume briefing for context window restoration.
+* `ariadne coverage <FRAME-id> [--format (json|markdown)]` — Audit claim-to-evidence coverage and open epistemic frontiers.
+
+### Quality Gates & Artifact Ingestion
+* `ariadne gate <name> [--format json]` — Execute named validation gates (`arch`, `claim-compat`, etc.).
+* `ariadne verify [--format json]` — Execute all registered epistemic and architectural verification gates.
+* `ariadne ingest <file> [--type <type>]` — Ingest raw markdown notes or structured JSON files into typed graph nodes.
+* `ariadne submit-evidence <artifact-file>` — Submit machine receipts into the graph without manual node construction.
+
+### Multi-Agent Git Merge Drivers & Reconciliation
+* `ariadne merge-setup [--hooks]` — Configure repository `.gitattributes` and Git merge driver for 3-way semantic graph merges.
+* `ariadne merge-driver <ancestor> <current> <other> <result>` — Custom merge driver resolving append-only event streams without merge conflicts.
+* `ariadne merge-doctor` — Validate local Git configuration for epistemic merge compatibility.
+* `ariadne merge-check` — Verify branch reconciliation state and detect unmerged epistemic contradictions.
+* `ariadne merge-sync` — Synchronize derived card projections and indexes after branch merge.
+* `ariadne merge-resolve [--auto]` — Inspect and reconcile merge contradictions (`CTR-*`) in the graph.
+
+### Database Migrations & Evolution Lab
+* `ariadne migrate [--dry-run] [--rollback <id>]` — Execute graph schema migrations with atomic transactional rollback.
+* `ariadne lab <subcommand>` / `evolution-lab <subcommand>` — Benchmarking and empirical evaluation bridge for agent frameworks.
+
+### Discovery & Help Options
+* `ariadne --help` or `ariadne -h` — Display root command usage and installed binaries.
+* `ariadne --version` or `ariadne -v` — Display CLI package version.
+* `ariadne <command> --help` — Display detailed flags, options, and JSON payload specifications for any subcommand (e.g. `ariadne node --help`, `ariadne edge --help`, `ariadne gate --help`).
+

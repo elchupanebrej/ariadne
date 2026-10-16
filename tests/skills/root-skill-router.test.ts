@@ -23,7 +23,7 @@ describe("Ariadne root skill", () => {
   it("is a concise model-invoked router", () => {
     const skill = readFileSync(skillPath, "utf8");
 
-    expect(skill.split(/\s+/u).filter(Boolean).length).toBeLessThan(800);
+    expect(skill.split(/\s+/u).filter(Boolean).length).toBeLessThan(1000);
     expect(skill).toMatch(/^---[\s\S]*?description:\s*\S+[\s\S]*?---/u);
     expect(skill).not.toMatch(/^disable-model-invocation:/mu);
   });

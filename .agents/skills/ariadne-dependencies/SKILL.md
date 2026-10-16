@@ -1,9 +1,9 @@
 ---
 name: ariadne-dependencies
-description: "Ariadne Operation 60: Coupling analysis and change radius calculation. Maps static, dynamic, schema, deployment, and event dependencies across module boundaries."
+description: "Ariadne: Coupling analysis and change radius calculation. Maps static, dynamic, schema, deployment, and event dependencies across module boundaries."
 ---
 
-# Ariadne: Dependencies (Operation 60)
+# Ariadne: Dependencies
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -47,6 +47,14 @@ A `DEP-*` card MUST contain:
 - Linked `EVDREQ-*` items.
 
 A dependency is not proof of failure; its operational risk remains `ASSUMED` until empirical evidence supports it.
+
+## CLI Operations
+
+* `ariadne node add DEP <DEP-id> --title "<Title>" --payload '{"statement": "<Dependency>", "provenance_type": "FACT", "coupling_type": "schema|deployment|event", "change_radius": 2}'` — Register dependency boundary.
+* `ariadne edge add <CAN-id> <DEP-id> depends_on` — Record directional dependency relation.
+* `ariadne coverage <FRAME-id>` — Analyze dependency coverage and unmapped boundaries across the module frame.
+
+Run `ariadne node add --help` or `ariadne coverage --help` to inspect CLI options and argument flags.
 
 ## Semantic Gate
 

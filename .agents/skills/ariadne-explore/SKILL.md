@@ -1,9 +1,9 @@
 ---
 name: ariadne-explore
-description: "Ariadne Operation 40: Architectural candidate generation and morphological exploration. Expands solution sets to produce structurally distinct candidate mechanisms across separation principles."
+description: "Ariadne: Architectural candidate generation and morphological exploration. Expands solution sets to produce structurally distinct candidate mechanisms across separation principles."
 ---
 
-# Ariadne: Explore (Operation 40)
+# Ariadne: Explore
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -42,6 +42,16 @@ Each `CAN-*` card MUST contain:
 - Useful effect, operational harm, change radius, and failure modes;
 - Required Evidence Requests (`EVDREQ-*`) and falsification predicates;
 - Provenance and links to `FRAME-*`, `CTR-*`, `DEP-*`, or `DYN-*`.
+
+## CLI Operations
+
+* `ariadne template contradict --id <ID> --title "<Title>" --statement "<Statement>"` — Scaffold contradiction and candidate solution nodes.
+* `ariadne node add CTR <CTR-id> --title "<Title>" --payload '{"statement": "<Contradiction>", "provenance_type": "PROPOSED"}'` — Record engineering contradiction.
+* `ariadne node add SPACE <SPACE-id> --title "<Title>" --payload '{"statement": "<Solution Space>", "provenance_type": "PROPOSED", "operator": "9-Box"}'` — Record 9-box solution space.
+* `ariadne node add CAN <CAN-id> --title "<Title>" --payload '{"statement": "<Candidate>", "provenance_type": "PROPOSED", "principle": "Time|State|Condition|Boundary"}'` — Record candidate mechanism.
+* `ariadne edge add <CAN-id> <CTR-id> resolves` — Record contradiction resolution relation.
+
+Run `ariadne template contradict --help` or `ariadne node add --help` to inspect argument flags.
 
 ## Handoff & Semantic Gate
 

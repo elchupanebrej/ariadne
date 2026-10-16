@@ -1,9 +1,9 @@
 ---
 name: ariadne-knowledge
-description: "Ariadne Operation 50: Resolution of decision-significant unknowns. Gathers discriminating empirical facts, designs minimal spikes, and raises provenance to FACT or MEASURED."
+description: "Ariadne: Resolution of decision-significant unknowns. Gathers discriminating empirical facts, designs minimal spikes, and raises provenance to FACT or MEASURED."
 ---
 
-# Ariadne: Knowledge (Operation 50)
+# Ariadne: Knowledge
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -42,6 +42,15 @@ An `EVDREQ-*` card MUST state:
 - Safety, cleanup, owner, and deadline.
 
 The resulting `EVD-*` MUST record `SUPPORTED`, `FALSIFIED`, or `INCONCLUSIVE`. An inconclusive result keeps the unknown open.
+
+## CLI Operations
+
+* `ariadne node add EVDREQ <EVDREQ-id> --title "<Title>" --payload '{"statement": "<Question>", "provenance_type": "PROPOSED", "claim": "<UNK-or-ASM-id>", "claim_class": "algorithmic_logic", "minimum_rung": 3}'` — Register evidence request.
+* `ariadne submit-evidence <artifact-file>` — Ingest structured empirical benchmark or test evidence receipt.
+* `ariadne node add EVD <EVD-id> --title "<Title>" --payload '{"statement": "<Finding>", "provenance_type": "MEASURED", "verdict": "SUPPORTED", "rung": 3, "receipt": "..."}'` — Record empirical evidence result.
+* `ariadne waive <UNK-id> --by <DEC-id>` — Waive an unknown fact justified by locked decision card.
+
+Run `ariadne submit-evidence --help` or `ariadne waive --help` to inspect file formats and command options.
 
 ## Handoff & Epistemic Gate
 

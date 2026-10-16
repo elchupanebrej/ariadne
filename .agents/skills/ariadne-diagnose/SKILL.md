@@ -1,9 +1,9 @@
 ---
 name: ariadne-diagnose
-description: "Ariadne Operation 20: Causal diagnosis for bugs, regressions, bottlenecks, and metastable failures. Separates symptoms from mechanisms, builds causal hypothesis DAGs, and establishes falsification predicates."
+description: "Ariadne: Causal diagnosis for bugs, regressions, bottlenecks, and metastable failures. Separates symptoms from mechanisms, builds causal hypothesis DAGs, and establishes falsification predicates."
 ---
 
-# Ariadne: Diagnose (Operation 20)
+# Ariadne: Diagnose
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -47,6 +47,16 @@ The falsification predicate MUST be executable or directly measurable. "This pro
 - **Queue Dynamics:** Use arrival rate $\lambda$, service rate $\mu$, queue depth, and retry counts to expose accumulation and feedback.
 - **Causal DAG:** Distinguish correlation from antecedent dependency.
 - **Contradictions:** Form a `CTR-*` node when improving one parameter causes another invariant to fail. Resolve it with Separation Principles, not compromise.
+
+## CLI Operations
+
+* `ariadne template diagnose --id <ID> --title "<Title>" --statement "<Statement>"` — Scaffold a complete diagnostic DAG (`FRAME`, `OBS`, competing `HYP-1`, `HYP-2` with edges) in one command.
+* `ariadne template init DIAG` — Output the canonical DIAG card template.
+* `ariadne node add OBS <OBS-id> --title "<Title>" --payload '{"statement": "<Symptom>", "provenance_type": "MEASURED"}'` — Record empirical symptom.
+* `ariadne node add HYP <HYP-id> --title "<Title>" --payload '{"statement": "<Cause>", "provenance_type": "PROPOSED", "falsification_conditions": ["<Condition>"]}'` — Record testable hypothesis.
+* `ariadne edge add <OBS-id> <HYP-id> explained_by` — Connect observation to causal hypothesis.
+
+Run `ariadne template diagnose --help` or `ariadne node add --help` to inspect parameter options.
 
 ## Handoff & Semantic Gate
 

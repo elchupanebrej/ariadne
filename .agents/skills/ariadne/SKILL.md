@@ -72,3 +72,12 @@ decision tree, change log, card ID, or `.ariadne/` state; mark artifacts
 unavailable and continue with rule-based reasoning only.
 
 Mandate running `ariadne freshness` (or `ariadne freshness --assert-clean`) before starting code modifications to catch drift against recorded evidence. Embed `ariadne report`'s decision tree and change log with artifact links; use `ariadne viz` for HTML; `rules/narrative.md` governs `ariadne narrate`.
+
+### Router CLI Commands
+* `ariadne status [FRAME-id] [--format json]` — Inspect graph health, unresolved frontier, and next operational continuation.
+* `ariadne report [FRAME-id] [--format (json|markdown)]` — Project decision tree and changelog.
+* `ariadne freshness [FRAME-id] [--assert-clean]` — Verify evidence sources have not drifted.
+* `ariadne viz [--format (dot|svg|mermaid|interactive)]` — Render graph topology.
+* `ariadne narrate [FRAME-id] [--format (json|markdown)]` — Generate first-person narrative audit trail.
+
+Run `ariadne --help` or `ariadne <command> --help` (e.g. `ariadne status --help`) to discover all flags, options, and output formats.

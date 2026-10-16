@@ -1,9 +1,9 @@
 ---
 name: ariadne-value
-description: "Ariadne Operation 80: Multi-candidate selection and trade-off evaluation. Non-compensatory filtering against hard requirements and mandatory adversarial critique."
+description: "Ariadne: Multi-candidate selection and trade-off evaluation. Non-compensatory filtering against hard requirements and mandatory adversarial critique."
 ---
 
-# Ariadne: Value (Operation 80)
+# Ariadne: Value
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -33,6 +33,15 @@ A `VAL-SELECT-*` card MUST contain:
 - Selection, deferral, or rejection rationale with next `EVDREQ-*` items.
 
 The card MUST apply the constraint filter before any ranking. A weighted average MUST NOT trade a failed invariant for a useful feature.
+
+## CLI Operations
+
+* `ariadne node add VAL-SELECT <VAL-SELECT-id> --title "<Title>" --payload '{"statement": "<Evaluation Matrix>", "provenance_type": "PROPOSED", "hard_requirements": ["..."], "adversarial_critique": "..."}'` — Record candidate evaluation matrix.
+* `ariadne node add DEC <DEC-id> --title "<Title>" --payload '{"statement": "<Decision>", "provenance_type": "DECIDED"}'` — Record locked architectural decision.
+* `ariadne edge add <DEC-id> <CAN-id> chooses` — Record selected candidate mechanism.
+* `ariadne supersede <DEC-old-id> --by <DEC-new-id>` — Record decision supersession and update dependent references.
+
+Run `ariadne supersede --help` or `ariadne node add --help` to view command syntax and options.
 
 ## Epistemic Gate
 

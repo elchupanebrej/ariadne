@@ -1,9 +1,9 @@
 ---
 name: ariadne-dynamics
-description: "Ariadne Operation 70: Dynamic systems modeling. Analyzes time, load, queue accumulation, retry storms, metastable failures, and version skew."
+description: "Ariadne: Dynamic systems modeling. Analyzes time, load, queue accumulation, retry storms, metastable failures, and version skew."
 ---
 
-# Ariadne: Dynamics (Operation 70)
+# Ariadne: Dynamics
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -38,6 +38,13 @@ A `DYN-*` card MUST contain:
 - Queue bounds, backpressure limits, and tail latency metrics;
 - Feedback loops, failure modes, and version skew risks;
 - Explicit recovery predicates and falsification thresholds.
+
+## CLI Operations
+
+* `ariadne node add DYN <DYN-id> --title "<Title>" --payload '{"statement": "<Dynamic Model>", "provenance_type": "PROPOSED", "arrival_rate": 100, "service_rate": 200, "p99": 50, "recovery_gate": "..."}'` — Record dynamic performance and concurrency model.
+* `ariadne edge add <CAN-id> <DYN-id> constrains` — Bind dynamic constraints to candidate mechanism.
+
+Run `ariadne node add --help` or `ariadne edge add --help` to inspect payload schemas and edge types.
 
 ## Dynamics Gate
 

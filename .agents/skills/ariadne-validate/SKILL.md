@@ -1,9 +1,9 @@
 ---
 name: ariadne-validate
-description: "Ariadne Operation 90: Empirical validation and transition architecture. Executes tests matching Evidentiary Ladder rungs and manages the 6-state migration lifecycle."
+description: "Ariadne: Empirical validation and transition architecture. Executes tests matching Evidentiary Ladder rungs and manages the 6-state migration lifecycle."
 ---
 
-# Ariadne: Validate (Operation 90)
+# Ariadne: Validate
 
 Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
@@ -41,6 +41,15 @@ $$\text{PROPOSED} \to \text{EXPANDED} \to \text{DUAL\_RUNNING} \to \text{MIGRATI
 | **RETIRED** | Retirement predicate satisfied and cleanup verification test passes green. |
 
 A big-bang cutover or irreversible schema drop without verification is invalid.
+
+## CLI Operations
+
+* `ariadne template transition --id <ID> --target <CAN-id> --owner <owner> --predicate "<predicate>" --deadline "<date>" --test "<command>"` — Scaffold migration transition architecture (`TRANS-*`).
+* `ariadne transition advance <TRANS-id> --to <PROPOSED|EXPANDED|DUAL_RUNNING|MIGRATING|CONTRACTED|RETIRED> --receipt '<json>'` — Advance 6-state migration lifecycle with verification receipt.
+* `ariadne gate <name>` (or `ariadne verify [--format json]`) — Execute validation gates against the Claim-Class Compatibility matrix.
+* `ariadne invalidate <node-id> --by <EVD-id>` — Execute transitive invalidation cascade when evidence falsifies premises.
+
+Run `ariadne transition --help`, `ariadne gate --help`, or `ariadne invalidate --help` to inspect transition and gate flags.
 
 ## Validate Gate
 
