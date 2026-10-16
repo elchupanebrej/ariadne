@@ -20,6 +20,7 @@ dist/
 !.agents/skills/ariadne-validate/
 !.agents/skills/ariadne-narrative/
 !.agents/skills/ariadne-user-challenge/
+!.agents/skills/ariadne-integrate/
 !.agents/skills/parallel-worktree-executor/
 !.agents/skills/product-graph/
 !.agents/skills/methodize/
