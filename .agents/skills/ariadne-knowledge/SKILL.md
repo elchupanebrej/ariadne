@@ -5,7 +5,7 @@ description: "Ariadne Operation 50: Resolution of decision-significant unknowns.
 
 # Ariadne: Knowledge (Operation 50)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 
@@ -36,7 +36,7 @@ A cheap test with no discriminating power is useless. A high-cost test is justif
 
 An `EVDREQ-*` card MUST state:
 - Target `UNK-*` or `ASM-*` and affected `CAN-*` records;
-- Claim class and minimum Evidence Ladder rung (from `rules/governance.md`);
+- Claim class and minimum Evidence Ladder rung (from `.agents/skills/ariadne/rules/governance.md`);
 - Specific question, competing outcomes, and falsification predicate;
 - Test command/source, inputs, environment, and stopping rule;
 - Safety, cleanup, owner, and deadline.

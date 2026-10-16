@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Ariadne Prime
 
-Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic contract for the entire lifecycle of the current task. It introduces no separate runtime, scheduler, or queue system, and inherits all core vocabulary and invariants from the **`ariadne`** skill.
+Invoke manually as `/ariadne-prime`. This skill activates Ariadne's epistemic contract for the entire lifecycle of the current task. It introduces no separate runtime, scheduler, or queue system, and inherits all core vocabulary and invariants from the **`ariadne`** skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ---
 

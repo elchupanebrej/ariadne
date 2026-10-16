@@ -5,7 +5,7 @@ description: "Ariadne Operation 60: Coupling analysis and change radius calculat
 
 # Ariadne: Dependencies (Operation 60)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

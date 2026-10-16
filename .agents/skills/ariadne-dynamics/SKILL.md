@@ -5,7 +5,7 @@ description: "Ariadne Operation 70: Dynamic systems modeling. Analyzes time, loa
 
 # Ariadne: Dynamics (Operation 70)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

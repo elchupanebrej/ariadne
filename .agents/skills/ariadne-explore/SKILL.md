@@ -5,7 +5,7 @@ description: "Ariadne Operation 40: Architectural candidate generation and morph
 
 # Ariadne: Explore (Operation 40)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

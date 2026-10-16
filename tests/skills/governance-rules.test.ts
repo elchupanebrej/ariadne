@@ -101,4 +101,29 @@ describe("Ariadne governance rules", () => {
     expect(governance).toContain("NEEDS_REVIEW");
     expect(governance).toContain("Operational Notice");
   });
+
+  it("ensures all 12 ariadne skills reference governance.md", () => {
+    const ariadneSkills = [
+      "ariadne",
+      "ariadne-prime",
+      "ariadne-uncertainty",
+      "ariadne-frame",
+      "ariadne-diagnose",
+      "ariadne-transform",
+      "ariadne-explore",
+      "ariadne-knowledge",
+      "ariadne-dependencies",
+      "ariadne-dynamics",
+      "ariadne-value",
+      "ariadne-validate",
+    ];
+
+    for (const skill of ariadneSkills) {
+      const skillFile = fileURLToPath(
+        new URL(`../../.agents/skills/${skill}/SKILL.md`, import.meta.url),
+      );
+      const content = readFileSync(skillFile, "utf8");
+      expect(content, `${skill} must reference governance.md`).toContain("governance.md");
+    }
+  });
 });

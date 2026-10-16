@@ -5,7 +5,7 @@ description: "Ariadne Operation 05: Preflight for decision-significant uncertain
 
 # Ariadne: Uncertainty Ingress (Operation 05)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

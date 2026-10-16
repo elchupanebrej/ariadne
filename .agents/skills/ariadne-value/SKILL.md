@@ -5,7 +5,7 @@ description: "Ariadne Operation 80: Multi-candidate selection and trade-off eval
 
 # Ariadne: Value (Operation 80)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

@@ -5,7 +5,7 @@ description: "Ariadne Operation 90: Empirical validation and transition architec
 
 # Ariadne: Validate (Operation 90)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 
@@ -14,7 +14,7 @@ Use Validate when a Candidate Mechanism needs executable empirical proof or when
 ## Claim Validation Procedure
 
 1. **Map Claim & Invariant:** List the claim, claim class, required invariant, and falsification conditions.
-2. **Select Minimum Ladder Rung:** Identify the required rung from `rules/governance.md` based on claim class (e.g. Rung 6 for boundaries, Rung 7 for throughput, Rung 8 for distributed safety).
+2. **Select Minimum Ladder Rung:** Identify the required rung from `.agents/skills/ariadne/rules/governance.md` based on claim class (e.g. Rung 6 for boundaries, Rung 7 for throughput, Rung 8 for distributed safety).
 3. **Execute Verification:** Run the check at the matching system boundary. Record command, environment, metrics, receipts, and verdict in `VAL-*` and `EVD-*` records.
 4. **Enforce Compatibility Gate:** Reject evidence below the required rung or from the wrong class. Unit tests NEVER prove throughput, distributed safety, or migration parity.
 5. **Update Provenance & Triggers:** Supported results promote provenance strictly to the demonstrated scope. Falsifying results initiate Transitive Invalidation.

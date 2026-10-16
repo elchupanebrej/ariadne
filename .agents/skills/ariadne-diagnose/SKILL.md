@@ -5,7 +5,7 @@ description: "Ariadne Operation 20: Causal diagnosis for bugs, regressions, bott
 
 # Ariadne: Diagnose (Operation 20)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

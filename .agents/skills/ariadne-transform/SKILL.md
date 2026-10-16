@@ -5,7 +5,7 @@ description: "Ariadne Operation 30: System transformation, trimming, and refacto
 
 # Ariadne: Transform (Operation 30)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 

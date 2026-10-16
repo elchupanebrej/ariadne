@@ -5,7 +5,7 @@ description: "Ariadne Operation 10: Problem and requirements framing. Strips pre
 
 # Ariadne: Frame (Operation 10)
 
-Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill.
+Inherits core vocabulary, provenance lattice, and invariants from the `ariadne` skill (`.agents/skills/ariadne/rules/governance.md`).
 
 ## Trigger & Purpose
 
