@@ -1,6 +1,6 @@
 # Ariadne Implementation Tickets and Roadmap
 
-**Specification Reference:** `ariadne_software_reasoning_harness_spec_v5.md`  
+**Specification Reference:** `docs/spec.md`  
 **Treatise Reference:** `docs/nine_operations_software_en.md`  
 **Status:** Ready for Execution  
 

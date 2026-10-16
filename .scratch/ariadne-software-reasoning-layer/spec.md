@@ -2,7 +2,7 @@
 
 Status: Ready for Agent
 **Triage Label:** `ready-for-agent`  
-**Input Source:** `ariadne_software_reasoning_harness_spec_v4.md`  
+**Input Source:** `docs/spec.md` (original v4 input preserved in Git commit `d36b09a5`)  
 **Writing Standard:** ASD-STE100 Simplified Technical English / RFC 2119  
 
 ---

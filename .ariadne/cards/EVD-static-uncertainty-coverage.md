@@ -29,7 +29,7 @@ The repository defines Ariadne semantics for engineering uncertainty and decisio
     "files": [
       ".agents/skills/ariadne/SKILL.md",
       ".agents/skills/ariadne/rules/50-knowledge.md",
-      "ariadne_software_reasoning_harness_spec_v5.md",
+      "docs/spec.md",
       "docs/agents/issue-tracker.md"
     ]
   },

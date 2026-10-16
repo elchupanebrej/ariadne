@@ -22,7 +22,7 @@ Inspect the root Ariadne skill, uncertainty rules, project specification, and do
   "inputs": [
     ".agents/skills/ariadne/SKILL.md",
     ".agents/skills/ariadne/rules/*.md",
-    "ariadne_software_reasoning_harness_spec_v5.md",
+    "docs/spec.md",
     "grill-with-docs",
     "grilling",
     "to-spec",

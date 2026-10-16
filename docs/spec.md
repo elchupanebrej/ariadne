@@ -1,8 +1,7 @@
 # Ariadne Software Reasoning Layer Specification
 
-**Version:** 5.0  
-**Date:** 2026-08-20  
 **Status:** Normative Specification  
+**Date:** 2026-08-20 (Living Document)  
 **Target consumer:** Autonomous AI Agents, GSD Orchestrators, Matt Pocock Skills, and Human Architects  
 **Source method:** *Nine Operations of Systematic Inventive Thinking in Software Engineering* (Treatise Comprehensive Edition, August 2026)  
 **Primary operational layer:** GSD (`gsd-build/get-shit-done`) when available  
