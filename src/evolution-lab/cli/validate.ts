@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
-import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { mergeIntervals, sha256, sliceSourceFile, verifySourceProvenanceSlice, type LineInterval } from "../extraction/pipeline.js";
-import { SnapshotManifestSchema, type SnapshotManifest } from "../ingestion/manifest.js";
+import { type SnapshotManifest } from "../ingestion/manifest.js";
 import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
+import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import {
   ANALYZER_VERSION,
   BASIS_VERSION,
@@ -206,36 +206,24 @@ async function loadMatchingSourceArchive(
   const frameworkId = document.framework.id;
   const commitSha = document.framework_version.commit_sha;
   const manifestPath = resolveSnapshotManifestPath(storageRoot, frameworkId, commitSha);
-  let rawManifest: string;
   try {
-    rawManifest = await readFile(manifestPath, "utf8");
-  } catch (error) {
-    if (isMissingFile(error)) {
-      warnings.push(`No sealed source snapshot is available for ${frameworkId}@${commitSha}; provenance anchors were not re-read`);
-      return undefined;
-    }
-    throw error;
-  }
-  let manifest: SnapshotManifest;
-  try { manifest = SnapshotManifestSchema.parse(JSON.parse(rawManifest) as unknown); }
-  catch (error) {
-    if (error instanceof SyntaxError || error instanceof ZodError) {
-      errors.push(`Snapshot manifest is invalid: ${error instanceof Error ? error.message : String(error)}`);
-      return undefined;
-    }
-    throw error;
-  }
-  if (manifest.framework_id !== frameworkId || manifest.commit_sha !== commitSha || !manifest.sealed) {
-    errors.push("Snapshot manifest does not match the Canonical IR framework and commit or is not sealed");
-    return undefined;
-  }
-  try {
-    const files = await readSnapshotArchiveFiles(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest);
+    const { manifest, files } = await readVerifiedSnapshotFiles({
+      manifestPath,
+      sourceTarPath: resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha),
+      expectedFrameworkId: frameworkId,
+      expectedCommitSha: commitSha,
+    });
     return { manifest, files };
   } catch (error) {
-    if (isMissingFile(error)) warnings.push("The sealed snapshot archive is not available; provenance anchors were not re-read");
-    else errors.push(`Snapshot archive validation failed: ${error instanceof Error ? error.message : String(error)}`);
-    return undefined;
+    if (error instanceof SnapshotReadError) {
+      if (error.kind === "manifest-missing") {
+        warnings.push(`No sealed source snapshot is available for ${frameworkId}@${commitSha}; provenance anchors were not re-read`);
+        return undefined;
+      }
+      errors.push(error.message);
+      return undefined;
+    }
+    throw error;
   }
 }
 
