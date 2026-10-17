@@ -34,6 +34,14 @@ export {
   type RoundtripCommandOptions,
   type RoundtripCommandResult,
 } from "./roundtrip-judgment.js";
+export {
+  runReplayCommand,
+  discoverSavedJudgments,
+  type ReplayArguments,
+  type ReplayCommandOptions,
+  type ReplayCommandResult,
+  type ReplayResolvedJudgments,
+} from "./replay.js";
 export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";
 export { runValidateCommand, type ValidateCommandOptions, type ValidateCommandResult } from "./validate.js";
 export { runVisualizeCommand, type VisualizeCommandOptions, type VisualizeCommandResult } from "./visualize.js";

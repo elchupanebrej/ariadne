@@ -48,6 +48,7 @@ A decision-complete formal specification, architecture decision record set, and 
 - [Classify the Semantic Core and Source Extensions](issues/30-classify-semantic-core-and-source-extensions.md) — Implemented deterministic `core-prepare`, `core-submit`, and `core-continue` operations generating pairwise comparison evidence, validating external-LLM Core equivalence and Extension judgments, and persisting complete status accounting.
 - [Reconstruct Both Framework Snapshots](issues/31-reconstruct-framework-snapshots.md) — Implemented deterministic `reconstruct-snapshots` CLI operation reconstructing original framework snapshots from the Semantic Core, source Extensions, and Preserved Remainder, verifying complete scope, provenance, and remainder conservation with zero semantic claims.
 - [Judge the Semantic Round-Trip for Every Original Skill](issues/32-judge-per-skill-semantic-round-trip.md) — Implemented deterministic `roundtrip-prepare`, `roundtrip-submit`, and `roundtrip-continue` CLI operations providing per-skill comparison evidence, validating external-LLM semantic equivalence judgments, and requiring affirmative judgments for all skills before round-trip success.
+- [Replay Saved Judgments Without a Live LLM](issues/33-replay-saved-judgments-offline.md) — Implemented deterministic `replay` CLI operation reproducing the complete decomposition, core classification, reconstruction, and round-trip verification from saved structured judgments without a live model, network provider, or callback.
 
 ## Not yet specified
 
