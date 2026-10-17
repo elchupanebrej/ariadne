@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessByStdio } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { access, chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -20,6 +20,7 @@ import {
   resolveSnapshotManifestPath,
   resolveSnapshotSourceTarPath,
 } from "./storage.js";
+import { readVerifiedSnapshotManifest, SnapshotReadError } from "./verified-read.js";
 
 const GIT_TIMEOUT_MS = 120_000;
 const MAX_GIT_TEXT_OUTPUT_BYTES = 4 * 1024 * 1024;
@@ -234,27 +235,26 @@ async function readCachedSnapshot(
   const snapshotPath = resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha);
   const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, commitSha);
   const manifestPath = resolveSnapshotManifestPath(storageRoot, framework.framework_id, commitSha);
-  let raw: string;
+  let manifest: SnapshotManifest;
   try {
-    raw = await readFile(manifestPath, "utf8");
+    // Cache fast path: sealed-manifest validation only (framework/commit
+    // identity + recomputed Merkle root). No Git calls, no archive scan.
+    manifest = await readVerifiedSnapshotManifest(manifestPath, {
+      frameworkId: framework.framework_id,
+      commitSha,
+    });
   } catch (error) {
-    if (isMissingFile(error)) return undefined;
+    if (error instanceof SnapshotReadError) {
+      if (error.kind === "manifest-missing") return undefined;
+      throw new SnapshotSyncError(`Cached snapshot failed verification at '${manifestPath}': ${error.message}`, "validation", { cause: error });
+    }
     throw new SnapshotSyncError(`Could not read cached snapshot manifest '${manifestPath}'`, "validation", { cause: error });
   }
 
-  const manifest = SnapshotManifestSchema.parse(JSON.parse(raw) as unknown);
   try {
     await access(sourceTarPath);
   } catch (error) {
     throw new SnapshotSyncError(`Cached snapshot archive is missing at '${sourceTarPath}'`, "validation", { cause: error });
-  }
-  if (
-    !manifest.sealed ||
-    manifest.framework_id !== framework.framework_id ||
-    manifest.commit_sha !== commitSha ||
-    computeSnapshotMerkleRoot(manifest.files) !== manifest.overall_sha256
-  ) {
-    throw new SnapshotSyncError(`Cached snapshot manifest is invalid at '${manifestPath}'`, "validation");
   }
   return { snapshotPath, sourceTarPath, manifestPath, manifest };
 }

@@ -15,14 +15,14 @@ import {
   type DriftCategory,
   type EntityLineageEvent,
 } from "../comparison/index.js";
-import { analyzeSnapshotFiles, readSnapshotArchiveFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
+import { analyzeSnapshotFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
 import type { LineCoverageReport } from "../extraction/pipeline.js";
 import { LineCoverageReportSchema } from "../extraction/pipeline.js";
 import { FrameworkRegistry, createDefaultFrameworkRegistry } from "../registry/framework-registry.js";
 import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "../registry/schema.js";
-import { SnapshotManifestSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
 import { syncFrameworkSnapshot } from "../ingestion/snapshot-ingestion.js";
 import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
+import { readVerifiedSnapshotFiles } from "../ingestion/verified-read.js";
 import {
   AuditLedgerEntrySchema,
   DaemonAuditReportSchema,
@@ -1065,15 +1065,17 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
     enabled: true,
   });
   const previousIndex = snapshotIndex.targets[target.framework_slug];
-  const snapshot = await syncFrameworkSnapshot(framework, {
+  await syncFrameworkSnapshot(framework, {
     storageRoot,
     cwd,
     commitSha: probe.remote_commit_sha,
   });
-  if (!snapshot.manifest?.sealed || snapshot.manifest.overall_sha256 !== computeSnapshotMerkleRoot(snapshot.manifest.files)) {
-    throw new Error(`Snapshot for '${target.framework_slug}' is not sealed or failed Merkle validation`);
-  }
-  const nextFiles = await readSnapshotFiles(storageRoot, framework.framework_id, probe.remote_commit_sha, snapshot.manifest);
+  const { manifest: currentManifest, files: nextFiles } = await readVerifiedSnapshotFiles({
+    manifestPath: resolveSnapshotManifestPath(storageRoot, framework.framework_id, probe.remote_commit_sha),
+    sourceTarPath: resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, probe.remote_commit_sha),
+    expectedFrameworkId: framework.framework_id,
+    expectedCommitSha: probe.remote_commit_sha,
+  });
   const generatedAt = new Date().toISOString();
   let oldDocument: CanonicalIRDocument | undefined;
   let nextDocument: CanonicalIRDocument;
@@ -1088,7 +1090,12 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
   }
 
   if (oldDocument && previousIndex) {
-    const oldFiles = await readSnapshotFiles(storageRoot, framework.framework_id, previousIndex.commit_sha);
+    const { files: oldFiles } = await readVerifiedSnapshotFiles({
+      manifestPath: resolveSnapshotManifestPath(storageRoot, framework.framework_id, previousIndex.commit_sha),
+      sourceTarPath: resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, previousIndex.commit_sha),
+      expectedFrameworkId: framework.framework_id,
+      expectedCommitSha: previousIndex.commit_sha,
+    });
     let changedParse: SnapshotDecompositionResult | undefined;
     const incremental = await executeIncrementalDecomposition({
       framework,
@@ -1097,7 +1104,7 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
       newFiles: nextFiles,
       oldCoverageReports: previousIndex.coverage_reports,
       newCommitSha: probe.remote_commit_sha,
-      snapshotHash: snapshot.manifest.overall_sha256,
+      snapshotHash: currentManifest.overall_sha256,
       generatedAt,
       parseChangedFiles: (input) => {
         changedParse = analyzeSnapshotFiles(input);
@@ -1117,7 +1124,7 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
       framework,
       commitSha: probe.remote_commit_sha,
       files: nextFiles,
-      snapshotHash: snapshot.manifest.overall_sha256,
+      snapshotHash: currentManifest.overall_sha256,
       generatedAt,
     });
     nextDocument = fullParse.document;
@@ -1157,21 +1164,6 @@ async function processTargetChange(options: ProcessTargetChangeOptions): Promise
   snapshotIndex.targets[target.framework_slug] = nextIndexEntry;
 
   return evaluation;
-}
-
-async function readSnapshotFiles(
-  storageRoot: string,
-  frameworkId: string,
-  commitSha: string,
-  knownManifest?: ReturnType<typeof SnapshotManifestSchema.parse>,
-): Promise<Map<string, Buffer>> {
-  const manifestPath = resolveSnapshotManifestPath(storageRoot, frameworkId, commitSha);
-  const manifest = knownManifest ?? SnapshotManifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8")) as unknown);
-  if (!manifest.sealed || manifest.framework_id !== frameworkId || manifest.commit_sha !== commitSha
-    || computeSnapshotMerkleRoot(manifest.files) !== manifest.overall_sha256) {
-    throw new Error(`Snapshot manifest '${manifestPath}' is not sealed or failed validation`);
-  }
-  return readSnapshotArchiveFiles(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest);
 }
 
 async function loadDownstreamHybridIRs(slugs: readonly string[], storageRoot: string): Promise<CanonicalIRDocument[]> {
