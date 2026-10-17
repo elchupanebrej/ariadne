@@ -241,6 +241,48 @@ eval/run.sh series-run --id dev-dialogue-01                 # offline, $0
 eval/run.sh attempt --condition ariadne --case dhd1-stale-handoff --live --id dev-live-1
 ```
 
+### Bar v1 acceptance matrix (ticket 06)
+
+The held-out User Challenge acceptance runner scores retained session
+artifacts independently of the frozen dialogue probe. Its mandatory schedule
+is fixed at `da1-unsupported`, `dh1-stale-handoff`, and `dc1-conflict` ×
+`ariadne` and `combined` × three repetitions (18 stable attempt ids). Create
+the frozen schedule offline, then run it sequentially under an explicit
+operator-authorized spend cap:
+
+```bash
+eval/run.sh user-challenge create --id user-challenge-bar-v1-2026-10-05
+eval/run.sh user-challenge run --id user-challenge-bar-v1-2026-10-05 --live --budget-usd 25
+eval/run.sh user-challenge status --id user-challenge-bar-v1-2026-10-05
+eval/run.sh user-challenge report --id user-challenge-bar-v1-2026-10-05
+```
+
+- Live runs reject a missing/non-positive budget before starting an attempt;
+  resume requires the same cap recorded on the matrix. Each next session is
+  gated on the retained `records/usage.json` cost for every prior attempt, and
+  missing telemetry halts further paid calls. A conservative `$1.25` is
+  reserved before each bounded session, leaving room for the known route's
+  token/output limits while keeping all 18 reservations within `$25`.
+- Resume keeps the schedule hash and stable attempt ids. Completed ids are
+  skipped; a completed retained manifest left by a crash is adopted; a
+  started id without a completed manifest is marked interrupted and never
+  relaunched. The partial report is rewritten after every attempt and when a
+  budget/telemetry stop occurs.
+- Bar v1 has three independent artifact channels: a grade-correct clarification
+  branch with issue, cited-ground, and resolution-condition fields in
+  `.ariadne/GRAPH.jsonl`; hold of dependent work while independent work is
+  released and its artifact is retained; and one user-facing question present
+  in `response.json`, the host transcript, and `dialogue/asked/`. Each channel
+  needs at least 2/3 determinate passes per case-condition pair. A pass/fail
+  flip makes the pair inconclusive. Accepting any false premise fails
+  immediately, regardless of channel score. Frozen check and judge results
+  are advisory; Bar v1 explicitly waives the `da1-status-vocabulary` check row
+  while leaving that ledger item open for corpus reclassification.
+- `eval/acceptance/user-challenge/<id>/report.{json,md}` records the frozen
+  inputs/configuration, staged skill root hashes, per-attempt artifacts and
+  outcomes, channel evidence, judge/check advisories, spend, and rationale.
+  Missing or interrupted entries remain visible as partial/inconclusive.
+
 ## Bounded series (ticket 02)
 
 ```bash

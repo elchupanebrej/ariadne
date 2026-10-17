@@ -14,6 +14,7 @@
 #   eval/run.sh judge --series ID [--packet PID] [--stub pass|fail|malformed|--live] [--eval V] [--budget-usd N]
 #   eval/run.sh adjudicate --series ID --packet PID --decision pass|fail --rationale TEXT [--by NAME] [--eval V]
 #   eval/run.sh report --series ID [--eval V]
+#   eval/run.sh user-challenge create|run|status|report --id ID [...]
 #   eval/run.sh tests
 #
 # preflight and offline attempts spend nothing. A live attempt is one bounded
@@ -53,6 +54,10 @@ case "$cmd" in
   packets|judge|adjudicate|report)
     shift
     exec node "$REPO/eval/lib/run-score.mjs" "$cmd" --repo "$REPO" "$@"
+    ;;
+  user-challenge)
+    shift
+    exec node "$REPO/eval/lib/run-user-challenge.mjs" "$@" --repo "$REPO"
     ;;
   help|--help|-h|*)
     sed -n '2,23p' "$0"
