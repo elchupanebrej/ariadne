@@ -46,6 +46,7 @@ A decision-complete formal specification, architecture decision record set, and 
 - [Submit canonical decomposition judgments](issues/28-submit-canonical-decomposition-judgments.md) — Implemented deterministic `submit` and `continue` CLI operations validating and persisting external-LLM decomposition judgments, provenance anchors, rationale, and uncertainty without internal model calls.
 - [Audit semantic basis coverage and independence](issues/29-audit-semantic-basis-coverage-and-independence.md) — Implemented deterministic `basis-audit` preparation, validation, and status evaluation checking component distinctness and complete evidence coverage without local semantic inference.
 - [Classify the Semantic Core and Source Extensions](issues/30-classify-semantic-core-and-source-extensions.md) — Implemented deterministic `core-prepare`, `core-submit`, and `core-continue` operations generating pairwise comparison evidence, validating external-LLM Core equivalence and Extension judgments, and persisting complete status accounting.
+- [Reconstruct Both Framework Snapshots](issues/31-reconstruct-framework-snapshots.md) — Implemented deterministic `reconstruct-snapshots` CLI operation reconstructing original framework snapshots from the Semantic Core, source Extensions, and Preserved Remainder, verifying complete scope, provenance, and remainder conservation with zero semantic claims.
 
 ## Not yet specified
 
