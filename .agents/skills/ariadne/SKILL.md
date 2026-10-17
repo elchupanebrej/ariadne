@@ -23,7 +23,7 @@ Route tasks to specialized sub-skills in priority order. Each sub-skill owns its
 
 1. **`ariadne-frame`**
    * *Trigger:* A request names a specific technical mechanism before behavioral requirements or system invariants have been established.
-   * *Purpose & Output:* Strips premature implementation nouns and formalizes system invariants (`INV-*`) and observable behavioral deltas independent of code mechanisms.
+   * *Purpose & Output:* Strips premature implementation nouns and formalizes system invariants (`CLM-*`) and observable behavioral deltas independent of code mechanisms.
 
 2. **`ariadne-diagnose`**
    * *Trigger:* Investigating bugs, test failures, performance regressions, or unexplained runtime behavior where root cause is unknown.

@@ -45,7 +45,7 @@ Routine mechanical edits, simple explanations, or formatting do not require crea
 * `ariadne report <FRAME-id> [--format json]` — Export decision tree and change log projection.
 * `ariadne node get <id>` — Inspect a specific graph card's statement, provenance, and payload.
 * `ariadne node (add|update|remove)` — Mutate epistemic nodes (e.g. `ariadne node add <TYPE> <ID> --title "<Title>" --payload '<json>'`).
-* `ariadne edge (add|remove|list)` — Manage typed relations between nodes (e.g. `ariadne edge add <SRC> <TGT> <REL>`).
+* `ariadne edge (add|remove|list)` — Manage typed relations between nodes (e.g. `ariadne edge add <SRC> <REL> <TGT>`).
 * `ariadne invalidate <node-id> --by <evidence-id>` — Trigger deterministic transitive invalidation cascade.
 * `ariadne supersede <node-id> --by <decision-id>` — Atomically replace prior candidates or decisions.
 * `ariadne waive <node-id> --by <decision-id>` — Explicitly waive unresolved unknowns with documented rationale.

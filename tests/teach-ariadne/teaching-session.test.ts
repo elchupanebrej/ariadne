@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AriadneTeachingSession,
@@ -17,6 +19,9 @@ describe("Teach Ariadne through Parser Decision (Ticket 03)", () => {
       expect(state.loadedSources).toHaveLength(0);
       expect(state.manifest.taskId).toBe("config-line-parser-decision");
       expect(state.manifest.declaredInputs.length).toBeGreaterThanOrEqual(5);
+      for (const input of state.manifest.declaredInputs.filter((input) => input.source.startsWith(".agents/"))) {
+        expect(existsSync(resolve(input.source)), input.source).toBe(true);
+      }
       expect(state.isolatedGraphPath).toContain("example/.ariadne");
     });
   });
@@ -29,29 +34,29 @@ describe("Teach Ariadne through Parser Decision (Ticket 03)", () => {
       expect(session.getState().loadedSources).toEqual([".agents/skills/ariadne/SKILL.md"]);
 
       session.runUncertaintyIngress();
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/05-uncertainty.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne-uncertainty/SKILL.md");
 
       session.frameBehavior();
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/10-frame.md");
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/00-core.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne-frame/SKILL.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/governance.md");
 
       session.exploreCandidates();
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/40-explore.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne-explore/SKILL.md");
 
       session.filterAndSelect();
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/80-value.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne-value/SKILL.md");
 
       session.runValidation();
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/90-validate.md");
-      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/evidence.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne-validate/SKILL.md");
+      expect(session.getState().loadedSources).toContain(".agents/skills/ariadne/rules/governance.md");
 
       // Verify unneeded rules were NOT loaded
       const loaded = session.getState().loadedSources;
-      expect(loaded).not.toContain(".agents/skills/ariadne/rules/20-diagnose.md");
-      expect(loaded).not.toContain(".agents/skills/ariadne/rules/30-transform.md");
-      expect(loaded).not.toContain(".agents/skills/ariadne/rules/50-knowledge.md");
-      expect(loaded).not.toContain(".agents/skills/ariadne/rules/60-dependencies.md");
-      expect(loaded).not.toContain(".agents/skills/ariadne/rules/70-dynamics.md");
+      expect(loaded).not.toContain(".agents/skills/ariadne-diagnose/SKILL.md");
+      expect(loaded).not.toContain(".agents/skills/ariadne-transform/SKILL.md");
+      expect(loaded).not.toContain(".agents/skills/ariadne-knowledge/SKILL.md");
+      expect(loaded).not.toContain(".agents/skills/ariadne-dependencies/SKILL.md");
+      expect(loaded).not.toContain(".agents/skills/ariadne-dynamics/SKILL.md");
     });
 
     it("fails closed if all rules are bulk-preloaded", () => {

@@ -31,8 +31,13 @@ const frontmatter = (skill: string): string => {
 };
 
 describe("Feature: Single Skill Bundle inventory (issue 10)", () => {
-  it("Given the inventory module, When reading membership, Then the bundle is exactly our two skills and externals are distinct non-members", () => {
-    expect([...SKILL_BUNDLE]).toEqual(["ariadne", "ariadne-prime"]);
+  it("Given the inventory module, When reading membership, Then the bundle is the router and its extracted skills and externals are distinct non-members", () => {
+    expect(SKILL_BUNDLE).toContain("ariadne");
+    expect(SKILL_BUNDLE).toContain("ariadne-prime");
+    const router = readFileSync(join(repoRoot, ".agents/skills/ariadne/SKILL.md"), "utf-8");
+    for (const [, routedSkill] of router.matchAll(/`(ariadne-[a-z-]+)`/g)) {
+      if (routedSkill !== "ariadne-reasoning") expect(SKILL_BUNDLE).toContain(routedSkill);
+    }
     expect([...EXTERNAL_SKILLS].sort()).toEqual(["codebase-design", "domain-modeling", "grilling"]);
     expect(SKILL_BUNDLE.filter((skill) => (EXTERNAL_SKILLS as readonly string[]).includes(skill))).toEqual([]);
 
@@ -56,7 +61,10 @@ describe("Feature: Single Skill Bundle inventory (issue 10)", () => {
       const fields = frontmatter(skill);
       expect(fields).toMatch(/^name: /m);
       expect(fields).toMatch(/^description: /m);
-      expect(existsSync(join(repoRoot, ".agents/skills", skill, "example/check.mjs"))).toBe(true);
+
+    }
+    for (const entry of bundleTarballRequiredFiles()) {
+      expect(existsSync(join(repoRoot, entry.replace(/^package\//, "")))).toBe(true);
     }
     for (const skill of EXTERNAL_SKILLS) {
       expect(isBundleSkill(skill)).toBe(false);

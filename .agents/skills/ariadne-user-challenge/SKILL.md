@@ -376,19 +376,20 @@ unsupported premise true.
 
 Use existing graph node and edge types; this contract adds no parallel ledger
 or new runtime enforcement. Record the original user input and its source
-without promoting unsupported facts (`00-core.md`, `composition-answers.md`).
+without promoting unsupported facts (`.agents/skills/ariadne/rules/governance.md`, `.agents/skills/ariadne/rules/composition-answers.md`).
 Open or link the challenge node and evidence request according to
-`composition-answers.md` and `50-knowledge.md`. Use the relevant workflow
+`.agents/skills/ariadne/rules/composition-answers.md` and the `ariadne-knowledge` skill. Use the relevant workflow
 wrapper for its native presentation; the five slots, grades, exits, ownership
 guards, and hold boundary stay the same.
 
 ## CLI Operations
 
 * `ariadne node add UNK <UNK-id> --title "<Title>" --payload '{"statement": "<Issue>", "provenance_type": "UNKNOWN", "issue_statement": "...", "cited_grounds": ["<NODE-id>"], "resolution_conditions": "...", "author": "user", "premise_origin": "user", "challenge_severity": "Question"}'` — Persist challenge node for unsupported premise or missing ground.
-* `ariadne node add CTR <CTR-id> --title "<Title>" --payload '{"statement": "<Conflict>", "provenance_type": "CONTRADICTION", "issue_statement": "...", "cited_grounds": ["<INV-id>"], "resolution_conditions": "...", "author": "user", "premise_origin": "user", "challenge_severity": "Block"}'` — Persist challenge node for hard-constraint conflict.
-* `ariadne node add EVDREQ <EVDREQ-id> --title "<Title>" --payload '{"statement": "<Required evidence>", "target_claim_id": "<UNK-id>", "min_rung": "TEST"}'` — Record concrete evidence request linked to challenge.
-* `ariadne edge add <DEP-id> <CHALLENGE-id> depends_on` — Link dependent work to open challenge to establish dynamic execution hold.
-* `ariadne waive <UNK-id> --by "<Author>" --reason "<Reversible risk acceptance bounds>"` — Accept bounded risk on qualifying Question/Warning (forbidden on Block).
+* `ariadne node add CTR <CTR-id> --title "<Title>" --payload '{"statement": "<Conflict>", "provenance_type": "DERIVED", "issue_statement": "...", "cited_grounds": ["<CLM-invariant-id>"], "resolution_conditions": "...", "author": "user", "premise_origin": "user", "challenge_severity": "Block"}'` — Persist challenge node for hard-constraint conflict.
+* `ariadne node add EVDREQ <EVDREQ-id> --title "<Title>" --payload '{"statement": "<Required evidence>", "provenance_type": "PROPOSED", "claim": "<CHALLENGE-id>", "minimum_rung": 3}'` — Record concrete evidence request linked to the `UNK-*` or `CTR-*` challenge. Choose a numeric minimum rung from 1–10 for the actual claim; `3` is an example. Add a supported `claim_class` when applicable and concrete pass/fail conditions.
+* `ariadne edge add <TASK-id> depends_on <CHALLENGE-id>` — Link dependent work to open challenge to establish dynamic execution hold.
+* `ariadne node add DEC <DEC-risk-id> --title "Bounded risk authorization" --payload '{"statement": "<User-authorized reversible action>", "provenance_type": "DECIDED", "author": "user", "authorization": "<Explicit user authorization and source>", "scope": "<Authorized action and limits>", "reversibility": "<Rollback procedure>", "conditions": ["<Condition>"], "reconsideration_triggers": ["<Trigger>"]}'` — Persist bounded risk authorization for an eligible Question/Warning challenge. Keep the dependent implementation decision unlocked until its remaining challenges and gates clear.
+* `ariadne waive <UNK-id> --by <DEC-risk-id>` — Waive the qualifying unknown using that existing live decision (`DEC`, neither `SUPERSEDED` nor `RE-OPENED`). This exit is unavailable for Block conflicts; `CTR-*` nodes cannot be waived.
 * `ariadne status [FRAME-id]` — Inspect open challenges and dynamic execution holds across active frontier.
 
-Run `ariadne node add --help` or `ariadne edge add --help` to discover payload schemas and edge options.
+Run `ariadne node add --help` or `ariadne edge add --help` for command syntax and options. Check node and edge schemas for supported payload fields and endpoint types.

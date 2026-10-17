@@ -72,7 +72,6 @@ describe("Ariadne governance rules", () => {
 
     for (const prefix of [
       "FRAME-*",
-      "INV-*",
       "CLM-*",
       "ASM-*",
       "HYP-*",

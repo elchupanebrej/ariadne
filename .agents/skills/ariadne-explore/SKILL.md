@@ -49,7 +49,7 @@ Each `CAN-*` card MUST contain:
 * `ariadne node add CTR <CTR-id> --title "<Title>" --payload '{"statement": "<Contradiction>", "provenance_type": "PROPOSED"}'` — Record engineering contradiction.
 * `ariadne node add SPACE <SPACE-id> --title "<Title>" --payload '{"statement": "<Solution Space>", "provenance_type": "PROPOSED", "operator": "9-Box"}'` — Record 9-box solution space.
 * `ariadne node add CAN <CAN-id> --title "<Title>" --payload '{"statement": "<Candidate>", "provenance_type": "PROPOSED", "principle": "Time|State|Condition|Boundary"}'` — Record candidate mechanism.
-* `ariadne edge add <CAN-id> <CTR-id> resolves` — Record contradiction resolution relation.
+* `ariadne edge add <CAN-id> satisfies <CTR-id>` — Record contradiction resolution relation.
 
 Run `ariadne template contradict --help` or `ariadne node add --help` to inspect argument flags.
 

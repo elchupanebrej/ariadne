@@ -51,7 +51,7 @@ A dependency is not proof of failure; its operational risk remains `ASSUMED` unt
 ## CLI Operations
 
 * `ariadne node add DEP <DEP-id> --title "<Title>" --payload '{"statement": "<Dependency>", "provenance_type": "FACT", "coupling_type": "schema|deployment|event", "change_radius": 2}'` — Register dependency boundary.
-* `ariadne edge add <CAN-id> <DEP-id> depends_on` — Record directional dependency relation.
+* `ariadne edge add <CAN-id> references <DEP-id>` — Link the candidate to its dependency record. Model executable prerequisites as proposition nodes and link them with `depends_on`.
 * `ariadne coverage <FRAME-id>` — Analyze dependency coverage and unmapped boundaries across the module frame.
 
 Run `ariadne node add --help` or `ariadne coverage --help` to inspect CLI options and argument flags.

@@ -38,7 +38,7 @@ The card MUST apply the constraint filter before any ranking. A weighted average
 
 * `ariadne node add VAL-SELECT <VAL-SELECT-id> --title "<Title>" --payload '{"statement": "<Evaluation Matrix>", "provenance_type": "PROPOSED", "hard_requirements": ["..."], "adversarial_critique": "..."}'` — Record candidate evaluation matrix.
 * `ariadne node add DEC <DEC-id> --title "<Title>" --payload '{"statement": "<Decision>", "provenance_type": "DECIDED"}'` — Record locked architectural decision.
-* `ariadne edge add <DEC-id> <CAN-id> chooses` — Record selected candidate mechanism.
+* `ariadne edge add <DEC-id> supports <CAN-id>` — Record selected candidate mechanism.
 * `ariadne supersede <DEC-old-id> --by <DEC-new-id>` — Record decision supersession and update dependent references.
 
 Run `ariadne supersede --help` or `ariadne node add --help` to view command syntax and options.

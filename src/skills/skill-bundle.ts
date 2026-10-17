@@ -9,7 +9,22 @@
 // External Skills are named here as explicitly not members: they belong to
 // another author and must only ever be detected, never shipped or modified.
 
-export const SKILL_BUNDLE = ["ariadne", "ariadne-prime"] as const;
+export const SKILL_BUNDLE = [
+  "ariadne",
+  "ariadne-prime",
+  "ariadne-uncertainty",
+  "ariadne-frame",
+  "ariadne-diagnose",
+  "ariadne-transform",
+  "ariadne-explore",
+  "ariadne-knowledge",
+  "ariadne-dependencies",
+  "ariadne-dynamics",
+  "ariadne-value",
+  "ariadne-validate",
+  "ariadne-user-challenge",
+  "ariadne-narrative",
+] as const;
 export type SkillBundleName = (typeof SKILL_BUNDLE)[number];
 
 export const EXTERNAL_SKILLS = ["codebase-design", "domain-modeling", "grilling"] as const;
@@ -29,7 +44,9 @@ export const bundlePackageFiles = (bundle: readonly string[] = SKILL_BUNDLE): st
 export const bundleTarballRequiredFiles = (bundle: readonly string[] = SKILL_BUNDLE): string[] =>
   bundle.flatMap((skill) => [
     `package/.agents/skills/${skill}/SKILL.md`,
-    `package/.agents/skills/${skill}/example/check.mjs`,
+    ...(skill === "ariadne" || skill === "ariadne-prime"
+      ? [`package/.agents/skills/${skill}/example/check.mjs`]
+      : []),
   ]);
 
 // Strict-allowlist patterns for bundle skills inside the tarball.

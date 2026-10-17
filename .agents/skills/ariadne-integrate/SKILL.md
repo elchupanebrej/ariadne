@@ -42,7 +42,7 @@ Analyze each discovered skill against Ariadne's epistemic capabilities to determ
 
 | Base Skill Archetype | Canonical Examples | Ariadne Integration Dimension | Epistemic Enhancement & Added Value |
 |---|---|---|---|
-| **Test-Driven Development & Implementation** | `tdd`, `implement`, `implement-spec` | `ariadne-frame`, `ariadne-validate`, `ariadne-knowledge` | Formulates Hoare triples and behavioral invariants (`INV-*`) before coding; anchors test assertions to Evidentiary Ladder rungs (1–10); emits failing execution receipts as evidence before locking decisions. |
+| **Test-Driven Development & Implementation** | `tdd`, `implement`, `implement-spec` | `ariadne-frame`, `ariadne-validate`, `ariadne-knowledge` | Formulates Hoare triples and behavioral invariants (`CLM-*`) before coding; anchors test assertions to Evidentiary Ladder rungs (1–10); emits failing execution receipts as evidence before locking decisions. |
 | **Debugging & Root-Cause Analysis** | `diagnosing-bugs`, `debug`, `gsd-debug` | `ariadne-diagnose`, `ariadne-dynamics` | Replaces trial-and-error patching with a causal hypothesis DAG (`HYP-*`); formalizes falsification predicates; models dynamic queue saturation and retry storms. |
 | **Architecture & Module Design** | `codebase-design`, `domain-modeling`, `improve-codebase-architecture` | `ariadne-frame`, `ariadne-dependencies`, `ariadne-transform` | Strips premature technology nouns; constructs Design Structure Matrices (DSM) to bound change radius; proves preservation of existing invariants during refactoring. |
 | **Adversarial Review & Stress-Testing** | `grilling`, `grill-me`, `code-review`, `gsd-code-review` | `ariadne-value`, `ariadne-user-challenge` | Filters candidate solutions against non-compensatory hard constraints; fires 5-slot challenges with `Question`/`Warning`/`Block` severity; enforces recursive dynamic holds on ungrounded premises. |
@@ -113,7 +113,7 @@ State the concrete task conditions that trigger this skill, combining the origin
 ## Pre-Action Epistemic Ingress (Grounds Before Action)
 
 1. Verify evidence freshness (`ariadne freshness`).
-2. Identify active behavioral invariants (`INV-*`) and constraints.
+2. Identify active behavioral invariants (`CLM-*`) and constraints.
 3. Check for open unknowns (`UNK-*`) or contradictions (`CTR-*`).
 4. Apply the `ariadne-user-challenge` contract if incoming premises lack grounds.
 
@@ -129,7 +129,7 @@ Step-by-step procedure intertwining the base skill's operational flow with Ariad
 
 Define exact cards and edges created during execution:
 - Nodes: `OBS-*`, `HYP-*`, `EVDREQ-*`, `EVD-*`, `DEC-*`
-- Edges: `proves`, `falsifies`, `preserves`, `depends_on`
+- Edges: `supports` for evidence supporting claims, `falsifies` for evidence rejecting hypotheses or candidates, `references` for transformation/invariant record links, and `depends_on` for proposition prerequisites.
 
 ## CLI Operations
 

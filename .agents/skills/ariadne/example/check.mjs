@@ -84,4 +84,3 @@ function walkAndValidate(dir) {
 walkAndValidate(skillDir);
 
 console.log("All verification checks passed!");
-process.exit(0);

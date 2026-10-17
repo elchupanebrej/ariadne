@@ -37,37 +37,37 @@ const DEFAULT_MANIFEST: DeclaredInputManifest = {
     {
       id: "uncertainty-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/05-uncertainty.md",
+      source: ".agents/skills/ariadne-uncertainty/SKILL.md",
     },
     {
       id: "frame-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/10-frame.md",
+      source: ".agents/skills/ariadne-frame/SKILL.md",
     },
     {
       id: "core-rule",
       role: "graph-contract",
-      source: ".agents/skills/ariadne/rules/00-core.md",
+      source: ".agents/skills/ariadne/rules/governance.md",
     },
     {
       id: "explore-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/40-explore.md",
+      source: ".agents/skills/ariadne-explore/SKILL.md",
     },
     {
       id: "value-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/80-value.md",
+      source: ".agents/skills/ariadne-value/SKILL.md",
     },
     {
       id: "validate-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/90-validate.md",
+      source: ".agents/skills/ariadne-validate/SKILL.md",
     },
     {
       id: "evidence-rule",
       role: "reasoning-rule",
-      source: ".agents/skills/ariadne/rules/evidence.md",
+      source: ".agents/skills/ariadne/rules/governance.md",
     },
   ],
 };
@@ -122,7 +122,7 @@ export class AriadneTeachingSession {
       throw new Error("Must start with meaningful task before uncertainty ingress");
     }
     this.state.phase = "uncertainty";
-    this.loadSource(".agents/skills/ariadne/rules/05-uncertainty.md");
+    this.loadSource(".agents/skills/ariadne-uncertainty/SKILL.md");
     this.state.lastMessage =
       "Uncertainty: proposed package is a candidate mechanism, not a behavioral requirement.";
   }
@@ -132,8 +132,8 @@ export class AriadneTeachingSession {
       throw new Error("Must run uncertainty ingress before framing behavior");
     }
     this.state.phase = "framed";
-    this.loadSource(".agents/skills/ariadne/rules/10-frame.md");
-    this.loadSource(".agents/skills/ariadne/rules/00-core.md");
+    this.loadSource(".agents/skills/ariadne-frame/SKILL.md");
+    this.loadSource(".agents/skills/ariadne/rules/governance.md");
     const frameId = "FRAME-config-line-parser";
     if (!this.state.artifacts.includes(frameId)) {
       this.state.artifacts.push(frameId);
@@ -155,7 +155,7 @@ export class AriadneTeachingSession {
       throw new Error("Must frame behavior before exploring candidates");
     }
     this.state.phase = "explored";
-    this.loadSource(".agents/skills/ariadne/rules/40-explore.md");
+    this.loadSource(".agents/skills/ariadne-explore/SKILL.md");
 
     const spaceId = "SPACE-config-line-parser";
     const can1 = "CAN-first-delimiter-stdlib";
@@ -224,7 +224,7 @@ export class AriadneTeachingSession {
       throw new Error("Must explore candidates before value filtering");
     }
     this.state.phase = "selected";
-    this.loadSource(".agents/skills/ariadne/rules/80-value.md");
+    this.loadSource(".agents/skills/ariadne-value/SKILL.md");
 
     const valId = "VAL-SELECT-config-line-parser";
     const reqId = "EVDREQ-config-line-parser-r3";
@@ -282,8 +282,8 @@ export class AriadneTeachingSession {
       throw new Error("Must create evidence request before validation");
     }
     this.state.phase = "validated";
-    this.loadSource(".agents/skills/ariadne/rules/90-validate.md");
-    this.loadSource(".agents/skills/ariadne/rules/evidence.md");
+    this.loadSource(".agents/skills/ariadne-validate/SKILL.md");
+    this.loadSource(".agents/skills/ariadne/rules/governance.md");
 
     const check = runParserCheck();
     if (!check.passed) {
@@ -587,10 +587,10 @@ export class AriadneTeachingSession {
       );
     }
 
-    this.loadSource(".agents/skills/ariadne/rules/20-diagnose.md");
-    this.loadSource(".agents/skills/ariadne/rules/70-dynamics.md");
-    this.loadSource(".agents/skills/ariadne/rules/80-value.md");
-    this.loadSource(".agents/skills/ariadne/rules/90-validate.md");
+    this.loadSource(".agents/skills/ariadne-diagnose/SKILL.md");
+    this.loadSource(".agents/skills/ariadne-dynamics/SKILL.md");
+    this.loadSource(".agents/skills/ariadne-value/SKILL.md");
+    this.loadSource(".agents/skills/ariadne-validate/SKILL.md");
 
     const frameId = "FRAME-duplicate-effect-retry";
     const diagId = "DIAG-duplicate-invoices-timeout";

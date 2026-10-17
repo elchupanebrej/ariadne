@@ -111,8 +111,9 @@ A `TRF-*` card MUST contain:
 ## CLI Operations
 
 * `ariadne node add TRF <TRF-id> --title "<Title>" --payload '{"statement": "<Transformation>", "provenance_type": "PROPOSED", "technique": "Technique 3.1: Separation in Time"}'` — Record transformation mechanism.
-* `ariadne edge add <TRF-id> <INV-id> preserves` — Record formal invariant preservation link.
-* `ariadne gate arch` (or `ariadne verify`) — Execute automated architectural and import invariant gates.
+* `ariadne edge add <TRF-id> references <CLM-id>` — Link the transformation to the invariant claim. Record preservation evidence with `EVD-* supports CLM-*` after running the corresponding checks.
+* `npm run test:arch -- --testTimeout 15000` — Verify this repository's architectural and import invariants after source changes.
+* `ariadne gate all` (or `ariadne verify`) — Validate the epistemic graph; record source verification separately.
 * `ariadne delta <from> [<to>]` — Compute structural epistemic delta before and after refactoring.
 
 Run `ariadne node add --help` or `ariadne gate --help` to inspect payload schemas and available verification gates.

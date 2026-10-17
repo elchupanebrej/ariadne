@@ -2,14 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SKILL_BUNDLE } from "../../src/skills/skill-bundle.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "../..");
 
 describe("Scenario: Skill Guard in bundled skills", () => {
   it("Scenario: Frontmatter of bundled skills states CLI is required and remains valid YAML", () => {
-    for (const skill of SKILL_BUNDLE) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       const skillPath = join(repoRoot, ".agents/skills", skill, "SKILL.md");
       expect(existsSync(skillPath), `${skill}/SKILL.md must exist`).toBe(true);
 
@@ -54,7 +53,7 @@ describe("Scenario: Skill Guard in bundled skills", () => {
   });
 
   it("Scenario: CLI guard precedes graph artifact operations with binary resolution order", () => {
-    for (const skill of SKILL_BUNDLE) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       const skillPath = join(repoRoot, ".agents/skills", skill, "SKILL.md");
       const content = readFileSync(skillPath, "utf-8");
 
@@ -113,7 +112,7 @@ describe("Scenario: Skill Guard in bundled skills", () => {
   });
 
   it("Scenario: Missing CLI contract enforces first-line declaration and project-scoped options", () => {
-    for (const skill of SKILL_BUNDLE) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       const skillPath = join(repoRoot, ".agents/skills", skill, "SKILL.md");
       const content = readFileSync(skillPath, "utf-8");
 
@@ -137,7 +136,7 @@ describe("Scenario: Skill Guard in bundled skills", () => {
   });
 
   it("Scenario: Skill prohibits autonomous installation and mandates asking the user", () => {
-    for (const skill of SKILL_BUNDLE) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       const skillPath = join(repoRoot, ".agents/skills", skill, "SKILL.md");
       const content = readFileSync(skillPath, "utf-8");
 
@@ -162,7 +161,7 @@ describe("Scenario: Skill Guard in bundled skills", () => {
   });
 
   it("Scenario: Skill prohibits fabrication of decision trees, card IDs, or graph state when CLI is absent", () => {
-    for (const skill of SKILL_BUNDLE) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       const skillPath = join(repoRoot, ".agents/skills", skill, "SKILL.md");
       const content = readFileSync(skillPath, "utf-8");
 

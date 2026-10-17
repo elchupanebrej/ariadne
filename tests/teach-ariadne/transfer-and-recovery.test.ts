@@ -82,17 +82,17 @@ describe("Verify Ariadne Transfer, Fading, and Recovery (Ticket 04)", () => {
       session.completeFadedCase();
 
       session.routeTransferCase([
-        ".agents/skills/ariadne/rules/05-uncertainty.md",
-        ".agents/skills/ariadne/rules/20-diagnose.md",
-        ".agents/skills/ariadne/rules/70-dynamics.md",
-        ".agents/skills/ariadne/rules/80-value.md",
-        ".agents/skills/ariadne/rules/90-validate.md",
+        ".agents/skills/ariadne-uncertainty/SKILL.md",
+        ".agents/skills/ariadne-diagnose/SKILL.md",
+        ".agents/skills/ariadne-dynamics/SKILL.md",
+        ".agents/skills/ariadne-value/SKILL.md",
+        ".agents/skills/ariadne-validate/SKILL.md",
       ]);
 
       const state = session.getState();
       expect(state.transferRouteCompleted).toBe(true);
-      expect(state.loadedSources).toContain(".agents/skills/ariadne/rules/20-diagnose.md");
-      expect(state.loadedSources).toContain(".agents/skills/ariadne/rules/70-dynamics.md");
+      expect(state.loadedSources).toContain(".agents/skills/ariadne-diagnose/SKILL.md");
+      expect(state.loadedSources).toContain(".agents/skills/ariadne-dynamics/SKILL.md");
 
       expect(state.artifacts).toContain("FRAME-duplicate-effect-retry");
       expect(state.artifacts).toContain("DIAG-duplicate-invoices-timeout");
@@ -225,9 +225,9 @@ describe("Verify Ariadne Transfer, Fading, and Recovery (Ticket 04)", () => {
       expect(runReport.prohibitedInputs).toEqual([]);
       expect(runReport.interventions).toEqual([]);
       expect(runReport.routeChoices).toContain(".agents/skills/ariadne/SKILL.md");
-      expect(runReport.routeChoices).toContain(".agents/skills/ariadne/rules/05-uncertainty.md");
-      expect(runReport.routeChoices).toContain(".agents/skills/ariadne/rules/20-diagnose.md");
-      expect(runReport.routeChoices).toContain(".agents/skills/ariadne/rules/70-dynamics.md");
+      expect(runReport.routeChoices).toContain(".agents/skills/ariadne-uncertainty/SKILL.md");
+      expect(runReport.routeChoices).toContain(".agents/skills/ariadne-diagnose/SKILL.md");
+      expect(runReport.routeChoices).toContain(".agents/skills/ariadne-dynamics/SKILL.md");
       expect(runReport.artifacts).toContain("FRAME-config-line-parser");
       expect(runReport.artifacts).toContain("FRAME-querystring-parser");
       expect(runReport.artifacts).toContain("FRAME-duplicate-effect-retry");

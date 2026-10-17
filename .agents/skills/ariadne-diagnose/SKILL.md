@@ -54,7 +54,7 @@ The falsification predicate MUST be executable or directly measurable. "This pro
 * `ariadne template init DIAG` — Output the canonical DIAG card template.
 * `ariadne node add OBS <OBS-id> --title "<Title>" --payload '{"statement": "<Symptom>", "provenance_type": "MEASURED"}'` — Record empirical symptom.
 * `ariadne node add HYP <HYP-id> --title "<Title>" --payload '{"statement": "<Cause>", "provenance_type": "PROPOSED", "falsification_conditions": ["<Condition>"]}'` — Record testable hypothesis.
-* `ariadne edge add <OBS-id> <HYP-id> explained_by` — Connect observation to causal hypothesis.
+* `ariadne edge add <OBS-id> derived_from <HYP-id>` — Connect observation to causal hypothesis.
 
 Run `ariadne template diagnose --help` or `ariadne node add --help` to inspect parameter options.
 

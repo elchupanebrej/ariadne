@@ -34,7 +34,7 @@ A `FRAME-*` card MUST contain:
 | `proposed_mechanism` | Original mechanism, explicitly marked as proposed |
 | `preconditions` | State and event conditions before execution |
 | `postconditions` | Observable result after execution |
-| `invariants` | Properties that MUST remain true (`INV-*`) |
+| `invariants` | Properties that MUST remain true (`CLM-*`) |
 | `constraints` | Hard limits, safety rules, and ownership rules |
 | `behavioral_delta` | Required behavior minus actual behavior |
 | `perspectives` | Stakeholder and operating-condition findings |
@@ -54,8 +54,8 @@ A FRAME card that contains only a library or product name is invalid.
 
 * `ariadne template init FRAME` — Output the canonical FRAME card markdown template.
 * `ariadne node add FRAME <FRAME-id> --title "<Title>" --payload '{"statement": "<Behavior>", "provenance_type": "FACT", "required_behavior": "...", "proposed_mechanism": "..."}'` — Register problem frame.
-* `ariadne node add INV <INV-id> --title "<Title>" --payload '{"statement": "<Invariant>", "provenance_type": "FACT"}'` — Register guaranteed behavioral invariant.
-* `ariadne edge add <FRAME-id> <INV-id> requires` — Link required invariant to frame.
+* `ariadne node add CLM <CLM-id> --title "<Title>" --payload '{"statement": "<Invariant>", "provenance_type": "FACT", "claim_class": "Algorithmic logic"}'` — Register a behavioral invariant claim; choose the claim class for its actual scope and cite the grounds for `FACT`.
+* `ariadne edge add <FRAME-id> depends_on <CLM-id>` — Link required invariant to frame.
 
 Run `ariadne template --help` or `ariadne node add --help` to inspect template formats and node options.
 

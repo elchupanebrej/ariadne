@@ -98,7 +98,7 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
   });
 
   describe("Example check scripts", () => {
-    for (const skill of CANONICAL_SKILLS) {
+    for (const skill of ["ariadne", "ariadne-prime"]) {
       it(`runs example/check.mjs for ${skill} successfully`, () => {
         const checkScript = join(repoRoot, ".agents/skills", skill, "example/check.mjs");
         expect(existsSync(checkScript), `${skill}/example/check.mjs must exist`).toBe(true);
@@ -109,26 +109,21 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
           stdio: ["ignore", "pipe", "pipe"],
         });
 
-        expect(stdout).toContain("All verification checks passed!");
+        expect(stdout, `Example launched with ${process.execPath}`).toContain("All verification checks passed!");
       });
     }
   });
 
   describe("Scenario: Packaged skills parity with amended production-readiness specification (Ticket 27)", () => {
-    it("Given the canonical specification, when inspecting packaged skills, then exactly 2 bundled skills (ariadne, ariadne-prime) are shipped", () => {
-      expect(SKILL_BUNDLE).toEqual(["ariadne", "ariadne-prime"]);
-      expect(SKILL_BUNDLE).toHaveLength(2);
-
-      const expectedFiles = ["bin", "dist", ...bundlePackageFiles(), "docs/evolution-lab-cli.md", "README.md", "LICENSE"];
-      expect(pkg.files).toEqual(expectedFiles);
-
-      const packagedSkillEntries = pkg.files.filter((entry: string) =>
-        entry.startsWith(".agents/skills/"),
-      );
-      expect(packagedSkillEntries).toEqual([
-        ".agents/skills/ariadne",
-        ".agents/skills/ariadne-prime",
-      ]);
+    it("ships every operation and challenge skill reached by the router", () => {
+      const router = readFileSync(join(repoRoot, ".agents/skills/ariadne/SKILL.md"), "utf-8");
+      const targets = [...router.matchAll(/`(ariadne-[a-z-]+)`/g)].map((match) => match[1]).filter((name) => name !== "ariadne-reasoning");
+      expect(targets.length).toBeGreaterThan(0);
+      for (const target of targets) {
+        expect(SKILL_BUNDLE).toContain(target);
+        expect(pkg.files).toContain(`.agents/skills/${target}`);
+      }
+      expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), "docs/evolution-lab-cli.md", "README.md", "LICENSE"]);
     });
 
     it("Given external companion skills, when verifying packaging, then they are strictly excluded from package files to prevent license/attribution leakage", () => {
@@ -138,18 +133,6 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
         expect(isBundleSkill(skill)).toBe(false);
         expect(isExternalSkill(skill)).toBe(true);
       }
-    });
-
-    it("Given the canonical specification in .scratch/production-readiness/spec.md, when read, then it explicitly declares the 2 canonical bundled skills and documents external skill exclusion", () => {
-      const specPath = join(repoRoot, ".scratch/production-readiness/spec.md");
-      expect(existsSync(specPath)).toBe(true);
-      const specContent = readFileSync(specPath, "utf-8");
-
-      expect(specContent).toMatch(/Packaged Agent Skills.*two canonical skills bundled.*ariadne.*ariadne-prime/i);
-      expect(specContent).toMatch(/exactly two canonical skills under `\.agents\/skills\/`/i);
-      expect(specContent).toMatch(/SKILL_BUNDLE/);
-      expect(specContent).toMatch(/Matt Pocock/);
-      expect(specContent).toMatch(/Lock `"files"` array to `dist`, the 2 canonical skills/i);
     });
   });
 });

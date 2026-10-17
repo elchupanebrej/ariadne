@@ -20,7 +20,7 @@ recommended answer.
 
 When a decision-significant user premise is unsupported, falsified, or conflicts
 with a hard requirement, apply the shared user-facing contract in
-`rules/user-challenge.md`. It defines the trigger classes, severity grades,
+`ariadne-user-challenge` (`.agents/skills/ariadne-user-challenge/SKILL.md`). It defines the trigger classes, severity grades,
 five-slot rendering, four exits, and step-level hold; it applies across
 downstream workflows without transferring their queue or execution ownership.
 

@@ -42,7 +42,7 @@ A `DYN-*` card MUST contain:
 ## CLI Operations
 
 * `ariadne node add DYN <DYN-id> --title "<Title>" --payload '{"statement": "<Dynamic Model>", "provenance_type": "PROPOSED", "arrival_rate": 100, "service_rate": 200, "p99": 50, "recovery_gate": "..."}'` — Record dynamic performance and concurrency model.
-* `ariadne edge add <CAN-id> <DYN-id> constrains` — Bind dynamic constraints to candidate mechanism.
+* `ariadne edge add <CAN-id> references <DYN-id>` — Link the candidate to its dynamics record. Persist a binding constraint as a `CLM-*` proposition and use `depends_on` when the candidate relies on it.
 
 Run `ariadne node add --help` or `ariadne edge add --help` to inspect payload schemas and edge types.
 

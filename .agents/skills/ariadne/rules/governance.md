@@ -12,8 +12,7 @@ Every operation MUST preserve the Problem State Tuple:
 Significant statements MUST carry an Epistemic State, stable ID, title, payload/statement, provenance, and revision metadata. IDs MUST use canonical prefixes:
 
 * `FRAME-*`: Problem and architectural domain frame.
-* `INV-*`: System behavioral invariant.
-* `CLM-*`: Engineering claim.
+* `CLM-*`: Engineering claim, including system behavioral invariants.
 * `ASM-*`: Unverified working premise / assumption.
 * `HYP-*`: Causal hypothesis.
 * `CTR-*`: Technical or physical contradiction.
@@ -165,7 +164,7 @@ The active mode is recorded in `STATE.yaml`. Mode changes preserve the graph and
 
 Epistemic roles are responsibility contracts, not permanent agents. One agent may perform several roles sequentially:
 
-* **FramingAgent:** Removes premature technology nouns; states required behavior, conditions, invariants, and observable delta. Emits `FRAME-*` and `INV-*`.
+* **FramingAgent:** Removes premature technology nouns; states required behavior, conditions, invariants, and observable delta. Emits `FRAME-*` and `CLM-*`.
 * **DiagnosticAgent:** Starts from observed behavior/logs/traces; separates symptoms from mechanisms; constructs causal DAG; emits `HYP-*`, `CTR-*`, and `EVDREQ-*`.
 * **ExplorationAgent:** Expands solution sets across mechanism classes and orthogonal axes; produces $\ge 3$ distinct `CAN-*` mechanisms with Separation Principles for active contradictions.
 * **ArchitectureAgent:** Connects requirements, candidates, dependencies, and boundaries; states coupling, change radius, and transitions. Emits candidate specs and dependency/decision records.
@@ -191,7 +190,8 @@ The `ariadne` CLI provides system lifecycle, workspace initialization, multi-age
 * `ariadne coverage <FRAME-id> [--format (json|markdown)]` — Audit claim-to-evidence coverage and open epistemic frontiers.
 
 ### Quality Gates & Artifact Ingestion
-* `ariadne gate <name> [--format json]` — Execute named validation gates (`arch`, `claim-compat`, etc.).
+* `ariadne gate <name> [--format json]` — Validate the epistemic graph with `structural`, `semantic`, `epistemic`, `decision-scope`, or `all`.
+* `npm run test:arch -- --testTimeout 15000` — Verify repository architecture and import invariants after source changes.
 * `ariadne verify [--format json]` — Execute all registered epistemic and architectural verification gates.
 * `ariadne ingest <file> [--type <type>]` — Ingest raw markdown notes or structured JSON files into typed graph nodes.
 * `ariadne submit-evidence <artifact-file>` — Submit machine receipts into the graph without manual node construction.

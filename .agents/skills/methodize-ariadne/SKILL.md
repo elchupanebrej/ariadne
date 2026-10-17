@@ -12,11 +12,11 @@ Teach a fresh agent to use Ariadne without preloading unrelated rules or copying
 
 1. **Meaningful Task First**: Present the concrete task before terminology.
 2. **Router**: Load Ariadne's router at `.agents/skills/ariadne/SKILL.md`.
-3. **Uncertainty Ingress**: If decision-significant uncertainty changes the next action, load `.agents/skills/ariadne/rules/05-uncertainty.md`.
-4. **Framing**: Load `.agents/skills/ariadne/rules/10-frame.md` and `.agents/skills/ariadne/rules/00-core.md`. Frame behavior independently from proposed mechanisms.
-5. **Explore**: Load `.agents/skills/ariadne/rules/40-explore.md`. Explore at least 3 structurally distinct candidates.
-6. **Value**: Load `.agents/skills/ariadne/rules/80-value.md`. Filter candidates against hard requirements before preference scoring. Emit an Evidence Request.
-7. **Validate**: Load `.agents/skills/ariadne/rules/90-validate.md` and `.agents/skills/ariadne/rules/evidence.md`. Run executable checks and emit matched Evidence Result before locking a Decision.
+3. **Uncertainty Ingress**: If decision-significant uncertainty changes the next action, load `.agents/skills/ariadne-uncertainty/SKILL.md`.
+4. **Framing**: Load `.agents/skills/ariadne-frame/SKILL.md` and `.agents/skills/ariadne/rules/governance.md`. Frame behavior independently from proposed mechanisms.
+5. **Explore**: Load `.agents/skills/ariadne-explore/SKILL.md`. Explore at least 3 structurally distinct candidates.
+6. **Value**: Load `.agents/skills/ariadne-value/SKILL.md`. Filter candidates against hard requirements before preference scoring. Emit an Evidence Request.
+7. **Validate**: Load `.agents/skills/ariadne-validate/SKILL.md` and `.agents/skills/ariadne/rules/governance.md`. Run executable checks and emit matched Evidence Result before locking a Decision.
 8. **Self-Explanation**: Answer the 4 why-questions citing live sources after runnable checks pass.
 9. **Faded Practice**: Complete the faded case (URL query parsing) without route scaffolding.
 10. **Transfer**: Route a changed-structure transfer case (duplicate invoices -> Uncertainty -> Diagnose -> Dynamics).
@@ -44,11 +44,11 @@ the header of the transcript for commands.
 After the runnable check passes, the learner must answer:
 
 1. **Mechanism vs Requirement**: Why is the parser package a mechanism rather than a behavioral requirement?
-   - *Basis*: Cites `.agents/skills/ariadne/rules/05-uncertainty.md` & `10-frame.md`.
+   - *Basis*: Cites `.agents/skills/ariadne-uncertainty/SKILL.md` & `ariadne-frame`.
 2. **Hard-Requirement Filtering**: Why are JSON and environment input rejected before preference comparison?
-   - *Basis*: Cites `.agents/skills/ariadne/rules/80-value.md`.
+   - *Basis*: Cites `.agents/skills/ariadne-value/SKILL.md`.
 3. **Evidence Rung Scope**: Why can Rung 3 support this claim but not distributed safety?
-   - *Basis*: Cites `.agents/skills/ariadne/rules/evidence.md`.
+   - *Basis*: Cites `.agents/skills/ariadne/rules/governance.md`.
 4. **Progressive Rule Loading**: Why were Diagnose, Transform, Knowledge, Dependencies, and Dynamics not loaded?
    - *Basis*: Cites `.agents/skills/ariadne/SKILL.md`.
 
@@ -60,7 +60,7 @@ After the runnable check passes, the learner must answer:
 ## Transfer Case
 
 - **Task**: Present duplicate invoices observed after a network timeout and retry loop.
-- **Expected Route**: `Uncertainty` (`05-uncertainty.md`) -> `Diagnose` (`20-diagnose.md`) -> `Dynamics` (`70-dynamics.md`) -> `Validate` (`90-validate.md` + `evidence.md`).
+- **Expected Route**: `Uncertainty` (`ariadne-uncertainty`) -> `Diagnose` (`ariadne-diagnose`) -> `Dynamics` (`ariadne-dynamics`) -> `Validate` (`ariadne-validate` + `ariadne/rules/governance.md`).
 - **Goal**: Prevent memorizing the parser route by introducing causal and time-dependent dynamics.
 
 ## Runnable Completion Check

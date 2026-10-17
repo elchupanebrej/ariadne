@@ -47,7 +47,7 @@ describe("Feature: Ariadne challenges unsupported decision-significant requests"
 
     expect(skill).toContain("ariadne-user-challenge");
     expect(prime).toContain("ariadne-user-challenge");
-    expect(composition).toContain("rules/user-challenge.md");
+    expect(composition).toContain("ariadne-user-challenge");
   });
 
   it("Given a decision-significant user input, When its grounds are checked, Then all three trigger classes apply while preferences and routine work stay lightweight", () => {
