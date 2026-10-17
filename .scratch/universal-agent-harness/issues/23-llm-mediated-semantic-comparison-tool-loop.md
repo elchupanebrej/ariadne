@@ -59,6 +59,17 @@ Both original frameworks are reconstructed from the Semantic Core, their respect
 - [ ] Every original skill has an LLM semantic-equivalence judgment against its reconstruction, supported by source references, rationale, and uncertainty. Completion requires every skill to be judged equivalent.
 - [ ] No token-cosine score or heuristic is presented as semantic similarity. The comparator and extraction contracts identify all semantic judgments as external LLM decisions.
 
+## Child Implementation Tickets
+
+- [x] [27-prepare-pinned-framework-evidence](27-prepare-pinned-framework-evidence.md) — Resolved (`a720a5e`). Deterministic evidence preparation and manifests for both pinned framework snapshots.
+- [x] [28-submit-canonical-decomposition-judgments](28-submit-canonical-decomposition-judgments.md) — Resolved (`ff6b19e`). Deterministic submission and validation of external LLM decomposition judgments.
+- [x] [29-audit-semantic-basis-coverage-and-independence](29-audit-semantic-basis-coverage-and-independence.md) — Resolved (`1ac43f0e`). Deterministic basis audit CLI operations for component distinctness and evidence coverage.
+- [x] [30-classify-semantic-core-and-source-extensions](30-classify-semantic-core-and-source-extensions.md) — Resolved (`4aa2fb13`). Pairwise comparison evidence, Core equivalence and Extension classification.
+- [x] [31-reconstruct-framework-snapshots](31-reconstruct-framework-snapshots.md) — Resolved (`39dec4e1`). Deterministic reconstruction of both framework snapshots from Core, Extensions, and remainder with byte conservation.
+- [x] [32-judge-per-skill-semantic-round-trip](32-judge-per-skill-semantic-round-trip.md) — Resolved (`ac4153d6`). Per-skill comparison evidence, external LLM equivalence judgment validation and persistence.
+- [x] [33-replay-saved-judgments-offline](33-replay-saved-judgments-offline.md) — Resolved (`3f449959`). Deterministic offline replay of saved structured judgments reproducing the full pipeline without live model calls.
+- [ ] [34-run-live-pinned-snapshot-e2e](34-run-live-pinned-snapshot-e2e.md) — Open (`ready-for-agent`). All 189 evidence chunks prepared across both snapshots; blocked pending environment with external LLM credentials per ADR-0031 and continuation rule 5.
+
 ## Deferred from this E2E
 
 - Asymmetric gap analysis (capabilities present in one source and missing from the other).
@@ -66,3 +77,4 @@ Both original frameworks are reconstructed from the Semantic Core, their respect
 - General semantic drift and lineage review beyond the judgments needed for decomposition and round-trip.
 - Benchmark evaluation and CI integration.
 - Selecting, bundling, or invoking an LLM provider from Evolution Lab.
+
