@@ -33,3 +33,11 @@ export function resolveEvidenceBundlePath(storageRoot: string, frameworkId: stri
 export function resolveJudgmentsPath(storageRoot: string, frameworkId: string, commitSha: string): string {
   return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "judgments.json");
 }
+
+export function resolveBasisReviewPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "basis-review.json");
+}
+
+export function resolveBasisAuditPath(storageRoot: string, frameworkId: string, commitSha: string): string {
+  return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "basis-audit.json");
+}

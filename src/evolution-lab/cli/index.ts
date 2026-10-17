@@ -6,6 +6,13 @@ export { runDiscoverCommand, type DiscoverCommandOptions, type DiscoverCommandRe
 export { runPrepareCommand, type PrepareCommandOptions, type PrepareCommandResult } from "./prepare.js";
 export { runSubmitCommand, type SubmitCommandOptions, type SubmitCommandResult } from "./submit.js";
 export { runContinueCommand, type ContinueCommandOptions, type ContinueCommandResult } from "./continue.js";
+export {
+  runBasisContinueCommand,
+  runBasisPrepareCommand,
+  runBasisSubmitCommand,
+  type BasisCommandOptions,
+  type BasisCommandResult,
+} from "./basis-audit.js";
 export { runEvalCommand, type EvalCommandOptions, type EvalCommandResult } from "./eval.js";
 export { runReconstructCommand, type ReconstructCommandOptions, type ReconstructCommandResult } from "./reconstruct.js";
 export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";

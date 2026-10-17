@@ -29,6 +29,8 @@ export {
 export {
   DEFAULT_HARNESS_LAB_DIR,
   resolveBareMirrorPath,
+  resolveBasisAuditPath,
+  resolveBasisReviewPath,
   resolveEvidenceBundlePath,
   resolveEvidenceDirectory,
   resolveEvidenceManifestPath,
@@ -158,3 +160,19 @@ export {
 } from "./reconstruction/behavioral-oracle.js";
 export { createSyntheticDriftFixtureCatalog, type SyntheticDriftFixture } from "./comparison/synthetic-fixtures.js";
 export * from "./cli/index.js";
+export {
+  BASIS_AUDIT_VERSION,
+  BasisAuditSubmissionError,
+  BasisAuditSubmissionFileSchema,
+  BasisComponentAssessmentSchema,
+  BasisCoverageJudgmentSchema,
+  describeBasisAuditStatus,
+  mergeBasisAudit,
+  PersistedBasisAuditSchema,
+  validateBasisAudit,
+  type BasisAuditStatus,
+  type BasisAuditSubmissionFile,
+  type BasisComponentAssessment,
+  type BasisCoverageJudgment,
+  type PersistedBasisAudit,
+} from "./evidence/basis-audit.js";
