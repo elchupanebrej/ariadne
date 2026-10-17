@@ -433,3 +433,33 @@ _Avoid_: First-person LLM output, agent diary, freeform narrative
 **Continuation**:
 The classified next epistemic action for a Frame, or the blocking diagnostic preventing one.
 _Avoid_: Next step, todo, action item, progress update
+
+### Framework Decomposition
+
+**Framework Snapshot**:
+The declared source contents of a framework fixed at one immutable repository revision.
+_Avoid_: Latest checkout, moving branch
+
+**Canonical Component**:
+An atomic capability, behavior, constraint, policy, or artifact meaning represented in one canonical basis dimension.
+_Avoid_: Source file, arbitrary text chunk
+
+**Semantic Basis**:
+A set of canonical components that covers the source meaning while each component contributes meaning not already represented by the others. Independence here is semantic; B1–B9 classify components and do not constitute a numerical vector-space proof.
+_Avoid_: B1–B9 taxonomy alone, vector basis
+
+**Semantic Core**:
+Canonical components judged to express equivalent meaning across the framework snapshots being decomposed.
+_Avoid_: Textual intersection, common filenames
+
+**Source Extension**:
+A classified canonical component that adds source meaning not represented in the Semantic Core, remains attributed to its originating framework, and is available for later reuse.
+_Avoid_: Unclassified remainder, source file
+
+**Preserved Remainder**:
+Source content not yet classified as a canonical component, retained byte-identically with its provenance and source ownership.
+_Avoid_: Discarded text, shared extension
+
+**Semantic Round-Trip**:
+Reconstructing a framework from the Semantic Core, its own Source Extensions, and its Preserved Remainder, then judging every original skill equivalent in meaning, behavior, and constraints to its reconstruction.
+_Avoid_: Byte-for-byte reconstruction, benchmark score
