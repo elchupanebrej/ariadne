@@ -1,7 +1,9 @@
 # Stage 4: Cross-Framework Comparator and Drift Engine Specification
 
-**Specification Version**: 1.0.0  
-**Status**: APPROVED / VERIFIED  
+**Specification Version**: 1.1.0
+
+**Status**: Amended by ADR-0031; prior verification covers version 1.0 behavior
+
 **Stage**: Stage 4 (ТЗ Section 8, Section 9, & Section 15 — Stage 4: Кросс-фреймворк компаратор и движок дрифта)  
 **Authors**: Universal Agent Harness Systems Architecture Lead  
 **Linked Code Assets**:
@@ -13,6 +15,10 @@
 - Reconstructor & Fidelity Verifiers: [`07-reconstructor-and-fidelity-verifiers-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/07-reconstructor-and-fidelity-verifiers-schemas.ts)
 
 ---
+
+## Current Contract Amendment — ADR-0031
+
+[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 23](../issues/23-llm-mediated-semantic-comparison-tool-loop.md) supersede this document wherever version 1.0 assigns semantic matching or classification to formulas, thresholds, or CLI-local heuristics. The CLI prepares and returns the complete declared comparison scope, Canonical IR evidence, deterministic structural facts, and provenance. The external LLM judges semantic matches, behavioral equivalence, normative meaning changes, and lineage; the agent submits those judgments in a later CLI call. Jaccard, cosine, token overlap, and structural measures are evidence or diagnostics only and cannot rank away candidates or determine semantic labels. The version 1.0 formulas, thresholds, and passing test count are historical and do not verify this amended contract.
 
 ## 1. Executive Summary & Stage Objectives
 
@@ -52,7 +58,7 @@ flowchart TD
     end
 
     subgraph ENGINE["Multi-Level Comparator Engine"]
-        L1["Level 1: Component Comparator\n(Basis B1-B9, Jaccard, Token Cosine)"]
+        L1["Level 1: Component Evidence\n(Basis B1-B9, structural and lexical diagnostics)"]
         L2["Level 2: Structural Comparator\n(18 Relationship Kinds, Graph Topology, DAG Paths)"]
         L3["Level 3: Behavioral Comparator\n(Invariants, Action Traces, Failure Parity)"]
         COMP["Composite Score Evaluator\nS_comp = 0.40 S_1 + 0.35 S_2 + 0.25 S_3"]
@@ -89,20 +95,19 @@ flowchart TD
     SDIFF --> AUDIT
 ```
 
-### 2.1 Level 1: Component Level Comparison
+### 2.1 Level 1: Component Evidence
 
-Component comparison evaluates the intrinsic definitions of discrete entities (skills and components):
+The CLI reports deterministic properties of discrete entities (skills and components) as evidence:
 
 1. **Canonical Basis Jaccard Metric**:
    $$J_{\text{basis}}(A, B) = \frac{|\text{Basis}(A) \cap \text{Basis}(B)|}{|\text{Basis}(A) \cup \text{Basis}(B)|}$$
    where $\text{Basis}(E) \subseteq \{B_1, \dots, B_9\}$.
 
-2. **Operational Description Cosine Metric**:
+2. **Operational Description Cosine Diagnostic**:
    $$S_{\text{cosine}}(A, B) = \frac{\vec{v}_A \cdot \vec{v}_B}{\|\vec{v}_A\|_2 \|\vec{v}_B\|_2}$$
    computed over normalized frequency token vectors derived from descriptions and operation templates.
 
-3. **Combined Component Score**:
-   $$S_{\text{comp}}(A, B) = 0.60 \cdot J_{\text{basis}}(A, B) + 0.40 \cdot S_{\text{cosine}}(A, B)$$
+These values are not semantic similarity scores and must not select, exclude, or rank candidates as a substitute for semantic judgment. The external LLM receives the full declared candidate scope and judges meaning and behavior.
 
 ### 2.2 Level 2: Structural Level Comparison
 
@@ -118,26 +123,13 @@ Structural comparison evaluates relationship graph topology:
 3. **Combined Structural Score**:
    $$S_{\text{struct}}(A, B) = 0.70 \cdot J_{\text{kind}}(G_A, G_B) + 0.30 \cdot R_{\text{deg}}(G_A, G_B)$$
 
-### 2.3 Level 3: Behavioral Level Comparison
+### 2.3 Level 3: Behavioral Evidence and Judgment
 
-Behavioral comparison evaluates operational invariant parity and action trace alignment:
+The CLI returns recorded outcomes, invariant results, and action traces as evidence. The external LLM judges behavioral equivalence and task adequacy where those conclusions depend on meaning. Deterministic benchmark measurements remain separately reported.
 
-$$S_{\text{behav}}(A, B) = J_{\text{inv}}(\text{Inv}_A, \text{Inv}_B)$$
-when invariant contracts are declared, or description-inferred behavioral similarity.
+### 2.4 Semantic Alignment Judgment
 
-### 2.4 Composite Alignment Score & Classification
-
-The composite score balances all three levels:
-$$S_{\text{composite}} = 0.40 \cdot S_{\text{comp}} + 0.35 \cdot S_{\text{struct}} + 0.25 \cdot S_{\text{behav}}$$
-
-The cell is classified into one of 7 mutually exclusive alignment types:
-- **`exact`**: $S_{\text{composite}} \ge 0.98$
-- **`equivalent`**: $0.85 \le S_{\text{composite}} < 0.98$
-- **`superset`**: $0.60 \le S_{\text{composite}} < 0.85$ and source contains target capabilities plus extra dimensions
-- **`subset`**: $0.60 \le S_{\text{composite}} < 0.85$ and target contains source capabilities plus extra dimensions
-- **`intersecting`**: $0 < S_{\text{composite}} < 0.85$ with non-zero basis dimension overlap
-- **`disjoint`**: $S_{\text{composite}} = 0.0$
-- **`incompatible`**: Contradictory modality obligations or safety invariant conflicts
+The external LLM classifies each in-scope candidate pair using the submitted judgment schema and evidence packet. Labels such as `exact`, `equivalent`, `superset`, `subset`, `intersecting`, `disjoint`, and `incompatible` are semantic outcomes only when supported by the external judgment and its rationale, evidence references, and uncertainty. CLI validation checks the judgment structure and provenance; it does not derive a label from a composite score.
 
 ---
 
@@ -175,7 +167,7 @@ interface ComparisonMatrix {
 
 ## 4. Semantic Diff Engine: Textual vs Normative Separation
 
-The Semantic Diff Engine isolates benign presentation changes from legally or operationally binding requirement mutations.
+The CLI identifies deterministic text and modality-token changes. The external LLM determines whether phrasing preserves meaning or changes an obligation, and submits the semantic diff judgment. The CLI records that judgment with its evidence and provenance.
 
 ### 4.1 RFC 2119 Modality Taxonomy
 
@@ -199,8 +191,8 @@ stateDiagram-v2
 - **`weakened`**: Downgrading a mandatory constraint to advisory (`MUST` $\rightarrow$ `SHOULD`). Triggers `policy-drift` with `warning` severity.
 - **`added`**: Introduction of new normative clause.
 - **`removed`**: Deletion of normative clause.
-- **`altered`**: Substantive rewriting of obligation text under same modality ($S_{\text{cosine}} < 0.4$).
-- **`unmodified`**: Phrasing changes with identical modality and high semantic similarity ($S_{\text{cosine}} \ge 0.4$). Triggers `source-drift` only.
+- **`altered`**: The external LLM judges that an obligation's meaning changed despite an unchanged modality token.
+- **`unmodified`**: The external LLM judges that a wording change preserves the obligation's meaning. Token cosine thresholds do not make this determination.
 
 ---
 
@@ -270,18 +262,9 @@ graph LR
     end
 ```
 
-### 6.1 Lineage Event Heuristic Detection Rules
+### 6.1 Lineage Evidence and External Judgment
 
-1. **`created`**: Entity present in $V_2$, absent in $V_1$, with zero high-similarity ancestors.
-2. **`modified`**: Same entity ID in $V_1$ and $V_2$, with altered attributes or description.
-3. **`removed`**: Entity present in $V_1$, absent in $V_2$, with zero high-similarity descendants.
-4. **`renamed`**: Changed entity ID, but content cosine similarity $\ge 0.85$ and identical file/parent context.
-5. **`moved`**: Same entity ID, but source provenance `file_path` relocated.
-6. **`split`**: 1 entity in $V_1$ decomposes into $\ge 2$ entities in $V_2$, each sharing a subset of the original name and capabilities.
-7. **`merged`**: $\ge 2$ entities in $V_1$ coalesce into 1 unified entity in $V_2$.
-8. **`specialized`**: Descendant entity narrows scope, adds typed constraints, or defines strict preconditions ($S_{\text{cosine}} \ge 0.65$).
-9. **`deprecated`**: Entity marked with `@deprecated` annotation or explicit deprecation notice in description.
-10. **`reintroduced`**: Entity previously marked as removed reappears in subsequent commit.
+The CLI supplies snapshot presence, stable IDs, source paths, explicit deprecation markers, and other deterministic facts as candidate evidence. The external LLM judges identity and meaning-dependent lifecycle events, including rename, split, merge, and specialization, then submits its event labels with evidence and uncertainty. Exact presence or path facts may be reported deterministically, but similarity thresholds cannot infer semantic ancestry or silently discard candidate ancestors/descendants.
 
 ---
 

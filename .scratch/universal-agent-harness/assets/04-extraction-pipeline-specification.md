@@ -1,12 +1,17 @@
 # Universal Agent Harness - Extraction Pipeline Specification
 
-**Document Version:** 1.0.0  
+**Document Version:** 1.1.0
+
 **Extraction Pipeline Schema Version:** `1.0.0`  
 **Metamodel Version:** `1.0.0`  
 **Canonical Basis Version:** `1.0.0`  
 **Reference Schema Implementation:** [04-extraction-pipeline-schemas.ts](./04-extraction-pipeline-schemas.ts)  
 **Reference Test Suite:** [04-extraction-pipeline-schemas.test.ts](./04-extraction-pipeline-schemas.test.ts)  
 **Parent Ticket:** [04-design-deterministic-and-llm-extraction-pipeline.md](../issues/04-design-deterministic-and-llm-extraction-pipeline.md)
+
+## Current Contract Amendment — ADR-0031
+
+[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 23](../issues/23-llm-mediated-semantic-comparison-tool-loop.md) supersede any earlier description here that has the CLI invoke a model. The CLI deterministically prepares AST facts, complete remainder slices, source evidence, and provenance in a stable artifact and returns control to the agent. The agent invokes the external LLM to classify semantic content and submits structured classifications in a later CLI call. The CLI validates and incorporates submitted results. Confidence thresholds or local heuristics do not choose semantic classifications or silently discard source slices.
 
 ---
 
@@ -18,7 +23,7 @@ This specification resolves the design requirements of **ТЗ Section 5.2 (Disco
 1. **Discovery Engine**: Adaptive cataloging of 8 unit categories (`skills`, `commands`, `agent_definitions`, `workflows`, `configurations`, `policies`, `scripts`, `dependencies`) across heterogeneous directory conventions without hardcoding framework logic.
 2. **Two-Tiered Extraction Boundary**:
    - *Tier 1 (Deterministic AST)*: Zero-cost, offline parsing of Markdown, YAML/JSON configs, and code blocks with 100% reproducible AST extraction and cryptographic line slicing.
-   - *Tier 2 (Pluggable Structured LLM)*: Optional semantic decomposition for unconstrained natural language instructions, multi-candidate hypothesis scoring, and candidate alternative tracking.
+   - *Tier 2 (External Agent-Controlled LLM)*: Semantic decomposition of unconstrained natural language instructions, candidate selection, and judgment; the CLI only prepares evidence and validates submitted results.
 3. **9-Dimensional Canonical Basis Mapping**: Automated assignment of parsed instructions and entities to B1–B9, generating valid `ComponentDefinition` records and enforcing the 18 relationship endpoint contracts.
 4. **Cryptographic Source Provenance**: Strict mathematical binding between extracted components and source lines, verifying SHA-256 slice digests against the immutable commit tree.
 5. **Lossless Remainder Accounting**: 1D interval union engine guaranteeing that 100% of source bytes are accounted for, computing `unnormalized_remainder_ratio` and `normative_coverage_ratio`.
@@ -149,19 +154,18 @@ This slice forms the immutable evidence anchor for all downstream components.
 
 ---
 
-## 4. Tier 2: Pluggable Structured LLM Extraction Layer
+## 4. Tier 2: External Agent-Controlled LLM Extraction Layer
 
 ### 4.1 Invocation Trigger & Scope
 While deterministic AST parsing reliably extracts structured headers, frontmatter, and explicit normative keywords, complex behavioral guidelines and tacit cognitive models often appear as freeform prose paragraphs.
 
-Tier 2 is invoked when:
+The agent may request a stable evidence packet for slices where semantic classification is needed, including:
 - Complex paragraphs lack RFC 2119 keywords but express behavioral traits or operational principles.
 - Ambiguous natural language directives describe multi-step workflows.
 - Candidate alternatives exist where a directive could be interpreted as either a `Trait` (B4) or a `Policy` (B5).
 
 ### 4.2 Schema-Enforced Structured Extraction
-When active (`mode: "hybrid"` or `"llm-deep"`), the LLM is queried using JSON Schema structured outputs (Zod 4 schema enforcement):
-- `temperature`: Fixed to `0.0` with explicit seed for deterministic repeatability.
+The agent invokes the LLM outside the CLI and submits its result using the versioned judgment schema. The CLI validates the submitted payload with Zod 4; it does not query a model. A classification records:
 - `LLMSemanticDecomposition`:
   - `primary_dimension`: Chosen basis dimension from B1–B9.
   - `primary_confidence`: Confidence value in $[0.0, 1.0]$.
@@ -204,11 +208,8 @@ Extracted components are linked using the 18 typed relationship kinds, strictly 
 - `Policies` $\xrightarrow{\text{overrides}}$ `Policies`
 - `Verification` $\xrightarrow{\text{verifies}}$ `Contracts` / `Operations`
 
-### 5.3 Adjudication Strategy
-When both Tier 1 AST and Tier 2 LLM produce signals for the same source slice:
-1. `ast-priority` (Default): Explicit syntax (frontmatter schemas, RFC 2119 words) strictly anchors the component definition. LLM provides auxiliary attributes and relationship inferences.
-2. `confidence-gated`: If the AST signal is ambiguous and LLM confidence $> 0.85$, LLM classification takes precedence.
-3. `ExtractionClaim` Generation: If competing dimensions have comparable confidence, an `ExtractionClaim` is recorded with `candidate_alternatives`, preserving epistemic transparency.
+### 5.3 Evidence and Submitted Judgment
+Tier 1 output records explicit syntax and structural facts. It does not decide the meaning of freeform prose. The external LLM receives those facts together with the complete declared remainder scope, classifies semantic content, and returns its judgment and uncertainty. The CLI validates evidence references and schema, then records the submitted result as an `ExtractionClaim`. No confidence cutoff or local arbitration heuristic chooses between semantic alternatives or drops them from the scope.
 
 ---
 
@@ -288,10 +289,10 @@ Feature: Deterministic and LLM Extraction Pipeline
     Then verification fails with a cryptographic hash mismatch error
     And the tampering is isolated before downstream IR generation.
 
-  Scenario: Pluggable LLM extraction with candidate alternatives
+  Scenario: External agent submits LLM extraction judgments
     Given a prose section describing cognitive review guidelines without explicit RFC 2119 keywords
-    When the LLM extraction tier classifies the section with mode "hybrid"
-    Then a ComponentDefinition of dimension "Traits" is created with confidence 0.88
-    And an ExtractionClaim is created recording an alternative hypothesis for dimension "Policies" with confidence 0.45
+    When the CLI prepares a stable evidence packet and returns control to the agent
+    And the agent invokes an external LLM and submits its structured judgment in a later CLI call
+    Then the CLI records the submitted ComponentDefinition and its evidence-backed uncertainty
     And the full Canonical IR Document validates against CanonicalIRDocumentSchema.
 ```

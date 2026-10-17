@@ -1,7 +1,9 @@
 # Stage 6: Synthesis and Hybridization Engine Specification
 
-**Specification Version**: 1.0.0  
-**Status**: APPROVED / VERIFIED  
+**Specification Version**: 1.1.0
+
+**Status**: Amended by ADR-0031; prior verification covers version 1.0 behavior
+
 **Stage**: Stage 6 (ТЗ Section 11 & Section 15 — Stage 6: Синтез и гибридизация)  
 **Authors**: Universal Agent Harness Systems Architecture Lead  
 **Linked Code Assets**:
@@ -14,6 +16,10 @@
 - Reconstructor & Fidelity Verifiers: [`07-reconstructor-and-fidelity-verifiers-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/07-reconstructor-and-fidelity-verifiers-schemas.ts)
 - Cross-Framework Comparator: [`08-comparator-and-drift-engine-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/08-comparator-and-drift-engine-schemas.ts)
 - Visualization Engine: [`09-visualization-and-exploration-engine-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/09-visualization-and-exploration-engine-schemas.ts)
+
+## Current Contract Amendment — ADR-0031
+
+[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 24](../issues/24-llm-mediated-synthesis-conflict-analysis.md) supersede any version 1.0 rule that lets CLI heuristics infer relevance, detect semantic conflicts, classify severity, or select a resolution. The CLI prepares candidate evidence and provenance, then returns control to the agent. The external LLM judges relevance and conflict, proposes a resolution, and submits a structured result through the agent. The CLI validates and applies only that submitted result, subject to explicit recipe constraints. The strategies and conflict categories below are judgment vocabulary, not an automatic local arbitration algorithm; the earlier verification does not cover this amended contract.
 
 ---
 
@@ -28,12 +34,12 @@ Stage 6 formalizes and implements the **Synthesis and Hybridization Engine** of 
 
 2. **Policy Reconciliation and Conflict Arbitration**:
    - Heterogeneous frameworks frequently define incompatible behavioral boundaries, contradictory RFC 2119 normative constraints (e.g., immediate git commits vs strictly gated change approval), and overlapping execution triggers.
-   - Stage 6 formalizes an automated conflict detection oracle identifying 4 categories of collisions:
+   - The external LLM identifies and classifies 4 categories of collisions from the evidence packet:
      - `InvariantCollision` (contradictory normative contracts in B1/B5)
      - `PrecedenceCollision` (conflicting authority, priorities, or modality levels)
      - `ResourceStateCollision` (competing mutations on shared state in B7 or artifacts in B6)
      - `ExecutionPathCollision` (incompatible workflow branches or terminal conditions in B3)
-   - Resolves conflicts deterministically through 4 arbitration strategies:
+   - The external LLM proposes a resolution using the declared goals and constraints; the CLI validates and applies the explicitly submitted result. The four strategy names are available as judgment or recipe vocabulary:
      - `strict-precedence` (ordered framework priority list)
      - `conservative-most-restrictive` (strictest fail-closed invariant wins: `MUST NOT` > `MUST` > `SHOULD` > `MAY`)
      - `explicit-override` (declarative per-rule manual arbitration)
@@ -115,7 +121,7 @@ $$\bot_{\text{fatal}} \notin \mathcal{P}_{\text{reconciled}} \iff C_{\text{fatal
 
 ## 3. Policy Reconciliation & Conflict Arbitration
 
-When assembling components from multiple frameworks, conflicting policies and invariants are inevitable. The engine categorizes collisions into four formal classes and applies mathematically rigorous resolution mechanics.
+When assembling components from multiple frameworks, the CLI returns relevant source material, attributes, relationships, and provenance in a stable evidence packet. The external LLM judges whether items are relevant, compatible, or in conflict, classifies any conflict, and proposes a resolution. The CLI validates and applies the submitted judgment; it does not infer conflict from text or fields.
 
 ### 3.1 The 4 Conflict Categories
 
@@ -137,21 +143,18 @@ When assembling components from multiple frameworks, conflicting policies and in
 
 ### 3.2 The 4 Arbitration Strategies
 
-The hybridization engine implements four pluggable arbitration strategies:
+The following strategies may appear in an explicit recipe or in an LLM-proposed judgment. The CLI never infers which strategy to use. An unmatched explicit override remains unresolved; it does not fall back to a local heuristic.
 
 | Strategy | Algorithmic Mechanism | Use Case |
 |---|---|---|
-| `strict-precedence` | Higher-ranked framework in `recipe.source_priority` unconditionally overrides lower-ranked frameworks. | Governance wrapper frameworks (e.g. PStack) overriding default execution libraries. |
-| `conservative-most-restrictive` | Evaluates normative strength: `MUST NOT` > `MUST` > `SHOULD` > `MAY`. Strictest safety boundary wins; blast radius is minimized. | Security-critical, fail-closed production deployment harnesses. |
-| `explicit-override` | Matches collision targets against explicit declarative rules in `recipe.explicit_rules`. If unmatched, falls back to conservative mode. | Custom bespoke agent configurations with fine-grained rule tuning. |
-| `synthesis-union` | Multiplexes both behaviors under scoped conditions or distinct namespaced execution modes. | Multi-modal agents operating in dual modes (e.g. interactive vs automated). |
+| `strict-precedence` | Applies only when the recipe explicitly declares source priority and the submitted judgment identifies the relevant policies. | Governance wrapper frameworks (e.g. PStack) overriding default execution libraries. |
+| `conservative-most-restrictive` | The external LLM interprets policy meaning and proposes the restrictive resolution; the CLI only applies the submitted result. | Security-critical, fail-closed production deployment harnesses. |
+| `explicit-override` | Applies an explicit recipe rule to the conflict identified by the external LLM. An unmatched conflict remains unresolved. | Custom bespoke agent configurations with fine-grained rule tuning. |
+| `synthesis-union` | The external LLM proposes coexistence under scoped conditions or distinct namespaced execution modes. | Multi-modal agents operating in dual modes (e.g. interactive vs automated). |
 
 ### 3.3 Conflict Severity Classification
 
-Conflicts are scored on a 3-tier severity scale:
-- `benign`: Syntactic difference or non-normative preference discrepancy. Automatically resolvable without operational risk.
-- `warning`: Modality divergence (e.g., `SHOULD` vs `MAY`) or overlapping state keys. Resolvable via default arbitration strategy; flagged in audit logs.
-- `fatal`: Direct, irreconcilable contradiction between two `MUST` or `MUST NOT` invariants without an explicit arbitration rule or precedence order. Halts synthesis with exit code `1`.
+The external LLM submits a severity judgment (`benign`, `warning`, or `fatal`) with rationale, evidence references, and uncertainty. The CLI validates and records it. Uncertain or unsupported conflicts remain unresolved; severity labels and resolution are not inferred from token polarity, field overlap, or a fixed default strategy.
 
 ---
 

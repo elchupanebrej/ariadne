@@ -59,6 +59,7 @@ describe("Scenario: Verification recipes and stale status flips", () => {
       expect(existsSync(scratchDir)).toBe(true);
 
       const flippedSpecs = [
+        "ariadne-user-challenge",
         "ariadne-user-challenge-delivery",
         "epistemic-branch-merge",
         "evidence-request-resolution",
@@ -105,17 +106,15 @@ describe("Scenario: Verification recipes and stale status flips", () => {
 
       // Specs with open issues must remain non-resolved
       const unflippedSpecsWithReasons: Record<string, string[]> = {
-        "ariadne-user-challenge": [
-          "10-challenge-machine-authority.md",
-          "11-challenge-in-thin-workflows.md",
-          "12-insistence-stacking.md",
-        ],
         "ariadne-uncertainty-ingress": [
           "05-semantic-gate-preflight-diagnostics.md",
           "06-semantic-preflight-candidate-cardinality.md",
         ],
         "epistemic-graph-engine-interface": [
           "08-close-storage-package-boundary.md",
+        ],
+        "installable-skills": [
+          "07-npm-first-publish.md",
         ],
       };
 

@@ -1,6 +1,6 @@
 # Explicit User Challenge Contract in the Ariadne Skill
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 

@@ -2,6 +2,7 @@
 
 Type: task
 Status: resolved
+Amended by: [ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md); current implementation gap: [issue 25](25-external-llm-benchmark-judging.md)
 Blocked by: 10-design-synthesis-and-hybridization-engine
 Parent: [Universal Agent Harness Metamodel & Evolution Lab](../map.md)
 Assignee: universal-harness-lead

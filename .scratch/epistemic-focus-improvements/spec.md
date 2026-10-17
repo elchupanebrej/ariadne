@@ -10,10 +10,13 @@ gaps that prevent a host from using that graph reliably.
 
 This directory is a pre-Wayfinder candidate backlog. Its rationale documents
 remain valid input, but its implementation issues are not canonical
-Matt-Pocock tracer-bullet tickets and must not be implemented directly. Resolve
-the decisions in `../epistemic-focus-wayfinding/` first; when that map clears,
-use `/to-spec` and then `/to-tickets` to create the implementation backlog for
-the selected route. Until then, each issue remains `needs-info`.
+Matt-Pocock tracer-bullet tickets and must not be implemented directly. The
+resolved decision map's route is already specified and delivered in
+`../source-bound-evidence-freshness/spec.md`, with its canonical implementation
+issues and pilot/evaluation artifacts. Do not create a duplicate spec for that
+route. Keep separately retained, unselected ideas in `needs-triage` until a
+future route is selected; close work delivered by the completed route as
+`wontfix`, with a pointer to the superseding artifact.
 
 ## Product boundary
 

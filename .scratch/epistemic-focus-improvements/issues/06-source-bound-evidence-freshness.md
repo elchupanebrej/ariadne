@@ -1,7 +1,7 @@
 # Source-bound evidence freshness
 
 Type: task
-Status: needs-info
+Status: wontfix
 Blocked by: none
 Rationale: [06](../../../docs/research/epistemic-focus-improvements/06-source-bound-evidence-freshness.md)
 
@@ -26,3 +26,9 @@ change produces a revalidation candidate without mutating graph state.
 
 No URL crawling, automatic invalidation, temporal graph database, or hidden
 freshness claim for evidence with no source metadata.
+
+## Comments
+
+### Triage (2026-10-02)
+
+Superseded by the completed [source-bound evidence freshness spec](../../source-bound-evidence-freshness/spec.md), verified DONE on 2026-09-30 with source bindings, freshness comparison, evidence submission, CLI commands, and tests. This older candidate issue will not be actioned separately.

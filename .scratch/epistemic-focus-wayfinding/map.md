@@ -47,12 +47,15 @@ host-facing work needed to make it usable without crossing ADR 0018's boundary.
   Use explicit graph pointers, host-authorized checks on fixed source copies,
   and repeatable result submission that preserves one canonical Evidence Result.
 
-## Not yet specified
+## Specification
 
-None. All decision tickets are resolved; the route is ready for specification.
-The next handoff is `/to-spec`, followed by `/to-tickets`, as recorded in the
-[candidate backlog planning status](../epistemic-focus-improvements/spec.md#planning-status).
-The existing candidate issues remain inputs to that handoff.
+This resolved route is already specified in [Source-Bound Evidence Freshness
+and Minimal Codex Pilot](../source-bound-evidence-freshness/spec.md). Its test
+seam is the public `EpistemicGraph` boundary for domain outcomes, the CLI
+boundary for user-facing graph selection and evidence delivery, and the agreed
+24-run protocol for agent behavior. The implementation issues and pilot
+artifacts are maintained with that spec; a second spec for this map would
+duplicate the completed handoff.
 
 ## Out of scope
 

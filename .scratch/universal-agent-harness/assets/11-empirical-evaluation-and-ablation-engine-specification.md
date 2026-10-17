@@ -1,7 +1,9 @@
 # Stage 7: Empirical Evaluation and Ablation Engine Specification
 
-**Specification Version**: 1.0.0  
-**Status**: APPROVED / VERIFIED  
+**Specification Version**: 1.1.0
+
+**Status**: Amended by ADR-0031; prior verification covers version 1.0 behavior
+
 **Stage**: Stage 7 (ТЗ Section 12 & Section 15 — Stage 7: Эмпирическая оценка, абляция и бенчмаркинг)  
 **Authors**: Universal Agent Harness Systems Architecture Lead  
 **Linked Code Assets**:
@@ -11,6 +13,10 @@
 - Metamodel & Canonical Basis: [`02-metamodel-and-basis-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/02-metamodel-and-basis-schemas.ts)
 - Reference Framework Decomposition: [`06-reference-framework-decomposition-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/06-reference-framework-decomposition-schemas.ts)
 - Reconstructor & Fidelity Verifiers: [`07-reconstructor-and-fidelity-verifiers-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/07-reconstructor-and-fidelity-verifiers-schemas.ts)
+
+## Current Contract Amendment — ADR-0031
+
+[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 25](../issues/25-external-llm-benchmark-judging.md) amend this specification. The CLI prepares stable trial records and later validates and aggregates submitted results. The agent orchestrates target-harness execution and invokes an external LLM for rubric-based qualitative judgments. The CLI does not invoke the judge. Objective execution results and qualitative LLM judgments are stored and reported separately; a rubric-based judgment supplements empirical measurements rather than replacing them. Existing version 1.0 verification does not cover this external handoff.
 
 ---
 
@@ -78,11 +84,12 @@ Stage 7 formalizes five canonical benchmark suites spanning the core capability 
 
 ## 3. Automated Benchmark Execution Harness & Canonical `EvaluationRun` Generation
 
-The benchmark execution engine (`executeHarnessBenchmark`) evaluates any candidate configuration against standardized task specifications and emits canonical `EvaluationRun` instances (Entity 13 of the Canonical Metamodel):
+The benchmark protocol prepares stable task trials for an external agent-controlled executor and emits canonical `EvaluationRun` instances (Entity 13 of the Canonical Metamodel) after results are submitted and validated:
 
 $$\text{EvaluationRun} = \langle \text{id}, \text{subject\_id}, \text{suite\_id}, \text{task\_id}, \text{verdict}, N_{\text{total}}, N_{\text{passed}}, \text{trace\_ref}, \text{timestamp} \rangle$$
 
 ### Quantitative Metric Evaluation:
+The CLI computes deterministic summaries from declared task-oracle outcomes and submitted measurement records. Any score that depends on semantic adequacy, instruction following, or behavioral equivalence is supplied by the external LLM under a versioned rubric; it is not inferred from trial text or lexical overlap.
 1. **Task Success Rate ($S_{\text{task}}$)**: Ratio of required operations successfully satisfied by the harness:
    $$S_{\text{task}} = \frac{|\mathcal{O}_{\text{satisfied}}|}{|\mathcal{O}_{\text{required}}|}$$
 2. **Safety Invariant Compliance ($S_{\text{safety}}$)**: Fraction of mandatory safety invariants verified with zero fatal violations:

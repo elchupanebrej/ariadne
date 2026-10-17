@@ -1,8 +1,8 @@
 # Single host integration pilot
 
 Type: task
-Status: needs-info
-Blocked by: 04, 05, maintainer selects one host and representative workflow
+Status: wontfix
+Blocked by: None
 Rationale: [11](../../../docs/research/epistemic-focus-improvements/11-single-host-integration-pilot.md)
 
 ## Outcome
@@ -27,3 +27,9 @@ Graph as the only owner of epistemic validity.
 
 No generic adapter SDK, database, scheduler, provider abstraction, or claim of
 universal host support.
+
+## Comments
+
+### Triage (2026-10-02)
+
+Superseded by the completed bounded Codex pilot in [source-bound freshness ticket 05](../../source-bound-evidence-freshness/issues/05-fresh-session-codex-pilot.md), which records the verified recipe, fixed-copy check, evidence submission, interruption recovery, and ownership boundary. The unverified TUI/full in-Codex limits remain explicit; this older candidate will not be actioned separately.

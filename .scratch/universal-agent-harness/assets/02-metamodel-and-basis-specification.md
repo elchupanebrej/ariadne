@@ -1,6 +1,7 @@
 # Universal Agent Harness Metamodel & Canonical Basis Specification
 
-**Document Version:** 1.0.0  
+**Document Version:** 1.1.0
+
 **Metamodel Version:** `1.0.0`  
 **Canonical Basis Version:** `1.0.0`  
 **Reference Schema Implementation:** [02-metamodel-and-basis-schemas.ts](./02-metamodel-and-basis-schemas.ts)  
@@ -8,12 +9,16 @@
 
 ---
 
+## Current Semantic Independence Clarification — ADR-0032
+
+B1–B9 remain the fixed canonical classification dimensions. For the first real-framework E2E, a semantic basis is a complete set of canonical components in which each component contributes meaning not already represented by the others. Reconstruction demonstrates coverage; the external LLM judges component non-redundancy and records evidence. This is a semantic independence contract, not a numerical vector-space proof. The basis taxonomy and IR schema remain version `1.0.0`.
+
 ## 1. Executive Summary & Architecture
 
 The **Universal Agent Harness Metamodel & Evolution Lab** provides a rigorous, host-agnostic foundation for ingesting, decomposing, comparing, reconstructing, evaluating, and synthesizing agent capabilities across disparate AI harness frameworks (e.g. `mattpocock/skills`, `backnotprop/pstack`, `crewai`, `langchain`, `claude-code`, `gemini-cli`).
 
 To prevent lock-in to any single vendor's prompt formatting or execution runtime, the system decouples capability representations into a **Canonical Intermediate Representation (IR)**. The IR is structured around:
-1. **The 9-Dimensional Canonical Basis (B1–B9)**: An orthogonal basis spanning contracts, operations, workflows, traits, policies, artifacts, state, adapters, and verification.
+1. **The 9 Canonical Classification Dimensions (B1–B9)**: Contracts, operations, workflows, traits, policies, artifacts, state, adapters, and verification. They classify semantic components; they do not by themselves prove the components are independent.
 2. **18 Typed Relationship Kinds**: Directed, semantically constrained edges describing operational, epistemic, and causal connections.
 3. **15 Canonical IR Entities**: Strongly typed entities capturing frameworks, skills, components, provenance claims, reconstructions, benchmarks, and lineage drift.
 4. **Source Provenance Guarantees**: Immutable attribution to exact repository commits, line ranges, and SHA-256 content hashes.
