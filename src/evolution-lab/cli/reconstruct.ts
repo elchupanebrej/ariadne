@@ -3,8 +3,8 @@ import { lstat, mkdir, readFile, rename, rm, symlink, writeFile, chmod } from "n
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
-import { NormalizedRelativePathSchema, SnapshotManifestSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
-import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
+import { NormalizedRelativePathSchema } from "../ingestion/manifest.js";
+import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import { DEFAULT_HARNESS_LAB_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 import { NativeReconstructor, PortableSkillsReconstructor, ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
@@ -168,11 +168,22 @@ async function loadSnapshotSource(
   commitSha: string,
 ): Promise<{ files: Map<string, Buffer>; modes: Map<string, "100644" | "100755" | "120000"> }> {
   const manifestPath = resolveSnapshotManifestPath(storageRoot, frameworkId, commitSha);
-  const manifest = SnapshotManifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8")) as unknown);
-  if (!manifest.sealed || manifest.framework_id !== frameworkId || manifest.commit_sha !== commitSha || computeSnapshotMerkleRoot(manifest.files) !== manifest.overall_sha256) {
-    throw new ReconstructCommandError("Snapshot manifest is not sealed or does not match the requested Canonical IR", 1);
+  const sourceTarPath = resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha);
+  let manifest;
+  let files;
+  try {
+    ({ manifest, files } = await readVerifiedSnapshotFiles({
+      manifestPath,
+      sourceTarPath,
+      expectedFrameworkId: frameworkId,
+      expectedCommitSha: commitSha,
+    }));
+  } catch (error) {
+    if (error instanceof SnapshotReadError) {
+      throw new ReconstructCommandError(error.message, error.kind === "manifest-missing" ? 2 : 1);
+    }
+    throw error;
   }
-  const files = await readSnapshotArchiveFiles(resolveSnapshotSourceTarPath(storageRoot, frameworkId, commitSha), manifest);
   const modes = new Map<string, "100644" | "100755" | "120000">();
   for (const record of manifest.files) {
     const safePath = NormalizedRelativePathSchema.parse(record.path);
