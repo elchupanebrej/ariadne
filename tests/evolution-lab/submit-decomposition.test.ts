@@ -417,15 +417,19 @@ function policyComponentFor(chunkId: string, path: string, fixture: Fixture) {
 
 function buildSubmission(
   fixture: Fixture,
-  components: Array<ReturnType<typeof componentFor> | ReturnType<typeof policyComponentFor>>,
+  components: Array<
+    | ReturnType<typeof componentFor>
+    | ReturnType<typeof operationComponentFor>
+    | ReturnType<typeof policyComponentFor>
+  >,
   relationships: unknown[],
 ) {
   const normalized = components.map((entry) => {
     if ("_path" in entry) {
-      const { _path, ...rest } = entry as ReturnType<typeof componentFor> & { _path: string };
+      const { _path, ...rest } = entry;
       return {
         ...rest,
-        component: { ...rest.component, provenance: provenanceFor(fixture, (_path as string)) },
+        component: { ...rest.component, provenance: provenanceFor(fixture, _path) },
       };
     }
     return entry;
@@ -483,7 +487,7 @@ async function createFixture(): Promise<Fixture> {
     updated_at: "2026-10-14T00:00:00.000Z",
     frameworks: [framework],
   });
-  return { root, repository, storageRoot, commitSha, framework, registry };
+  return { root, storageRoot, commitSha, framework, registry };
 }
 
 async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): Promise<void> {
