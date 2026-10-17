@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { ZodError } from "zod";
@@ -413,6 +413,12 @@ export async function runReplayCommand(
       error instanceof Error ? error.message : String(error),
       startedAt,
     );
+  } finally {
+    if (tempDirsToClean.length > 0) {
+      await Promise.allSettled(
+        tempDirsToClean.map((dir) => rm(dir, { recursive: true, force: true })),
+      );
+    }
   }
 }
 
@@ -984,6 +990,7 @@ function failureResult(
   message: string,
   startedAt: number,
 ): ReplayCommandResult {
+  const sanitized = redactSecrets(message);
   const envelope: JsonEnvelope = {
     status: "error",
     command: "replay",
@@ -992,12 +999,12 @@ function failureResult(
     analyzer_version: ANALYZER_VERSION,
     execution_time_ms: Math.max(0, Date.now() - startedAt),
     data: null,
-    diagnostics: [{ code, message: redactSecrets(message) }],
+    diagnostics: [{ code, message: sanitized }],
   };
   return {
     exitCode,
     stdout: `${JSON.stringify(envelope, null, 2)}\n`,
-    stderr: message,
+    stderr: sanitized,
   };
 }
 
