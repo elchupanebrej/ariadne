@@ -4,10 +4,11 @@
 
 **Blocked by:** 02-anchored-semantic-clustering-daedalus, 03-metis-substrate-storage-and-cli.
 
-Status: ready-for-agent
+Status: resolved
+Work status: completed
 
-- [ ] Equivalence class reconciliation merges duplicate intents into a single unified skill.
-- [ ] Conflicting policies are partitioned into named execution modes with condition predicates.
-- [ ] Reconstructed portable skills include the frontmatter `modes` array and conditional markdown sections.
-- [ ] Synthesis emits structured `JudgmentRequest` for ADR-0031 external agent validation.
-- [ ] Verified by automated synthesis tests on Matt Pocock and Superpowers overlapping skills.
+- [x] Equivalence class reconciliation merges duplicate intents into a single unified skill.
+- [x] Conflicting policies are partitioned into named execution modes with condition predicates.
+- [x] Reconstructed portable skills include the frontmatter `modes` array and conditional markdown sections.
+- [x] Synthesis emits structured `JudgmentRequest` for ADR-0031 external agent validation.
+- [x] Verified by automated synthesis tests on Matt Pocock and Superpowers overlapping skills.

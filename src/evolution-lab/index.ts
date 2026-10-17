@@ -259,3 +259,13 @@ export {
   type MetisStatusResult,
   type MetisStatusSkillInfo,
 } from "./substrate/index.js";
+export {
+  CHIMERA_VERSION,
+  ModalSkillManifestSchema,
+  JudgmentRequestSchema,
+  ChimeraSynthesizer,
+  type ModalSkillManifest,
+  type JudgmentRequest,
+  type ChimeraSynthesisInput,
+  type ChimeraSynthesisResult,
+} from "./synthesis/chimera.js";
