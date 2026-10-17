@@ -182,6 +182,7 @@ export class PortableSkillsReconstructor {
         const sourceSlug = skillSlugFromPath(slice.source_reference.file_path);
         return sourceSlug === undefined ? (skills.length === 1 || skill === skills[0]) : (sourceSlug === slug);
       });
+      if (components.length === 0 && skillRemainders.length === 0) continue;
       for (const slice of skillRemainders) assignedRemainders.add(slice.id);
       const remainderIds = skillRemainders.map((slice) => slice.id);
       const skillPath = `.agent/skills/${slug}/SKILL.md`;

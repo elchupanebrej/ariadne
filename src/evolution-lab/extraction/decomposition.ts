@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
+import { posix } from "node:path";
 import { z } from "zod";
 import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "../registry/schema.js";
 import {
@@ -16,6 +17,8 @@ import {
   type ComponentDefinition,
   type Relationship,
   type RemainderMetrics,
+  type Skill,
+  type SkillVersion,
   type SourceReference,
 } from "../metamodel/schema.js";
 import { SnapshotManifestSchema, type SnapshotFileRecord, type SnapshotManifest } from "../ingestion/manifest.js";
@@ -117,6 +120,19 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
     for (const path of unit.associated_paths) unitByPath.set(path, { kind: unit.kind, name: unit.name });
   }
 
+  const skillDirs = new Map<string, string>();
+  for (const unit of discovery.units) {
+    if (unit.kind === "skill") {
+      const slug = normalizeIdPart(unit.name);
+      const base = posix.basename(unit.primary_path).toLowerCase();
+      if (base === "skill.md" || base === "prompt.txt") {
+        const dir = posix.dirname(unit.primary_path);
+        if (dir && dir !== ".") skillDirs.set(dir, slug);
+      }
+    }
+  }
+  const fileSkillSlug = new Map<string, string>();
+
   const components: ComponentDefinition[] = [];
   const remainders: SnapshotDecompositionResult["document"]["remainder"]["slices"] = [];
   const coverageReports: LineCoverageReport[] = [];
@@ -129,6 +145,9 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
   for (const path of filesSorted) {
     const bytes = sourceBuffers.get(path)!;
     const content = textFiles.get(path);
+    const skillSlug = deriveSkillSlug(path, unitByPath, skillDirs);
+    fileSkillSlug.set(path, skillSlug);
+
     if (content === undefined) {
       const contentHash = sha256(bytes);
       const provenance = SourceReferenceSchema.parse({
@@ -164,7 +183,6 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
     const ast = parseMarkdownAST(content, path);
     structuredAstTokens.push(...ast.nodes);
     const unit = unitByPath.get(path);
-    const skillSlug = "root";
     const mapped = unit?.kind === "skill"
       ? mapToCanonicalComponents(ast, framework.slug, skillSlug, framework.repository_url, input.commitSha)
       : { components: [], relationships: [], claims: [] as [], mappedIntervals: [] as LineInterval[] };
@@ -223,14 +241,114 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
   if (normalizedBytes + remainderBytes !== totalSourceBytes) throw new Error("Snapshot byte conservation failed");
 
   const relationships = createRelationships(components);
-  const skillId = `skill:${framework.slug}:root`;
   const frameworkVersionId = `fmk-ver:${framework.slug}:${input.commitSha}`;
-  const skillVersionId = `skill-ver:${framework.slug}:root:${input.commitSha}`;
-  const firstFilePath = filesSorted.find((path) => textFiles.has(path));
-  const firstFile = firstFilePath === undefined ? undefined : [firstFilePath, textFiles.get(firstFilePath)!] as const;
-  const skillVersionProvenance = firstFile
-    ? makeSourceReference(sliceSourceFile(firstFile[1], firstFile[0], 1, firstFile[1].split("\n").length), framework.repository_url, input.commitSha, 1, "Repository-level skill version source anchor")
-    : undefined;
+
+  const uniqueSkillSlugs = [...new Set(filesSorted.map((p) => fileSkillSlug.get(p)!))];
+  uniqueSkillSlugs.sort((a, b) => {
+    if (a === "platform-overlay") return 1;
+    if (b === "platform-overlay") return -1;
+    return a.localeCompare(b);
+  });
+
+  const skills: Skill[] = uniqueSkillSlugs.map((slug) => {
+    const isPlatform = slug === "platform-overlay";
+    const matchingUnit = discovery.units.find((u) => normalizeIdPart(u.name) === slug);
+    const name = isPlatform ? "Platform Overlay" : (matchingUnit?.name ?? slug);
+    const description = isPlatform
+      ? "Repository platform overlay and global resources"
+      : ((matchingUnit?.metadata?.description as string) || (matchingUnit?.metadata?.name as string) || `${framework.name} ${name} skill`);
+    return {
+      id: `skill:${framework.slug}:${slug}`,
+      framework_id: framework.framework_id,
+      name,
+      slug,
+      description,
+    };
+  });
+
+  const skillVersions: SkillVersion[] = [];
+  for (const skill of skills) {
+    const skillFiles = filesSorted.filter((p) => fileSkillSlug.get(p) === skill.slug);
+    const skillComponentIds = components
+      .filter((c) => c.id.includes(`:${normalizeIdPart(skill.slug)}:`))
+      .map((c) => c.id);
+    const skillFileSet = new Set(skillFiles);
+    const skillRemainders = remainders.filter((slice) =>
+      skillFileSet.has(slice.source_reference.file_path),
+    );
+
+    let skillTotalBytes = 0;
+    let skillNormalizedBytes = 0;
+    let skillRemainderBytes = 0;
+    for (const p of skillFiles) {
+      const bytes = sourceBuffers.get(p)!.byteLength;
+      const report = coverageReports.find((r) => r.file_path === p);
+      const mapped = report?.mapped_bytes ?? 0;
+      const rem = report?.remainder_bytes ?? bytes;
+      skillTotalBytes += bytes;
+      skillNormalizedBytes += mapped;
+      skillRemainderBytes += rem;
+    }
+    if (skillNormalizedBytes + skillRemainderBytes !== skillTotalBytes) {
+      throw new Error(`Skill ${skill.slug} byte conservation failed`);
+    }
+
+    const skillMetrics: RemainderMetrics = {
+      total_source_bytes: skillTotalBytes,
+      normalized_bytes: skillNormalizedBytes,
+      unnormalized_bytes: skillRemainderBytes,
+      unnormalized_remainder_ratio: skillTotalBytes === 0 ? 0 : skillRemainderBytes / skillTotalBytes,
+      normative_coverage_ratio: skillTotalBytes === 0 ? 1 : skillNormalizedBytes / skillTotalBytes,
+    };
+
+    const primaryUnit = discovery.units.find((u) => normalizeIdPart(u.name) === skill.slug);
+    const primaryPath = primaryUnit?.primary_path && skillFileSet.has(primaryUnit.primary_path)
+      ? primaryUnit.primary_path
+      : (skillFiles.find((p) => textFiles.has(p)) ?? skillFiles[0]);
+
+    let skillProvenance: SourceReference | undefined;
+    if (primaryPath !== undefined) {
+      const text = textFiles.get(primaryPath);
+      if (text !== undefined) {
+        const lineCount = text.split("\n").length;
+        skillProvenance = makeSourceReference(
+          sliceSourceFile(text, primaryPath, 1, Math.max(1, lineCount)),
+          framework.repository_url,
+          input.commitSha,
+          1,
+          `Skill version source anchor for ${skill.slug}`,
+        );
+      } else {
+        const bytes = sourceBuffers.get(primaryPath)!;
+        skillProvenance = SourceReferenceSchema.parse({
+          repository: framework.repository_url,
+          commit_sha: input.commitSha,
+          file_path: primaryPath,
+          line_range: { start: 1, end: 1 },
+          content_hash: sha256(bytes),
+          extraction_method: "deterministic-ast",
+          analyzer_version: ANALYZER_VERSION,
+          basis_version: BASIS_VERSION,
+          confidence: 1,
+          rationale: `Binary source anchor for ${skill.slug}`,
+        });
+      }
+    }
+
+    if (skillProvenance) {
+      skillVersions.push({
+        id: `skill-ver:${framework.slug}:${skill.slug}:${input.commitSha}`,
+        skill_id: skill.id,
+        framework_version_id: frameworkVersionId,
+        provenance: skillProvenance,
+        component_ids: skillComponentIds,
+        workflow_ids: [],
+        artifact_ids: [],
+        remainder: { slices: skillRemainders, metrics: skillMetrics },
+      });
+    }
+  }
+
   const snapshotHash = input.snapshotHash ?? computeSnapshotHash(sourceBuffers);
   const document = CanonicalIRDocumentSchema.parse({
     metamodel_version: METAMODEL_VERSION,
@@ -254,21 +372,12 @@ export function analyzeSnapshotFiles(input: AnalyzeSnapshotFilesInput): Snapshot
       analyzer_version: ANALYZER_VERSION,
       snapshot_hash: snapshotHash,
       extracted_at: generatedAt,
-      skills_count: 1,
+      skills_count: skills.length,
       components_count: components.length,
       remainder_metrics: metrics,
     },
-    skills: [{ id: skillId, framework_id: framework.framework_id, name: `${framework.name} repository`, slug: "root", description: framework.description }],
-    skill_versions: skillVersionProvenance ? [{
-      id: skillVersionId,
-      skill_id: skillId,
-      framework_version_id: frameworkVersionId,
-      provenance: skillVersionProvenance,
-      component_ids: components.map((component) => component.id),
-      workflow_ids: [],
-      artifact_ids: [],
-      remainder: { slices: remainders, metrics },
-    }] : [],
+    skills,
+    skill_versions: skillVersions,
     component_definitions: components,
     component_instances: [],
     relationships,
@@ -296,6 +405,8 @@ export async function enrichCanonicalIRWithTier2(
   const remainderById = new Map(document.remainder.slices.map((slice) => [slice.id, slice]));
   const seen = new Set<string>();
   const components: ComponentDefinition[] = [];
+  const versionComponentIds = new Map<string, string[]>();
+
   for (const rawClassification of classifications) {
     const classification = Tier2ClassificationSchema.parse(rawClassification);
     const remainder = remainderById.get(classification.remainder_id);
@@ -310,10 +421,16 @@ export async function enrichCanonicalIRWithTier2(
       rationale: classification.rationale,
     });
     const suffix = sha256(`${remainder.id}:${classification.name}`).slice(0, 12);
-    const skillSlug = document.skills[0]?.slug ?? "root";
+
+    const ownerVersion = document.skill_versions.find((v) =>
+      v.remainder.slices.some((s) => s.id === remainder.id),
+    ) ?? document.skill_versions[0];
+    const ownerSkill = document.skills.find((s) => s.id === ownerVersion?.skill_id) ?? document.skills[0];
+    const skillSlug = ownerSkill?.slug ?? "platform-overlay";
+
     const idPart = normalizeComponentPart(classification.name);
     const attributes = { ...defaultAttributes(classification.dimension, classification.normative_statement), ...classification.attributes };
-    components.push(ComponentDefinitionSchema.parse({
+    const component = ComponentDefinitionSchema.parse({
       id: `cmp:${normalizeComponentPart(document.framework.slug)}:${normalizeComponentPart(skillSlug)}:${classification.dimension}:${idPart}-${suffix}`,
       dimension: classification.dimension,
       name: classification.name,
@@ -321,8 +438,17 @@ export async function enrichCanonicalIRWithTier2(
       normative_statement: classification.normative_statement,
       attributes,
       provenance,
-    }));
+    });
+    components.push(component);
+
+    const targetVersionId = ownerVersion?.id ?? document.skill_versions[0]?.id;
+    if (targetVersionId) {
+      const current = versionComponentIds.get(targetVersionId) ?? [];
+      current.push(component.id);
+      versionComponentIds.set(targetVersionId, current);
+    }
   }
+
   return CanonicalIRDocumentSchema.parse({
     ...document,
     component_definitions: [...document.component_definitions, ...components],
@@ -330,9 +456,10 @@ export async function enrichCanonicalIRWithTier2(
       ...document.framework_version,
       components_count: document.component_definitions.length + components.length,
     },
-    skill_versions: document.skill_versions.map((version, index) => index === 0
-      ? { ...version, component_ids: [...version.component_ids, ...components.map((component) => component.id)] }
-      : version),
+    skill_versions: document.skill_versions.map((version) => {
+      const added = versionComponentIds.get(version.id);
+      return added ? { ...version, component_ids: [...version.component_ids, ...added] } : version;
+    }),
   });
 }
 
@@ -457,6 +584,35 @@ function computeSnapshotHash(files: ReadonlyMap<string, Buffer>): string {
     hash.update(path, "utf8"); hash.update(Buffer.from([0])); hash.update(content); hash.update(Buffer.from([0]));
   }
   return hash.digest("hex");
+}
+
+function deriveSkillSlug(
+  path: string,
+  unitByPath: Map<string, { kind: DiscoveredUnitKind; name: string }>,
+  skillDirs: Map<string, string>,
+): string {
+  const unit = unitByPath.get(path);
+  if (unit?.kind === "skill" || unit?.kind === "command") {
+    return normalizeIdPart(unit.name);
+  }
+  for (const [dir, slug] of skillDirs) {
+    if (path === dir || path.startsWith(`${dir}/`)) {
+      return slug;
+    }
+  }
+  const skillMatch = /(?:^|\/)(?:skills|\.agent\/skills|\.agents\/skills)(?:\/[^/]+)*\/([^/]+)\/(?:SKILL\.md|[^/]+)$/i.exec(path);
+  if (skillMatch?.[1]) {
+    return normalizeIdPart(skillMatch[1]);
+  }
+  const promptMatch = /(?:^|\/)(?:prompts|playbooks)\/([^/]+)\.(?:md|txt)$/i.exec(path);
+  if (promptMatch?.[1]) {
+    return normalizeIdPart(promptMatch[1]);
+  }
+  const commandMatch = /(?:^|\/)(?:commands|\.gemini\/commands)\/([^/]+)(?:\.[^/]+)?$/i.exec(path);
+  if (commandMatch?.[1]) {
+    return normalizeIdPart(commandMatch[1]);
+  }
+  return "platform-overlay";
 }
 
 function normalizeIdPart(value: string): string {

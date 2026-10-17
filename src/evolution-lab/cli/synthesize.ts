@@ -408,7 +408,10 @@ function resolveIncludeSelectors(selectors: readonly string[], document: Synthes
     const kind = selector.slice(0, separator).toLowerCase();
     const slug = slugify(selector.slice(separator + 1));
     if (kind === "skill") {
-      const skill = document.skills.find((candidate) => candidate.slug === slug || slugify(candidate.name) === slug);
+      let skill = document.skills.find((candidate) => candidate.slug === slug || slugify(candidate.name) === slug);
+      if (!skill && slug === "root" && document.skills.length > 0) {
+        skill = document.skills[0];
+      }
       if (!skill) throw new SynthesizeCommandError(`Recipe selector '${selector}' does not match a skill (available: ${document.skills.map((candidate) => candidate.slug).join(", ") || "none"})`, 1);
       for (const version of document.skill_versions.filter((candidate) => candidate.skill_id === skill.id)) {
         for (const componentId of version.component_ids) selected.add(componentId);

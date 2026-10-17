@@ -51,7 +51,7 @@ describe("reconstruct CLI command handler", () => {
 
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout).status).toBe("success");
-    const skill = await readFile(join(outputPath, ".agent/skills/root/SKILL.md"), "utf8");
+    const skill = await readFile(join(outputPath, ".agent/skills/tdd/SKILL.md"), "utf8");
     const report = JSON.parse(await readFile(join(storageRoot, "reconstructions", "example-harness-0123456789ab-portable-skills", "structural-fidelity.json"), "utf8"));
     expect(skill).toContain("## Normative Contracts");
     expect(report.verdict).toBe("PASS");

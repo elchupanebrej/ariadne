@@ -511,4 +511,23 @@ describe("snapshot decomposition API", () => {
       expect(verifySourceProvenanceSlice(content!, reference).valid).toBe(true);
     }
   });
+
+  it("discovers and populates discrete skill units for multi-skill snapshots without collapsing into root", () => {
+    const framework = {
+      framework_id: "fmk:multi-skill-test", name: "Multi Skill Test", slug: "multi-skill-test", description: "Fixture",
+      repository_url: "https://example.test/multi.git", default_ref: "main", adapter_type: "agent-skills", discovery_patterns: ["skills/**/SKILL.md"],
+      exclude_patterns: [], max_file_size_bytes: 100_000, tags: [], enabled: true, reference_role: "primary" as const,
+    };
+    const files = new Map([
+      ["skills/engineering/tdd/SKILL.md", Buffer.from("---\nname: tdd\n---\n# TDD\nThe agent MUST write a test.\n")],
+      ["skills/engineering/code-review/SKILL.md", Buffer.from("---\nname: code-review\n---\n# Review\nThe agent MUST review.\n")],
+      ["README.md", Buffer.from("Global documentation.\n")],
+    ]);
+    const result = analyzeSnapshotFiles({ framework, commitSha: sourceReference.commit_sha, files });
+    const slugs = result.document.skills.map((s) => s.slug);
+    expect(slugs).toContain("tdd");
+    expect(slugs).toContain("code-review");
+    expect(result.document.framework_version.skills_count).toBe(result.document.skills.length);
+    expect(result.document.skill_versions.length).toBeGreaterThanOrEqual(2);
+  });
 });

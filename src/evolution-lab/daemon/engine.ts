@@ -362,17 +362,30 @@ export async function executeIncrementalDecomposition(
   const remainder = { slices: remainderSlices, metrics: remainderMetrics };
   const frameworkVersionId = input.oldDocument.framework_version.id.replace(oldCommitSha, input.newCommitSha);
   const base = rebaseCommitReferences(input.oldDocument, oldCommitSha, input.newCommitSha);
+  const skillsById = new Map(base.skills.map((s) => [s.id, s]));
+  for (const s of parsedDocument?.skills ?? []) skillsById.set(s.id, s);
+  const skills = [...skillsById.values()];
+
   const versionsBySkill = new Map(base.skill_versions.map((version) => [version.skill_id, version]));
   for (const version of parsedDocument?.skill_versions ?? []) versionsBySkill.set(version.skill_id, version);
-  const skillVersions = [...versionsBySkill.values()].map((version) => ({
-    ...version,
-    id: version.id.replace(oldCommitSha, input.newCommitSha),
-    framework_version_id: frameworkVersionId,
-    component_ids: componentDefinitions.map((component) => component.id),
-    workflow_ids: workflowDefinitions.map((workflow) => workflow.id),
-    artifact_ids: artifactDefinitions.map((artifact) => artifact.id),
-    remainder,
-  }));
+  const skillVersions = [...versionsBySkill.values()]
+    .filter((version) => skillsById.has(version.skill_id))
+    .map((version) => {
+      const skill = skillsById.get(version.skill_id);
+      const skillSlug = skill?.slug ?? "";
+      const versionComponentIds = componentDefinitions
+        .filter((c) => c.id.includes(`:${skillSlug}:`))
+        .map((c) => c.id);
+      return {
+        ...version,
+        id: version.id.replace(oldCommitSha, input.newCommitSha),
+        framework_version_id: frameworkVersionId,
+        component_ids: versionComponentIds.length > 0 ? versionComponentIds : version.component_ids.filter((id) => componentDefinitions.some((c) => c.id === id)),
+        workflow_ids: workflowDefinitions.map((workflow) => workflow.id),
+        artifact_ids: artifactDefinitions.map((artifact) => artifact.id),
+        remainder: version.remainder ?? remainder,
+      };
+    });
   const document = CanonicalIRDocumentSchema.parse({
     ...base,
     generated_at: input.generatedAt ?? new Date().toISOString(),
@@ -383,10 +396,11 @@ export async function executeIncrementalDecomposition(
       commit_sha: input.newCommitSha,
       snapshot_hash: input.snapshotHash,
       extracted_at: input.generatedAt ?? new Date().toISOString(),
+      skills_count: skills.length,
       components_count: componentDefinitions.length,
       remainder_metrics: remainderMetrics,
     },
-    skills: parsedDocument?.skills.length ? parsedDocument.skills : base.skills,
+    skills,
     skill_versions: skillVersions,
     component_definitions: componentDefinitions,
     component_instances: componentInstances,
