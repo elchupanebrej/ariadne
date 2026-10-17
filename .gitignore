@@ -25,6 +25,7 @@ dist/
 !.agents/skills/product-graph/
 !.agents/skills/methodize/
 !.agents/skills/methodize-ariadne/
+!.agents/skills/evolution-lab/
 
 # Agent caches and temporary files
 .agents/**/.cache/

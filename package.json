@@ -32,6 +32,7 @@
     ".agents/skills/ariadne-validate",
     ".agents/skills/ariadne-user-challenge",
     ".agents/skills/ariadne-narrative",
+    ".agents/skills/evolution-lab",
     "docs/evolution-lab-cli.md",
     "README.md",
     "LICENSE"
