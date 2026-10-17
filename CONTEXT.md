@@ -1,0 +1,36 @@
+# Ariadne & Mythological Substrate Domain Context
+
+## Greek Mythological Taxonomy & Architecture
+
+- **🧵 Ariadne (Ариадна)**: The epistemic navigation engine. Tracks decisions, evidence DAGs, and contradiction resolution across the labyrinth of skills and requirements.
+- **🏛️ Metis (Метида — «Желудок»)**: The canonical knowledge reservoir and substrate. Just as Zeus swallowed Metis to absorb her wisdom into his core, Metis digests external skills into an invariant B1–B9 basis, indexed equivalence classes, and physical runnable mirrors.
+- **🔨 Daedalus (Дедал — бывший Evolution Lab)**: The architect and engineer. Decomposes multi-skill repositories into AST components, anchors modules by user intent, and maps structural dependencies.
+- **🦁 Chimera (Химера — Движок синтеза)**: Synthesizes disparate skills into coherent hybrid modules with Modal Semantic Cores, reconciling conflicting policies into explicit execution modes.
+- **🌊 Proteus (Протей — Реконструктор)**: The polymorphic projector. Compiles canonical IR into discrete micro-skills, state-machine macro-workflows, and platform configuration overlays (portable Agent Skills, Claude Code, Gemini CLI, OpenCode).
+- **🛡️ Talos (Талос — Харнесс и Верификатор)**: The bronze automaton guard. Runs autonomous verification suites (B7 Verification) and architecture test oracles (`npm run test:arch`) to prevent regression.
+
+---
+
+## Epistemic Skill Digestion Substrate
+
+### Substrate ("Metis")
+The central canonical repository of digested agent skills, maintaining a dual representation:
+1. **Substrate Index (IR Graph)**: A content-addressed canonical component graph (B1–B9 basis dimensions: Adapters, Workflows, Policies, Traits, Operations, Contracts, Verification, State, Artifacts), equivalence classes, and lossless source remainder slices.
+2. **Physical Skill Cache**: A runnable filesystem mirror containing standalone, testable skill directories (`.harness-lab/substrate/skills/<slug>/`) used for empirical verification and benchmark harnesses. Each physical skill includes an autonomous verification suite (B7 Verification).
+
+### Skill Digestion
+The automated pipeline that ingests external agent skill repositories, extracts AST-level structures, decomposes them into Canonical Basis (B1–B9) components without information loss, identifies equivalence classes against the existing Substrate, and records newly discovered extensions.
+
+### Anchored Semantic Clustering
+The method of discovering skill boundaries within a multi-skill repository by identifying root user intents and command declarations as seed anchors (e.g., `/tdd`, `/review`, `/diagnose`) and clustering AST component neighborhoods using natural language semantic abstractions evaluated by an LLM classifier, preventing over-fragmentation and hairball coupling.
+
+### Modal Semantic Core (Ядро + Режимы)
+An architectural synthesis pattern where conflicting or alternative behaviors across skills are reconciled not by pruning, but by extracting an invariant shared operational core (Semantic Core) and parameterizing variations into explicit execution modes (e.g., `inline-fast` vs `isolated-worktree`).
+- **Declaration**: Declared in YAML frontmatter via `modes: [standard (default), fast, paranoid]` with conditional execution sections in the markdown body.
+- **Evaluation**: Every synthesized candidate is evaluated through LLM semantic judges and Ariadne epistemic gates.
+
+### Two-Level Reconstruction & Macro-Workflows (Proteus)
+The output projection structure consisting of:
+- **Micro-skills**: Atomic, single-responsibility operational instructions.
+- **Macro-workflows**: End-to-end task lifecycle orchestrators that coordinate micro-skills via a State Transition Matrix (Given-When-Then / finite state machine) and Context Pointer Protocol, preserving the model context window.
+- **Platform Overlay**: Harness-specific configuration adapters (hooks, aliases, environment settings for Claude Code, Gemini CLI, OpenCode).
