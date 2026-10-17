@@ -30,3 +30,31 @@ dist/
 .agents/**/.cache/
 .agents/**/*.log
 .agents/**/scratch/
+/graphify-out/cache/
+/eval/attempts/
+
+# Reproducible documentation previews
+/docs/.diagram-check/
+/docs/*_album_previews/
+
+# Local graph projections and caches
+/graphify-out/20??-??-??/
+/graphify-out/*.json
+/graphify-out/.graphify_*
+/graphify-out/.graph.html.stale
+/graphify-out/.vocab.txt
+/graphify-out/GRAPH_REPORT.md
+/graphify-out/memory/
+/graphify-out/reflections/
+/src/graphify-out/cache/
+/.ariadne/extract/context-bundle.json
+
+# Disposable CLI evaluation series and benchmark output
+/eval/series/dev-cli-test-*/
+/eval/series/rerun-cli-test-*/
+/benchmark-results.json
+/EVD-BENCH-PASS.json
+
+# Python bytecode
+__pycache__/
+*.py[cod]
