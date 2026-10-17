@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A short lesson on comparing two agent frameworks and extracting a portable shared core with Ariadne and the planned Evolution Lab.">
+  <title>Compare Two Frameworks, Then Extract a Portable Core</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Lesson 01 · 5 minutes</p>
+    <h1>Compare two frameworks, then extract a portable core</h1>
+    <p class="lede">The reliable common core is the smallest set of behaviors and invariants that both frameworks can prove. Similar names and high similarity scores are only leads.</p>
+    <p class="meta">Mission: identify reusable behavior, keep runtime details in adapters, and preserve the evidence behind each mapping.</p>
+  </header>
+
+  <aside class="callout warning" aria-label="Current repository status">
+    <strong>Repository status:</strong> Ariadne's graph CLI is available in this checkout. The Evolution Lab comparator and synthesizer are specified under <code>.scratch/universal-agent-harness/</code>, but no <code>src/evolution-lab/</code> or <code>evolution-lab</code> binary is present. This lesson teaches the intended workflow and how to record it with Ariadne; the planned Evolution Lab commands are not runnable here yet. See <a href="../package.json">package.json</a> and <a href="../docs/adr/0021-universal-agent-harness-metamodel-and-evolution-lab-architecture.md">ADR-0021</a>.
+  </aside>
+
+  <section id="two-tools">
+    <h2>Two layers, two jobs</h2>
+    <div class="tool-grid">
+      <article class="panel">
+        <h3>Ariadne: keep the reasoning honest</h3>
+        <p>Frame the behavior, record unknowns and candidate architectures, attach evidence, and lock a decision only after its requirements pass.</p>
+      </article>
+      <article class="panel">
+        <h3>Evolution Lab: compare the frameworks</h3>
+        <p>The planned lab maps each source into a shared Canonical IR, compares components, graph structure, and behavior, then can synthesize a selected hybrid.</p>
+      </article>
+    </div>
+    <p>Ariadne does not infer framework equivalence by itself. It supplies the decision ledger and evidence gates around that comparison.</p>
+  </section>
+
+  <section id="workflow">
+    <h2>The comparison workflow</h2>
+    <div class="steps">
+      <article class="step"><h3>Frame the behavior</h3><p>Write the observable outcome without naming Framework A or B. Include preconditions, postconditions, hard invariants, and failure behavior.</p></article>
+      <article class="step"><h3>Pin both sources</h3><p>Record repository and exact commit for each framework. A moving branch makes the comparison hard to reproduce.</p></article>
+      <article class="step"><h3>Map into one basis</h3><p>Decompose both snapshots into the same B1–B9 dimensions. Keep source path, line range, and content hash with every extracted claim.</p></article>
+      <article class="step"><h3>Compare three levels</h3><p>Check component meaning, relationship/workflow structure, and observed behavior. A component match does not imply matching failure behavior.</p></article>
+      <article class="step"><h3>Classify overlap</h3><p>Mark each pair as equivalent, partial, unique, or conflicting. Split partial components before proposing a shared core.</p></article>
+      <article class="step"><h3>Compose and verify</h3><p>Select the common components, retain adapters and extensions, resolve policy collisions explicitly, rewire relationships, then validate provenance and behavior.</p></article>
+    </div>
+  </section>
+
+  <section id="basis">
+    <h2>Use the same nine lenses on both frameworks</h2>
+    <div class="basis-grid">
+      <div class="basis"><strong>B1 · Contracts</strong><span>Preconditions, postconditions, invariants</span></div>
+      <div class="basis"><strong>B2 · Operations</strong><span>Commands, tools, side effects</span></div>
+      <div class="basis"><strong>B3 · Workflows</strong><span>Phases, branches, terminal conditions</span></div>
+      <div class="basis"><strong>B4 · Traits</strong><span>Role, tone, reasoning style</span></div>
+      <div class="basis"><strong>B5 · Policies</strong><span>Permissions, guardrails, precedence</span></div>
+      <div class="basis"><strong>B6 · Artifacts</strong><span>Inputs, outputs, schemas, reports</span></div>
+      <div class="basis"><strong>B7 · State</strong><span>Scope, storage, retention</span></div>
+      <div class="basis"><strong>B8 · Adapters</strong><span>Host runtimes and protocol bridges</span></div>
+      <div class="basis"><strong>B9 · Verification</strong><span>Tests, oracles, pass criteria</span></div>
+    </div>
+    <p>The basis is a filing system for comparison. Sharing a dimension such as “workflow” does not mean the workflows are equivalent.</p>
+  </section>
+
+  <section id="classification">
+    <h2>Decide what belongs in the core</h2>
+    <table>
+      <thead><tr><th>Classification</th><th>Evidence to look for</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Common core</strong></td><td>Same observable postconditions and hard invariants in both sources, confirmed at the needed evidence level.</td><td>Shared contract or framework-neutral component.</td></tr>
+        <tr><td><strong>Adapter</strong></td><td>Same behavior, different host API, command, storage, or runtime integration.</td><td>Framework-specific boundary around the core.</td></tr>
+        <tr><td><strong>Partial overlap</strong></td><td>One part matches but the component also contains framework-specific behavior.</td><td>Split the shared behavior from the extension before composing.</td></tr>
+        <tr><td><strong>Extension</strong></td><td>A useful capability appears in only one framework and is not required by the shared contract.</td><td>Optional module or framework-specific feature.</td></tr>
+        <tr><td><strong>Conflict</strong></td><td>Incompatible invariants, permissions, lifecycle rules, or terminal conditions.</td><td>Keep separate or resolve through an explicit policy; never average the rules.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Example:</strong> Suppose both frameworks require “run the applicable tests and report failures before claiming success,” but one calls a shell command and the other calls a host test tool. The test-evidence contract can be shared (B1/B9); the invocation belongs in separate adapters (B2/B8). This is an illustrative example, not a claim about either real framework.
+    </div>
+    <p>A comparison score can rank likely matches. It cannot turn an unverified match into a shared invariant. In the project design, a contradictory safety rule is classified as <code>incompatible</code> even when other parts look similar.</p>
+  </section>
+
+  <section id="ariadne-route">
+    <h2>Record the decision with Ariadne</h2>
+    <ol>
+      <li><strong>FRAME:</strong> state the framework-neutral behavior and its observable success/failure conditions.</li>
+      <li><strong>UNK / ASM:</strong> record a decision-significant unknown, such as whether two “review” components enforce the same approval rule.</li>
+      <li><strong>CAN:</strong> compare at least three distinct designs: A owns the core with a B adapter; B owns the core with an A adapter; or a neutral core has adapters for both. A fourth option is to keep separate implementations behind one shared contract.</li>
+      <li><strong>EVDREQ → EVD:</strong> request evidence that distinguishes the candidates, then record the source inspection, contract run, or behavioral result with its scope.</li>
+      <li><strong>DEP:</strong> when the shared core has broad impact, map imports, runtime calls, state ownership, deployment, and migration links.</li>
+      <li><strong>DEC:</strong> filter out any design that fails a hard invariant; compare cost only among eligible designs. Lock the decision only when its required evidence and risks are recorded.</li>
+    </ol>
+    <p>This route follows Ariadne's <a href="../.agents/skills/ariadne/SKILL.md">router</a>: Frame, Knowledge, Explore, Dependencies, Value, then Validate as each branch becomes relevant.</p>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: core or adapter?</h2>
+    <div class="exercise">
+      <p><strong>Scenario:</strong> Framework A and Framework B both require a test run before completion and both report the test result. A starts the suite through a shell command; B uses a host-provided test tool. What belongs in the core, and what stays in adapters?</p>
+      <label for="practice-answer">Write a one-sentence answer before revealing the model answer.</label>
+      <textarea id="practice-answer" placeholder="The shared core is… The adapters…"></textarea>
+      <button type="button" data-reveal="answer-one" aria-expanded="false">Show model answer</button>
+      <div class="answer" id="answer-one" aria-live="polite">
+        <p><strong>Model answer:</strong> Share the verified contract to run tests and report the result; keep shell versus host-tool invocation in separate adapters. Confirm both sources really enforce the same completion condition before calling it common core.</p>
+      </div>
+    </div>
+    <div class="exercise">
+      <p><strong>Transfer:</strong> A says “approval MUST happen before edits”; B says “edits MAY happen autonomously.” Is this a shared core?</p>
+      <button type="button" data-reveal="answer-two" aria-expanded="false">Reveal the check</button>
+      <div class="answer" id="answer-two" aria-live="polite">
+        <p><strong>Check:</strong> No. This is a policy conflict, not a common behavior. Record the contradiction and preserve it until an explicit rule or scoped operating mode resolves it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="planned-pipeline">
+    <h2>What the planned CLI flow will look like</h2>
+    <pre><code>pin sources → discover units → analyze into Canonical IR → validate
+compare component, structure, and behavior → select a recipe → synthesize → audit</code></pre>
+    <p>The specifications sketch CLI subcommands for this lifecycle. Because the executable is not integrated in this checkout—and the design documents differ on some option names—treat that grammar as planned interface, not a command to run today.</p>
+  </section>
+
+  <section id="sources">
+    <h2>Primary sources in this repository</h2>
+    <ul class="sources">
+      <li><a href="../.scratch/universal-agent-harness/spec.md">Universal Agent Harness specification</a> — Canonical IR, B1–B9, provenance, and planned pipeline.</li>
+      <li><a href="../.scratch/universal-agent-harness/assets/08-comparator-and-drift-engine-specification.md">Comparator specification</a> — the three comparison levels and alignment classes.</li>
+      <li><a href="../.scratch/universal-agent-harness/assets/10-synthesis-and-hybridization-engine-specification.md">Synthesis specification</a> — recipe selection, conflicts, rewiring, and audit gates.</li>
+      <li><a href="../docs/adr/0028-component-hybridization-and-policy-conflict-arbitration.md">ADR-0028</a> — policy collision handling.</li>
+      <li><a href="../.agents/skills/ariadne-frame/SKILL.md">Ariadne Frame</a>, <a href="../.agents/skills/ariadne-explore/SKILL.md">Explore</a>, <a href="../.agents/skills/ariadne-knowledge/SKILL.md">Knowledge</a>, <a href="../.agents/skills/ariadne-dependencies/SKILL.md">Dependencies</a>, <a href="../.agents/skills/ariadne-value/SKILL.md">Value</a>, and <a href="../.agents/skills/ariadne-validate/SKILL.md">Validate</a>.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Use the <a href="../reference/framework-comparison.html">one-page comparison reference</a> while inspecting two real frameworks. Bring back any unclear part or name the two frameworks and we can walk through their first comparison together.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-reveal]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const answer = document.getElementById(button.dataset.reveal);
+        const open = answer.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(open));
+        button.textContent = open ? "Hide model answer" : "Show model answer";
+      });
+    });
+  </script>
+</body>
+</html>

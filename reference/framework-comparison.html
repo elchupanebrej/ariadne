@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Framework Comparison — Quick Reference</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Quick reference</p>
+    <h1>Compare two frameworks and find the portable core</h1>
+    <p class="lede">A compact checklist for the moment you inspect Framework A and Framework B.</p>
+  </header>
+
+  <section>
+    <h2>Sequence</h2>
+    <ol>
+      <li>Write one framework-neutral behavioral contract.</li>
+      <li>Pin exact repository commits for A and B.</li>
+      <li>Map source components to B1–B9 and attach source provenance.</li>
+      <li>Compare component meaning, relationship structure, and observed behavior.</li>
+      <li>Classify each pair as common, partial, adapter-specific, unique, or conflicting.</li>
+      <li>Explore at least three core/adapter designs; note state ownership and change radius.</li>
+      <li>Filter failed invariants before comparing costs.</li>
+      <li>Validate claims at the rung required by their claim class; preserve unresolved unknowns.</li>
+      <li>Synthesize only selected components, rewire references, then audit conflicts and provenance.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Classification test</h2>
+    <table>
+      <thead><tr><th>Ask</th><th>If yes</th></tr></thead>
+      <tbody>
+        <tr><td>Do both components guarantee the same observable postconditions and hard invariants?</td><td>Candidate for common core; still verify source and behavior.</td></tr>
+        <tr><td>Is the behavior the same but the host API, command, or storage different?</td><td>Keep the difference in an adapter.</td></tr>
+        <tr><td>Does only part of a larger component match?</td><td>Split the shared function from framework-specific extensions.</td></tr>
+        <tr><td>Does one component exist only in one framework?</td><td>Keep it as an optional extension unless the shared contract requires it.</td></tr>
+        <tr><td>Do permissions, MUST/MUST NOT rules, or terminal conditions conflict?</td><td>Record a conflict. Do not merge until an explicit rule or operating mode resolves it.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Ariadne card route</h2>
+    <p><code>FRAME</code> behavior → <code>UNK/ASM</code> unresolved facts → <code>CAN</code> structural alternatives → <code>EVDREQ</code> discriminating check → <code>EVD</code> receipt → <code>DEP</code> boundary/coupling map when needed → <code>DEC</code> only after hard requirements pass.</p>
+  </section>
+
+  <section>
+    <h2>Don't confuse</h2>
+    <ul>
+      <li>Same label with same behavior.</li>
+      <li>Same basis dimension with equivalent component.</li>
+      <li>Similarity score with proof.</li>
+      <li>Smaller core with lower total operational cost.</li>
+      <li>Successful schema validation with behavioral parity.</li>
+    </ul>
+  </section>
+
+  <footer><a href="../lessons/0001-compare-agent-frameworks.html">Return to lesson 01</a> · <a href="../RESOURCES.md">Sources</a></footer>
+</body>
+</html>
