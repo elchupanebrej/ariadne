@@ -197,4 +197,19 @@ export {
   type SourceExtensionEntry,
   type SourceExtensionJudgment,
 } from "./evidence/core-classification.js";
+export {
+  SNAPSHOT_RECONSTRUCTION_VERSION,
+  SnapshotReconstructionFileSchema,
+  SnapshotReconstructionUnitSchema,
+  SnapshotReconstructionIntegritySchema,
+  SnapshotReconstructionManifestSchema,
+  SnapshotReconstructionIntegrityError,
+  reconstructFrameworkFromCoreAndExtensions,
+  type SnapshotReconstructionFile,
+  type SnapshotReconstructionUnit,
+  type SnapshotReconstructionIntegrity,
+  type SnapshotReconstructionManifest,
+  type ReconstructFrameworkInput,
+  type ReconstructFrameworkResult,
+} from "./reconstruction/snapshot-reconstruction.js";
 

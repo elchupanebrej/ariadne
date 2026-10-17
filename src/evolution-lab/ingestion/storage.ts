@@ -72,3 +72,15 @@ export function resolveCoreJudgmentsPath(
 ): string {
   return join(resolveCoreDirectory(storageRoot, baseFrameworkId, baseCommitSha, targetFrameworkId, targetCommitSha), "core-judgments.json");
 }
+
+export function resolveRoundtripReconstructionDirectory(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  return join(storageRoot, "reconstructions", "roundtrip", pairKey);
+}
+

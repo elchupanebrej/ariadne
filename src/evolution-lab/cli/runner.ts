@@ -20,6 +20,7 @@ import { runSubmitCommand } from "./submit.js";
 import { runContinueCommand } from "./continue.js";
 import { runBasisContinueCommand, runBasisPrepareCommand, runBasisSubmitCommand } from "./basis-audit.js";
 import { runCoreContinueCommand, runCorePrepareCommand, runCoreSubmitCommand } from "./core-classification.js";
+import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
 import { runSynthesizeCommand } from "./synthesize.js";
@@ -40,6 +41,7 @@ Usage:
   evolution-lab core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   evolution-lab core-submit  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
   evolution-lab core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
   evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
   evolution-lab validate    --ir <path> [--strict]
   evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
@@ -66,6 +68,7 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   "core-prepare": "Usage: evolution-lab core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
   "core-submit": "Usage: evolution-lab core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
   "core-continue": "Usage: evolution-lab core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
+  "reconstruct-snapshots": "Usage: evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
   analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
@@ -155,6 +158,7 @@ export async function runEvolutionLabCli(
     if (command === "core-prepare") return await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-submit") return await runCoreSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-continue") return await runCoreContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "reconstruct-snapshots") return await runReconstructSnapshotsCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
