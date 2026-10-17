@@ -212,4 +212,30 @@ export {
   type ReconstructFrameworkInput,
   type ReconstructFrameworkResult,
 } from "./reconstruction/snapshot-reconstruction.js";
+export {
+  ROUNDTRIP_JUDGMENTS_VERSION,
+  SkillAspectEquivalenceSchema,
+  SkillRoundtripJudgmentSchema,
+  SkillRoundtripEvidenceChunkSchema,
+  RoundtripEvidenceManifestSchema,
+  RoundtripSubmissionFileSchema,
+  PersistedRoundtripJudgmentsSchema,
+  RoundtripSubmissionError,
+  prepareRoundtripEvidence,
+  validateRoundtripSubmission,
+  mergeRoundtripJudgments,
+  describeRoundtripStatus,
+  type SkillAspectEquivalence,
+  type SkillRoundtripJudgment,
+  type SkillRoundtripEvidenceChunk,
+  type RoundtripEvidenceManifest,
+  type RoundtripSubmissionFile,
+  type PersistedRoundtripJudgments,
+  type FrameworkSkillStatus,
+  type RoundtripStatus,
+  type PrepareRoundtripEvidenceInput,
+  type ValidateRoundtripSubmissionInput,
+  type DescribeRoundtripStatusInput,
+} from "./roundtrip/roundtrip-judgment.js";
+
 

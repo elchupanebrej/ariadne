@@ -84,3 +84,41 @@ export function resolveRoundtripReconstructionDirectory(
   return join(storageRoot, "reconstructions", "roundtrip", pairKey);
 }
 
+export function resolveRoundtripJudgmentsDirectory(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  return join(storageRoot, "roundtrip-judgments", pairKey);
+}
+
+export function resolveRoundtripEvidencePath(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  return join(
+    resolveRoundtripJudgmentsDirectory(storageRoot, baseFrameworkId, baseCommitSha, targetFrameworkId, targetCommitSha),
+    "roundtrip-evidence.json",
+  );
+}
+
+export function resolveRoundtripJudgmentsPath(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  return join(
+    resolveRoundtripJudgmentsDirectory(storageRoot, baseFrameworkId, baseCommitSha, targetFrameworkId, targetCommitSha),
+    "roundtrip-judgments.json",
+  );
+}
+
+

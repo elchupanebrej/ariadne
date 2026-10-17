@@ -6,10 +6,10 @@ Parent: [26-semantic-core-round-trip-e2e-spec](26-semantic-core-round-trip-e2e-s
 
 **Blocked by:** [31-reconstruct-framework-snapshots](31-reconstruct-framework-snapshots.md)
 
-Status: ready-for-agent
+Status: resolved
 
-- [ ] The CLI prepares the original and reconstructed evidence for every original skill, with source references, provenance, and relevant behavior and policy context.
-- [ ] The external LLM judges equivalence in meaning, behavior, and constraints; the CLI never invokes a model or infers semantic equivalence from deterministic signals.
-- [ ] Each submitted judgment records the skill and snapshot references, evidence, rationale, and explicit uncertainty, and is validated and persisted by the CLI.
-- [ ] Negative or uncertain judgments remain visible and do not count as successful reconstruction; the round-trip is complete only when every original skill has an affirmative equivalence judgment.
-- [ ] Deterministic tests verify coverage of all skills and ensure missing, negative, or uncertain judgments cannot produce a successful round-trip result.
+- [x] The CLI prepares the original and reconstructed evidence for every original skill, with source references, provenance, and relevant behavior and policy context.
+- [x] The external LLM judges equivalence in meaning, behavior, and constraints; the CLI never invokes a model or infers semantic equivalence from deterministic signals.
+- [x] Each submitted judgment records the skill and snapshot references, evidence, rationale, and explicit uncertainty, and is validated and persisted by the CLI.
+- [x] Negative or uncertain judgments remain visible and do not count as successful reconstruction; the round-trip is complete only when every original skill has an affirmative equivalence judgment.
+- [x] Deterministic tests verify coverage of all skills and ensure missing, negative, or uncertain judgments cannot produce a successful round-trip result.
