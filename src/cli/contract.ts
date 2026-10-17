@@ -38,6 +38,7 @@ Usage:
   evolution-lab <subcommand> [flags]
   ariadne metis (status|digest) [options]
   ariadne digest <source> [options]
+  ariadne talos [verify] [options]
   ariadne merge-driver <ancestor> <current> <other> <result>
   ariadne merge-resolve [--auto]
   ariadne merge-setup [--hooks]

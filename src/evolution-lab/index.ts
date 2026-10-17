@@ -269,3 +269,27 @@ export {
   type ChimeraSynthesisInput,
   type ChimeraSynthesisResult,
 } from "./synthesis/chimera.js";
+export {
+  MacroWorkflowTransitionSchema,
+  MacroWorkflowDefinitionSchema,
+  FEATURE_DELIVERY_PIPELINE,
+  CRITICAL_BUGFIX_PIPELINE,
+  STANDARD_MACRO_WORKFLOWS,
+  renderMacroWorkflow,
+  emitDefaultMacroWorkflows,
+  type MacroWorkflowTransition,
+  type MacroWorkflowDefinition,
+} from "./reconstruction/workflows.js";
+export {
+  TALOS_VERSION,
+  TalosViolationSchema,
+  TalosSkillReportSchema,
+  TalosWorkflowReportSchema,
+  TalosVerificationReportSchema,
+  TalosVerificationHarness,
+  type TalosViolation,
+  type TalosSkillReport,
+  type TalosWorkflowReport,
+  type TalosVerificationReport,
+  type TalosOptions,
+} from "./talos/index.js";
