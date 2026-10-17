@@ -243,13 +243,21 @@ export class PortableSkillsReconstructor {
   }
 }
 
-function renderPortableSkill(input: {
+export interface RenderPortableSkillInput {
   name: string;
   description: string;
   frameworkName: string;
   components: CanonicalIRDocument["component_definitions"];
   remainders: CanonicalIRDocument["remainder"]["slices"];
-}): string {
+  modes?: Array<{
+    name: string;
+    description: string;
+    default?: boolean;
+    condition_predicate?: string;
+  }>;
+}
+
+export function renderPortableSkill(input: RenderPortableSkillInput): string {
   const dimensions = [...new Set(input.components.map((component) => component.dimension))];
   const tools = [...new Set(input.components.flatMap((component) => {
     if (component.dimension !== "Operations") return [];
@@ -261,6 +269,17 @@ function renderPortableSkill(input: {
     `name: ${yamlString(input.name)}`,
     `description: ${yamlString(input.description || `Portable execution guide from ${input.frameworkName}.`)}`,
     'version: "1.0.0"',
+    ...(input.modes && input.modes.length > 0
+      ? [
+          "modes:",
+          ...input.modes.flatMap((mode) => [
+            `  - name: ${yamlString(mode.name)}`,
+            `    description: ${yamlString(mode.description)}`,
+            ...(mode.default !== undefined ? [`    default: ${mode.default}`] : []),
+            ...(mode.condition_predicate ? [`    condition_predicate: ${yamlString(mode.condition_predicate)}`] : []),
+          ]),
+        ]
+      : []),
     "tools:",
     ...(tools.length > 0 ? tools.map((tool) => `  - ${yamlString(tool)}`) : ["  - \"shell\""]),
     "compatibility:",

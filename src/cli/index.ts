@@ -30,6 +30,7 @@ import { runMergeCheck } from "./commands/merge-check.js";
 import { runMergeSync } from "./commands/merge-sync.js";
 import { runMigrate } from "./commands/migrate.js";
 import { runLab } from "./commands/lab.js";
+import { runMetis } from "./commands/metis.js";
 import { AriadneError, formatDiagnostic } from "../core/errors.js";
 import { CLI_HELP, CLI_VERSION, hasHelp, normalizeCliError, type CliIO } from "./contract.js";
 
@@ -104,6 +105,8 @@ export async function runCli(
     if (command === "merge-sync") return await runMergeSync(args.slice(1), io);
     if (command === "migrate") return await runMigrate(args.slice(1), io);
     if (command === "lab") return await runLab(args.slice(1), io);
+    if (command === "metis") return await runMetis(args.slice(1), io);
+    if (command === "digest") return await runMetis(["digest", ...args.slice(1)], io);
     throw new AriadneError({
       code: "INVALID_INPUT",
       message: `Unknown command: ${command}`,

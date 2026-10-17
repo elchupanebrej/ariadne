@@ -1,0 +1,138 @@
+import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
+import { MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
+
+const METIS_USAGE = `Usage:
+  ariadne metis status [--format json|human] [--storage <path>]
+  ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]
+`;
+
+export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
+  if (hasHelp(args) || args.length === 0) {
+    io.stdout.write(METIS_USAGE);
+    return 0;
+  }
+
+  const subcommand = args[0];
+  const subArgs = args.slice(1);
+
+  if (subcommand === "status") {
+    return await runMetisStatus(subArgs, io);
+  }
+  if (subcommand === "digest") {
+    return await runMetisDigest(subArgs, io);
+  }
+
+  throw syntaxError(`Unknown metis subcommand '${subcommand}'. ${METIS_USAGE.trim()}`);
+}
+
+async function runMetisStatus(args: readonly string[], io: CliIO): Promise<number> {
+  const usage = "Usage: ariadne metis status [--format json|human] [--storage <path>]";
+  if (hasHelp(args)) {
+    io.stdout.write(`${usage}\n`);
+    return 0;
+  }
+
+  const { format, rest } = parseOutputFormat(args, ["json", "human"], "human", usage);
+  const parsed = parseOptions(
+    rest,
+    [
+      { name: "storage", takesValue: true },
+      { name: "json" },
+    ],
+    usage,
+  );
+
+  const isJson = format === "json" || parsed.flags.has("json");
+  const storageRoot = parsed.values.get("storage");
+
+  const engine = new MetisSubstrateEngine({ storageRoot, cwd: io.cwd });
+  const status = await engine.status();
+
+  if (isJson) {
+    io.stdout.write(
+      `${JSON.stringify({ status: "success", command: "metis", subcommand: "status", data: status }, null, 2)}\n`,
+    );
+    return 0;
+  }
+
+  const lines = [
+    "Metis Substrate Status",
+    `Storage Root: ${status.storage_root}`,
+    `Index File:   ${status.index_file}`,
+    `Skills Dir:   ${status.skills_dir}`,
+    `Total Skills: ${status.stats.total_skills}`,
+    `Total Components: ${status.stats.total_components} (deduplicated: ${status.stats.total_deduplicated_components})`,
+  ];
+
+  if (status.skills.length > 0) {
+    lines.push("", "Digested Skills:");
+    for (const skill of status.skills) {
+      const verifiedTag = skill.has_verification_suite ? "[verified]" : "[unverified]";
+      lines.push(
+        `  - ${skill.slug} (v${skill.version}, ${skill.component_count} components) ${verifiedTag}`,
+      );
+    }
+  } else {
+    lines.push("", "No skills currently digested in the substrate.");
+  }
+
+  io.stdout.write(`${lines.join("\n")}\n`);
+  return 0;
+}
+
+async function runMetisDigest(args: readonly string[], io: CliIO): Promise<number> {
+  const usage =
+    "Usage: ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]";
+  if (hasHelp(args)) {
+    io.stdout.write(`${usage}\n`);
+    return 0;
+  }
+
+  const { format, rest } = parseOutputFormat(args, ["json", "human"], "human", usage);
+  const parsed = parseOptions(
+    rest,
+    [
+      { name: "storage", takesValue: true },
+      { name: "name", takesValue: true },
+      { name: "commit", takesValue: true },
+      { name: "json" },
+    ],
+    usage,
+  );
+
+  if (parsed.positionals.length === 0) {
+    throw syntaxError(`Missing <source> argument. ${usage}`);
+  }
+  if (parsed.positionals.length > 1) {
+    throw syntaxError(`Unexpected positional arguments. ${usage}`);
+  }
+
+  const source = parsed.positionals[0];
+  const isJson = format === "json" || parsed.flags.has("json");
+  const storageRoot = parsed.values.get("storage");
+  const frameworkName = parsed.values.get("name");
+  const commitSha = parsed.values.get("commit");
+
+  const engine = new MetisSubstrateEngine({ storageRoot, cwd: io.cwd });
+  const result = await engine.digestSource(source, { frameworkName, commitSha });
+
+  if (isJson) {
+    io.stdout.write(
+      `${JSON.stringify({ status: "success", command: "metis", subcommand: "digest", data: result }, null, 2)}\n`,
+    );
+    return 0;
+  }
+
+  const lines = [
+    "Metis Digestion Complete",
+    `Source:    ${source}`,
+    `Framework: ${result.framework_id}`,
+    `Digested Skills (${result.skills_digested.length}):`,
+    ...result.skills_digested.map((slug) => `  - ${slug} (${result.physical_skills_dir}/${slug})`),
+    `Components: ${result.components_ingested} ingested, ${result.components_deduplicated} deduplicated`,
+    "Autonomous Verification: Generated (B7 Verification)",
+  ];
+
+  io.stdout.write(`${lines.join("\n")}\n`);
+  return 0;
+}

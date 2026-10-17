@@ -4,10 +4,11 @@
 
 **Blocked by:** 01-multi-unit-proteus-reconstructor, 02-anchored-semantic-clustering-daedalus.
 
-Status: ready-for-agent
+Status: resolved
+Work status: completed
 
-- [ ] Substrate engine manages persistent registry of digested skills and content-addressed components.
-- [ ] Physical skill mirror is automatically synchronized under `.harness-lab/substrate/skills/`.
-- [ ] Each physical skill directory contains its own autonomous verification suite for benchmark harnesses.
-- [ ] CLI commands `ariadne metis status` and `ariadne metis digest` are registered and operational.
-- [ ] Unit tests verify ingestion, deduplication, and physical cache mirroring.
+- [x] Substrate engine manages persistent registry of digested skills and content-addressed components.
+- [x] Physical skill mirror is automatically synchronized under `.harness-lab/substrate/skills/`.
+- [x] Each physical skill directory contains its own autonomous verification suite for benchmark harnesses.
+- [x] CLI commands `ariadne metis status` and `ariadne metis digest` are registered and operational.
+- [x] Unit tests verify ingestion, deduplication, and physical cache mirroring.

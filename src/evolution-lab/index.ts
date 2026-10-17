@@ -237,5 +237,25 @@ export {
   type ValidateRoundtripSubmissionInput,
   type DescribeRoundtripStatusInput,
 } from "./roundtrip/roundtrip-judgment.js";
-
-
+export {
+  SUBSTRATE_INDEX_SCHEMA_VERSION,
+  SubstrateSkillModeSchema,
+  SubstrateSkillRecordSchema,
+  SubstrateComponentRecordSchema,
+  SubstrateEquivalenceClassRecordSchema,
+  MetisSubstrateStatsSchema,
+  MetisSubstrateIndexSchema,
+  MetisSubstrateEngine,
+  computeComponentContentHash,
+  type SubstrateSkillMode,
+  type SubstrateSkillRecord,
+  type SubstrateComponentRecord,
+  type SubstrateEquivalenceClassRecord,
+  type MetisSubstrateStats,
+  type MetisSubstrateIndex,
+  type MetisSubstrateOptions,
+  type DigestOptions,
+  type DigestResult,
+  type MetisStatusResult,
+  type MetisStatusSkillInfo,
+} from "./substrate/index.js";

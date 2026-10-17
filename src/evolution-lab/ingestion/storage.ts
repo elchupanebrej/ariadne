@@ -121,4 +121,18 @@ export function resolveRoundtripJudgmentsPath(
   );
 }
 
+export function resolveSubstrateDirectory(storageRoot: string): string {
+  return join(storageRoot, "substrate");
+}
 
+export function resolveSubstrateIndexPath(storageRoot: string): string {
+  return join(resolveSubstrateDirectory(storageRoot), "index.json");
+}
+
+export function resolveSubstrateSkillsDirectory(storageRoot: string): string {
+  return join(resolveSubstrateDirectory(storageRoot), "skills");
+}
+
+export function resolveSubstrateSkillDirectory(storageRoot: string, slug: string): string {
+  return join(resolveSubstrateSkillsDirectory(storageRoot), slug);
+}
