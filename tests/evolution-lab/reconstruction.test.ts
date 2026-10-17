@@ -114,6 +114,39 @@ describe("portable skills reconstruction API", () => {
     expect(report.metrics.invalid_relationship_ids).toEqual([]);
   });
 
+  it("emits discrete micro-skill files and scripts for multi-skill snapshots without monolithic bundling", () => {
+    const sourceFiles = new Map([
+      [
+        "skills/engineering/tdd/SKILL.md",
+        "---\nname: tdd\ndescription: TDD\n---\n# TDD\nThe agent MUST write a failing test first.\n\n```bash\nnpm test\n```\n",
+      ],
+      [
+        "skills/engineering/code-review/SKILL.md",
+        "---\nname: code-review\ndescription: Code Review\n---\n# Code Review\nReview standards and specifications.\n\n```bash\ngit diff\n```\n",
+      ],
+      ["README.md", "# Preserved notes\nKeep global notes intact.\n"],
+    ]);
+    const { document } = analyzeSnapshotFiles({ framework, commitSha, files: sourceFiles });
+    const reconstructed = new PortableSkillsReconstructor().reconstruct(document);
+
+    const paths = reconstructed.files.map((file) => file.path);
+    expect(paths).toContain(".agent/skills/tdd/SKILL.md");
+    expect(paths).toContain(".agent/skills/code-review/SKILL.md");
+    expect(paths.some((p) => p.includes(".agent/skills/tdd/scripts/"))).toBe(true);
+    expect(paths.some((p) => p.includes(".agent/skills/code-review/scripts/"))).toBe(true);
+
+    const tddSkill = reconstructed.files.find((f) => f.path === ".agent/skills/tdd/SKILL.md");
+    const reviewSkill = reconstructed.files.find((f) => f.path === ".agent/skills/code-review/SKILL.md");
+    expect(tddSkill?.content).toContain("TDD");
+    expect(tddSkill?.content).not.toContain("Review standards and specifications");
+    expect(reviewSkill?.content).toContain("Code Review");
+    expect(reviewSkill?.content).not.toContain("The agent MUST write a failing test first");
+
+    const report = verifyStructuralFidelity(document, reconstructed);
+    expect(report.verdict).toBe("PASS");
+    expect(report.metrics.orphan_component_ids).toEqual([]);
+  });
+
   it("fails structural fidelity for an orphan component and a dropped remainder", () => {
     const sourceFiles = new Map([
       ["skills/tdd/SKILL.md", "---\nname: tdd\ndescription: TDD\n---\n# TDD\nThe agent MUST verify changes.\n"],

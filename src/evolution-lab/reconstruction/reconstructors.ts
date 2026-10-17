@@ -131,12 +131,39 @@ export class NativeReconstructor {
 export class PortableSkillsReconstructor {
   reconstruct(inputDocument: CanonicalIRDocument): ReconstructionPackage {
     const document = CanonicalIRDocumentSchema.parse(inputDocument);
-    const skills = document.skills.length > 0
-      ? document.skills
+    let skills = document.skills.length > 0
+      ? [...document.skills]
       : [{ id: `skill:${document.framework.slug}:root`, framework_id: document.framework.id, name: document.framework.name, slug: "root", description: document.framework.description }];
+
+    const pathSlugs = new Set<string>();
+    for (const component of document.component_definitions) {
+      const slug = skillSlugFromPath(component.provenance.file_path);
+      if (slug) pathSlugs.add(slug);
+    }
+    for (const slice of document.remainder.slices) {
+      const slug = skillSlugFromPath(slice.source_reference.file_path);
+      if (slug) pathSlugs.add(slug);
+    }
+
+    const hadSingleGenericSkill = skills.length <= 1 && (skills[0]?.slug === "root" || skills[0]?.slug === "hybrid");
+    if (pathSlugs.size > 1 && hadSingleGenericSkill) {
+      const frameworkSlug = document.framework.slug;
+      skills = [...pathSlugs].sort().map((slug) => ({
+        id: `skill:${frameworkSlug}:${slug}`,
+        framework_id: document.framework.id,
+        name: slug,
+        slug,
+        description: `Modular capability: ${slug}`,
+      }));
+    }
+
     const ownerByComponentId = new Map<string, string>();
     for (const version of document.skill_versions) {
-      for (const componentId of version.component_ids) ownerByComponentId.set(componentId, version.skill_id);
+      for (const componentId of version.component_ids) {
+        if (!hadSingleGenericSkill || pathSlugs.size <= 1) {
+          ownerByComponentId.set(componentId, version.skill_id);
+        }
+      }
     }
     for (const component of document.component_definitions) {
       if (ownerByComponentId.has(component.id)) continue;
@@ -153,7 +180,7 @@ export class PortableSkillsReconstructor {
       const skillRemainders = document.remainder.slices.filter((slice) => {
         if (assignedRemainders.has(slice.id)) return false;
         const sourceSlug = skillSlugFromPath(slice.source_reference.file_path);
-        return sourceSlug === undefined || sourceSlug === slug || skills.length === 1;
+        return sourceSlug === undefined ? (skills.length === 1 || skill === skills[0]) : (sourceSlug === slug);
       });
       for (const slice of skillRemainders) assignedRemainders.add(slice.id);
       const remainderIds = skillRemainders.map((slice) => slice.id);
@@ -354,7 +381,7 @@ function safeSlug(value: string): string {
 }
 
 function skillSlugFromPath(path: string): string | undefined {
-  const match = /(?:^|\/)(?:skills|\.agent\/skills)\/([^/]+)\/(?:SKILL\.md|[^/]+)$/.exec(path);
+  const match = /(?:^|\/)(?:skills|\.agent\/skills)(?:\/[^/]+)*\/([^/]+)\/(?:SKILL\.md|[^/]+)$/i.exec(path);
   return match?.[1]?.toLowerCase();
 }
 
