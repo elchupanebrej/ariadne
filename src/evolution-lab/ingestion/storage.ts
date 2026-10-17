@@ -41,3 +41,34 @@ export function resolveBasisReviewPath(storageRoot: string, frameworkId: string,
 export function resolveBasisAuditPath(storageRoot: string, frameworkId: string, commitSha: string): string {
   return join(resolveEvidenceDirectory(storageRoot, frameworkId, commitSha), "basis-audit.json");
 }
+
+export function resolveCoreDirectory(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  return join(storageRoot, "core-classification", pairKey);
+}
+
+export function resolveCoreEvidencePath(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  return join(resolveCoreDirectory(storageRoot, baseFrameworkId, baseCommitSha, targetFrameworkId, targetCommitSha), "comparison-evidence.json");
+}
+
+export function resolveCoreJudgmentsPath(
+  storageRoot: string,
+  baseFrameworkId: string,
+  baseCommitSha: string,
+  targetFrameworkId: string,
+  targetCommitSha: string,
+): string {
+  return join(resolveCoreDirectory(storageRoot, baseFrameworkId, baseCommitSha, targetFrameworkId, targetCommitSha), "core-judgments.json");
+}

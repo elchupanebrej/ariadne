@@ -13,6 +13,13 @@ export {
   type BasisCommandOptions,
   type BasisCommandResult,
 } from "./basis-audit.js";
+export {
+  runCoreContinueCommand,
+  runCorePrepareCommand,
+  runCoreSubmitCommand,
+  type CoreCommandOptions,
+  type CoreCommandResult,
+} from "./core-classification.js";
 export { runEvalCommand, type EvalCommandOptions, type EvalCommandResult } from "./eval.js";
 export { runReconstructCommand, type ReconstructCommandOptions, type ReconstructCommandResult } from "./reconstruct.js";
 export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";

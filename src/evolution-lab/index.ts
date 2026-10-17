@@ -31,6 +31,9 @@ export {
   resolveBareMirrorPath,
   resolveBasisAuditPath,
   resolveBasisReviewPath,
+  resolveCoreDirectory,
+  resolveCoreEvidencePath,
+  resolveCoreJudgmentsPath,
   resolveEvidenceBundlePath,
   resolveEvidenceDirectory,
   resolveEvidenceManifestPath,
@@ -176,3 +179,22 @@ export {
   type BasisCoverageJudgment,
   type PersistedBasisAudit,
 } from "./evidence/basis-audit.js";
+export {
+  CORE_CLASSIFICATION_VERSION,
+  CoreClassificationSubmissionError,
+  CoreClassificationSubmissionFileSchema,
+  CoreEquivalenceJudgmentSchema,
+  PersistedCoreClassificationSchema,
+  SourceExtensionJudgmentSchema,
+  describeCoreClassificationStatus,
+  mergeCoreClassification,
+  validateCoreClassification,
+  type CoreClassificationStatus,
+  type CoreClassificationSubmissionFile,
+  type CoreComponentEntry,
+  type CoreEquivalenceJudgment,
+  type PersistedCoreClassification,
+  type SourceExtensionEntry,
+  type SourceExtensionJudgment,
+} from "./evidence/core-classification.js";
+
