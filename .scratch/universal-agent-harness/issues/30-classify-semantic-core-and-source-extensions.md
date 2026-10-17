@@ -6,10 +6,10 @@ Parent: [26-semantic-core-round-trip-e2e-spec](26-semantic-core-round-trip-e2e-s
 
 **Blocked by:** [29-audit-semantic-basis-coverage-and-independence](29-audit-semantic-basis-coverage-and-independence.md)
 
-Status: ready-for-agent
+Status: resolved
 
-- [ ] The CLI prepares complete, provenance-bound comparison evidence for the external LLM, including candidate-selection evidence across the full component scope.
-- [ ] The external LLM judges cross-source semantic equivalence and classifies each resolved component as Semantic Core or source-owned Extension; lexical similarity and structural overlap cannot decide or silently exclude candidates.
-- [ ] The CLI validates and stores each judgment with source revisions, component IDs, evidence, rationale, and uncertainty.
-- [ ] Only judged semantic equivalents enter the Semantic Core; classified non-core components remain attributed to their source in the shared Extension pool.
-- [ ] Unresolved or uncertain comparisons remain visible and are not silently counted as Core or Extension; deterministic tests cover the public judgment contract and provenance.
+- [x] The CLI prepares complete, provenance-bound comparison evidence for the external LLM, including candidate-selection evidence across the full component scope.
+- [x] The external LLM judges cross-source semantic equivalence and classifies each resolved component as Semantic Core or source-owned Extension; lexical similarity and structural overlap cannot decide or silently exclude candidates.
+- [x] The CLI validates and stores each judgment with source revisions, component IDs, evidence, rationale, and uncertainty.
+- [x] Only judged semantic equivalents enter the Semantic Core; classified non-core components remain attributed to their source in the shared Extension pool.
+- [x] Unresolved or uncertain comparisons remain visible and are not silently counted as Core or Extension; deterministic tests cover the public judgment contract and provenance.
