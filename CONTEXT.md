@@ -74,4 +74,19 @@ An isolated storage namespace for contradictory skill atoms that violate core pr
 ### Semantic Relation Taxonomy
 The normative 5-category classification (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_MODE`, `CONTRADICTION`, `NOVEL`) assigned by an external LLM judge under ADR-0031 to determine whether an incoming skill atom deduplicates an existing component, introduces an execution mode, triggers quarantine, or defines a new micro-skill.
 
+### Master Thread Manifest (Манифест Нити)
+The canonical, versioned artifact stored at `.harness-lab/substrate/thread/master-thread.json` containing the ordered sequence of engineering phases, typed `ContextPointer` handshake contracts, active micro-skill identifiers, evidentiary rungs, and finite state transition matrix (FSM) governing Ariadne's Thread.
+
+### Hysteresis Objective Function (Целевая функция с гистерезисом)
+The deterministic displacement scoring rule utilized by Moirai:
+1. **Unconditional Epistemic Gate**: If an incoming candidate demonstrates higher Evidentiary Ladder rank ($\text{Rung}_{candidate} > \text{Rung}_{incumbent}$) and 100% Talos B7 pass rate, displacement is unconditional.
+2. **Hysteresis Efficiency Gate ($\Delta \ge 15\%$)**: At equal Evidentiary Rungs, an incoming candidate displaces an incumbent only if it achieves at least 15% reduction in prompt token overhead via the Context Pointer Protocol, preventing churn and flapping on marginal differences.
+
+### Contract Chainability Invariant (Инвариант непрерывности контрактов)
+The strict type transitivity constraint governing dynamic phase evolution (addition, modification, or removal of macro-phases) within Ariadne's Thread, requiring that the output context pointers of any preceding phase transitively satisfy the required input context pointers of the succeeding phase ($\text{Output}(P_i) \supseteq \text{Input}(P_{i+1})$).
+
+### Talos Shadow Benchmark Trial (Теневой бенчмарк Талоса)
+The empirical pre-qualification harness executing candidate micro-skills or workflow mutations in an isolated Git worktree (`.agents/worktrees/talos-eval-<id>`) against synthetic golden fixtures, verifying 100% B7 test assertions and zero architectural invariant violations (`npm run test:arch`) before Moirai updates the Master Thread Manifest.
+
+
 
