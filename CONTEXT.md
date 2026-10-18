@@ -88,5 +88,11 @@ The strict type transitivity constraint governing dynamic phase evolution (addit
 ### Talos Shadow Benchmark Trial (Теневой бенчмарк Талоса)
 The empirical pre-qualification harness executing candidate micro-skills or workflow mutations in an isolated Git worktree (`.agents/worktrees/talos-eval-<id>`) against synthetic golden fixtures, verifying 100% B7 test assertions and zero architectural invariant violations (`npm run test:arch`) before Moirai updates the Master Thread Manifest.
 
+### Micro-Skill Dependency Manifest (Манифест зависимостей микро-скилла)
+The structured YAML frontmatter schema within physical `SKILL.md` files defining typed input/output context pointer contracts (`context_in`, `context_out`), multi-lifecycle dependencies (`dependencies: [...]`), and canonical aliases, ensuring standalone execution and workflow composability.
 
+### Hermetic Skill Bundle (Герметичный бандл скилла)
+An autonomous physical skill directory (`.harness-lab/substrate/skills/<slug>/`) where operational scripts (`scripts/`) and reference documents (`references/`) are strictly localized, prohibiting unverified `../` cross-skill parent path traversal.
 
+### Kahn DAG Invariant Gate (Шлюз ацикличности Кана)
+The topological cycle detection and context type chainability oracle executed by Talos during assimilation and within `npm run test:arch`, guaranteeing that all reconstructed micro-skill graphs form verifiable, acyclic DAGs.
