@@ -18,8 +18,7 @@ Deliver an architectural specification (`spec.md`) and verified end-to-end desig
 
 ## Decisions so far
 
-<!-- Closed tickets are indexed here by title and one-line gist. -->
-
+- [Substrate Diff and Equivalence Detection Protocol](issues/01-substrate-diff-and-equivalence.md): Established the 5-category semantic relation taxonomy, partitioned candidate batching, ADR-0031 external LLM adjudication, evidentiary exemplar promotion via Talos, and vendor quarantine for contradicting atoms.
 - [External Source Command Surfaces and Invocation Inventory](issues/04-external-source-command-surfaces.md) — Categorized upstream commands into six universal execution archetypes and defined the Proteus 5-stage parameter binding and context pointer routing contract.
 
 ## Not yet specified

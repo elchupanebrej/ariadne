@@ -50,3 +50,16 @@ The iterative learning cycle triggered whenever a new skill source is introduced
 4. **Command Projection Update (Proteus)**: Generate dispatch mappings so legacy source commands route to internal atoms.
 5. **Golden Path Recalibration (Moirai & Ariadne)**: Recompute Ariadne's Thread, replacing weaker or higher-friction transitions with empirically superior approaches from the new source.
 
+### Equivalence Class (Класс эквивалентности)
+A content-indexed cluster of semantically identical B1–B9 component atoms originating across diverse frameworks, sharing a single Canonical Exemplar while preserving original AST remainder slices in Content-Addressed Storage (CAS) for lossless round-trip reconstruction.
+
+### Canonical Exemplar (Канонический образец)
+The highest-evidence member atom within an Equivalence Class whose normative statement and verification suite are rendered into the physical mirror (`SKILL.md`) and Proteus runtime projections. Automatically promoted when an incoming atom presents higher evidentiary rank (B7 autonomous test suite passing Talos oracles) than the incumbent.
+
+### Vendor Quarantine Namespace (Вендорный карантин)
+An isolated storage namespace for contradictory skill atoms that violate core project or substrate invariants. Preserves legacy execution fidelity for Proteus command emulation while preventing Golden Path and Canonical Core contamination.
+
+### Semantic Relation Taxonomy
+The normative 5-category classification (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_MODE`, `CONTRADICTION`, `NOVEL`) assigned by an external LLM judge under ADR-0031 to determine whether an incoming skill atom deduplicates an existing component, introduces an execution mode, triggers quarantine, or defines a new micro-skill.
+
+
