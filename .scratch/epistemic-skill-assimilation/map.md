@@ -20,6 +20,8 @@ Deliver an architectural specification (`spec.md`) and verified end-to-end desig
 
 <!-- Closed tickets are indexed here by title and one-line gist. -->
 
+- [External Source Command Surfaces and Invocation Inventory](issues/04-external-source-command-surfaces.md) — Categorized upstream commands into six universal execution archetypes and defined the Proteus 5-stage parameter binding and context pointer routing contract.
+
 ## Not yet specified
 
 - **Runtime Host Pluggability**: Adapters for running the Proteus Command Dispatcher across different runtime environments (Claude Code hook/MCP, Gemini CLI sidecar, standalone terminal shell).
