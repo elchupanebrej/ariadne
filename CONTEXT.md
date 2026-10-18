@@ -39,6 +39,18 @@ The output projection structure consisting of:
 ### Proteus Command Dispatcher
 The runtime semantic routing layer that intercepts invocations of commands defined in external frameworks (e.g. `/gsd-fast`, `superpowers:code-review`) and transparently translates them into the corresponding canonical micro-skill or macro-workflow in Metis with appropriate execution modes (`fast-inline`, `standard`, `strict-isolated`), without loading or executing the original third-party monolithic codebase.
 
+### Proteus Command Projection Table (Таблица проекций команд)
+The canonical registry (`.harness-lab/substrate/projections/commands.json`) defining the mapping between external framework command invocations, flags, and arguments to internal Metis atomic micro-skills, execution modes, and Context Pointer bindings.
+
+### Virtual Command Facade (Виртуальный фасад команды)
+A lightweight host-native command manifest (`.claude/commands/<cmd>.md`, `.agents/skills/<cmd>/SKILL.md`) that replaces upstream monolithic vendor scripts, instructing the host agent to bind CLI arguments into typed Context Pointers and delegate execution to the internal Metis micro-skill runtime.
+
+### Context Pointer Protocol (Протокол указателей контекста)
+The typed parameter binding protocol that replaces unstructured prompt tokens with lightweight filesystem and git references (`TASK_PROMPT`, `DIFF_RANGE`, `PLAN_POINTER`, `TARGET_PATHS`, `WORKTREE_ROOT`, `DOMAIN_CONTEXT`), keeping host model context windows small and focused.
+
+### Daedalus Context Inferer (Инферер контекста Дедала)
+A cascading three-tier context resolution mechanism (Git topography $\to$ Workspace inspection $\to$ HitL interactive disambiguation) that automatically reconstructs missing Context Pointers when commands are invoked without explicit flags.
+
 ### Ariadne's Thread (Golden Path)
 The canonical, self-optimizing master workflow that represents the highest-conviction path for executing software engineering and agentic reasoning tasks. Derived deterministically by evaluating competing workflow steps against Ariadne's epistemic evidence ladder (falsification predicates, test evidence > heuristics) and Pareto resource efficiency (Context Pointer Protocol, token and transition counts).
 
