@@ -96,3 +96,19 @@ An autonomous physical skill directory (`.harness-lab/substrate/skills/<slug>/`)
 
 ### Kahn DAG Invariant Gate (Шлюз ацикличности Кана)
 The topological cycle detection and context type chainability oracle executed by Talos during assimilation and within `npm run test:arch`, guaranteeing that all reconstructed micro-skill graphs form verifiable, acyclic DAGs.
+
+### Continuous Assimilation State Machine (Стейт-машина непрерывной ассимиляции)
+The finite state machine (`IDLE` $\to$ `DETECTED` $\to$ `DIGESTING` $\to$ `DIFFING` $\to$ `AWAITING_ADJUDICATION` $\to$ `RE_WEAVING` $\to$ `VERIFYING` $\to$ `COMMITTED`, with failure branches `ROLLED_BACK` and `QUARANTINED`) governing atomic updates to the Metis Substrate and Ariadne's Thread whenever upstream repositories drift or new skill packs are ingested.
+
+### Talos 4-Gate Invariant Barrier (Четырехступенчатый барьер инвариантов Талоса)
+The non-compensatory verification suite executed by Talos against the staging area before permitting transition to `COMMITTED`: (1) Schema & AST Gate, (2) Kahn DAG & Context Chainability Gate, (3) B7 Autonomous Verification Suites (100% pass), and (4) Architecture Oracle & Shadow Benchmark (`npm run test:arch` and Moirai hysteresis threshold).
+
+### Provenance Merkle Tree & Dual-Linking (Древовидная модель происхождения)
+The tamper-evident hierarchical provenance model linking upstream Git commits (`registry.json`) down to atomic B1–B9 AST content hashes (`canonical_ast_hash`), dual-linked via central index (`provenance.json`) and physical `SKILL.md` frontmatter, and referenced within `master-thread.json` phase digests.
+
+### Assimilation Staging Area & Atomic Swap (Staging-область и атомарный своп)
+The isolated transactional directory (`.harness-lab/staging/<session-id>/`) where decomposition, diffing, synthesis, and Talos verification occur, promoted into the canonical Metis Substrate via POSIX rename swap and git plumbing upon 100% verification pass, or cleanly purged on rollback.
+
+### Resumption Handshake Protocol (Протокол возобновления судейства)
+The deterministic CLI interface (`npm run assimilate --resume <session-id> --submission <judgment.json>`) allowing external LLM judges under ADR-0031 to submit structured semantic relation verdicts (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_MODE`, `CONTRADICTION`, `NOVEL`) for pending candidate batches, advancing the state machine from `AWAITING_ADJUDICATION` to `RE_WEAVING`.
+
