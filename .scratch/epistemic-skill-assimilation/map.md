@@ -1,0 +1,32 @@
+# Epistemic Skill Assimilation & Emulation Engine: Wayfinding Map
+
+Labels: wayfinder:map
+
+## Destination
+
+Deliver an architectural specification (`spec.md`) and verified end-to-end design for the Epistemic Skill Assimilation & Emulation Engine. The system must ingest external skill packages, diff them against the Metis Substrate to extract shared cores and novel variations, execute any ingested source command via Proteus semantic routing over internal atomic skills, and dynamically re-weave the canonical optimal workflow ("Ariadne's Thread") using Moirai and Ariadne's evidentiary ladder upon every assimilation.
+
+## Notes
+
+- Domain: Epistemic Skill Digestion Substrate, Command Semantic Emulation, and Dynamic Pipeline Synthesis.
+- Consult [CONTEXT.md](../../CONTEXT.md), [ADR 0017](../../docs/adr/0017-engine-only-imports.md), [ADR 0018](../../docs/adr/0018-epistemic-focus-and-host-owned-operations.md), [ADR 0026](../../docs/adr/0026-semantic-core-lossless-remainder.md), [ADR 0031](../../docs/adr/0031-model-invoked-reasoning.md), and [ADR 0033](../../docs/adr/0033-metis-daedalus-epistemic-skill-digestion-substrate.md).
+- Adhere strictly to the Greek mythological taxonomy: Ariadne, Metis, Daedalus, Chimera, Proteus, Talos, and Moirai.
+- Discussions in Russian; map artifacts, tickets, and specs in English.
+- Use `grilling` and `domain-modeling` skills for each live decision ticket.
+- Strictly adhere to git plumbing (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`); never run porcelain git commands (`status`, `diff`, `commit`).
+- Plan, don't do: resolve decisions one ticket per session. Do not write implementation code until the way to the destination is charted and clear.
+
+## Decisions so far
+
+<!-- Closed tickets are indexed here by title and one-line gist. -->
+
+## Not yet specified
+
+- **Runtime Host Pluggability**: Adapters for running the Proteus Command Dispatcher across different runtime environments (Claude Code hook/MCP, Gemini CLI sidecar, standalone terminal shell).
+- **Emulation Fidelity Benchmarks**: Empirical validation suite verifying that commands executed via Proteus semantic routing match the behavioral outcomes of the original upstream monoliths.
+- **Dynamic Telemetry & Human Preference Feedback**: Incorporating observed execution failure rates, human overrides, and latency metrics back into Ariadne's epistemic evidence graph to adjust Moirai weights.
+
+## Out of scope
+
+- Direct hosting or re-implementing of proprietary third-party API backends or remote cloud orchestration services.
+- Preserving or executing un-decomposed monolithic skill scripts without mapping to Metis atomic components.

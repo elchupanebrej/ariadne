@@ -8,6 +8,7 @@
 - **🦁 Chimera (Химера — Движок синтеза)**: Synthesizes disparate skills into coherent hybrid modules with Modal Semantic Cores, reconciling conflicting policies into explicit execution modes.
 - **🌊 Proteus (Протей — Реконструктор)**: The polymorphic projector. Compiles canonical IR into discrete micro-skills, state-machine macro-workflows, and platform configuration overlays (portable Agent Skills, Claude Code, Gemini CLI, OpenCode).
 - **🛡️ Talos (Талос — Харнесс и Верификатор)**: The bronze automaton guard. Runs autonomous verification suites (B7 Verification) and architecture test oracles (`npm run test:arch`) to prevent regression.
+- **✂️ Moirai (Мойры — Прядильщицы Пути)**: The adaptive pipeline synthesis and pruning mechanism. Evaluates epistemic evidence and resource trade-offs to weave and re-spin the canonical optimal workflow ("Ariadne's Thread") whenever new skill sources are assimilated.
 
 ---
 
@@ -34,3 +35,18 @@ The output projection structure consisting of:
 - **Micro-skills**: Atomic, single-responsibility operational instructions.
 - **Macro-workflows**: End-to-end task lifecycle orchestrators that coordinate micro-skills via a State Transition Matrix (Given-When-Then / finite state machine) and Context Pointer Protocol, preserving the model context window.
 - **Platform Overlay**: Harness-specific configuration adapters (hooks, aliases, environment settings for Claude Code, Gemini CLI, OpenCode).
+
+### Proteus Command Dispatcher
+The runtime semantic routing layer that intercepts invocations of commands defined in external frameworks (e.g. `/gsd-fast`, `superpowers:code-review`) and transparently translates them into the corresponding canonical micro-skill or macro-workflow in Metis with appropriate execution modes (`fast-inline`, `standard`, `strict-isolated`), without loading or executing the original third-party monolithic codebase.
+
+### Ariadne's Thread (Golden Path)
+The canonical, self-optimizing master workflow that represents the highest-conviction path for executing software engineering and agentic reasoning tasks. Derived deterministically by evaluating competing workflow steps against Ariadne's epistemic evidence ladder (falsification predicates, test evidence > heuristics) and Pareto resource efficiency (Context Pointer Protocol, token and transition counts).
+
+### Continuous Skill Assimilation Loop
+The iterative learning cycle triggered whenever a new skill source is introduced:
+1. **Digestion & Decomposition (Daedalus)**: Parse external skill ASTs into Canonical Basis (B1–B9) atoms.
+2. **Substrate Comparison (Metis)**: Diff incoming atoms against existing equivalence classes to isolate novel policies, contracts, and operations.
+3. **Modal Core Synthesis (Chimera)**: Merge divergent variations into unified modal cores (`modes: [...]`).
+4. **Command Projection Update (Proteus)**: Generate dispatch mappings so legacy source commands route to internal atoms.
+5. **Golden Path Recalibration (Moirai & Ariadne)**: Recompute Ariadne's Thread, replacing weaker or higher-friction transitions with empirically superior approaches from the new source.
+
