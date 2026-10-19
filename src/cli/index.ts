@@ -108,6 +108,7 @@ export async function runCli(
     if (command === "lab") return await runLab(args.slice(1), io);
     if (command === "metis") return await runMetis(args.slice(1), io);
     if (command === "digest") return await runMetis(["digest", ...args.slice(1)], io);
+    if (command === "resume-assimilation") return await runMetis(["resume-assimilation", ...args.slice(1)], io);
     if (command === "talos") return await runTalos(args.slice(1), io);
     throw new AriadneError({
       code: "INVALID_INPUT",

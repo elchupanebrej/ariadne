@@ -48,6 +48,7 @@ export const SubstrateEquivalenceClassRecordSchema = z.object({
   name: z.string(),
   dimension: BasisDimensionSchema,
   description: z.string().optional(),
+  canonical_exemplar_id: z.string().optional(),
   member_component_ids: z.array(z.string()),
   source_frameworks: z.array(z.string()),
 });
@@ -67,6 +68,7 @@ export const MetisSubstrateIndexSchema = z.object({
   skills: z.record(z.string(), SubstrateSkillRecordSchema),
   components: z.record(z.string(), SubstrateComponentRecordSchema),
   equivalence_classes: z.record(z.string(), SubstrateEquivalenceClassRecordSchema),
+  quarantine: z.record(z.string(), z.unknown()).optional(),
   stats: MetisSubstrateStatsSchema,
 });
 export type MetisSubstrateIndex = z.infer<typeof MetisSubstrateIndexSchema>;

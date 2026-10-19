@@ -1,9 +1,11 @@
+import { isAbsolute, join, resolve } from "node:path";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
+import { MetisSubstrateEngine, resumeAssimilation } from "../../evolution-lab/substrate/index.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
   ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]
+  ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]
 `;
 
 export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
@@ -20,6 +22,9 @@ export async function runMetis(args: readonly string[], io: CliIO): Promise<numb
   }
   if (subcommand === "digest") {
     return await runMetisDigest(subArgs, io);
+  }
+  if (subcommand === "resume-assimilation" || subcommand === "resume") {
+    return await runMetisResumeAssimilation(subArgs, io);
   }
 
   throw syntaxError(`Unknown metis subcommand '${subcommand}'. ${METIS_USAGE.trim()}`);
@@ -136,3 +141,85 @@ async function runMetisDigest(args: readonly string[], io: CliIO): Promise<numbe
   io.stdout.write(`${lines.join("\n")}\n`);
   return 0;
 }
+
+async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): Promise<number> {
+  const usage =
+    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]";
+  if (hasHelp(args)) {
+    io.stdout.write(`${usage}\n`);
+    return 0;
+  }
+
+  const { format, rest } = parseOutputFormat(args, ["json", "human"], "human", usage);
+  const parsed = parseOptions(
+    rest,
+    [
+      { name: "storage", takesValue: true },
+      { name: "submission", takesValue: true },
+      { name: "request", takesValue: true },
+      { name: "session-id", takesValue: true },
+      { name: "json" },
+    ],
+    usage,
+  );
+
+  const isJson = format === "json" || parsed.flags.has("json");
+  const storageRoot = parsed.values.get("storage");
+  const submissionArg = parsed.values.get("submission");
+  const requestArg = parsed.values.get("request");
+  const sessionId = parsed.values.get("session-id");
+
+  if (!submissionArg) {
+    throw syntaxError(`Missing required --submission argument. ${usage}`);
+  }
+
+  let requestPath: string;
+  if (requestArg) {
+    requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
+  } else if (sessionId) {
+    const baseStorage = storageRoot
+      ? isAbsolute(storageRoot)
+        ? storageRoot
+        : resolve(io.cwd, storageRoot)
+      : resolve(io.cwd, ".harness-lab");
+    requestPath = resolve(baseStorage, "staging", sessionId, "adjudication-request.json");
+  } else {
+    throw syntaxError(`Must provide either --request <path> or --session-id <id>. ${usage}`);
+  }
+
+  const submissionPath = isAbsolute(submissionArg)
+    ? submissionArg
+    : resolve(io.cwd, submissionArg);
+
+  const result = await resumeAssimilation({
+    requestPath,
+    submissionPath,
+    storageRoot,
+    cwd: io.cwd,
+  });
+
+  if (isJson) {
+    io.stdout.write(
+      `${JSON.stringify({ status: "success", command: "metis", subcommand: "resume-assimilation", data: result }, null, 2)}\n`,
+    );
+    return 0;
+  }
+
+  const lines = [
+    "Metis Assimilation Resumption Complete",
+    `Updated Components:         ${result.updatedIndex.stats.total_components}`,
+    `Total Equivalence Classes:  ${result.updatedIndex.stats.total_equivalence_classes}`,
+    `Promoted Canonical Exemplars (${result.promotedExemplars.length}):`,
+    ...(result.promotedExemplars.length > 0
+      ? result.promotedExemplars.map((id) => `  - ${id}`)
+      : ["  (none)"]),
+    `Quarantined Vendor Atoms (${result.quarantinedAtoms.length}):`,
+    ...(result.quarantinedAtoms.length > 0
+      ? result.quarantinedAtoms.map((key) => `  - ${key}`)
+      : ["  (none)"]),
+  ];
+
+  io.stdout.write(`${lines.join("\n")}\n`);
+  return 0;
+}
+

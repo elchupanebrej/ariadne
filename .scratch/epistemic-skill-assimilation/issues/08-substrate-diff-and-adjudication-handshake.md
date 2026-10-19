@@ -1,6 +1,6 @@
 # 08: Substrate Diff, Equivalence Partitioning, and ADR-0031 Resumption Handshake
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 07-micro-skill-manifest-and-hermetic-isolation
 
 ## What to build
@@ -9,8 +9,8 @@ Implement the Substrate diffing engine and external LLM adjudication protocol (A
 
 ## Acceptance Criteria
 
-- [ ] Deterministic AST hashing recognizes identical components across source snapshots at zero inference cost.
-- [ ] Cross-source candidate partitioning produces structured, bounded Top-K candidate pairs formatted in `adjudication-request.json`.
-- [ ] Engine transitions session to `AWAITING_ADJUDICATION` without asserting internal semantic judgments when cross-source candidates exist.
-- [ ] Resumption CLI validates structured judgments and rejects malformed or unverified candidate IDs.
-- [ ] Canonical Exemplars are promoted upon superior evidentiary rank, and `CONTRADICTION` atoms are isolated into vendor quarantine.
+- [x] Deterministic AST hashing recognizes identical components across source snapshots at zero inference cost.
+- [x] Cross-source candidate partitioning produces structured, bounded Top-K candidate pairs formatted in `adjudication-request.json`.
+- [x] Engine transitions session to `AWAITING_ADJUDICATION` without asserting internal semantic judgments when cross-source candidates exist.
+- [x] Resumption CLI validates structured judgments and rejects malformed or unverified candidate IDs.
+- [x] Canonical Exemplars are promoted upon superior evidentiary rank, and `CONTRADICTION` atoms are isolated into vendor quarantine.

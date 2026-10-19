@@ -63,3 +63,40 @@ export {
   type RewriteAstNamespaceResult,
   type HermeticValidationResult,
 } from "./manifest-parser.js";
+
+export {
+  DIFF_SCHEMA_VERSION,
+  SEMANTIC_RELATIONS,
+  SemanticRelationSchema,
+  EVIDENTIARY_RANKS,
+  EvidentiaryRankSchema,
+  EVIDENTIARY_RANK_WEIGHT,
+  NormalizedComponentSchema,
+  CandidatePairSchema,
+  AdjudicationRequestSchema,
+  ModeSpecSchema,
+  SingleJudgmentSchema,
+  JudgmentSubmissionSchema,
+  type SemanticRelation,
+  type EvidentiaryRank,
+  type NormalizedComponent,
+  type CandidatePair,
+  type AdjudicationRequest,
+  type ModeSpec,
+  type SingleJudgment,
+  type JudgmentSubmission,
+} from "./diff-schema.js";
+
+export {
+  canonicalizeJson,
+  computeCanonicalAstHash,
+  computeTokenOverlapSimilarity,
+  deriveIntentAnchor,
+  partitionCandidateBatch,
+  applyJudgmentSubmission,
+  resumeAssimilation,
+  type PartitionOptions,
+  type PartitionResult,
+  type ApplyJudgmentResult,
+  type ResumeAssimilationOptions,
+} from "./diff-engine.js";
