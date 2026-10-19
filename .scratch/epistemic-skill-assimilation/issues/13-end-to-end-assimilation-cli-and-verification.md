@@ -1,6 +1,6 @@
 # 13: End-to-End Assimilation CLI, Drift Daemon Integration, and Architecture Verification
 
-Status: ready-for-agent
+Status: done
 Blocked by: 12-continuous-assimilation-staging-and-talos-barrier
 
 ## What to build
@@ -9,7 +9,7 @@ Integrate all components into the unified public CLI (`runEvolutionLabCli(["assi
 
 ## Acceptance Criteria
 
-- [ ] Top-level CLI command `assimilate` executes complete end-to-end digestion, diffing, synthesis, and staging verification.
-- [ ] Drift Daemon successfully detects upstream Git commit changes during `--poll` and advances through fast-path or pauses on divergence.
-- [ ] End-to-end integration tests verify ingestion of sample multi-skill packages and confirm Proteus dispatch execution.
-- [ ] `npm run test:arch` passes with 100% success, confirming ADR-0017 engine-only import invariants and acyclic dependencies.
+- [x] Top-level CLI command `assimilate` executes complete end-to-end digestion, diffing, synthesis, and staging verification.
+- [x] Drift Daemon successfully detects upstream Git commit changes during `--poll` and advances through fast-path or pauses on divergence.
+- [x] End-to-end integration tests verify ingestion of sample multi-skill packages and confirm Proteus dispatch execution.
+- [x] `npm run test:arch` passes with 100% success, confirming ADR-0017 engine-only import invariants and acyclic dependencies.

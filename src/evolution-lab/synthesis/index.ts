@@ -50,8 +50,3 @@ export {
   type HybridizationMetadata,
   type HybridCanonicalIRDocument,
 } from "./schemas.js";
-
-export {
-  HybridSynthesisEngine,
-  type HybridSynthesisEngineOptions,
-} from "./engine.js";

@@ -28,6 +28,7 @@ import { runReconstructCommand } from "./reconstruct.js";
 import { runSynthesizeCommand } from "./synthesize.js";
 import { runValidateCommand } from "./validate.js";
 import { runVisualizeCommand } from "./visualize.js";
+import { runAssimilateCommand } from "./assimilate.js";
 
 export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 
@@ -56,6 +57,7 @@ Usage:
   evolution-lab synthesize  --recipe <recipe_path> --out <dir>
   evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
+  evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
 
 Options:
   -h, --help  Show command help
@@ -87,6 +89,7 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   synthesize: "Usage: evolution-lab synthesize --recipe <recipe_path> --out <dir>",
   eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
+  assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
 };
 
 export interface EvolutionLabCliOptions {
@@ -97,6 +100,13 @@ export interface EvolutionLabCliOptions {
   behavioralRunner?: DifferentialBehavioralRunner;
   benchmarkRunner?: import("../evaluation/engine.js").BenchmarkRunner;
   downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
+  testRunner?: (
+    skillSlug: string,
+    testFiles: string[],
+  ) => Promise<{ passed: boolean; failures?: string[] }>;
+  archOracleRunner?: () => Promise<{ passed: boolean; violations?: string[] }>;
+  gitPlumbingRunner?: import("../substrate/lifecycle-engine.js").GitPlumbingRunner;
+  runGit?: import("../daemon/engine.js").GitRunner;
 }
 
 export interface EvolutionLabCliResult {
@@ -180,6 +190,17 @@ export async function runEvolutionLabCli(
     if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
     if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "eval") return await runEvalCommand(commandArgs, { cwd, runner: options.benchmarkRunner });
+    if (command === "assimilate") {
+      return await runAssimilateCommand(commandArgs, {
+        cwd,
+        storageRoot,
+        registry: options.registry,
+        testRunner: options.testRunner,
+        archOracleRunner: options.archOracleRunner,
+        gitPlumbingRunner: options.gitPlumbingRunner,
+        runGit: options.runGit,
+      });
+    }
     return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
