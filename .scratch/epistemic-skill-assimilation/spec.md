@@ -1,6 +1,6 @@
 # Epistemic Skill Assimilation & Emulation Engine Specification
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
