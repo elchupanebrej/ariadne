@@ -1,6 +1,6 @@
 # 13: End-to-End Assimilation CLI, Drift Daemon Integration, and Architecture Verification
 
-Status: done
+Status: resolved
 Blocked by: 12-continuous-assimilation-staging-and-talos-barrier
 
 ## What to build
