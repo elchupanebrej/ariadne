@@ -31,6 +31,7 @@ import {
   type NormalizedComponent,
   type AdjudicationRequest,
   type JudgmentSubmission,
+  type CandidatePair,
 } from "../substrate/diff-schema.js";
 import { MetisSubstrateEngine } from "../substrate/engine.js";
 import {
@@ -552,7 +553,7 @@ async function executeResumptionFlow(
   session = await ctx.stagingManager.transition(session, "RE_WEAVING");
 
   // Re-weaving: synthesize modal skills and execution modes in staging
-  await applyJudgmentsToStagedSkills(session, submission);
+  await applyJudgmentsToStagedSkills(session, submission, request);
 
   // Ensure master thread, command projections, and provenance exist in staging
   let framework = ctx.registry.get(session.framework_slug);
@@ -872,16 +873,32 @@ async function stageMicroSkills(
 async function applyJudgmentsToStagedSkills(
   session: AssimilationSessionManifest,
   submission: JudgmentSubmission,
+  request?: AdjudicationRequest,
 ): Promise<void> {
   if (!existsSync(session.staged_paths.skills_dir)) return;
+
+  const pairMap = new Map<string, CandidatePair>();
+  if (request) {
+    for (const pair of request.candidate_pairs) {
+      pairMap.set(pair.pair_id, pair);
+    }
+  }
 
   for (const judgment of submission.judgments) {
     if (judgment.relation === "ALTERNATIVE_MODE" && judgment.mode_spec) {
       const modeSpec = judgment.mode_spec;
+      const pair = pairMap.get(judgment.pair_id);
+      const targetSlugs = new Set<string>();
+      if (pair) {
+        for (const s of pair.incoming_atom.skill_slugs ?? []) targetSlugs.add(s);
+        if (pair.intent_anchor) targetSlugs.add(pair.intent_anchor);
+      }
+
       const entries = await readdir(session.staged_paths.skills_dir, { withFileTypes: true });
 
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
+        if (targetSlugs.size > 0 && !targetSlugs.has(entry.name)) continue;
         const skillMdPath = join(session.staged_paths.skills_dir, entry.name, "SKILL.md");
         if (!existsSync(skillMdPath)) continue;
 

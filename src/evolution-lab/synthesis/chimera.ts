@@ -267,36 +267,39 @@ export function renderModalSkillMarkdown(
   const frontmatterYaml = formatFrontmatterYaml(manifest);
 
   const sections: string[] = [];
-  const trimmedCore = coreBody.trim();
-  if (trimmedCore) {
-    sections.push(trimmedCore);
+  // Strip any existing "## Execution Modes" from coreBody to avoid duplicate sections
+  const cleanedCore = coreBody.replace(/\n*## Execution Modes[\s\S]*$/, "").trim();
+  if (cleanedCore) {
+    sections.push(cleanedCore);
   } else {
     sections.push(`# ${manifest.name}\n\n${manifest.description}`);
   }
 
-  const modalLines: string[] = [
-    "## Execution Modes",
-    "",
-    "This skill synthesizes multiple execution modes into a single Modal Semantic Core. Select the appropriate mode based on task requirements:",
-    "",
-  ];
+  if (manifest.modes && manifest.modes.length > 0) {
+    const modalLines: string[] = [
+      "## Execution Modes",
+      "",
+      "This skill synthesizes multiple execution modes into a single Modal Semantic Core. Select the appropriate mode based on task requirements:",
+      "",
+    ];
 
-  for (const mode of manifest.modes) {
-    const defaultTag = mode.default ? " (default)" : "";
-    modalLines.push(`### Mode: \`${mode.name}\`${defaultTag}`);
-    modalLines.push(mode.description);
-    if (mode.condition_predicate) {
-      modalLines.push(`- **Condition Predicate:** \`${mode.condition_predicate}\``);
-    }
-    const blockContent = modeBlocks[mode.name]?.trim();
-    if (blockContent) {
+    for (const mode of manifest.modes) {
+      const defaultTag = mode.default ? " (default)" : "";
+      modalLines.push(`### Mode: \`${mode.name}\`${defaultTag}`);
+      modalLines.push(mode.description);
+      if (mode.condition_predicate) {
+        modalLines.push(`- **Condition Predicate:** \`${mode.condition_predicate}\``);
+      }
+      const blockContent = modeBlocks[mode.name]?.trim();
+      if (blockContent) {
+        modalLines.push("");
+        modalLines.push(blockContent);
+      }
       modalLines.push("");
-      modalLines.push(blockContent);
     }
-    modalLines.push("");
-  }
 
-  sections.push(modalLines.join("\n").trim());
+    sections.push(modalLines.join("\n").trim());
+  }
 
   return `${frontmatterYaml}\n\n${sections.join("\n\n")}\n`;
 }
