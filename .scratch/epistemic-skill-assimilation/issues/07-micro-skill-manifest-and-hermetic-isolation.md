@@ -1,6 +1,6 @@
 # 07: Micro-Skill Manifest Parsing, Hermetic Isolation, and AST Aliasing
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: None (can start immediately)
 
 ## What to build
@@ -9,8 +9,8 @@ Implement the micro-skill manifest parser and hermetic isolation validator withi
 
 ## Acceptance Criteria
 
-- [ ] Frontmatter parser validates `dependencies: [...]` with kind (`setup`, `policy`, `subskill`, `verification`) and optional execution mode.
-- [ ] Frontmatter parser validates `context_in` and `context_out` against the typed `ContextPointerType` enumeration.
-- [ ] Daedalus AST rewriter replaces third-party namespace prefixes with canonical `substrate:*` slugs and preserves an alias lookup table.
-- [ ] Hermetic isolation validator rejects any asset, reference, or script path attempting parent directory traversal (`../`).
-- [ ] Unit tests verify successful parsing and validation of compliant `SKILL.md` bundles and fail-closed rejection of malformed or non-hermetic bundles.
+- [x] Frontmatter parser validates `dependencies: [...]` with kind (`setup`, `policy`, `subskill`, `verification`) and optional execution mode.
+- [x] Frontmatter parser validates `context_in` and `context_out` against the typed `ContextPointerType` enumeration.
+- [x] Daedalus AST rewriter replaces third-party namespace prefixes with canonical `substrate:*` slugs and preserves an alias lookup table.
+- [x] Hermetic isolation validator rejects any asset, reference, or script path attempting parent directory traversal (`../`).
+- [x] Unit tests verify successful parsing and validation of compliant `SKILL.md` bundles and fail-closed rejection of malformed or non-hermetic bundles.
