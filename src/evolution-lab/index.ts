@@ -328,11 +328,17 @@ export {
   ModalSkillManifestSchema,
   JudgmentRequestSchema,
   ChimeraSynthesizer,
+  synthesizeModalSemanticCore,
+  renderModalSkillMarkdown,
+  resolveActiveSkillMode,
+  registerModalSkillInSubstrate,
   type ModalSkillManifest,
   type JudgmentRequest,
   type ChimeraSynthesisInput,
   type ChimeraSynthesisResult,
-} from "./synthesis/chimera.js";
+  type ModalCoreSynthesisInput,
+  type SynthesizedModalSkillResult,
+} from "./synthesis/index.js";
 export {
   MacroWorkflowTransitionSchema,
   MacroWorkflowDefinitionSchema,
