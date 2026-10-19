@@ -1,6 +1,6 @@
 # 10: Proteus Command Projection Table, Virtual Facades, and Context Pointer Dispatch
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 07-micro-skill-manifest-and-hermetic-isolation, 09-chimera-modal-core-synthesis
 
 ## What to build
@@ -9,8 +9,8 @@ Implement the Proteus command projection system and runtime semantic router. The
 
 ## Acceptance Criteria
 
-- [ ] Generates and validates the canonical Zod Command Projection Table (`commands.json`).
-- [ ] Emits Virtual Command Facades that instruct host agents to bind context pointers and route to the internal runtime.
-- [ ] Translates unstructured command flags and positional arguments into typed Context Pointers.
-- [ ] Daedalus Context Inferer successfully resolves missing pointers from Git topography and workspace state, prompting the user only when ambiguous.
-- [ ] Integration tests verify simulated command invocation (e.g. `/gsd-fast`, `superpowers:code-review`) executing internal micro-skills.
+- [x] Generates and validates the canonical Zod Command Projection Table (`commands.json`).
+- [x] Emits Virtual Command Facades that instruct host agents to bind context pointers and route to the internal runtime.
+- [x] Translates unstructured command flags and positional arguments into typed Context Pointers.
+- [x] Daedalus Context Inferer successfully resolves missing pointers from Git topography and workspace state, prompting the user only when ambiguous.
+- [x] Integration tests verify simulated command invocation (e.g. `/gsd-fast`, `superpowers:code-review`) executing internal micro-skills.
