@@ -100,3 +100,46 @@ export {
   type ApplyJudgmentResult,
   type ResumeAssimilationOptions,
 } from "./diff-engine.js";
+
+export {
+  ASSIMILATION_STATES,
+  AssimilationStateSchema,
+  ALLOWED_STATE_TRANSITIONS,
+  SessionLockInfoSchema,
+  AssimilationSourceTargetSchema,
+  AssimilationStagedPathsSchema,
+  AssimilationSessionManifestSchema,
+  LINEAGE_RELATIONS,
+  LineageRelationSchema,
+  ComponentPrimarySourceSchema,
+  ComponentLineageSourceSchema,
+  ComponentProvenanceRecordSchema,
+  FrameworkRevisionRecordSchema,
+  ProvenanceIndexSchema,
+  createDefaultProvenanceIndex,
+  type AssimilationState,
+  type SessionLockInfo,
+  type AssimilationSourceTarget,
+  type AssimilationStagedPaths,
+  type AssimilationSessionManifest,
+  type LineageRelation,
+  type ComponentPrimarySource,
+  type ComponentLineageSource,
+  type ComponentProvenanceRecord,
+  type FrameworkRevisionRecord,
+  type ProvenanceIndex,
+} from "./lifecycle-schema.js";
+
+export {
+  ActiveSessionConflictError,
+  InvalidStateTransitionError,
+  isProcessAlive,
+  executeGitPlumbingCommit,
+  AssimilationStagingManager,
+  type GitPlumbingCommitResult,
+  type GitPlumbingRunner,
+  type StagingManagerOptions,
+  type PromotionResult,
+  type RollbackResult,
+} from "./lifecycle-engine.js";
+

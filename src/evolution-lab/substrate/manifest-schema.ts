@@ -88,8 +88,8 @@ export type HermeticReferenceDescriptor = z.infer<typeof HermeticReferenceDescri
 
 export const MicroSkillProvenanceSchema = z.object({
   canonical_ast_hash: z.string().min(1),
-  primary_source: z.string().min(1),
-  lineage_sources: z.array(z.string()).default([]),
+  primary_source: z.union([z.string().min(1), z.record(z.string(), z.unknown())]),
+  lineage_sources: z.array(z.union([z.string().min(1), z.record(z.string(), z.unknown())])).default([]),
 });
 export type MicroSkillProvenance = z.infer<typeof MicroSkillProvenanceSchema>;
 
