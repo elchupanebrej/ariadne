@@ -1,6 +1,6 @@
 # 12: Continuous Assimilation State Lifecycle, Staging Isolation, and Talos 4-Gate Barrier
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 11-moirai-golden-path-reweaving
 
 ## What to build
@@ -9,9 +9,9 @@ Implement the transactional staging isolation engine, the 9-state Continuous Ass
 
 ## Acceptance Criteria
 
-- [ ] Implements the 9-state FSM transitions and persists state in `.harness-lab/staging/<session-id>/session.json`.
-- [ ] Enforces TTL-based heartbeat locking and automatically clears stale orphaned locks.
-- [ ] Talos 4-Gate Invariant Barrier executes all four non-compensatory oracles and issues signed `VerificationAttestation.json`.
-- [ ] Successful runs perform atomic POSIX promotion and commit via Git plumbing (`write-tree`, `commit-tree`, `update-ref`).
-- [ ] Any test or invariant failure immediately triggers `ROLLED_BACK`, leaving canonical directories untouched.
-- [ ] Dual-linked Merkle provenance records are updated in `provenance.json` and physical `SKILL.md` frontmatter.
+- [x] Implements the 9-state FSM transitions and persists state in `.harness-lab/staging/<session-id>/session.json`.
+- [x] Enforces TTL-based heartbeat locking and automatically clears stale orphaned locks.
+- [x] Talos 4-Gate Invariant Barrier executes all four non-compensatory oracles and issues signed `VerificationAttestation.json`.
+- [x] Successful runs perform atomic POSIX promotion and commit via Git plumbing (`write-tree`, `commit-tree`, `update-ref`).
+- [x] Any test or invariant failure immediately triggers `ROLLED_BACK`, leaving canonical directories untouched.
+- [x] Dual-linked Merkle provenance records are updated in `provenance.json` and physical `SKILL.md` frontmatter.
