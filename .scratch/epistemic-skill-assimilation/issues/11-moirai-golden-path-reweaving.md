@@ -1,6 +1,6 @@
 # 11: Moirai Dynamic Golden Path (Ariadne's Thread) Re-weaving and Hysteresis Engine
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 08-substrate-diff-and-adjudication-handshake, 10-proteus-command-projection-and-dispatch
 
 ## What to build
@@ -9,8 +9,8 @@ Implement Moirai's Golden Path synthesis engine governing Ariadne's Thread (`mas
 
 ## Acceptance Criteria
 
-- [ ] Generates and validates the hierarchical FSM schema in `master-thread.json`.
-- [ ] Enforces unconditional displacement when candidate evidentiary rung exceeds incumbent rung.
-- [ ] Enforces the 15% token savings hysteresis threshold at equal evidentiary rungs, preventing pipeline flapping.
-- [ ] Validates the Contract Chainability Invariant across all adjacent and branched lifecycle phases.
-- [ ] Executes candidate verification in an ephemeral worktree before permitting master manifest mutation.
+- [x] Generates and validates the hierarchical FSM schema in `master-thread.json`.
+- [x] Enforces unconditional displacement when candidate evidentiary rung exceeds incumbent rung.
+- [x] Enforces the 15% token savings hysteresis threshold at equal evidentiary rungs, preventing pipeline flapping.
+- [x] Validates the Contract Chainability Invariant across all adjacent and branched lifecycle phases.
+- [x] Executes candidate verification in an ephemeral worktree before permitting master manifest mutation.
