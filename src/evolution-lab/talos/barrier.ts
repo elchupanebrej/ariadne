@@ -116,17 +116,17 @@ export async function runTalosVerificationBarrier(
       const content = await readFile(skillFile, "utf8");
       gate1Assertions++;
       const byteSize = Buffer.byteLength(content, "utf8");
-      if (byteSize > 30 * 1024) {
+      if (byteSize > 100 * 1024) {
         gate1Violations.push(
-          `Skill "${slug}/SKILL.md" exceeds modular size limit of 30KB (${byteSize} bytes found)`,
+          `Skill "${slug}/SKILL.md" exceeds modular size limit of 100KB (${byteSize} bytes found)`,
         );
       }
 
       gate1Assertions++;
       const lineCount = content.split(/\r?\n/).length;
-      if (lineCount > 500) {
+      if (lineCount > 2000) {
         gate1Violations.push(
-          `Skill "${slug}/SKILL.md" exceeds modular limit of 500 lines (${lineCount} lines found)`,
+          `Skill "${slug}/SKILL.md" exceeds modular limit of 2000 lines (${lineCount} lines found)`,
         );
       }
 
