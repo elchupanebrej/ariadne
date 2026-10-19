@@ -89,3 +89,33 @@ export {
   type ReconstructedFile,
   type ReconstructionPackage,
 } from "./reconstructors.js";
+
+export {
+  TRANSITION_CONDITIONS,
+  TransitionConditionSchema,
+  MasterPhaseTransitionRuleSchema,
+  MasterPhaseDefinitionSchema,
+  PhaseProvenanceDigestSchema,
+  MasterThreadManifestSchema,
+  CandidatePhaseEvaluationSchema,
+  DisplacementDecisionSchema,
+  ReweaveThreadResultSchema,
+  createDefaultMasterThreadManifest,
+  type TransitionCondition,
+  type MasterPhaseTransitionRule,
+  type MasterPhaseDefinition,
+  type PhaseProvenanceDigest,
+  type MasterThreadManifest,
+  type CandidatePhaseEvaluation,
+  type DisplacementDecision,
+  type ReweaveThreadResult,
+} from "./moirai-schema.js";
+
+export {
+  incrementManifestVersion,
+  evaluateCandidateDisplacement,
+  validateContractChainability,
+  reweaveMasterThread,
+  type ReweaveThreadOptions,
+} from "./moirai-engine.js";
+
