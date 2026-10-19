@@ -23,3 +23,43 @@ export {
   type MetisStatusResult,
   type MetisStatusSkillInfo,
 } from "./engine.js";
+
+export {
+  CONTEXT_POINTER_TYPES,
+  ContextPointerTypeSchema,
+  DEPENDENCY_KINDS,
+  DependencyKindSchema,
+  DEPENDENCY_MODES,
+  DependencyModeSchema,
+  MicroSkillDependencySchema,
+  CONTEXT_FALLBACKS,
+  ContextFallbackSchema,
+  ContextInContractSchema,
+  ContextOutContractSchema,
+  isHermeticLocalPath,
+  HermeticScriptDescriptorSchema,
+  HermeticReferenceDescriptorSchema,
+  MicroSkillProvenanceSchema,
+  MicroSkillFrontmatterSchema,
+  type ContextPointerType,
+  type DependencyKind,
+  type DependencyMode,
+  type MicroSkillDependency,
+  type ContextFallback,
+  type ContextInContract,
+  type ContextOutContract,
+  type HermeticScriptDescriptor,
+  type HermeticReferenceDescriptor,
+  type MicroSkillProvenance,
+  type MicroSkillFrontmatter,
+} from "./manifest-schema.js";
+
+export {
+  DEFAULT_VENDOR_PREFIX_MAP,
+  parseMicroSkillFrontmatter,
+  rewriteAstNamespace,
+  validateHermeticSkillBundle,
+  type ParsedMicroSkillFrontmatter,
+  type RewriteAstNamespaceResult,
+  type HermeticValidationResult,
+} from "./manifest-parser.js";
