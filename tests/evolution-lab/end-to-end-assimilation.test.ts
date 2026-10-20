@@ -20,6 +20,10 @@ import {
   parseMicroSkillFrontmatter,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
+import {
+  planNavigationRoute,
+  recommendFromNavigationCatalog,
+} from "../../src/evolution-lab/navigation/index.js";
 
 const execFileAsync = promisify(execFile);
 const tempDirectories: string[] = [];
@@ -286,6 +290,23 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       ];
       for (const path of expectedNavigationFiles) expect(existsSync(path)).toBe(true);
 
+      const skillCatalog = JSON.parse(await readFile(join(navigationRoot, "skill-catalog.json"), "utf8"));
+      const task = {
+        task_capabilities: [{ id: "master-phase:tdd", importance: "required" as const }],
+        verification_claims: ["claim:tdd:effective"],
+        host: { runtime_id: "codex", capabilities: ["shell"] },
+      };
+      const recommendation = recommendFromNavigationCatalog(skillCatalog, task);
+      expect(recommendation.recommendation).toEqual({ skill_id: "tdd" });
+      expect(recommendation.candidates[0]?.criteria.verification_evidence.claims).toEqual([
+        { claim_id: "claim:tdd:effective", status: "unassessed" },
+      ]);
+      const masterPath = JSON.parse(await readFile(join(navigationRoot, "master-path.json"), "utf8"));
+      expect(planNavigationRoute(masterPath, skillCatalog, {
+        requirements: ["master-phase:tdd"],
+        context: { TASK_PROMPT: "Use the TDD phase for this task" },
+      }).status).toBe("routed");
+
       const generationManifest = NavigationGenerationManifestSchema.parse(
         JSON.parse(await readFile(join(navigationRoot, "generation-manifest.json"), "utf8")),
       );
@@ -312,7 +333,15 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       const rebuiltNavigationBytes = await Promise.all(
         expectedNavigationFiles.map((path) => readFile(path)),
       );
-      expect(rebuiltNavigationBytes).toEqual(committedNavigationBytes);
+      expect(rebuiltNavigationBytes).not.toEqual(committedNavigationBytes);
+      const rebuiltManifest = NavigationGenerationManifestSchema.parse(
+        JSON.parse(await readFile(join(navigationRoot, "generation-manifest.json"), "utf8")),
+      );
+      expect(rebuiltManifest.gate_state).not.toEqual(generationManifest.gate_state);
+      for (const [relativePath, digest] of Object.entries(rebuiltManifest.output_digests)) {
+        const content = await readFile(join(fixture.root, relativePath));
+        expect(createHash("sha256").update(content).digest("hex")).toBe(digest);
+      }
       expect(await readFile(substrateIndexPath)).toEqual(committedSubstrateIndexBytes);
     });
 

@@ -135,6 +135,8 @@ interface RankedCandidates {
   frontier: EvaluatedCandidate[];
 }
 
+type ParetoComparison = -1 | 0 | 1 | undefined;
+
 function uniqueSorted(values: readonly string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
@@ -295,15 +297,28 @@ function evaluateCandidate(
   };
 }
 
-function compareSet(left: readonly string[], right: readonly string[]): -1 | 0 | 1 | undefined {
-  const leftSet = stringSet(left);
-  const rightSet = stringSet(right);
-  const leftNoWorse = [...rightSet].every((value) => leftSet.has(value));
-  const rightNoWorse = [...leftSet].every((value) => rightSet.has(value));
+function comparePareto(comparisons: readonly ParetoComparison[]): ParetoComparison {
+  let leftNoWorse = true;
+  let rightNoWorse = true;
+  for (const comparison of comparisons) {
+    if (comparison === undefined) return undefined;
+    if (comparison < 0) leftNoWorse = false;
+    if (comparison > 0) rightNoWorse = false;
+  }
   if (leftNoWorse && rightNoWorse) return 0;
   if (leftNoWorse) return 1;
   if (rightNoWorse) return -1;
   return undefined;
+}
+
+function compareSet(left: readonly string[], right: readonly string[]): ParetoComparison {
+  const leftSet = stringSet(left);
+  const rightSet = stringSet(right);
+  return comparePareto([...new Set([...leftSet, ...rightSet])].map((value) => {
+    const leftHas = leftSet.has(value);
+    const rightHas = rightSet.has(value);
+    return leftHas === rightHas ? 0 : leftHas ? 1 : -1;
+  }));
 }
 
 function compareRuntime(
@@ -314,23 +329,16 @@ function compareRuntime(
     ? 0
     : left.runtime_listed_as_compatible ? 1 : -1;
   const preferencesComparison = compareSet(left.matched_preferences, right.matched_preferences);
-  if (preferencesComparison === undefined) return undefined;
-  const comparisons = [supportComparison, preferencesComparison];
-  const leftNoWorse = comparisons.every((value) => value >= 0);
-  const rightNoWorse = comparisons.every((value) => value <= 0);
-  if (leftNoWorse && rightNoWorse) return 0;
-  if (leftNoWorse) return 1;
-  if (rightNoWorse) return -1;
-  return undefined;
+  return comparePareto([supportComparison, preferencesComparison]);
 }
 
 function compareEvidence(
   left: EvaluatedCandidate,
   right: EvaluatedCandidate,
   claimIds: readonly string[],
-): -1 | 0 | 1 | undefined {
+): ParetoComparison {
   if (claimIds.length === 0) return 0;
-  const comparisons = claimIds.map((claimId) => {
+  const comparisons: ParetoComparison[] = claimIds.map((claimId) => {
     const leftEvidence = left.evidenceByClaim.get(claimId);
     const rightEvidence = right.evidenceByClaim.get(claimId);
     if (!leftEvidence && !rightEvidence) return 0;
@@ -339,12 +347,7 @@ function compareEvidence(
     if (leftEvidence!.rung === rightEvidence!.rung) return 0;
     return leftEvidence!.rung > rightEvidence!.rung ? 1 : -1;
   });
-  const leftNoWorse = comparisons.every((value) => value >= 0);
-  const rightNoWorse = comparisons.every((value) => value <= 0);
-  if (leftNoWorse && rightNoWorse) return 0;
-  if (leftNoWorse) return 1;
-  if (rightNoWorse) return -1;
-  return undefined;
+  return comparePareto(comparisons);
 }
 
 function compareCriteria(

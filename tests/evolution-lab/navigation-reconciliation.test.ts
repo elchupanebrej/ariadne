@@ -25,7 +25,7 @@ afterEach(async () => {
   await Promise.all(tempDirectories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
 });
 
-function candidate(id: string): SkillCatalogCandidateInput {
+function candidate(id: string, attestationId = "11111111-1111-4111-8111-111111111111"): SkillCatalogCandidateInput {
   return {
     manifest: {
       name: id,
@@ -46,7 +46,7 @@ function candidate(id: string): SkillCatalogCandidateInput {
       },
     },
     gate_attestation: {
-      attestation_id: "11111111-1111-4111-8111-111111111111",
+      attestation_id: attestationId,
       session_id: "22222222-2222-4222-8222-222222222222",
       evaluated_at: "2026-10-20T12:00:00.000Z",
       all_gates_passed: true,
@@ -95,16 +95,59 @@ function thread(snapshotId: string): MasterThreadManifest {
   };
 }
 
-function projection(snapshotId: string, ids: string[]): NavigationProjection {
+function projection(
+  snapshotId: string,
+  ids: string[],
+  attestationId = "11111111-1111-4111-8111-111111111111",
+): NavigationProjection {
   return compileNavigationProjection({
     snapshot_id: snapshotId,
     master_thread: thread(snapshotId),
     skills: ids.map((id) => ({
-      candidate: candidate(id),
+      candidate: candidate(id, attestationId),
       source_path: `substrate/skills/${id}/SKILL.md`,
       content: `---\nname: ${id}\n---\n\n# ${id}\n`,
     })),
   });
+}
+
+function withChangedNavigatorBytes(generation: NavigationProjection): NavigationProjection {
+  const navigatorPath = ".agents/skills/ariadne-navigator/SKILL.md";
+  const currentNavigator = generation.outputs.find(({ path }) => path === navigatorPath)!;
+  const navigatorContent = `${currentNavigator.content}\n# Updated compiler output\n`;
+  const navigatorDigest = createHash("sha256").update(navigatorContent, "utf8").digest("hex");
+  const manifest = {
+    ...generation.generation_manifest,
+    output_digests: {
+      ...generation.generation_manifest.output_digests,
+      [navigatorPath]: navigatorDigest,
+    },
+  };
+  const manifestPath = ".harness-lab/navigation/generation-manifest.json";
+  const manifestContent = `${JSON.stringify(manifest, null, 2)}\n`;
+  return {
+    ...generation,
+    generation_manifest: manifest,
+    outputs: generation.outputs.map((file) => {
+      if (file.path === navigatorPath) {
+        return {
+          ...file,
+          content: navigatorContent,
+          content_hash: navigatorDigest,
+          byte_length: Buffer.byteLength(navigatorContent, "utf8"),
+        };
+      }
+      if (file.path === manifestPath) {
+        return {
+          ...file,
+          content: manifestContent,
+          content_hash: createHash("sha256").update(manifestContent, "utf8").digest("hex"),
+          byte_length: Buffer.byteLength(manifestContent, "utf8"),
+        };
+      }
+      return file;
+    }),
+  };
 }
 
 async function stageProjection(root: string, generation: NavigationProjection): Promise<string> {
@@ -118,6 +161,57 @@ async function stageProjection(root: string, generation: NavigationProjection): 
 }
 
 describe("navigation output reconciliation", () => {
+  it("is idempotent when the exact compiled generation is already active", async () => {
+    const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-exact-repeat-"));
+    tempDirectories.push(root);
+    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const generation = projection("abababababababababababababababababababab", ["tdd"]);
+    const stageRoot = await stageProjection(root, generation);
+    const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: generation, stagedRoot: stageRoot });
+    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+
+    const repeatedPlan = await planNavigationPromotion({ root, substrateRoot, projection: generation, stagedRoot: stageRoot });
+
+    expect(repeatedPlan.idempotent).toBe(true);
+    expect(repeatedPlan.writes).toEqual([]);
+    expect(repeatedPlan.deletes).toEqual([]);
+  });
+
+  it("does not treat a changed gate attestation as the same generation", async () => {
+    const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-gate-state-"));
+    tempDirectories.push(root);
+    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const snapshotId = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+    const firstProjection = projection(snapshotId, ["tdd"]);
+    const firstStage = await stageProjection(root, firstProjection);
+    const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
+    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+
+    const changedAttestation = projection(snapshotId, ["tdd"], "33333333-3333-4333-8333-333333333333");
+    const changedStage = await stageProjection(root, changedAttestation);
+    const changedPlan = await planNavigationPromotion({ root, substrateRoot, projection: changedAttestation, stagedRoot: changedStage });
+
+    expect(changedPlan.idempotent).toBe(false);
+    expect(changedPlan.writes.map(({ path }) => path)).toContain(join(root, ".harness-lab", "navigation", "skill-catalog.json"));
+  });
+
+  it("does not treat different compiled output digests as the same generation", async () => {
+    const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-output-digest-"));
+    tempDirectories.push(root);
+    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const initial = projection("ffffffffffffffffffffffffffffffffffffffff", ["tdd"]);
+    const firstStage = await stageProjection(root, initial);
+    const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: initial, stagedRoot: firstStage });
+    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+
+    const changedOutput = withChangedNavigatorBytes(initial);
+    const changedStage = await stageProjection(root, changedOutput);
+    const changedPlan = await planNavigationPromotion({ root, substrateRoot, projection: changedOutput, stagedRoot: changedStage });
+
+    expect(changedPlan.idempotent).toBe(false);
+    expect(changedPlan.writes.map(({ path }) => path)).toContain(join(root, ".agents", "skills", "ariadne-navigator", "SKILL.md"));
+  });
+
   it("removes only unchanged demoted outputs and preserves edited ones with a conflict report", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-"));
     tempDirectories.push(root);
@@ -160,6 +254,26 @@ describe("navigation output reconciliation", () => {
       stagedRoot: nextStage,
     })).rejects.toThrow(/unexpected.*navigation|navigation.*unexpected/i);
     expect(await readFile(unexpectedPath, "utf8")).toBe("{\"local\":true}\n");
+  });
+
+  it("rejects and preserves stray files inside an existing managed skill directory", async () => {
+    const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-managed-skill-stray-"));
+    tempDirectories.push(root);
+    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const firstProjection = projection("1212121212121212121212121212121212121212", ["tdd"]);
+    const firstStage = await stageProjection(root, firstProjection);
+    const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
+    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+
+    const strayPath = join(root, ".agents", "skills", "tdd", "local-note.txt");
+    const strayContent = "user-owned note\n";
+    await writeFile(strayPath, strayContent, "utf8");
+    const nextProjection = projection("3434343434343434343434343434343434343434", ["tdd"]);
+    const nextStage = await stageProjection(root, nextProjection);
+
+    await expect(planNavigationPromotion({ root, substrateRoot, projection: nextProjection, stagedRoot: nextStage }))
+      .rejects.toThrow(/unexpected.*skill|managed skill.*unexpected/i);
+    expect(await readFile(strayPath, "utf8")).toBe(strayContent);
   });
 
   it("rejects a navigation artifact without matching source provenance", async () => {

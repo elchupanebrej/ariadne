@@ -128,10 +128,12 @@ describe("navigation projection compiler", () => {
     expect(masterPath.phases[0].gate).toEqual({ kind: "review", applicability: "unknown" });
     expect(masterPath.phases[0].active_micro_skill_id).toBe("bug-fix");
     expect(catalog.skills.map((skill: { skill_id: string }) => skill.skill_id)).toEqual(["bug-fix"]);
+    expect(catalog.skills[0].task_capabilities).toContain("master-phase:entry");
     expect(catalog.skills[0].source_snapshot_id).toBe(input().snapshot_id);
     expect(byPath.get(".agents/skills/bug-fix/SKILL.md")?.content).toContain("# Bug Fix");
     expect(byPath.get(".agents/skills/ariadne-navigator/SKILL.md")?.content).toMatch(/automatic mode is available only when the user explicitly requests it/i);
     expect(byPath.get(".agents/skills/ariadne-navigator/SKILL.md")?.content).toContain("one next step");
+    expect(byPath.get(".agents/skills/ariadne-navigator/SKILL.md")?.content).toContain("master-phase:<phase-id>");
     expect(generation).toMatchObject({
       snapshot_id: input().snapshot_id,
       gate_state: { status: "passed" },

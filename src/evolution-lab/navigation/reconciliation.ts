@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { lstat, mkdir, readdir, readFile, rename, rm, writeFile, chmod } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
@@ -11,6 +11,7 @@ import {
   type NavigationProjection,
   type NavigationProjectionFile,
 } from "./projection.js";
+import { sha256 } from "./digest.js";
 
 const NavigationGenerationLockSchema = z.object({
   schema_version: z.literal("1.0.0"),
@@ -386,9 +387,20 @@ async function validateManagedNavigationNamespace(
   const unexpected = actualFiles
     .map((path) => `.harness-lab/navigation/${path}`)
     .filter((path) => !existingManagedFiles.has(path));
+
+  const managedSkillFiles = new Set(
+    [...(existing?.expectedOutputs ?? [])].filter((path) => path.startsWith(".agents/skills/")),
+  );
+  for (const slug of [...(existing?.skillSlugs ?? [])].sort((left, right) => left.localeCompare(right))) {
+    const skillRoot = join(root, ".agents", "skills", slug);
+    const actualSkillFiles = await listFiles(skillRoot);
+    unexpected.push(...actualSkillFiles
+      .map((path) => `.agents/skills/${slug}/${path}`)
+      .filter((path) => !managedSkillFiles.has(path)));
+  }
   if (unexpected.length > 0) {
     throw new NavigationReconciliationError(
-      `Unexpected files in managed navigation namespace: ${unexpected.sort().join(", ")}`,
+      `Unexpected files in managed navigation or skill namespace: ${unexpected.sort().join(", ")}`,
       unexpected.sort(),
     );
   }
@@ -402,16 +414,22 @@ function isSameInputGeneration(
     previous.snapshot_id !== next.snapshot_id ||
     previous.generator_version !== next.generator_version ||
     JSON.stringify(previous.declared_overlays) !== JSON.stringify(next.declared_overlays) ||
-    JSON.stringify([...previous.expected_outputs].sort()) !== JSON.stringify([...next.expected_outputs].sort())
+    JSON.stringify([...previous.expected_outputs].sort()) !== JSON.stringify([...next.expected_outputs].sort()) ||
+    stableJson(previous.gate_state) !== stableJson(next.gate_state) ||
+    stableJson(previous.output_digests) !== stableJson(next.output_digests) ||
+    stableJson(previous.provenance_links) !== stableJson(next.provenance_links)
   ) return false;
-  return JSON.stringify(sourceFingerprint(previous)) === JSON.stringify(sourceFingerprint(next));
+  return true;
 }
 
-function sourceFingerprint(manifest: NavigationGenerationManifest): Array<[string, string, string, string]> {
-  return manifest.provenance_links
-    .filter((link) => link.source_content_hash !== undefined)
-    .map((link) => [link.output_path, link.source_ref, link.source_content_hash!, link.skill_id ?? ""] as [string, string, string, string])
-    .sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return `{${entries.map(([key, entry]) => `${JSON.stringify(key)}:${stableJson(entry)}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "undefined";
 }
 
 function getManagedSkillSlugs(expectedOutputs: Set<string>): Set<string> {
@@ -459,10 +477,6 @@ async function maybeLstat(path: string) {
 
 async function cleanupTemporaryFiles(paths: Iterable<string>): Promise<void> {
   await Promise.all([...paths].map(async (path) => rm(path, { force: true }).catch(() => undefined)));
-}
-
-function sha256(value: string | Buffer): string {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 function errorMessage(error: unknown): string {

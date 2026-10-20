@@ -77,6 +77,9 @@ The normative 5-category classification (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_
 ### Master Thread Manifest (Манифест Нити)
 The canonical, versioned artifact stored at `.harness-lab/substrate/thread/master-thread.json` containing the ordered sequence of engineering phases, typed `ContextPointer` handshake contracts, active micro-skill identifiers, evidentiary rungs, and finite state transition matrix (FSM) governing Ariadne's Thread.
 
+### Master Path
+The framework-neutral derived navigation projection compiled from the gate-approved skill catalog and Master Thread Manifest. It makes declared phases and skill references available to any host; Ariadne's Thread remains the canonical workflow, and the Master Thread Manifest remains its canonical record.
+
 ### Hysteresis Objective Function (Целевая функция с гистерезисом)
 The deterministic displacement scoring rule utilized by Moirai:
 1. **Unconditional Epistemic Gate**: If an incoming candidate demonstrates higher Evidentiary Ladder rank ($\text{Rung}_{candidate} > \text{Rung}_{incumbent}$) and 100% Talos B7 pass rate, displacement is unconditional.

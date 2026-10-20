@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
 import { NormalizedRelativePathSchema } from "../ingestion/manifest.js";
 import { parseMicroSkillFrontmatter } from "../substrate/manifest-parser.js";
@@ -10,9 +9,11 @@ import {
   buildSkillCatalog,
   SkillCatalogCandidateInputSchema,
   SkillCatalogSchema,
+  type SkillCatalogCandidateInput,
   type SkillCatalog,
 } from "./candidate-catalog.js";
 import { recommendSkill, SkillRecommendationTaskSchema } from "./recommendation.js";
+import { sha256 } from "./digest.js";
 import {
   planTaskRoute,
   RouteSkillSchema,
@@ -152,7 +153,10 @@ export class NavigationSlugConflictError extends Error {
 export function compileNavigationProjection(inputValue: unknown): NavigationProjection {
   const input = NavigationProjectionInputSchema.parse(inputValue);
   const thread = MasterThreadManifestSchema.parse(input.master_thread);
-  const catalog = buildSkillCatalog(input.skills.map(({ candidate }) => candidate));
+  const catalog = buildSkillCatalog(withMasterPhaseCapabilities(
+    input.skills.map(({ candidate }) => candidate),
+    thread,
+  ));
   if (catalog.skills.length === 0) {
     throw new Error("Navigation projection requires at least one gate-approved skill");
   }
@@ -460,6 +464,7 @@ function renderUniversalNavigatorSkill(snapshotId: string): string {
     "## Operations",
     "",
     "- Catalog inspection: list approved `skill_id`, description, dependencies, context contracts, runtime tools, and verification evidence.",
+    "- A catalog capability `master-phase:<phase-id>` records that the Master Thread explicitly selects that skill for the named phase; it is not a claim of broader task support.",
     "- One-skill recommendation: call `recommendFromNavigationCatalog(catalog, task)`. Recommendation is the default. Explain task fit, contract compatibility, runtime compatibility, and verification evidence separately; show incomparable candidates as a shortlist.",
     "- Task route: call `planNavigationRoute(masterPath, catalog, task)`. Follow the explicit entry phase, transitions, bypasses, applicable gates, dependencies, and context contracts. If the result is `no-route`, report its gap and do not present a partial route.",
     "",
@@ -481,6 +486,30 @@ function addJsonOutput(
   addTextOutput(files, path, role, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+/**
+ * A Master Thread phase explicitly names the skill selected for that phase.
+ * Preserve that declaration as a requestable capability; it does not assert
+ * that the skill supports any broader natural-language task category.
+ */
+function withMasterPhaseCapabilities(
+  candidates: readonly SkillCatalogCandidateInput[],
+  thread: MasterThreadManifest,
+): SkillCatalogCandidateInput[] {
+  const capabilitiesBySkill = new Map<string, Set<string>>();
+  for (const phase of thread.phases) {
+    const capabilities = capabilitiesBySkill.get(phase.active_micro_skill_id) ?? new Set<string>();
+    capabilities.add(`master-phase:${phase.id}`);
+    capabilitiesBySkill.set(phase.active_micro_skill_id, capabilities);
+  }
+  return candidates.map((candidate) => ({
+    ...candidate,
+    task_capabilities: [...new Set([
+      ...(candidate.task_capabilities ?? []),
+      ...(capabilitiesBySkill.get(candidate.manifest.name) ?? []),
+    ])].sort((left, right) => left.localeCompare(right)),
+  }));
+}
+
 function addTextOutput(
   files: NavigationProjectionFile[],
   path: string,
@@ -499,6 +528,3 @@ function addTextOutput(
   files.push(validated);
 }
 
-function sha256(content: string): string {
-  return createHash("sha256").update(content, "utf8").digest("hex");
-}
