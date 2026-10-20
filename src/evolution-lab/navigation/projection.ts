@@ -322,7 +322,12 @@ export function compileNavigationProjection(inputValue: unknown): NavigationProj
     NAVIGATION_PROJECTION_PATHS.generationManifest,
   ].sort((left, right) => left.localeCompare(right));
   provenanceLinks.push(
-    { output_path: NAVIGATION_PROJECTION_PATHS.masterPath, snapshot_id: input.snapshot_id, source_ref: "approved-master-thread" },
+    {
+      output_path: NAVIGATION_PROJECTION_PATHS.masterPath,
+      snapshot_id: input.snapshot_id,
+      source_ref: "approved-master-thread",
+      source_content_hash: sha256(JSON.stringify(thread)),
+    },
     { output_path: NAVIGATION_PROJECTION_PATHS.skillCatalog, snapshot_id: input.snapshot_id, source_ref: "gate-approved-skill-catalog" },
     { output_path: NAVIGATION_PROJECTION_PATHS.navigatorSkill, snapshot_id: input.snapshot_id, source_ref: "universal-navigation-contract" },
   );

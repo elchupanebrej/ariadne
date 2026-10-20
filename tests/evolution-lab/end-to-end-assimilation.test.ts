@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
@@ -12,6 +13,8 @@ import {
   runProteusDispatch,
   CommandProjectionTableSchema,
   MasterThreadManifestSchema,
+  NAVIGATION_PROJECTION_PATHS,
+  NavigationGenerationManifestSchema,
   ProvenanceIndexSchema,
   TalosVerificationAttestationSchema,
   parseMicroSkillFrontmatter,
@@ -109,6 +112,38 @@ describe("tdd micro-skill verification", () => {
 
   const commitSha = (await runGit(repoDir, ["rev-parse", "HEAD"])).trim();
 
+  const masterThread = MasterThreadManifestSchema.parse({
+    version: "1.0.0",
+    schema_revision: "2.0.0",
+    last_reweaved_at: "2026-10-20T00:00:00.000Z",
+    entry_phase_id: "tdd",
+    phases: [{
+      id: "tdd",
+      name: "Test Driven Development",
+      description: "Verify behavior through tests.",
+      active_micro_skill_id: "tdd",
+      evidentiary_rung: 3,
+      input_pointers: ["TASK_PROMPT"],
+      output_pointers: ["DIFF_RANGE"],
+      transitions: [],
+      invariants: ["Tests express behavior"],
+    }],
+    bypasses: [],
+    provenance_digests: {
+      tdd: {
+        active_skill_id: "tdd",
+        canonical_ast_hash: "a".repeat(64),
+        source_commit_sha: commitSha,
+      },
+    },
+  });
+  await mkdir(join(storageRoot, "substrate", "thread"), { recursive: true });
+  await writeFile(
+    join(storageRoot, "substrate", "thread", "master-thread.json"),
+    JSON.stringify(masterThread, null, 2),
+    "utf8",
+  );
+
   const framework: FrameworkSourceConfig = {
     framework_id: "fmk:sample-repo",
     name: "Sample Repo Skills",
@@ -186,7 +221,6 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
           registry: fixture.registry,
         },
       );
-
       expect(res.exitCode).toBe(0);
       const envelope = JSON.parse(res.stdout);
       expect(envelope.status).toBe("success");
@@ -196,6 +230,12 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       expect(envelope.data.session_id).toBeDefined();
 
       const substrateDir = join(fixture.storageRoot, "substrate");
+
+      const substrateIndexPath = join(substrateDir, "index.json");
+      const committedSubstrateIndexBytes = await readFile(substrateIndexPath);
+      const substrateIndex = JSON.parse(committedSubstrateIndexBytes.toString("utf8"));
+      expect(substrateIndex.skills.tdd).toBeDefined();
+      expect(Object.values(substrateIndex.components).some((component: any) => component.id === "cmp:sample-repo:tdd:Policies:tdd")).toBe(true);
 
       // 1. Verify promoted micro-skill
       const skillFile = join(substrateDir, "skills", "tdd", "SKILL.md");
@@ -235,6 +275,169 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       expect(envelope.data.attestation).toBeDefined();
       expect(envelope.data.attestation.all_gates_passed).toBe(true);
       expect(envelope.data.attestation.gates).toHaveLength(4);
+
+      const navigationRoot = join(fixture.root, ".harness-lab", "navigation");
+      const expectedNavigationFiles = [
+        join(navigationRoot, "master-path.json"),
+        join(navigationRoot, "skill-catalog.json"),
+        join(navigationRoot, "generation-manifest.json"),
+        join(fixture.root, ".agents", "skills", "ariadne-navigator", "SKILL.md"),
+        join(fixture.root, ".agents", "skills", "tdd", "SKILL.md"),
+      ];
+      for (const path of expectedNavigationFiles) expect(existsSync(path)).toBe(true);
+
+      const generationManifest = NavigationGenerationManifestSchema.parse(
+        JSON.parse(await readFile(join(navigationRoot, "generation-manifest.json"), "utf8")),
+      );
+      expect(generationManifest.snapshot_id).toBe(fixture.commitSha);
+      expect(generationManifest.expected_outputs).toContain(NAVIGATION_PROJECTION_PATHS.navigatorSkill);
+      expect(generationManifest.expected_outputs).toContain(".agents/skills/tdd/SKILL.md");
+
+      const committedNavigationBytes = await Promise.all(
+        expectedNavigationFiles.map((path) => readFile(path)),
+      );
+      for (const [relativePath, digest] of Object.entries(generationManifest.output_digests)) {
+        const content = await readFile(join(fixture.root, relativePath));
+        expect(createHash("sha256").update(content).digest("hex")).toBe(digest);
+      }
+      const repeated = await runEvolutionLabCli(
+        ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
+        {
+          cwd: fixture.root,
+          storageRoot: fixture.storageRoot,
+          registry: fixture.registry,
+        },
+      );
+      expect(repeated.exitCode).toBe(0);
+      const rebuiltNavigationBytes = await Promise.all(
+        expectedNavigationFiles.map((path) => readFile(path)),
+      );
+      expect(rebuiltNavigationBytes).toEqual(committedNavigationBytes);
+      expect(await readFile(substrateIndexPath)).toEqual(committedSubstrateIndexBytes);
+    });
+
+    it("compiles retained canonical skills into the candidate snapshot generation", async () => {
+      const fixture = await createSampleRepositoryFixture();
+      const retainedSkillDir = join(fixture.storageRoot, "substrate", "skills", "review");
+      await mkdir(retainedSkillDir, { recursive: true });
+      await writeFile(
+        join(retainedSkillDir, "SKILL.md"),
+        "---\nname: review\ndescription: Existing canonical review skill\nversion: 1.0.0\ncompatibility: [claude-code]\ntools: [shell]\ncanonical_basis_dimensions: [Policies]\ncontext_in: []\ncontext_out: []\ndependencies: []\n---\n\n# Review\n",
+        "utf8",
+      );
+
+      const result = await runEvolutionLabCli(
+        ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
+        { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
+      );
+
+      expect(result.exitCode).toBe(0);
+      expect(existsSync(join(fixture.root, ".agents", "skills", "review", "SKILL.md"))).toBe(true);
+    });
+
+    it("stops on locally edited managed outputs and preserves the edit", async () => {
+      const fixture = await createSampleRepositoryFixture();
+      const args = ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"];
+      const initial = await runEvolutionLabCli(args, {
+        cwd: fixture.root,
+        storageRoot: fixture.storageRoot,
+        registry: fixture.registry,
+      });
+      expect(initial.exitCode).toBe(0);
+
+      const manifestPath = join(fixture.root, NAVIGATION_PROJECTION_PATHS.generationManifest);
+      const manifest = NavigationGenerationManifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8")));
+      const managedPaths = [...manifest.expected_outputs, ".harness-lab/substrate/navigation-generation.lock.json"];
+      const before = new Map<string, Buffer>();
+      for (const path of managedPaths) before.set(path, await readFile(join(fixture.root, path)));
+      const editedPath = join(fixture.root, ".agents", "skills", "tdd", "SKILL.md");
+      const localEdit = `${await readFile(editedPath, "utf8")}\n# Local edit\n`;
+      await writeFile(editedPath, localEdit, "utf8");
+
+      const rebuilt = await runEvolutionLabCli(args, {
+        cwd: fixture.root,
+        storageRoot: fixture.storageRoot,
+        registry: fixture.registry,
+      });
+      expect(rebuilt.exitCode).not.toBe(0);
+      expect(rebuilt.stdout).toMatch(/local edits|digest check/i);
+      expect(await readFile(editedPath, "utf8")).toBe(localEdit);
+      for (const path of managedPaths) {
+        if (path === ".agents/skills/tdd/SKILL.md") continue;
+        expect(await readFile(join(fixture.root, path))).toEqual(before.get(path));
+      }
+    });
+
+    it("rejects an existing navigator slug before overwriting it", async () => {
+      const fixture = await createSampleRepositoryFixture();
+      const conflictPath = join(fixture.root, ".agents", "skills", "ariadne-navigator", "SKILL.md");
+      const unrelatedSkill = "---\nname: ariadne-navigator\n---\n\n# Local navigator\n";
+      await mkdir(join(fixture.root, ".agents", "skills", "ariadne-navigator"), { recursive: true });
+      await writeFile(conflictPath, unrelatedSkill, "utf8");
+
+      const result = await runEvolutionLabCli(
+        ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
+        {
+          cwd: fixture.root,
+          storageRoot: fixture.storageRoot,
+          registry: fixture.registry,
+        },
+      );
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stdout).toMatch(/ariadne-navigator.*conflict/i);
+      expect(await readFile(conflictPath, "utf8")).toBe(unrelatedSkill);
+      expect(existsSync(join(fixture.root, ".agents", "skills", "tdd", "SKILL.md"))).toBe(false);
+    });
+
+    it("restores the previous canonical and generated set when the commit step fails", async () => {
+      const fixture = await createSampleRepositoryFixture();
+      const argsFor = (commitSha?: string) => [
+        "assimilate", "--repo", fixture.framework.slug,
+        ...(commitSha ? ["--commit", commitSha] : []),
+        "--storage-root", fixture.storageRoot, "--json",
+      ];
+      const initial = await runEvolutionLabCli(argsFor(), {
+        cwd: fixture.root,
+        storageRoot: fixture.storageRoot,
+        registry: fixture.registry,
+      });
+      expect(initial.exitCode).toBe(0);
+
+      const beforePaths = [
+        ".harness-lab/substrate/skills/tdd/SKILL.md",
+        ".harness-lab/substrate/thread/master-thread.json",
+        ".harness-lab/substrate/provenance.json",
+        ".harness-lab/substrate/index.json",
+        ".harness-lab/substrate/navigation-generation.lock.json",
+        ...NavigationGenerationManifestSchema.parse(JSON.parse(
+          await readFile(join(fixture.root, NAVIGATION_PROJECTION_PATHS.generationManifest), "utf8"),
+        )).expected_outputs,
+      ];
+      const before = new Map<string, Buffer>();
+      for (const path of beforePaths) before.set(path, await readFile(join(fixture.root, path)));
+
+      await writeFile(
+        join(fixture.repoDir, "skills", "tdd", "SKILL.md"),
+        `${await readFile(join(fixture.repoDir, "skills", "tdd", "SKILL.md"), "utf8")}\nUpdated in next snapshot.\n`,
+        "utf8",
+      );
+      await runGit(fixture.repoDir, ["add", "."]);
+      await runGit(fixture.repoDir, ["commit", "-m", "Update tdd skill"]);
+      const nextCommit = (await runGit(fixture.repoDir, ["rev-parse", "HEAD"])).trim();
+
+      const failed = await runEvolutionLabCli(argsFor(nextCommit), {
+        cwd: fixture.root,
+        storageRoot: fixture.storageRoot,
+        registry: fixture.registry,
+        gitPlumbingRunner: async () => {
+          throw new Error("injected promotion commit failure");
+        },
+      });
+      expect(failed.exitCode).not.toBe(0);
+      expect(failed.stdout).toContain("injected promotion commit failure");
+      for (const path of beforePaths) {
+        expect(await readFile(join(fixture.root, path))).toEqual(before.get(path));
+      }
     });
   });
 
@@ -416,6 +619,32 @@ describe("review", () => { it("ok", () => { expect(true).toBe(true); }); });
         updated_at: new Date().toISOString(),
         frameworks: [rivalFramework],
       });
+      const reviewThread = MasterThreadManifestSchema.parse({
+        version: "1.0.0",
+        schema_revision: "2.0.0",
+        last_reweaved_at: "2026-10-20T00:00:00.000Z",
+        entry_phase_id: "review",
+        phases: [{
+          id: "review",
+          name: "Review",
+          active_micro_skill_id: "code-review",
+          evidentiary_rung: 3,
+          input_pointers: ["TASK_PROMPT"],
+          output_pointers: ["DIFF_RANGE"],
+          transitions: [],
+          invariants: [],
+        }],
+        bypasses: [],
+        provenance_digests: {
+          review: {
+            active_skill_id: "code-review",
+            canonical_ast_hash: "b".repeat(64),
+            source_commit_sha: rivalCommit,
+          },
+        },
+      });
+      await mkdir(join(substrateDir, "thread"), { recursive: true });
+      await writeFile(join(substrateDir, "thread", "master-thread.json"), JSON.stringify(reviewThread, null, 2));
 
       // 3. Run assimilation -> should pause in AWAITING_ADJUDICATION
       const initialRes = await runEvolutionLabCli(
@@ -489,7 +718,6 @@ describe("review", () => { it("ok", () => { expect(true).toBe(true); }); });
           registry,
         },
       );
-
       expect(resumeRes.exitCode).toBe(0);
       const resumeEnvelope = JSON.parse(resumeRes.stdout);
       expect(resumeEnvelope.status).toBe("success");

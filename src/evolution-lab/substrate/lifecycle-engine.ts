@@ -1,10 +1,16 @@
-import { cp, mkdir, open, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, open, readFile, readdir, rm, writeFile, lstat } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { isAbsolute, join, resolve, dirname } from "node:path";
+import { isAbsolute, join, resolve, dirname, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import {
+  applyFileSetAtomically,
+  planNavigationPromotion,
+  type NavigationFileWrite,
+} from "../navigation/reconciliation.js";
+import type { NavigationProjection } from "../navigation/projection.js";
 import {
   ALLOWED_STATE_TRANSITIONS,
   AssimilationSessionManifestSchema,
@@ -20,6 +26,51 @@ export class ActiveSessionConflictError extends Error {
     super(message);
     this.name = "ActiveSessionConflictError";
   }
+}
+
+async function collectCanonicalSnapshotWrites(
+  staged: AssimilationSessionManifest["staged_paths"],
+  targetSubstrate: string,
+): Promise<NavigationFileWrite[]> {
+  const writes: NavigationFileWrite[] = [];
+  const copyTree = async (sourceRoot: string, targetRoot: string): Promise<void> => {
+    if (!existsSync(sourceRoot)) return;
+    const entries = await readdir(sourceRoot, { withFileTypes: true });
+    for (const entry of entries) {
+      const sourcePath = join(sourceRoot, entry.name);
+      const targetPath = join(targetRoot, entry.name);
+      const metadata = await lstat(sourcePath);
+      if (entry.isDirectory()) {
+        await copyTree(sourcePath, targetPath);
+      } else if (entry.isFile()) {
+        writes.push({
+          path: targetPath,
+          content: await readFile(sourcePath),
+          executable: (metadata.mode & 0o111) !== 0,
+        });
+      } else {
+        throw new Error(`Staged substrate path '${sourcePath}' is not a regular file or directory`);
+      }
+    }
+  };
+
+  await copyTree(staged.skills_dir, join(targetSubstrate, "skills"));
+  for (const [sourcePath, destination] of [
+    [staged.thread_manifest, join(targetSubstrate, "thread", "master-thread.json")],
+    [staged.projections_file, join(targetSubstrate, "projections", "commands.json")],
+    [staged.provenance_file, join(targetSubstrate, "provenance.json")],
+    [join(staged.staging_root, "substrate-index.json"), join(targetSubstrate, "index.json")],
+  ] as const) {
+    if (!existsSync(sourcePath)) continue;
+    const metadata = await lstat(sourcePath);
+    if (!metadata.isFile()) throw new Error(`Staged substrate artifact '${sourcePath}' is not a regular file`);
+    writes.push({
+      path: destination,
+      content: await readFile(sourcePath),
+      executable: (metadata.mode & 0o111) !== 0,
+    });
+  }
+  return writes;
 }
 
 export class InvalidStateTransitionError extends Error {
@@ -45,8 +96,25 @@ export async function executeGitPlumbingCommit(
   commitMessage: string,
   cwd: string = process.cwd(),
 ): Promise<GitPlumbingCommitResult> {
-  // 1. Stage explicit paths
-  await execFileAsync("git", ["add", "--", ...pathsToStage], { cwd });
+  // Stage current files and tracked deletions separately so each git pathspec
+  // stays explicit and does not trigger a repository-wide scan.
+  const uniquePaths = [...new Set(pathsToStage)];
+  const absolutePaths = uniquePaths.map((path) => isAbsolute(path) ? resolve(path) : resolve(cwd, path));
+  const presentPaths = absolutePaths.filter((path) => existsSync(path));
+  const deletedPaths = absolutePaths.filter((path) => !existsSync(path));
+  const gitPathspec = (absolutePath: string): string => {
+    const path = relative(resolve(cwd), absolutePath);
+    if (path === ".." || path.startsWith(`..${sep}`)) {
+      throw new Error(`Cannot stage path outside repository root: '${absolutePath}'`);
+    }
+    return path || ".";
+  };
+  if (presentPaths.length > 0) {
+    await execFileAsync("git", ["add", "--", ...presentPaths.map(gitPathspec)], { cwd });
+  }
+  if (deletedPaths.length > 0) {
+    await execFileAsync("git", ["add", "-u", "--", ...deletedPaths.map(gitPathspec)], { cwd });
+  }
 
   // 2. Write tree
   const { stdout: treeOut } = await execFileAsync("git", ["write-tree"], { cwd });
@@ -103,6 +171,11 @@ export interface PromotionResult {
   success: boolean;
   state: "COMMITTED";
   commit_sha: string;
+  navigation?: {
+    idempotent: boolean;
+    conflicts: string[];
+    output_paths: string[];
+  };
 }
 
 export interface RollbackResult {
@@ -338,6 +411,7 @@ export class AssimilationStagingManager {
   async promote(
     sessionManifest: AssimilationSessionManifest,
     targetRoot?: string,
+    navigationProjection?: NavigationProjection,
   ): Promise<PromotionResult> {
     const targetSubstrate = targetRoot
       ? isAbsolute(targetRoot)
@@ -346,6 +420,10 @@ export class AssimilationStagingManager {
       : this.substrateDir;
 
     const staged = sessionManifest.staged_paths;
+
+    if (navigationProjection) {
+      return await this.promoteManagedGeneration(sessionManifest, targetSubstrate, navigationProjection);
+    }
 
     // 1. Promote staged micro-skills
     const targetSkillsDir = join(targetSubstrate, "skills");
@@ -444,6 +522,78 @@ export class AssimilationStagingManager {
       success: true,
       state: "COMMITTED",
       commit_sha: commitSha,
+    };
+  }
+
+  private async promoteManagedGeneration(
+    sessionManifest: AssimilationSessionManifest,
+    targetSubstrate: string,
+    navigationProjection: NavigationProjection,
+  ): Promise<PromotionResult> {
+    const staged = sessionManifest.staged_paths;
+    const navigationStageRoot = join(staged.staging_root, "navigation");
+    const navigationPlan = await planNavigationPromotion({
+      root: this.cwd,
+      substrateRoot: targetSubstrate,
+      projection: navigationProjection,
+      stagedRoot: navigationStageRoot,
+    });
+    const writes = await collectCanonicalSnapshotWrites(staged, targetSubstrate);
+    const registryPath = join(this.baseDir, "registry.json");
+    if (existsSync(registryPath)) {
+      try {
+        const registry = JSON.parse(await readFile(registryPath, "utf8")) as Record<string, any>;
+        const sources = registry.frameworks ?? registry.sources;
+        if (sources && sources[sessionManifest.framework_slug]) {
+          sources[sessionManifest.framework_slug].pinned_commit_sha = sessionManifest.source_target.new_commit_sha;
+          writes.push({ path: registryPath, content: JSON.stringify(registry, null, 2) });
+        }
+      } catch {
+        // Registry metadata is optional when a custom registry format is in use.
+      }
+    }
+
+    const allWrites = [...writes, ...navigationPlan.writes];
+    const gitPaths = [
+      targetSubstrate,
+      ...allWrites.map((write) => write.path),
+      ...navigationPlan.deletes,
+    ];
+    if (existsSync(registryPath)) gitPaths.push(registryPath);
+
+    let commitSha = "0000000000000000000000000000000000000000";
+    const commitMessage = `chore(substrate): assimilate ${sessionManifest.framework_slug} at ${sessionManifest.source_target.new_commit_sha}`;
+    await applyFileSetAtomically(allWrites, navigationPlan.deletes, async () => {
+      if (this.gitPlumbingRunner) {
+        const result = await this.gitPlumbingRunner([...new Set(gitPaths)], commitMessage, this.cwd);
+        commitSha = result.commitSha;
+      } else if (existsSync(join(this.cwd, ".git"))) {
+        const result = await executeGitPlumbingCommit([...new Set(gitPaths)], commitMessage, this.cwd);
+        commitSha = result.commitSha;
+      }
+    });
+
+    await this.appendAuditLog({
+      event_type: "PROMOTION_SUCCESS",
+      session_id: sessionManifest.session_id,
+      framework_slug: sessionManifest.framework_slug,
+      old_commit_sha: sessionManifest.source_target.old_commit_sha,
+      new_commit_sha: sessionManifest.source_target.new_commit_sha,
+      commit_sha: commitSha,
+      timestamp: this.now().toISOString(),
+      status: "COMMITTED",
+    });
+    await rm(staged.staging_root, { recursive: true, force: true }).catch(() => undefined);
+
+    return {
+      success: true,
+      state: "COMMITTED",
+      commit_sha: commitSha,
+      navigation: {
+        idempotent: navigationPlan.idempotent,
+        conflicts: navigationPlan.conflicts,
+        output_paths: navigationPlan.managedOutputPaths,
+      },
     };
   }
 

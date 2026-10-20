@@ -65,3 +65,12 @@ export {
   type NavigationGenerationManifest,
   type NavigationProjection,
 } from "./projection.js";
+
+export {
+  NavigationReconciliationError,
+  getUnmanagedNavigationSkillSlugs,
+  planNavigationPromotion,
+  applyFileSetAtomically,
+  type NavigationFileWrite,
+  type NavigationPromotionPlan,
+} from "./reconciliation.js";

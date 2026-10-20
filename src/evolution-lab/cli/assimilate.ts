@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
-import { randomUUID } from "node:crypto";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import { ANALYZER_VERSION, BASIS_VERSION, METAMODEL_VERSION } from "../metamodel/schema.js";
@@ -21,10 +21,12 @@ import {
   type MicroSkillDependency,
 } from "../substrate/manifest-schema.js";
 import {
+  canonicalizeJson,
   computeCanonicalAstHash,
   partitionCandidateBatch,
   applyJudgmentSubmission,
 } from "../substrate/diff-engine.js";
+import { MetisSubstrateIndexSchema, type MetisSubstrateIndex } from "../substrate/schema.js";
 import {
   AdjudicationRequestSchema,
   JudgmentSubmissionSchema,
@@ -37,6 +39,7 @@ import { MetisSubstrateEngine } from "../substrate/engine.js";
 import {
   AssimilationSessionManifestSchema,
   createDefaultProvenanceIndex,
+  ProvenanceIndexSchema,
   type AssimilationSessionManifest,
   type AssimilationSourceTarget,
   type ProvenanceIndex,
@@ -66,6 +69,11 @@ import {
   type ModalSkillManifest,
 } from "../synthesis/chimera.js";
 import { probeUpstreamRemoteHead, type GitRunner } from "../daemon/engine.js";
+import {
+  compileNavigationProjection,
+  getUnmanagedNavigationSkillSlugs,
+  type NavigationProjection,
+} from "../navigation/index.js";
 
 export interface AssimilateCommandOptions {
   cwd?: string;
@@ -416,7 +424,7 @@ async function executeFastPathFlow(
   session = await ctx.stagingManager.transition(session, "RE_WEAVING");
 
   // Re-weaving: synthesize Golden Path thread, command projections, provenance
-  await ensureStagingArtifacts(session, framework, effectiveCommitSha, components);
+  await ensureStagingArtifacts(session, framework, effectiveCommitSha, components, ctx.storageRoot);
 
   // RE_WEAVING -> VERIFYING
   session = await ctx.stagingManager.transition(session, "VERIFYING");
@@ -435,51 +443,33 @@ async function executeFastPathFlow(
     return failureResult(1, "TALOS_VERIFICATION_FAILED", `Talos verification barrier failed: ${violations}`, ctx.startedAt);
   }
 
-  // VERIFYING -> COMMITTED: Atomic Promotion
-  const promotionResult = await ctx.stagingManager.promote(session);
-
-  // Persist updated Substrate index
-  const now = new Date().toISOString();
-  for (const comp of components) {
-    substrateIndex.components[comp.id] = {
-      id: comp.id,
-      dimension: comp.dimension as any,
-      name: comp.name,
-      description: comp.description || "",
-      normative_statement: comp.normative_statement,
-      attributes: comp.attributes ?? {},
-      content_hash: computeCanonicalAstHash(comp),
-      source_frameworks: [framework.framework_id],
-      skill_slugs: comp.skill_slugs ? [...comp.skill_slugs] : [framework.slug],
-      first_seen_at: now,
-      last_seen_at: now,
-    };
+  // VERIFYING -> COMMITTED: compile the complete navigation generation from
+  // this gate-passed snapshot, stage it, then activate it with the substrate.
+  let promotionResult: PromotionResult;
+  try {
+    const indexUpdate = updateSubstrateIndexForAssimilation(substrateIndex, components, skills, framework);
+    const stagedIndexPath = join(session.staged_paths.staging_root, "substrate-index.json");
+    if (indexUpdate.changed) {
+      await writeFile(stagedIndexPath, JSON.stringify(indexUpdate.index, null, 2), "utf8");
+    } else {
+      const canonicalIndexPath = join(ctx.storageRoot, "substrate", "index.json");
+      if (existsSync(canonicalIndexPath)) await cp(canonicalIndexPath, stagedIndexPath);
+    }
+    const navigationProjection = await compileAndStageAssimilationNavigation({
+      session,
+      snapshotId: effectiveCommitSha,
+      attestation,
+      cwd: ctx.cwd,
+      storageRoot: ctx.storageRoot,
+    });
+    promotionResult = await ctx.stagingManager.promote(session, undefined, navigationProjection);
+  } catch (error) {
+    await ctx.stagingManager.rollback(
+      session,
+      `Navigation generation or promotion failed: ${error instanceof Error ? error.message : String(error)}`,
+    ).catch(() => undefined);
+    throw error;
   }
-  for (const skill of skills) {
-    substrateIndex.skills[skill.slug] = {
-      slug: skill.slug,
-      name: skill.frontmatter.name,
-      description: skill.frontmatter.description || "",
-      version: skill.frontmatter.version || "1.0.0",
-      source_frameworks: [framework.framework_id],
-      component_ids: [skill.component.id],
-      remainder_slice_ids: [],
-      content_hash: computeCanonicalAstHash(skill.component),
-      canonical_basis_dimensions: (skill.frontmatter.canonical_basis_dimensions ?? ["Policies"]) as any,
-      physical_path: join("skills", skill.slug),
-      verification_suite_path: join("skills", skill.slug, "tests", "verify.test.ts"),
-      modes: skill.frontmatter.modes ?? [],
-      digested_at: now,
-    };
-  }
-  substrateIndex.stats = {
-    total_skills: Object.keys(substrateIndex.skills).length,
-    total_components: Object.keys(substrateIndex.components).length,
-    total_deduplicated_components: substrateIndex.stats.total_deduplicated_components ?? 0,
-    total_equivalence_classes: Object.keys(substrateIndex.equivalence_classes).length,
-  };
-  substrateIndex.updated_at = now;
-  await metis.saveIndex(substrateIndex);
 
   const successData = {
     session_id: session.session_id,
@@ -580,6 +570,7 @@ async function executeResumptionFlow(
     framework,
     session.source_target.new_commit_sha,
     Object.values(judgmentResult.updatedIndex.components),
+    ctx.storageRoot,
   );
 
   // RE_WEAVING -> VERIFYING
@@ -599,11 +590,29 @@ async function executeResumptionFlow(
     return failureResult(1, "TALOS_VERIFICATION_FAILED", `Talos verification barrier failed: ${violations}`, ctx.startedAt);
   }
 
-  // VERIFYING -> COMMITTED: Atomic Promotion
-  const promotionResult = await ctx.stagingManager.promote(session);
-
-  // Save updated Substrate index
-  await metis.saveIndex(judgmentResult.updatedIndex);
+  // VERIFYING -> COMMITTED: compile and promote the complete managed generation.
+  let promotionResult: PromotionResult;
+  try {
+    await writeFile(
+      join(session.staged_paths.staging_root, "substrate-index.json"),
+      JSON.stringify(judgmentResult.updatedIndex, null, 2),
+      "utf8",
+    );
+    const navigationProjection = await compileAndStageAssimilationNavigation({
+      session,
+      snapshotId: session.source_target.new_commit_sha,
+      attestation,
+      cwd: ctx.cwd,
+      storageRoot: ctx.storageRoot,
+    });
+    promotionResult = await ctx.stagingManager.promote(session, undefined, navigationProjection);
+  } catch (error) {
+    await ctx.stagingManager.rollback(
+      session,
+      `Navigation generation or promotion failed: ${error instanceof Error ? error.message : String(error)}`,
+    ).catch(() => undefined);
+    throw error;
+  }
 
   const successData = {
     session_id: session.session_id,
@@ -790,6 +799,71 @@ function extractMicroSkills(
   return { skills, components };
 }
 
+function updateSubstrateIndexForAssimilation(
+  substrateIndex: MetisSubstrateIndex,
+  components: NormalizedComponent[],
+  skills: ExtractedMicroSkill[],
+  framework: FrameworkSourceConfig,
+): { index: MetisSubstrateIndex; changed: boolean } {
+  const updated = JSON.parse(JSON.stringify(substrateIndex)) as MetisSubstrateIndex;
+  const now = new Date().toISOString();
+
+  for (const component of components) {
+    const existingEntry = Object.entries(updated.components).find(([, record]) => record.id === component.id);
+    const existing = existingEntry?.[1];
+    const storageKey = existingEntry?.[0] ?? component.id;
+    const contentHash = computeCanonicalAstHash(component);
+    const sourceFrameworks = [...new Set([...(existing?.source_frameworks ?? []), framework.framework_id])];
+    const skillSlugs = [...new Set([...(existing?.skill_slugs ?? []), ...(component.skill_slugs ?? [])])];
+    updated.components[storageKey] = {
+      id: component.id,
+      dimension: component.dimension,
+      name: component.name,
+      description: component.description ?? "",
+      normative_statement: component.normative_statement,
+      attributes: component.attributes ?? {},
+      content_hash: contentHash,
+      source_frameworks: sourceFrameworks,
+      skill_slugs: skillSlugs,
+      first_seen_at: existing?.first_seen_at ?? now,
+      last_seen_at: !existing || existing.content_hash !== contentHash ||
+        !existing.source_frameworks.includes(framework.framework_id)
+        ? now
+        : existing.last_seen_at,
+    };
+  }
+
+  for (const skill of skills) {
+    const existing = updated.skills[skill.slug];
+    const contentHash = createHash("sha256").update(skill.rewrittenContent, "utf8").digest("hex");
+    const sourceFrameworks = [...new Set([...(existing?.source_frameworks ?? []), framework.framework_id])];
+    const changedContent = !existing || existing.content_hash !== contentHash;
+    const modes = skill.frontmatter.modes ?? existing?.modes;
+    updated.skills[skill.slug] = {
+      slug: skill.slug,
+      name: skill.frontmatter.name,
+      description: skill.frontmatter.description ?? "",
+      version: skill.frontmatter.version ?? "1.0.0",
+      source_frameworks: sourceFrameworks,
+      component_ids: [...new Set([...(existing?.component_ids ?? []), skill.component.id])],
+      remainder_slice_ids: existing?.remainder_slice_ids ?? [],
+      content_hash: contentHash,
+      canonical_basis_dimensions: [skill.component.dimension],
+      physical_path: `skills/${skill.slug}`,
+      verification_suite_path: `skills/${skill.slug}/tests/verify.test.ts`,
+      ...(modes === undefined ? {} : { modes }),
+      digested_at: changedContent ? now : existing.digested_at,
+    };
+  }
+
+  updated.stats.total_skills = Object.keys(updated.skills).length;
+  updated.stats.total_components = Object.keys(updated.components).length;
+  updated.stats.total_equivalence_classes = Object.keys(updated.equivalence_classes).length;
+  const changed = canonicalizeJson(updated) !== canonicalizeJson(substrateIndex);
+  if (changed) updated.updated_at = now;
+  return { index: MetisSubstrateIndexSchema.parse(updated), changed };
+}
+
 function sanitizeCompatibility(
   comp?: string[],
 ): Array<"claude-code" | "gemini-cli" | "opencode"> {
@@ -937,26 +1011,61 @@ async function ensureStagingArtifacts(
   framework: FrameworkSourceConfig,
   commitSha: string,
   components: NormalizedComponent[],
+  storageRoot?: string,
 ): Promise<void> {
   const staged = session.staged_paths;
+  const canonicalSubstrate = storageRoot ? join(storageRoot, "substrate") : "";
+
+  // Build the candidate snapshot from the full canonical skill set, then let
+  // newly extracted source skills replace their previous versions by slug.
+  const canonicalSkills = canonicalSubstrate ? join(canonicalSubstrate, "skills") : "";
+  if (canonicalSkills && existsSync(canonicalSkills)) {
+    const entries = await readdir(canonicalSkills, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const stagedSkill = join(staged.skills_dir, entry.name);
+      if (!existsSync(stagedSkill)) {
+        await cp(join(canonicalSkills, entry.name), stagedSkill, { recursive: true, force: false });
+      }
+    }
+  }
 
   // 1. Thread Manifest (master-thread.json)
   if (!existsSync(staged.thread_manifest)) {
-    const thread = createDefaultMasterThreadManifest();
     await mkdir(join(staged.staging_root, "thread"), { recursive: true });
-    await writeFile(staged.thread_manifest, JSON.stringify(thread, null, 2), "utf8");
+    const previousThread = canonicalSubstrate ? join(canonicalSubstrate, "thread", "master-thread.json") : "";
+    if (previousThread && existsSync(previousThread)) {
+      await cp(previousThread, staged.thread_manifest);
+    } else {
+      const thread = createDefaultMasterThreadManifest();
+      await writeFile(staged.thread_manifest, JSON.stringify(thread, null, 2), "utf8");
+    }
   }
 
   // 2. Projections File (commands.json)
   if (!existsSync(staged.projections_file)) {
-    const projections = createDefaultCommandProjectionTable();
     await mkdir(join(staged.staging_root, "projections"), { recursive: true });
-    await writeFile(staged.projections_file, JSON.stringify(projections, null, 2), "utf8");
+    const previousProjections = canonicalSubstrate ? join(canonicalSubstrate, "projections", "commands.json") : "";
+    if (previousProjections && existsSync(previousProjections)) {
+      await cp(previousProjections, staged.projections_file);
+    } else {
+      const projections = createDefaultCommandProjectionTable();
+      await writeFile(staged.projections_file, JSON.stringify(projections, null, 2), "utf8");
+    }
   }
 
   // 3. Provenance Index (provenance.json)
   if (!existsSync(staged.provenance_file)) {
-    const prov = createDefaultProvenanceIndex();
+    const previousProvenance = canonicalSubstrate ? join(canonicalSubstrate, "provenance.json") : "";
+    if (previousProvenance && existsSync(previousProvenance)) {
+      await cp(previousProvenance, staged.provenance_file);
+    }
+    const hadCanonicalProvenance = existsSync(staged.provenance_file);
+    const prov = hadCanonicalProvenance
+      ? ProvenanceIndexSchema.parse(JSON.parse(await readFile(staged.provenance_file, "utf8")))
+      : createDefaultProvenanceIndex();
+    const priorRevision = prov.framework_revisions[framework.framework_id];
+    const revisionChanged = priorRevision?.last_assimilated_commit !== commitSha;
     prov.framework_revisions[framework.framework_id] = {
       repo_url: framework.repository_url,
       last_assimilated_commit: commitSha,
@@ -980,7 +1089,9 @@ async function ensureStagingArtifacts(
       };
     }
 
-    await writeFile(staged.provenance_file, JSON.stringify(prov, null, 2), "utf8");
+    if (!hadCanonicalProvenance || revisionChanged) {
+      await writeFile(staged.provenance_file, JSON.stringify(prov, null, 2), "utf8");
+    }
   }
 
   // 4. Ensure every staged skill has autonomous B7 tests
@@ -1002,6 +1113,67 @@ async function ensureStagingArtifacts(
       }
     }
   }
+}
+
+async function compileAndStageAssimilationNavigation(input: {
+  session: AssimilationSessionManifest;
+  snapshotId: string;
+  attestation: TalosVerificationAttestation;
+  cwd: string;
+  storageRoot: string;
+}): Promise<NavigationProjection> {
+  const masterThread = MasterThreadManifestSchema.parse(
+    JSON.parse(await readFile(input.session.staged_paths.thread_manifest, "utf8")),
+  );
+  const skillEntries = await readdir(input.session.staged_paths.skills_dir, { withFileTypes: true });
+  const skills = [];
+  for (const entry of skillEntries) {
+    if (!entry.isDirectory()) continue;
+    const skillRoot = join(input.session.staged_paths.skills_dir, entry.name);
+    const sourcePath = join(skillRoot, "SKILL.md");
+    if (!existsSync(sourcePath)) continue;
+    const content = await readFile(sourcePath, "utf8");
+    const manifest = parseMicroSkillFrontmatter(content);
+    const supportFiles = [...manifest.scripts, ...manifest.references];
+    const supportingFiles = [];
+    for (const file of supportFiles) {
+      supportingFiles.push({
+        path: file.path,
+        content: await readFile(join(skillRoot, ...file.path.split("/")), "utf8"),
+      });
+    }
+    skills.push({
+      candidate: {
+        manifest,
+        gate_attestation: input.attestation,
+        task_capabilities: [],
+        preferred_host_capabilities: [],
+        verification_evidence: [],
+      },
+      source_path: `skills/${entry.name}/SKILL.md`,
+      content,
+      supporting_files: supportingFiles,
+    });
+  }
+  const existingSkillSlugs = await getUnmanagedNavigationSkillSlugs(
+    input.cwd,
+    join(input.storageRoot, "substrate"),
+  );
+  const projection = compileNavigationProjection({
+    snapshot_id: input.snapshotId,
+    declared_overlays: [],
+    master_thread: masterThread,
+    skills,
+    existing_skill_slugs: existingSkillSlugs,
+  });
+
+  const navigationStageRoot = join(input.session.staged_paths.staging_root, "navigation");
+  for (const output of projection.outputs) {
+    const targetPath = join(navigationStageRoot, ...output.path.split("/"));
+    await mkdir(dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, output.content, { mode: output.executable ? 0o755 : 0o644 });
+  }
+  return projection;
 }
 
 async function loadRegistry(storageRoot: string): Promise<FrameworkRegistry> {
