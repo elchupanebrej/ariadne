@@ -346,7 +346,12 @@ export function reweaveMasterThread(
 
   // 2. Synthesize candidate phase definition
   const updatedPhase: MasterPhaseDefinition = candidate.candidate_phase
-    ? { ...candidate.candidate_phase }
+    ? {
+        ...candidate.candidate_phase,
+        gate: candidate.candidate_phase.gate ?? incumbent.gate,
+        context_fallbacks:
+          candidate.candidate_phase.context_fallbacks ?? incumbent.context_fallbacks,
+      }
     : {
         ...incumbent,
         ...(candidate.phase_definition ?? {}),
@@ -391,7 +396,7 @@ export function reweaveMasterThread(
   const newManifest: MasterThreadManifest = {
     ...parsedManifest,
     version: nextVersion,
-    schema_revision: "1.0.0",
+    schema_revision: "2.0.0",
     last_reweaved_at: new Date().toISOString(),
     phases: proposedPhases,
     provenance_digests: updatedDigests,

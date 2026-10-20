@@ -94,8 +94,8 @@ describe("Moirai Golden Path Schemas", () => {
     const defaultManifest = createDefaultMasterThreadManifest();
     const parsed = MasterThreadManifestSchema.parse(defaultManifest);
 
-    expect(parsed.schema_revision).toBe("1.0.0");
-    expect(parsed.version).toBe("1.0.0");
+    expect(parsed.schema_revision).toBe("2.0.0");
+    expect(parsed.version).toBe("2.0.0");
     expect(parsed.phases.length).toBeGreaterThanOrEqual(5);
 
     // Verify provenance digests exist for every phase in default manifest
@@ -431,7 +431,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     expect(result.success).toBe(true);
     expect(result.reweaved).toBe(true);
     expect(result.reason).toBe("UNCONDITIONAL_EVIDENTIARY_UPGRADE");
-    expect(result.manifest.version).toBe("1.0.1");
+    expect(result.manifest.version).toBe("2.0.1");
     expect(result.displaced_skill_id).toBe("ariadne-frame");
     expect(result.promoted_skill_id).toBe("deep-epistemic-frame");
 
@@ -448,6 +448,29 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
 
     // Manifest still valid schema
     expect(MasterThreadManifestSchema.parse(result.manifest)).toBeDefined();
+  });
+
+  it("preserves a review gate when a replacement phase omits gate metadata", () => {
+    const manifest = createDefaultMasterThreadManifest();
+    const review = manifest.phases.find((phase) => phase.id === "review")!;
+    const replacement = { ...review };
+    delete replacement.gate;
+    const result = reweaveMasterThread(manifest, {
+      phase_id: "review",
+      candidate_skill_id: "stronger-review",
+      evidentiary_rung: 10,
+      talos_pass_rate: 1,
+      candidate_phase: {
+        ...replacement,
+        active_micro_skill_id: "stronger-review",
+        evidentiary_rung: 10,
+      },
+    });
+
+    expect(result.reweaved).toBe(true);
+    expect(result.manifest.phases.find((phase) => phase.id === "review")?.gate).toEqual(
+      review.gate,
+    );
   });
 
   it("successfully re-weaves master thread at parity when token savings exceed 15%", () => {
@@ -469,7 +492,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     expect(result.success).toBe(true);
     expect(result.reweaved).toBe(true);
     expect(result.reason).toBe("HYSTERESIS_THRESHOLD_EXCEEDED");
-    expect(result.manifest.version).toBe("1.0.1");
+    expect(result.manifest.version).toBe("2.0.1");
 
     const updated = result.manifest.phases.find((p) => p.id === "planning");
     expect(updated?.active_micro_skill_id).toBe("streamlined-planning");
@@ -492,7 +515,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     expect(result.success).toBe(false);
     expect(result.reweaved).toBe(false);
     expect(result.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AT_PARITY");
-    expect(result.manifest.version).toBe("1.0.0"); // Manifest unmodified
+    expect(result.manifest.version).toBe("2.0.0"); // Manifest unmodified
   });
 
   it("refuses to re-weave when candidate breaks contract chainability", () => {
@@ -529,6 +552,6 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     expect(result.reweaved).toBe(false);
     expect(result.reason).toBe("BROKEN_CONTEXT_CHAIN");
     expect(result.violations && result.violations.length > 0).toBe(true);
-    expect(result.manifest.version).toBe("1.0.0"); // Untouched
+    expect(result.manifest.version).toBe("2.0.0"); // Untouched
   });
 });
