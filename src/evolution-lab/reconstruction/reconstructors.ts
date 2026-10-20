@@ -185,7 +185,7 @@ export class PortableSkillsReconstructor {
       if (components.length === 0 && skillRemainders.length === 0) continue;
       for (const slice of skillRemainders) assignedRemainders.add(slice.id);
       const remainderIds = skillRemainders.map((slice) => slice.id);
-      const skillPath = `.agent/skills/${slug}/SKILL.md`;
+      const skillPath = `.agents/skills/${slug}/SKILL.md`;
       const skillContent = renderPortableSkill({
         name: slug,
         description: skill.description || `Portable execution guide derived from ${skill.name}.`,
@@ -201,7 +201,7 @@ export class PortableSkillsReconstructor {
         const scriptBody = operationScriptBody(attributes);
         if (scriptBody === undefined) continue;
         const scriptName = safeSlug(component.name || component.id.split(":").at(-1) || "operation");
-        const scriptPath = `.agent/skills/${slug}/scripts/${scriptName}.sh`;
+        const scriptPath = `.agents/skills/${slug}/scripts/${scriptName}.sh`;
         files.push(makeFile(scriptPath, scriptBody, [component.id], [], true));
       }
     }

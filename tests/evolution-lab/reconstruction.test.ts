@@ -130,13 +130,13 @@ describe("portable skills reconstruction API", () => {
     const reconstructed = new PortableSkillsReconstructor().reconstruct(document);
 
     const paths = reconstructed.files.map((file) => file.path);
-    expect(paths).toContain(".agent/skills/tdd/SKILL.md");
-    expect(paths).toContain(".agent/skills/code-review/SKILL.md");
-    expect(paths.some((p) => p.includes(".agent/skills/tdd/scripts/"))).toBe(true);
-    expect(paths.some((p) => p.includes(".agent/skills/code-review/scripts/"))).toBe(true);
+    expect(paths).toContain(".agents/skills/tdd/SKILL.md");
+    expect(paths).toContain(".agents/skills/code-review/SKILL.md");
+    expect(paths.some((p) => p.includes(".agents/skills/tdd/scripts/"))).toBe(true);
+    expect(paths.some((p) => p.includes(".agents/skills/code-review/scripts/"))).toBe(true);
 
-    const tddSkill = reconstructed.files.find((f) => f.path === ".agent/skills/tdd/SKILL.md");
-    const reviewSkill = reconstructed.files.find((f) => f.path === ".agent/skills/code-review/SKILL.md");
+    const tddSkill = reconstructed.files.find((f) => f.path === ".agents/skills/tdd/SKILL.md");
+    const reviewSkill = reconstructed.files.find((f) => f.path === ".agents/skills/code-review/SKILL.md");
     expect(tddSkill?.content).toContain("TDD");
     expect(tddSkill?.content).not.toContain("Review standards and specifications");
     expect(reviewSkill?.content).toContain("Code Review");

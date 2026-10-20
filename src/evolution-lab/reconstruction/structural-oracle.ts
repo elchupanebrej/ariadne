@@ -158,7 +158,7 @@ function validateTargetFiles(
       if (file.path.endsWith(".sh") && (!file.executable || !file.content.startsWith("#!/bin/sh\n"))) {
         errors.push(`Portable script '${file.path}' must be executable and start with a POSIX shell shebang`);
       }
-      if (!file.path.startsWith(".agent/skills/")) errors.push(`Portable artifact '${file.path}' is outside .agent/skills/`);
+      if (!file.path.startsWith(".agents/skills/")) errors.push(`Portable artifact '${file.path}' is outside .agents/skills/`);
     }
   }
   if (files.length === 0) errors.push("Reconstruction package must contain at least one file");

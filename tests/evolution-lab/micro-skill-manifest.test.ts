@@ -65,10 +65,12 @@ describe("Micro-Skill Manifest Schema", () => {
       kind: "setup",
       mode: "strict-isolated",
       required: false,
+      invocation_phase_id: "preparation",
       description: "Worktree prerequisite",
     });
     expect(fullDep.mode).toBe("strict-isolated");
     expect(fullDep.required).toBe(false);
+    expect(fullDep.invocation_phase_id).toBe("preparation");
   });
 
   it("validates ContextInContractSchema and ContextOutContractSchema", () => {

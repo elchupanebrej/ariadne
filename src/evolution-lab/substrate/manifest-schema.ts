@@ -34,6 +34,7 @@ export const MicroSkillDependencySchema = z.object({
   kind: DependencyKindSchema,
   mode: DependencyModeSchema.optional(),
   required: z.boolean().default(true),
+  invocation_phase_id: z.string().min(1).optional(),
   description: z.string().optional(),
 });
 export type MicroSkillDependency = z.infer<typeof MicroSkillDependencySchema>;
