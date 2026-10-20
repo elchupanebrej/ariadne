@@ -1,6 +1,6 @@
 # 08: Skill Catalog and Recommendation Ranking
 
-Status: ready-for-agent
+Status: resolved
 
 **What to build:** Let a developer describe a task and receive an explainable recommendation from the gate-approved skill catalog, including a shortlist when candidates trade off.
 
