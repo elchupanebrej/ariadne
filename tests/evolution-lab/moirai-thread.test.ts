@@ -23,6 +23,7 @@ describe("Moirai Golden Path Schemas", () => {
       "ON_SUCCESS",
       "ON_FALSIFICATION",
       "ON_INVARIANT_BREACH",
+      "ON_CHECKPOINT_RECOVERY",
     ]);
 
     for (const cond of TRANSITION_CONDITIONS) {

@@ -68,9 +68,12 @@ export const SkillRecommendationExclusionReasonSchema = z.enum([
   "gate-failed",
   "gate-attestation-incomplete",
   "skill-not-attested",
+  "gate-incomplete",
+  "not-attested",
   "hard-task-mismatch",
   "contract-requirement-unsatisfied",
   "required-host-capability-unavailable",
+  "required-runtime-profile-unavailable",
 ]);
 
 const AssessedEvidenceSchema = z.object({
@@ -123,10 +126,28 @@ export type SkillRecommendationResult = z.infer<typeof SkillRecommendationResult
 type Criteria = SkillRecommendationResult["candidates"][number]["criteria"];
 
 interface EvaluatedCandidate {
-  skill: ApprovedSkillCatalogEntry;
+  skill: RecommendationCandidate;
   criteria: Criteria;
   evidenceByClaim: Map<string, { rung: EvidentiaryRung; evidence_refs: string[] }>;
   dominates: string[];
+}
+
+export interface RecommendationCandidate {
+  skill_id: string;
+  task_capabilities: string[];
+  contract: {
+    context_in: Array<{ type: ContextPointerType }>;
+    context_out: Array<{ type: ContextPointerType }>;
+    dependencies: Array<{ id: string }>;
+    modes: string[];
+  };
+  runtime: {
+    required_host_capabilities: string[];
+    required_profiles: string[];
+    compatible_profiles: string[];
+  };
+  preferred_host_capabilities: string[];
+  verification_evidence: Array<{ claim_id: string; rung: EvidentiaryRung; evidence_refs: string[] }>;
 }
 
 interface RankedCandidates {
@@ -149,8 +170,8 @@ function difference(left: readonly string[], right: ReadonlySet<string>): string
   return uniqueSorted(left.filter((item) => !right.has(item)));
 }
 
-function manifestModes(skill: ApprovedSkillCatalogEntry): Set<string> {
-  return new Set((skill.manifest.modes ?? []).map((mode) => mode.name));
+function manifestModes(skill: RecommendationCandidate): Set<string> {
+  return new Set(skill.contract.modes);
 }
 
 function contractPreferenceIds(task: SkillRecommendationTask): string[] {
@@ -162,17 +183,17 @@ function contractPreferenceIds(task: SkillRecommendationTask): string[] {
   ]);
 }
 
-function contractManifestIds(skill: ApprovedSkillCatalogEntry): Set<string> {
+function contractManifestIds(skill: RecommendationCandidate): Set<string> {
   return new Set([
-    ...skill.manifest.context_in.map(({ type }) => `input:${type}`),
-    ...skill.manifest.context_out.map(({ type }) => `output:${type}`),
-    ...skill.manifest.dependencies.map(({ id }) => `dependency:${id}`),
+    ...skill.contract.context_in.map(({ type }) => `input:${type}`),
+    ...skill.contract.context_out.map(({ type }) => `output:${type}`),
+    ...skill.contract.dependencies.map(({ id }) => `dependency:${id}`),
     ...[...manifestModes(skill)].map((mode) => `mode:${mode}`),
   ]);
 }
 
 function missingRequiredContract(
-  skill: ApprovedSkillCatalogEntry,
+  skill: RecommendationCandidate,
   task: SkillRecommendationTask,
 ): string[] {
   const declared = contractManifestIds(skill);
@@ -185,7 +206,7 @@ function missingRequiredContract(
 }
 
 function evaluateEvidence(
-  skill: ApprovedSkillCatalogEntry,
+  skill: RecommendationCandidate,
   task: SkillRecommendationTask,
 ): { criteria: Criteria["verification_evidence"]; byClaim: Map<string, { rung: EvidentiaryRung; evidence_refs: string[] }> } {
   const byClaim = new Map(skill.verification_evidence.map((entry) => [entry.claim_id, entry]));
@@ -213,7 +234,7 @@ function evaluateEvidence(
 }
 
 function evaluateCandidate(
-  skill: ApprovedSkillCatalogEntry,
+  skill: RecommendationCandidate,
   task: SkillRecommendationTask,
 ): { evaluated?: EvaluatedCandidate; exclusion?: SkillRecommendationResult["excluded"][number] } {
   const declaredCapabilities = stringSet(skill.task_capabilities);
@@ -247,7 +268,7 @@ function evaluateCandidate(
   }
 
   const availableRuntimeCapabilities = stringSet(task.host.capabilities);
-  const missingRuntimeCapabilities = skill.manifest.tools.filter(
+  const missingRuntimeCapabilities = skill.runtime.required_host_capabilities.filter(
     (capability) => !availableRuntimeCapabilities.has(capability),
   );
   if (missingRuntimeCapabilities.length > 0) {
@@ -256,6 +277,21 @@ function evaluateCandidate(
         skill_id: skill.skill_id,
         reason: "required-host-capability-unavailable",
         missing: uniqueSorted(missingRuntimeCapabilities),
+      },
+    };
+  }
+
+  const missingRuntimeProfiles = skill.runtime.required_profiles.length > 0 &&
+    task.host.runtime_id !== "unknown" &&
+    !skill.runtime.required_profiles.includes(task.host.runtime_id)
+    ? skill.runtime.required_profiles
+    : [];
+  if (missingRuntimeProfiles.length > 0) {
+    return {
+      exclusion: {
+        skill_id: skill.skill_id,
+        reason: "required-runtime-profile-unavailable",
+        missing: uniqueSorted(missingRuntimeProfiles),
       },
     };
   }
@@ -280,7 +316,7 @@ function evaluateCandidate(
       missing_preferences: difference(contractPreferences, declaredContracts),
     },
     runtime_compatibility: {
-      runtime_listed_as_compatible: skill.manifest.compatibility.includes(task.host.runtime_id),
+      runtime_listed_as_compatible: skill.runtime.compatible_profiles.includes(task.host.runtime_id),
       matched_preferences: uniqueSorted(matchedRuntimePreferences),
       missing_preferences: difference([...preferredRuntimeCapabilities], availableRuntimeCapabilities),
     },
@@ -377,17 +413,14 @@ function dominates(
 }
 
 function rankCandidates(
-  catalog: SkillCatalog,
+  candidatesInput: readonly RecommendationCandidate[],
+  excludedInput: SkillRecommendationResult["excluded"],
   task: SkillRecommendationTask,
 ): RankedCandidates {
   const candidates: EvaluatedCandidate[] = [];
-  const excluded: SkillRecommendationResult["excluded"] = catalog.rejected.map((rejected) => ({
-    skill_id: rejected.skill_id,
-    reason: rejected.reason,
-    missing: [],
-  }));
+  const excluded: SkillRecommendationResult["excluded"] = [...excludedInput];
 
-  for (const skill of catalog.skills) {
+  for (const skill of candidatesInput) {
     const result = evaluateCandidate(skill, task);
     if (result.exclusion) excluded.push(result.exclusion);
     if (result.evaluated) candidates.push(result.evaluated);
@@ -424,12 +457,13 @@ function addTaskCapabilities(
 }
 
 function clarificationCanChangeFrontier(
-  catalog: SkillCatalog,
+  candidates: readonly RecommendationCandidate[],
+  excluded: SkillRecommendationResult["excluded"],
   task: SkillRecommendationTask,
 ): SkillRecommendationTask["clarifications"][number] | undefined {
   for (const clarification of task.clarifications) {
     const frontiers = clarification.options.map((option) =>
-      rankCandidates(catalog, addTaskCapabilities(task, option.add_task_capabilities))
+      rankCandidates(candidates, excluded, addTaskCapabilities(task, option.add_task_capabilities))
         .frontier
         .map(({ skill }) => skill.skill_id)
         .sort((a, b) => a.localeCompare(b))
@@ -447,13 +481,28 @@ export function recommendSkill(
 ): SkillRecommendationResult {
   const catalog = SkillCatalogSchema.parse(catalogInput);
   const task = SkillRecommendationTaskSchema.parse(taskInput);
-  const ranked = rankCandidates(catalog, task);
+  const candidates = catalog.skills.map(recommendationCandidateFromSkill);
+  const excluded = catalog.rejected.map((rejected) => ({
+    skill_id: rejected.skill_id,
+    reason: rejected.reason,
+    missing: [],
+  }));
+  return recommendCandidateSet(candidates, task, excluded);
+}
+
+export function recommendCandidateSet(
+  candidates: readonly RecommendationCandidate[],
+  taskInput: SkillRecommendationTaskInput,
+  excluded: SkillRecommendationResult["excluded"] = [],
+): SkillRecommendationResult {
+  const task = SkillRecommendationTaskSchema.parse(taskInput);
+  const ranked = rankCandidates(candidates, excluded, task);
   const frontierIds = ranked.frontier.map(({ skill }) => skill.skill_id)
     .sort((a, b) => a.localeCompare(b));
   const outcome = frontierIds.length === 0
     ? "no-match"
     : frontierIds.length === 1 ? "recommend" : "shortlist";
-  const clarification = clarificationCanChangeFrontier(catalog, task);
+  const clarification = clarificationCanChangeFrontier(candidates, excluded, task);
 
   return SkillRecommendationResultSchema.parse({
     outcome,
@@ -474,6 +523,26 @@ export function recommendSkill(
       },
     } : {}),
   });
+}
+
+function recommendationCandidateFromSkill(skill: ApprovedSkillCatalogEntry): RecommendationCandidate {
+  return {
+    skill_id: skill.skill_id,
+    task_capabilities: skill.task_capabilities,
+    contract: {
+      context_in: skill.manifest.context_in,
+      context_out: skill.manifest.context_out,
+      dependencies: skill.manifest.dependencies,
+      modes: (skill.manifest.modes ?? []).map((mode) => mode.name),
+    },
+    runtime: {
+      required_host_capabilities: skill.manifest.tools,
+      required_profiles: [],
+      compatible_profiles: skill.manifest.compatibility,
+    },
+    preferred_host_capabilities: skill.preferred_host_capabilities,
+    verification_evidence: skill.verification_evidence,
+  };
 }
 
 export type { ContextPointerType };

@@ -74,3 +74,42 @@ export {
   type NavigationFileWrite,
   type NavigationPromotionPlan,
 } from "./reconciliation.js";
+
+export {
+  BundleDefinitionSchema,
+  CompiledNavigationBundleSchema,
+  BoundBundleGateEvidenceSchema,
+  AcceptedBundleCatalogEntrySchema,
+  RejectedBundleCatalogEntrySchema,
+  AcceptedBundleCatalogSchema,
+  buildAcceptedBundleCatalog,
+  type AcceptedBundleCatalogInput,
+  type AcceptedBundleCatalogEntry,
+  type AcceptedBundleCatalog,
+} from "./accepted-bundle-catalog.js";
+
+export {
+  AcceptedNavigationTaskSchema,
+  planAcceptedNavigationRoute,
+  type AcceptedNavigationTask,
+  type AcceptedRouteStep,
+  type AcceptedTaskRoute,
+  type AcceptedNavigationRouteDecision,
+} from "./accepted-route-planner.js";
+
+export { recommendFromAcceptedBundleCatalog } from "./accepted-recommendation.js";
+
+export {
+  ACCEPTED_NAVIGATION_PROJECTION_VERSION,
+  ACCEPTED_NAVIGATION_PATHS,
+  AcceptedNavigationProjectionInputSchema,
+  AcceptedNavigationProjectionFileSchema,
+  AcceptedNavigationOwnershipManifestSchema,
+  AcceptedNavigationProjectionError,
+  compileAcceptedNavigationProjection,
+  detectAcceptedNavigationDrift,
+  type AcceptedNavigationProjectionInput,
+  type AcceptedNavigationProjectionFile,
+  type AcceptedNavigationOwnershipManifest,
+  type AcceptedNavigationProjection,
+} from "./accepted-projection.js";

@@ -8,6 +8,7 @@ export const TRANSITION_CONDITIONS = [
   "ON_SUCCESS",
   "ON_FALSIFICATION",
   "ON_INVARIANT_BREACH",
+  "ON_CHECKPOINT_RECOVERY",
 ] as const;
 export const TransitionConditionSchema = z.enum(TRANSITION_CONDITIONS);
 export type TransitionCondition = z.infer<typeof TransitionConditionSchema>;
