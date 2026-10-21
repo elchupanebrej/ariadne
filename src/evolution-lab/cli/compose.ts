@@ -34,6 +34,7 @@ import type {
 } from "../composition/types.js";
 import type { BehavioralFidelityReport } from "../reconstruction/behavioral-oracle.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
+import { migrateLegacyState } from "../composition/legacy-migration.js";
 
 export interface ComposeCommandOptions {
   cwd?: string;
@@ -74,11 +75,38 @@ export async function runComposeCommand(
   evolution-lab compose start --request <file> --out <analysis-root> [--json]
   evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
   evolution-lab compose rebase --run <id> --base <generation> [--out <analysis-root>] [--json]
+  evolution-lab compose migrate --legacy-root <path> --out <isolated-root> [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
 
   try {
+    if (subcommand === "migrate") {
+      let legacyRoot: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--legacy-root" && i + 1 < filteredArgs.length) {
+          legacyRoot = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!legacyRoot) throw new Error("Missing required argument --legacy-root <path>");
+      if (!outDir) throw new Error("Missing required argument --out <isolated-root>");
+      const migration = await migrateLegacyState({ legacyRoot, outDir, cwd });
+
+      if (isJson) {
+        return { exitCode: 0, stdout: emitJson("success", migration), stderr: "" };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Migration ${migration.migration_id}\nProgress: ${migration.progress.current}\nPending repairs: ${migration.pending_repair_count}\nCutover ready: no\n`,
+        stderr: "",
+      };
+    }
+
     if (subcommand === "start") {
       let requestPath: string | undefined;
       let outDir: string | undefined;
