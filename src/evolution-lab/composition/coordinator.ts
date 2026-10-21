@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { invalidateResultClosure, recordResultDependencies } from "./invalidation.js";
 import { buildSourceInventory } from "./inventory.js";
 import {
   continueAtomization,
@@ -63,6 +64,7 @@ import type {
   WorkRequest,
   WorkRequestSet,
   WorkSubmission,
+  InvalidationPlan,
 } from "./types.js";
 
 export async function startComposition(
@@ -176,6 +178,98 @@ export async function getCompositionStatus(
     throw new Error(`Composition run '${runId}' not found`);
   }
   return status;
+}
+
+function nextRunRevision(current: string): string {
+  const parsed = /^rev-(\d+)$/.exec(current);
+  const next = parsed ? Number(parsed[1]) + 1 : 2;
+  return `rev-${String(next).padStart(3, "0")}`;
+}
+
+/**
+ * Pins a run to a new immutable base and reopens every accepted result that depends on
+ * the previous base. Existing CAS objects and invalidation receipts remain immutable.
+ */
+export async function rebaseComposition(
+  runRef: RunStatus | string,
+  baseGeneration: string,
+  store: AnalysisArtifactStore,
+): Promise<InvalidationPlan> {
+  const requestedBase = baseGeneration.trim();
+  if (!requestedBase || requestedBase === "empty") {
+    throw new Error("Rebase requires a non-empty pinned generation reference");
+  }
+
+  const runId = typeof runRef === "string" ? runRef : runRef.run_id;
+  const persisted = await store.loadRunStatus(runId);
+  if (!persisted) throw new Error(`Composition run '${runId}' not found`);
+  if (typeof runRef !== "string" && runRef.run_revision !== persisted.run_revision) {
+    const error = new Error(
+      `Run '${runId}' changed from ${runRef.run_revision} to ${persisted.run_revision}; reload before rebasing`,
+    ) as Error & { code?: string };
+    error.code = "RUN_CHANGED";
+    throw error;
+  }
+  if (persisted.base_generation === requestedBase) {
+    throw new Error(`Run '${runId}' is already pinned to generation '${requestedBase}'`);
+  }
+
+  const status: RunStatus = {
+    ...persisted,
+    stage_roots: { ...persisted.stage_roots },
+    pending_obligations: [...persisted.pending_obligations],
+    result_dependencies: { ...(persisted.result_dependencies ?? {}) },
+    invalidated_results: [...(persisted.invalidated_results ?? [])],
+  };
+  const previousBase = status.base_generation;
+  const nextRevision = nextRunRevision(status.run_revision);
+  const invalidation = invalidateResultClosure(status, [`base:${previousBase}`], nextRevision);
+
+  status.base_generation = requestedBase;
+  status.run_revision = nextRevision;
+  status.run_complete = false;
+  status.approval_state = "unapproved";
+  status.activation_state = "inactive";
+  status.status = "awaiting_judgment";
+
+  const s00Root = await store.putJson({
+    sources: status.sources,
+    inventories: status.inventories,
+    base_generation: requestedBase,
+  }, "ariadne.stage.S00");
+  status.stage_roots.S00 = s00Root;
+  recordResultDependencies(status, s00Root, [
+    `base:${requestedBase}`,
+    ...status.sources.map((source) => `source:${source.framework_id}:${source.commit_sha}:${source.snapshot_digest}`),
+  ]);
+
+  let preparedRequest: WorkRequest | undefined;
+  let reopenedObligations: PendingObligation[] = [];
+  if (status.stage_roots.S02) {
+    status.stage = "S02";
+    const workSet = await prepareRelationScopeRequest(status, store);
+    preparedRequest = workSet.request;
+    reopenedObligations = status.pending_obligations.filter(
+      (obligation) => obligation.stage === "S03" && obligation.minimum_evidence !== "satisfied_by_accepted_relation_set",
+    );
+  } else if (status.next_request && ["S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12"].includes(status.next_request.stage)) {
+    status.next_request = undefined;
+    status.stage = status.stage_roots.S02 ? "S02" : "S01";
+  }
+
+  status.updated_at = new Date().toISOString();
+  await store.saveRunStatus(status);
+
+  return {
+    run_id: status.run_id,
+    previous_base_generation: previousBase,
+    base_generation: requestedBase,
+    invalidated_results: invalidation.invalidated_results,
+    preserved_root_keys: invalidation.preserved_root_keys.filter((key) => status.stage_roots[key] !== undefined),
+    reopened_obligations: reopenedObligations,
+    prepared_request: preparedRequest,
+    status,
+  };
 }
 
 export async function prepareStage(
@@ -425,6 +519,27 @@ export async function submitTrialReceipts(
     comparisonResult = aggregateTrialResults(plan, executions, options.qualitative);
     stageRoot = await store.putJson(comparisonResult, "ariadne.stage.S06");
     status.stage_roots.S06 = stageRoot;
+    const planRef = await store.putJson(plan, "ariadne.trial.plan", plan.schema_version);
+    const executionReceiptRefs = await Promise.all(executions.map((receipt) =>
+      store.putJson(receipt, "ariadne.execution.receipt", receipt.schema_version),
+    ));
+    const qualitativeReceiptRefs = await Promise.all((options.qualitative ?? []).map((receipt) =>
+      store.putJson(receipt, "ariadne.qualitative.receipt", receipt.schema_version),
+    ));
+    recordResultDependencies(status, stageRoot, [
+      "root:S05_realizations",
+      `trial-plan:${planRef}`,
+      `host-config:${plan.host_config_digest}`,
+      `trust:${computeCanonicalDigest(options.trustPolicy ?? {}, "ariadne.trust.policy")}`,
+      ...plan.tasks.flatMap((task) => [
+        `task:${task.task_id}:${task.task_digest}`,
+        `task-fixture:${task.task_id}:${task.fixture_digest}`,
+        `task-checker:${task.task_id}:${task.checker_digest}`,
+        `rubric:${task.task_id}:${task.rubric_digest}`,
+      ]),
+      ...executionReceiptRefs.map((receiptRef) => `execution-receipt:${receiptRef}`),
+      ...qualitativeReceiptRefs.map((receiptRef) => `qualitative-receipt:${receiptRef}`),
+    ]);
     await store.saveRunStatus(status);
   }
 

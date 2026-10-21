@@ -14,6 +14,7 @@ import {
 } from "../../src/evolution-lab/composition/coordinator.js";
 import type {
   ComposeRequest,
+  SkillEvidenceChunk,
   SkillAtomizationVerdict,
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
@@ -133,6 +134,19 @@ describe("S01 Revision-Bound External Atomization", () => {
       const updatedStatus = await getCompositionStatus(status.run_id, store);
       expect(updatedStatus.stage).toBe("S00");
       expect(updatedStatus.status).toBe("awaiting_judgment");
+      const acceptedSourceIR = await store.getJson<{ verdict_refs?: Record<string, string> }>(
+        updatedStatus.stage_roots.S01_accumulated!,
+      );
+      const verdictRef = acceptedSourceIR?.verdict_refs?.[targetSkillId];
+      expect(verdictRef).toBeDefined();
+      const evidenceChunk = chunk as SkillEvidenceChunk;
+      const sourceRevision = updatedStatus.sources.find((source) => source.framework_id === evidenceChunk.framework_id)!;
+      const sourceInputRef = `source:${sourceRevision.framework_id}:${sourceRevision.commit_sha}:${sourceRevision.snapshot_digest}`;
+      const span = evidenceChunk.sections[0].span;
+      expect(updatedStatus.result_dependencies?.[verdictRef!]).toEqual(expect.arrayContaining([
+        `source-span:${sourceInputRef}:${targetSkillId}:${span.path}:${span.file_hash}:${span.byte_range[0]}:${span.byte_range[1]}`,
+        `source-context:${sourceInputRef}:${targetSkillId}:${span.path}:${span.file_hash}`,
+      ]));
 
       // Idempotency: exact same submission returns prior receipt
       const idempResult = await submitStage(updatedStatus, submission, store);

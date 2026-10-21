@@ -22,7 +22,7 @@ import type {
   RunStatus,
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
-import { canonicalSerialize } from "../../src/evolution-lab/composition/canonical-serialization.js";
+import { canonicalSerialize, computeCanonicalDigest } from "../../src/evolution-lab/composition/canonical-serialization.js";
 
 const PINNED_MATT_POCOCK = {
   framework_id: "fmk:mattpocock-skills",
@@ -289,6 +289,23 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       expect(artifactSet.stage).toBe("S05");
       expect(artifactSet.stage_input_root).toBe(status.stage_roots.S04);
       expect(updatedStatus.stage_roots.S05_bundles).toBeDefined();
+      const s04Dependencies = updatedStatus.result_dependencies?.[status.stage_roots.S04!];
+      expect(s04Dependencies).toContain(
+        `mode:mode:standard:${computeCanonicalDigest(
+          (await store.getJson<{ plan: CompositionPlan }>(status.stage_roots.S04!))!.plan.modes["mode:standard"],
+          "ariadne.composition.mode",
+        )}`,
+      );
+      const bundleDependencies = updatedStatus.result_dependencies?.[updatedStatus.stage_roots.S05_bundles!];
+      expect(bundleDependencies).toContain("compiler:shared-bundles:1.0.0");
+      expect(bundleDependencies).toContain("mode:mode:standard:" + computeCanonicalDigest(
+        (await store.getJson<{ plan: CompositionPlan }>(status.stage_roots.S04!))!.plan.modes["mode:standard"],
+        "ariadne.composition.mode",
+      ));
+      const scriptAsset = artifactSet.bundles["bundle:core:contracts"].localized_assets.find(
+        (asset) => asset.asset_ref === "scripts/verify.sh",
+      )!;
+      expect(bundleDependencies).toContain(`asset:scripts/verify.sh:${scriptAsset.content_digest}:100755`);
 
       const coreBundle = artifactSet.bundles["bundle:core:contracts"];
       expect(coreBundle).toBeDefined();

@@ -10,6 +10,7 @@ import type {
   RelationScope,
   RelationVerdictKind,
   RunStatus,
+  PendingObligation,
   SourceIRSet,
   SubmitResult,
   WorkRequest,
@@ -143,6 +144,7 @@ export async function prepareRelationScopeRequest(
 
   const relationScope: RelationScope = {
     atom_set_root: atomSetRoot,
+    base_generation: runStatus.base_generation,
     sorted_atom_refs: sortedAtomRefs,
     total_atoms: totalAtoms,
     total_cells: totalCells,
@@ -163,6 +165,7 @@ export async function prepareRelationScopeRequest(
         run_id: runStatus.run_id,
         stage: "S03",
         kind: "relations",
+        base_generation: runStatus.base_generation,
         atom_set_root: atomSetRoot,
         total_cells: totalCells,
         scope_digest: scopeDigest,
@@ -183,6 +186,7 @@ export async function prepareRelationScopeRequest(
       "Overlapping or contradictory explicit/block verdicts reject without state mutation",
       "Partial submissions keep unresolved cells visibly pending and cannot advance the stage",
     ],
+    base_generation: runStatus.base_generation,
     created_at: now,
   };
 
@@ -194,6 +198,42 @@ export async function prepareRelationScopeRequest(
   const setDigest = await store.putJson(workSet, "ariadne.work.set");
   runStatus.stage_roots.S03_request = setDigest;
   runStatus.next_request = request;
+
+  const priorAccumulated = runStatus.stage_roots.S03_accumulated
+    ? await store.getJson<AccumulatedRelations>(runStatus.stage_roots.S03_accumulated)
+    : null;
+  const resolved = new Set(Object.keys(priorAccumulated?.cell_verdicts ?? {}));
+  for (const block of Object.values(priorAccumulated?.block_verdicts ?? {})) {
+    block.cell_keys.forEach((key) => resolved.add(key));
+  }
+  const coreMatchesCurrentScope = Boolean(
+    runStatus.stage_roots.S03 &&
+    (await store.getJson<{ scope_digest?: string }>(runStatus.stage_roots.S03))?.scope_digest === scopeDigest,
+  );
+  const relationObligations: PendingObligation[] = cellKeys.map((cellKey) => ({
+    id: `ob:s03:cell:${cellKey}`,
+    stage: "S03",
+    scope_key: cellKey,
+    requirement_ids: ["R03"],
+    claim_ref: `clm:relation:${cellKey}`,
+    required_method: "external-relation-judgment",
+    minimum_evidence: resolved.has(cellKey) ? "satisfied_by_accepted_relation" : "accepted_relation_verdict",
+    reason: `Account for the complete relation cell ${cellKey}`,
+  }));
+  relationObligations.push({
+    id: `ob:s03:set:${atomSetRoot}`,
+    stage: "S03",
+    scope_key: `set:${atomSetRoot}`,
+    requirement_ids: ["R03"],
+    claim_ref: `clm:relation-set:${atomSetRoot}`,
+    required_method: "complete-relation-and-set-core-audit",
+    minimum_evidence: coreMatchesCurrentScope ? "satisfied_by_accepted_relation_set" : "all_cells_and_complete_set_audit",
+    reason: "Review the entire atom relation scope and commit one complete membership root, including its set-level disposition audit",
+  });
+  runStatus.pending_obligations = [
+    ...runStatus.pending_obligations.filter((obligation) => obligation.stage !== "S03"),
+    ...relationObligations,
+  ];
 
   await store.saveRunStatus(runStatus);
 
@@ -303,6 +343,13 @@ export async function submitRelations(
   }
 
   const submissionDigest = computeCanonicalDigest(submission, "ariadne.work.submission");
+
+  if (!runStatus.next_request || runStatus.next_request.request_id !== submission.request_id) {
+    throw new RelationScopeError(
+      `Submission request_id '${submission.request_id}' does not match pending request '${runStatus.next_request?.request_id}'`,
+      "STALE_REVISION",
+    );
+  }
 
   // Idempotency check: exact replay of previously accepted submission
   if (runStatus.accepted_submissions?.includes(submissionDigest)) {
@@ -494,6 +541,11 @@ export async function submitRelations(
   }
 
   const remainingPending = relationScope.cell_keys.filter((k) => !allResolved.has(k));
+  runStatus.pending_obligations = runStatus.pending_obligations.map((obligation) =>
+    obligation.stage === "S03" && obligation.id.startsWith("ob:s03:cell:") && allResolved.has(obligation.scope_key)
+      ? { ...obligation, minimum_evidence: "satisfied_by_accepted_relation" }
+      : obligation,
+  );
 
   if (remainingPending.length === 0) {
     // All cells accounted for!

@@ -6,6 +6,7 @@ import {
   compileSharedBundles,
   continueComposition,
   getCompositionStatus,
+  rebaseComposition,
   prepareStage,
   showWorkRequest,
   startComposition,
@@ -72,6 +73,7 @@ export async function runComposeCommand(
     const help = `Usage:
   evolution-lab compose start --request <file> --out <analysis-root> [--json]
   evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
+  evolution-lab compose rebase --run <id> --base <generation> [--out <analysis-root>] [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
@@ -152,6 +154,42 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Run: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nComplete: ${runStatus.run_complete}\nApproval: ${runStatus.approval_state}\nActivation: ${runStatus.activation_state}\nPending: ${runStatus.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "rebase") {
+      let runId: string | undefined;
+      let baseGeneration: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--base" && i + 1 < filteredArgs.length) {
+          baseGeneration = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!baseGeneration) throw new Error("Missing required argument --base <generation>");
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const invalidationPlan = await rebaseComposition(runId, baseGeneration, store);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", invalidationPlan),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Rebased run ${runId} from ${invalidationPlan.previous_base_generation} to ${invalidationPlan.base_generation}\nInvalidated results: ${invalidationPlan.invalidated_results.length}\nReopened obligations: ${invalidationPlan.reopened_obligations.length}\n`,
         stderr: "",
       };
     }

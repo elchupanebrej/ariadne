@@ -1,4 +1,5 @@
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { recordResultDependencies } from "./invalidation.js";
 import type {
   AcceptedSharedCore,
   AccumulatedRelations,
@@ -277,6 +278,7 @@ export async function submitSharedCore(
     core_ref: `core:${runStatus.run_id}:${Date.now()}`,
     atom_set_root: relationScope.atom_set_root,
     scope_digest: scopeDigest,
+    base_generation: relationScope.base_generation ?? runStatus.base_generation,
     classes,
     atom_dispositions: atomDispositions,
     quarantined_atoms: quarantinedAtoms,
@@ -286,6 +288,18 @@ export async function submitSharedCore(
 
   const coreDigest = await store.putJson(acceptedCore, "ariadne.core.accepted");
   runStatus.stage_roots.S03 = coreDigest;
+  recordResultDependencies(runStatus, coreDigest, [
+    `root:S03_scope`,
+    `root:S03_accumulated`,
+    `root:S01`,
+    `base:${relationScope.base_generation ?? runStatus.base_generation}`,
+    "rubric:shared-core:v1",
+  ]);
+  runStatus.pending_obligations = runStatus.pending_obligations.map((obligation) =>
+    obligation.stage === "S03" && obligation.id.startsWith("ob:s03:set:")
+      ? { ...obligation, minimum_evidence: "satisfied_by_accepted_relation_set" }
+      : obligation,
+  );
   runStatus.stage = "S03";
   runStatus.status = "advanced";
 

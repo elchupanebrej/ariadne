@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -442,6 +442,25 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(askMatt.facade_relative_path).not.toBe(wayfinder.facade_relative_path);
     } finally {
       // clean up
+    }
+  });
+
+  it("rejects reusing old semantic verdicts under a newly pinned source revision", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-realization-rebind-"));
+    try {
+      const { store, status } = await setupCompletedS04WithBundles(tempDir);
+      const reboundStatus = {
+        ...status,
+        sources: status.sources.map((source, index) => index === 0
+          ? { ...source, commit_sha: "a".repeat(40), snapshot_digest: "b".repeat(64) }
+          : source),
+      };
+
+      await expect(compilePortableSourceRealizations(reboundStatus, store)).rejects.toMatchObject({
+        code: "SOURCE_REVISION_MISMATCH",
+      });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
     }
   });
 
