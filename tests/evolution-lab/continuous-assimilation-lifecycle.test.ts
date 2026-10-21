@@ -19,7 +19,6 @@ import {
   createDefaultMasterThreadManifest,
   createDefaultCommandProjectionTable,
   type AssimilationSourceTarget,
-  type GitPlumbingCommitResult,
   type ProvenanceIndex,
 } from "../../src/evolution-lab/index.js";
 
@@ -29,27 +28,14 @@ const TEST_NEW_COMMIT = "2222222222222222222222222222222222222222";
 describe("Continuous Assimilation State Lifecycle & Staging Isolation", () => {
   let tempDir: string;
   let baseDir: string;
-  let mockGitCommits: Array<{ paths: string[]; message: string }>;
-
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), "ariadne-lifecycle-"));
     baseDir = join(tempDir, ".harness-lab");
-    mockGitCommits = [];
   });
 
   afterEach(async () => {
     await rm(tempDir, { recursive: true, force: true });
   });
-
-  const createMockGitRunner = () => {
-    return async (paths: string[], message: string): Promise<GitPlumbingCommitResult> => {
-      mockGitCommits.push({ paths, message });
-      return {
-        treeSha: "4444444444444444444444444444444444444444",
-        commitSha: "5555555555555555555555555555555555555555",
-      };
-    };
-  };
 
   const sampleSourceTarget: AssimilationSourceTarget = {
     repo_url: "https://github.com/mattpocock/skills.git",
@@ -284,7 +270,7 @@ Canonical RGR workflow.
       await writeFile(join(tddDir, "SKILL.md"), skillContent);
       await writeFile(
         join(tddDir, "tests", "verify.test.ts"),
-        `import { describe, it, expect } from "vitest";\ndescribe("tdd", () => { it("passes", () => { expect(true).toBe(true); }); });`,
+        `import { describe, it, expect } from "vitest";\nconst slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");\ndescribe("skill slug normalization", () => { it("normalizes a multiword title", () => { expect(slugify("Test Driven Development")).toBe("test-driven-development"); }); });`,
       );
 
       // 2. Thread Manifest
@@ -344,12 +330,11 @@ Canonical RGR workflow.
         testRunner: async () => ({ passed: true }),
         archOracleRunner: async () => ({ passed: true }),
       });
-
       expect(attestation.all_gates_passed).toBe(true);
       expect(attestation.gates).toHaveLength(4);
       expect(attestation.gates.every((g) => g.passed)).toBe(true);
       expect(attestation.tested_skills).toEqual(["tdd"]);
-      expect(attestation.thread_evidentiary_rung).toBeGreaterThanOrEqual(4);
+      expect(attestation.thread_evidentiary_rung).toBe(3);
 
       // Verify signed attestation was written to staging root
       const attestationPath = join(
@@ -531,11 +516,10 @@ dependencies:
       expect(ledgerContent).toContain("CRITICAL");
     });
 
-    it("promotes staged artifacts atomically into canonical substrate with git plumbing commit", async () => {
+    it("rejects legacy promotion without an approved generation and leaves active outputs untouched", async () => {
       const manager = new AssimilationStagingManager({
         baseDir,
         cwd: tempDir,
-        gitPlumbingRunner: createMockGitRunner(),
       });
 
       let manifest = await manager.initSession("mattpocock-skills", sampleSourceTarget);
@@ -566,32 +550,15 @@ dependencies:
       manifest = await manager.transition(manifest, "RE_WEAVING");
       manifest = await manager.transition(manifest, "VERIFYING");
 
-      // Promote
-      const promoteResult = await manager.promote(manifest);
+      // Legacy session manifests are proposals, never activation authority.
+      await expect((manager.promote as any)(manifest)).rejects.toMatchObject({
+        code: "APPROVED_GENERATION_REQUIRED",
+      });
 
-      expect(promoteResult.success).toBe(true);
-      expect(promoteResult.state).toBe("COMMITTED");
-      expect(promoteResult.commit_sha).toBe("5555555555555555555555555555555555555555");
-
-      // Verify canonical substrate was populated
       const canonicalSubstrate = join(baseDir, "substrate");
-      expect(existsSync(join(canonicalSubstrate, "skills", "tdd", "SKILL.md"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "thread", "master-thread.json"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "projections", "commands.json"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "provenance.json"))).toBe(true);
-
-      // Verify staging directory unlinked
-      expect(existsSync(manifest.staged_paths.staging_root)).toBe(false);
-
-      // Verify git plumbing commit was called with correct message
-      expect(mockGitCommits).toHaveLength(1);
-      expect(mockGitCommits[0].message).toContain("chore(substrate): assimilate mattpocock-skills");
-
-      // Verify audit ledger
-      const auditLogPath = join(baseDir, "daemon", "audit-ledger.jsonl");
-      const ledgerContent = await readFile(auditLogPath, "utf8");
-      expect(ledgerContent).toContain("PROMOTION_SUCCESS");
-      expect(ledgerContent).toContain("COMMITTED");
+      expect(existsSync(canonicalSubstrate)).toBe(false);
+      expect(existsSync(manifest.staged_paths.staging_root)).toBe(true);
+      expect(existsSync(join(baseDir, "daemon", "audit-ledger.jsonl"))).toBe(false);
     });
   });
 

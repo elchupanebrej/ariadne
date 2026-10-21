@@ -100,56 +100,61 @@ describe("sync cache snapshot verification", () => {
 });
 
 describe("drift daemon snapshot verification", () => {
-  it("keeps valid drift cycles working and advances the snapshot index", async () => {
+  it("observes remote changes without advancing the snapshot index or writing IR", async () => {
     const fixture = await createDaemonFixture();
-    const first = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
-    expect(first.exitCode).toBe(0);
-    expect(await indexCommit(fixture)).toBe(fixture.commitSha);
-
-    await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
-    const second = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
-    const envelope = JSON.parse(second.stdout);
-
-    expect(second.exitCode).toBe(0);
-    expect(envelope.data.cycles[0].evaluation.drift_detected).toBe(true);
-    expect(await indexCommit(fixture)).toBe(fixture.commitSha);
-    await expect(readFile(fixture.irPath(fixture.commitSha), "utf8")).resolves.toContain(fixture.commitSha);
-  });
-
-  it("fails the drift cycle without publishing when the previous snapshot is tampered", async () => {
-    const fixture = await createDaemonFixture();
-    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
     const previousSha = fixture.commitSha;
-
+    await writeSnapshotIndex(fixture, previousSha);
     await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
     const nextSha = fixture.commitSha;
-    await tamperManifestMerkle(fixture, previousSha);
 
     const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
     const envelope = JSON.parse(result.stdout);
 
-    expect(result.exitCode).toBe(1);
-    expect(envelope.data.run_failed_cycles).toBe(1);
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data.cycles[0]).toMatchObject({
+      probe: { last_known_commit_sha: previousSha, remote_commit_sha: nextSha, has_changed: true },
+      evaluation: null,
+      dispatches: [],
+      auditEntry: { drift_detected: true, severity: "INFO" },
+    });
+    expect(await indexCommit(fixture)).toBe(previousSha);
+    await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.snapshotDir(nextSha), "snapshot-manifest.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("does not read or publish a tampered previous source snapshot", async () => {
+    const fixture = await createDaemonFixture();
+    const previousSha = fixture.commitSha;
+    await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: previousSha });
+    await writeSnapshotIndex(fixture, previousSha);
+    await tamperManifestMerkle(fixture, previousSha);
+    await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
+    const nextSha = fixture.commitSha;
+
+    const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
+    const envelope = JSON.parse(result.stdout);
+
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data).toMatchObject({ run_failed_cycles: 0, cycles: [{ evaluation: null, probe: { has_changed: true, remote_commit_sha: nextSha } }] });
     expect(await indexCommit(fixture)).toBe(previousSha);
     await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  it("fails the drift cycle without publishing when the current snapshot is tampered", async () => {
+  it("does not read or publish a tampered current source snapshot", async () => {
     const fixture = await createDaemonFixture();
-    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
     const previousSha = fixture.commitSha;
-
+    await writeSnapshotIndex(fixture, previousSha);
     await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
     const nextSha = fixture.commitSha;
-    const synced = await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: nextSha });
-    if (!synced.manifest) throw new Error("expected a materialized snapshot");
+    await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: nextSha });
     await tamperManifestMerkle(fixture, nextSha);
 
     const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
     const envelope = JSON.parse(result.stdout);
 
-    expect(result.exitCode).toBe(1);
-    expect(envelope.data.run_failed_cycles).toBe(1);
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data).toMatchObject({ run_failed_cycles: 0, cycles: [{ evaluation: null, probe: { has_changed: true, remote_commit_sha: nextSha } }] });
     expect(await indexCommit(fixture)).toBe(previousSha);
     await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -269,6 +274,23 @@ async function indexCommit(fixture: DaemonFixture): Promise<string> {
     await readFile(join(fixture.storageRoot, "daemon", "snapshot-index.json"), "utf8"),
   ) as { targets: Record<string, { commit_sha: string }> };
   return index.targets["daemon-sync-fixture"]!.commit_sha;
+}
+
+async function writeSnapshotIndex(fixture: DaemonFixture, commitSha: string): Promise<void> {
+  const daemonDirectory = join(fixture.storageRoot, "daemon");
+  await mkdir(daemonDirectory, { recursive: true });
+  await writeFile(join(daemonDirectory, "snapshot-index.json"), JSON.stringify({
+    version: "1.0.0",
+    targets: {
+      [fixture.framework.slug]: {
+        framework_id: fixture.framework.framework_id,
+        framework_slug: fixture.framework.slug,
+        commit_sha: commitSha,
+        ir_path: fixture.irPath(commitSha),
+        coverage_reports: [],
+      },
+    },
+  }));
 }
 
 function flipLastHexChar(value: string): string {

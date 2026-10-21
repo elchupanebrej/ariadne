@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { open, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { hostname as getHostname } from "node:os";
@@ -18,11 +18,7 @@ import {
 import { analyzeSnapshotFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
 import type { LineCoverageReport } from "../extraction/pipeline.js";
 import { LineCoverageReportSchema } from "../extraction/pipeline.js";
-import { FrameworkRegistry, createDefaultFrameworkRegistry } from "../registry/framework-registry.js";
-import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "../registry/schema.js";
-import { syncFrameworkSnapshot } from "../ingestion/snapshot-ingestion.js";
-import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
-import { readVerifiedSnapshotFiles } from "../ingestion/verified-read.js";
+import type { FrameworkSourceConfig } from "../registry/schema.js";
 import {
   AuditLedgerEntrySchema,
   DaemonAuditReportSchema,
@@ -830,10 +826,9 @@ export interface ExecutePollCycleOptions {
   now?: Date;
   cwd?: string;
   ledgerPath?: string;
-  webhooks?: readonly WebhookConfig[];
+  /** Host-supplied deterministic analysis; the poll cycle never selects providers or delivers alerts. */
   processRemoteChange?: (probe: RemoteHeadInspectionResult) => Promise<DriftEvaluationResult | null | undefined>;
   appendLedger?: (entry: AuditLedgerEntry) => Promise<void>;
-  fetch?: typeof fetch;
 }
 
 export interface RunDaemonOptions {
@@ -841,8 +836,6 @@ export interface RunDaemonOptions {
   once?: boolean;
   pollIntervalSeconds?: number;
   runGit?: GitRunner;
-  fetch?: typeof fetch;
-  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
 }
 
 export interface DownstreamImpactBenchmarkInput {
@@ -885,7 +878,7 @@ export interface PollCycleResult {
   auditEntry: AuditLedgerEntry;
 }
 
-/** Performs one remote probe, optional change analysis, alert dispatch, and ledger append. */
+/** Performs one remote probe, optional host-supplied deterministic analysis, and ledger append. */
 export async function executePollCycle(options: ExecutePollCycleOptions): Promise<PollCycleResult> {
   const startedAt = performance.now();
   const now = options.now ?? new Date();
@@ -901,10 +894,6 @@ export async function executePollCycle(options: ExecutePollCycleOptions): Promis
   if (probe.has_changed && options.processRemoteChange) {
     try {
       evaluation = await options.processRemoteChange(probe) ?? null;
-      if (evaluation?.is_breaking) {
-        const dispatched = await dispatchDriftAlert(evaluation, options.webhooks ?? [], { fetch: options.fetch, now });
-        dispatches = dispatched.dispatches;
-      }
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : String(error);
     }
@@ -917,7 +906,7 @@ export async function executePollCycle(options: ExecutePollCycleOptions): Promis
     framework_slug: options.target.framework_slug,
     old_commit_sha: probe.last_known_commit_sha,
     new_commit_sha: probe.remote_commit_sha,
-    drift_detected: evaluation?.drift_detected ?? false,
+    drift_detected: evaluation?.drift_detected ?? probe.has_changed,
     drift_categories: evaluation?.drift_categories ?? [],
     severity: errorMessage ? "CRITICAL" : evaluation?.severity ?? "INFO",
     downstream_broken: evaluation?.downstream_impacts.some((impact) => impact.is_broken) ?? false,
@@ -945,11 +934,13 @@ export async function runDaemon(configInput: DaemonConfig, options: RunDaemonOpt
   const enabledTargets = config.targets.filter((target) => target.enabled);
   if (enabledTargets.length === 0) throw new Error("Daemon config must enable at least one polling target");
 
-  const storageRoot = resolveFromCwd(cwd, config.base_storage_dir);
   const indexPath = resolveFromCwd(cwd, config.snapshot_index_path);
   const ledgerPath = resolveFromCwd(cwd, config.audit_log_path);
   const snapshotIndex = await readSnapshotIndex(indexPath);
-  const registry = await loadDaemonRegistry(storageRoot);
+  const lastSeenCommitByTarget = new Map(enabledTargets.map((target) => [
+    target.framework_slug,
+    snapshotIndex.targets[target.framework_slug]?.commit_sha ?? null,
+  ]));
   const lockPath = resolveFromCwd(cwd, config.lockfile_path);
   const lockResult = await acquireDaemonLock({
     lockPath,
@@ -1004,29 +995,17 @@ export async function runDaemon(configInput: DaemonConfig, options: RunDaemonOpt
         if (Date.now() < (nextPollAt.get(target.framework_slug) ?? 0)) continue;
         if (heartbeatFailure || !await refreshHeartbeat()) throw heartbeatFailure ?? new Error("Daemon lock heartbeat failed");
         cycleIndex += 1;
-        const currentIndex = snapshotIndex.targets[target.framework_slug];
         const cycle = await executePollCycle({
           target,
           runMode,
           cycleIndex,
-          indexedCommitSha: currentIndex?.commit_sha ?? null,
+          indexedCommitSha: lastSeenCommitByTarget.get(target.framework_slug) ?? null,
           runGit: options.runGit,
           cwd,
           ledgerPath,
-          webhooks: config.webhooks,
-          fetch: options.fetch,
-          processRemoteChange: (probe) => processTargetChange({
-            target,
-            probe,
-            registry,
-            storageRoot,
-            cwd,
-            indexPath,
-            snapshotIndex,
-            downstreamImpactRunner: options.downstreamImpactRunner,
-          }),
         });
         cycles.push(cycle);
+        lastSeenCommitByTarget.set(target.framework_slug, cycle.probe.remote_commit_sha);
         if (cycle.auditEntry.error !== null) runFailedCycles += 1;
         if (cycle.auditEntry.downstream_broken) runDownstreamRegressions += 1;
         if (cycles.length > 100) cycles.shift();
@@ -1054,140 +1033,6 @@ export async function runDaemon(configInput: DaemonConfig, options: RunDaemonOpt
     run_failed_cycles: runFailedCycles,
     run_downstream_regressions: runDownstreamRegressions,
   };
-}
-
-interface ProcessTargetChangeOptions {
-  target: DaemonPollingTarget;
-  probe: RemoteHeadInspectionResult;
-  registry: FrameworkRegistry;
-  storageRoot: string;
-  cwd: string;
-  indexPath: string;
-  snapshotIndex: DaemonSnapshotIndex;
-  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
-}
-
-async function processTargetChange(options: ProcessTargetChangeOptions): Promise<DriftEvaluationResult | null> {
-  const { target, probe, registry, storageRoot, cwd, indexPath, snapshotIndex } = options;
-  const registered = registry.get(target.framework_slug);
-  if (!registered) throw new Error(`Framework '${target.framework_slug}' is not present in the snapshot registry`);
-  const framework = FrameworkSourceConfigSchema.parse({
-    ...registered,
-    repository_url: target.repo_url,
-    default_ref: target.target_branch,
-    pinned_commit_sha: undefined,
-    enabled: true,
-  });
-  const previousIndex = snapshotIndex.targets[target.framework_slug];
-  await syncFrameworkSnapshot(framework, {
-    storageRoot,
-    cwd,
-    commitSha: probe.remote_commit_sha,
-  });
-  const { manifest: currentManifest, files: nextFiles } = await readVerifiedSnapshotFiles({
-    manifestPath: resolveSnapshotManifestPath(storageRoot, framework.framework_id, probe.remote_commit_sha),
-    sourceTarPath: resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, probe.remote_commit_sha),
-    expectedFrameworkId: framework.framework_id,
-    expectedCommitSha: probe.remote_commit_sha,
-  });
-  const generatedAt = new Date().toISOString();
-  let oldDocument: CanonicalIRDocument | undefined;
-  let nextDocument: CanonicalIRDocument;
-  let nextCoverageReports: LineCoverageReport[];
-
-  if (previousIndex) {
-    try {
-      oldDocument = CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(previousIndex.ir_path, "utf8")) as unknown);
-    } catch (error) {
-      if (!isMissingFile(error)) throw error;
-    }
-  }
-
-  if (oldDocument && previousIndex) {
-    const { files: oldFiles } = await readVerifiedSnapshotFiles({
-      manifestPath: resolveSnapshotManifestPath(storageRoot, framework.framework_id, previousIndex.commit_sha),
-      sourceTarPath: resolveSnapshotSourceTarPath(storageRoot, framework.framework_id, previousIndex.commit_sha),
-      expectedFrameworkId: framework.framework_id,
-      expectedCommitSha: previousIndex.commit_sha,
-    });
-    let changedParse: SnapshotDecompositionResult | undefined;
-    const incremental = await executeIncrementalDecomposition({
-      framework,
-      oldDocument,
-      oldFiles,
-      newFiles: nextFiles,
-      oldCoverageReports: previousIndex.coverage_reports,
-      newCommitSha: probe.remote_commit_sha,
-      snapshotHash: currentManifest.overall_sha256,
-      generatedAt,
-      parseChangedFiles: (input) => {
-        changedParse = analyzeSnapshotFiles(input);
-        return changedParse;
-      },
-    });
-    const unchangedPaths = new Set(incremental.file_diff.unchanged_files);
-    const coverageByPath = new Map<string, LineCoverageReport>();
-    for (const report of previousIndex.coverage_reports) {
-      if (unchangedPaths.has(report.file_path)) coverageByPath.set(report.file_path, report);
-    }
-    for (const report of changedParse?.coverageReports ?? []) coverageByPath.set(report.file_path, report);
-    nextCoverageReports = [...coverageByPath.values()].sort((left, right) => left.file_path.localeCompare(right.file_path));
-    nextDocument = incremental.canonical_ir;
-  } else {
-    const fullParse = analyzeSnapshotFiles({
-      framework,
-      commitSha: probe.remote_commit_sha,
-      files: nextFiles,
-      snapshotHash: currentManifest.overall_sha256,
-      generatedAt,
-    });
-    nextDocument = fullParse.document;
-    nextCoverageReports = fullParse.coverageReports;
-  }
-
-  const downstream = oldDocument ? await loadDownstreamHybridIRs(target.downstream_hybrids, storageRoot) : [];
-  const downstreamMeasurements = new Map<string, DownstreamImpactMeasurement>();
-  if (oldDocument && options.downstreamImpactRunner) {
-    for (const hybrid of downstream) {
-      const measurement = await options.downstreamImpactRunner({
-        framework_slug: target.framework_slug,
-        old_upstream: oldDocument,
-        updated_upstream: nextDocument,
-        hybrid,
-      });
-      downstreamMeasurements.set(hybrid.framework.slug, DownstreamImpactMeasurementSchema.parse(measurement));
-    }
-  }
-  const evaluation = oldDocument
-    ? evaluateDriftAndDownstreamImpact(target.framework_slug, oldDocument, nextDocument, downstream, new Date(), downstreamMeasurements)
-    : null;
-  const irPath = join(storageRoot, "ir", framework.framework_id, probe.remote_commit_sha, "canonical.json");
-  await persistJsonAtomically(irPath, CanonicalIRDocumentSchema.parse(nextDocument));
-  const nextIndexEntry: DaemonSnapshotIndexEntry = {
-    framework_id: framework.framework_id,
-    framework_slug: target.framework_slug,
-    commit_sha: probe.remote_commit_sha,
-    ir_path: irPath,
-    coverage_reports: nextCoverageReports,
-  };
-  const nextIndex: DaemonSnapshotIndex = {
-    version: snapshotIndex.version,
-    targets: { ...snapshotIndex.targets, [target.framework_slug]: nextIndexEntry },
-  };
-  await persistJsonAtomically(indexPath, nextIndex);
-  snapshotIndex.targets[target.framework_slug] = nextIndexEntry;
-
-  return evaluation;
-}
-
-async function loadDownstreamHybridIRs(slugs: readonly string[], storageRoot: string): Promise<CanonicalIRDocument[]> {
-  const documents: CanonicalIRDocument[] = [];
-  for (const slug of slugs) {
-    if (!/^[a-z0-9_-]+$/.test(slug)) throw new Error(`Downstream hybrid '${slug}' is not a safe slug`);
-    const path = join(storageRoot, "daemon", "hybrids", `${slug}.json`);
-    documents.push(CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(path, "utf8")) as unknown));
-  }
-  return documents;
 }
 
 async function readSnapshotIndex(path: string): Promise<DaemonSnapshotIndex> {
@@ -1221,27 +1066,6 @@ async function readSnapshotIndex(path: string): Promise<DaemonSnapshotIndex> {
     };
   }
   return { version: "1.0.0", targets };
-}
-
-async function loadDaemonRegistry(storageRoot: string): Promise<FrameworkRegistry> {
-  try {
-    return FrameworkRegistry.fromJSON(JSON.parse(await readFile(join(storageRoot, "registry.json"), "utf8")) as unknown);
-  } catch (error) {
-    if (!isMissingFile(error)) throw error;
-    return createDefaultFrameworkRegistry();
-  }
-}
-
-async function persistJsonAtomically(path: string, value: unknown): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  const temporaryPath = `${path}.pending-${process.pid}-${randomUUID()}`;
-  try {
-    await writeExclusiveFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`);
-    await rename(temporaryPath, path);
-  } catch (error) {
-    await unlink(temporaryPath).catch(() => undefined);
-    throw error;
-  }
 }
 
 async function waitForNextPoll(

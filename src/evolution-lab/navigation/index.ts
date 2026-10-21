@@ -70,7 +70,6 @@ export {
   NavigationReconciliationError,
   getUnmanagedNavigationSkillSlugs,
   planNavigationPromotion,
-  applyFileSetAtomically,
   type NavigationFileWrite,
   type NavigationPromotionPlan,
 } from "./reconciliation.js";

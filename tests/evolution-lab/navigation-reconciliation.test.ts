@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  applyFileSetAtomically,
   compileNavigationProjection,
   planNavigationPromotion,
+  type NavigationFileWrite,
 } from "../../src/evolution-lab/navigation/index.js";
 import type { SkillCatalogCandidateInput } from "../../src/evolution-lab/navigation/candidate-catalog.js";
 import type { MasterThreadManifest } from "../../src/evolution-lab/reconstruction/moirai-schema.js";
@@ -160,6 +160,14 @@ async function stageProjection(root: string, generation: NavigationProjection): 
   return stageRoot;
 }
 
+async function materializePlan(writes: readonly NavigationFileWrite[], deletes: readonly string[]): Promise<void> {
+  for (const path of deletes) await rm(path, { force: true });
+  for (const write of writes) {
+    await mkdir(dirname(write.path), { recursive: true });
+    await writeFile(write.path, write.content, { mode: write.executable ? 0o755 : 0o644 });
+  }
+}
+
 describe("navigation output reconciliation", () => {
   it("is idempotent when the exact compiled generation is already active", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-exact-repeat-"));
@@ -168,7 +176,7 @@ describe("navigation output reconciliation", () => {
     const generation = projection("abababababababababababababababababababab", ["tdd"]);
     const stageRoot = await stageProjection(root, generation);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: generation, stagedRoot: stageRoot });
-    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+    await materializePlan(firstPlan.writes, firstPlan.deletes);
 
     const repeatedPlan = await planNavigationPromotion({ root, substrateRoot, projection: generation, stagedRoot: stageRoot });
 
@@ -185,7 +193,7 @@ describe("navigation output reconciliation", () => {
     const firstProjection = projection(snapshotId, ["tdd"]);
     const firstStage = await stageProjection(root, firstProjection);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
-    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+    await materializePlan(firstPlan.writes, firstPlan.deletes);
 
     const changedAttestation = projection(snapshotId, ["tdd"], "33333333-3333-4333-8333-333333333333");
     const changedStage = await stageProjection(root, changedAttestation);
@@ -202,7 +210,7 @@ describe("navigation output reconciliation", () => {
     const initial = projection("ffffffffffffffffffffffffffffffffffffffff", ["tdd"]);
     const firstStage = await stageProjection(root, initial);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: initial, stagedRoot: firstStage });
-    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+    await materializePlan(firstPlan.writes, firstPlan.deletes);
 
     const changedOutput = withChangedNavigatorBytes(initial);
     const changedStage = await stageProjection(root, changedOutput);
@@ -219,7 +227,7 @@ describe("navigation output reconciliation", () => {
     const firstProjection = projection("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["tdd", "lint", "shellcheck"]);
     const firstStage = await stageProjection(root, firstProjection);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
-    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+    await materializePlan(firstPlan.writes, firstPlan.deletes);
 
     const lintPath = join(root, ".agents", "skills", "lint", "SKILL.md");
     const shellcheckPath = join(root, ".agents", "skills", "shellcheck", "SKILL.md");
@@ -233,7 +241,7 @@ describe("navigation output reconciliation", () => {
     expect(nextPlan.deletes).toContain(lintPath);
     expect(nextPlan.deletes).not.toContain(shellcheckPath);
 
-    await applyFileSetAtomically(nextPlan.writes, nextPlan.deletes, async () => undefined);
+    await materializePlan(nextPlan.writes, nextPlan.deletes);
     expect(existsSync(lintPath)).toBe(false);
     expect(await readFile(shellcheckPath, "utf8")).toBe(editedContent);
   });
@@ -263,7 +271,7 @@ describe("navigation output reconciliation", () => {
     const firstProjection = projection("1212121212121212121212121212121212121212", ["tdd"]);
     const firstStage = await stageProjection(root, firstProjection);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
-    await applyFileSetAtomically(firstPlan.writes, firstPlan.deletes, async () => undefined);
+    await materializePlan(firstPlan.writes, firstPlan.deletes);
 
     const strayPath = join(root, ".agents", "skills", "tdd", "local-note.txt");
     const strayContent = "user-owned note\n";

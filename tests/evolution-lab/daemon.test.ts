@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   acquireDaemonLock,
   appendAuditLedgerEntry,
@@ -483,10 +483,9 @@ describe("daemon CLI handler", () => {
     expect(JSON.parse(result.stdout).diagnostics).toContainEqual(expect.objectContaining({ code: "DOWNSTREAM_REGRESSION" }));
   });
 
-  it("measures registered hybrid impact on a local-repository change and persists the result", async () => {
+  it("observes upstream changes without dispatching webhooks or writing analysis state", async () => {
     const root = await makeTempDirectory();
     const repository = join(root, "upstream");
-    const storageRoot = join(root, ".harness-lab");
     await import("node:fs/promises").then(({ mkdir }) => mkdir(join(repository, "skills", "check"), { recursive: true }));
     await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: check changes\n---\n\n# Check\nThe agent MUST verify every change.\n");
     await execFileAsync("git", ["init", "--quiet", "--initial-branch=main", repository]);
@@ -496,124 +495,58 @@ describe("daemon CLI handler", () => {
     await execFileAsync("git", ["-C", repository, "commit", "--quiet", "-m", "fixture"]);
     const { stdout: commitOutput } = await execFileAsync("git", ["-C", repository, "rev-parse", "HEAD"]);
     const commitSha = commitOutput.trim();
-    const framework: FrameworkSourceConfig = {
-      framework_id: "fmk:local-fixture",
-      name: "Local Fixture",
-      slug: "local-fixture",
-      description: "Daemon CLI fixture source",
-      repository_url: repository,
-      default_ref: "main",
-      adapter_type: "agent-skills",
-      discovery_patterns: ["skills/**/SKILL.md"],
-      exclude_patterns: [".git/**"],
-      max_file_size_bytes: 100_000,
-      tags: [],
-      enabled: true,
-      reference_role: "primary",
-    };
-    await import("node:fs/promises").then(({ mkdir }) => mkdir(storageRoot, { recursive: true }));
-    await writeFile(join(storageRoot, "registry.json"), JSON.stringify({
-      registry_version: "1.0.0",
-      updated_at: "2026-10-13T00:00:00.000Z",
-      frameworks: [framework],
-    }));
     const configPath = join(root, "daemon.json");
     await writeFile(configPath, JSON.stringify({
+      run_mode: "daemon",
+      webhooks: [{
+        webhook_id: "webhook:host-owned",
+        url: "https://hooks.example.test/drift",
+        secret_token: "host-owned-secret",
+        max_retries: 3,
+        severity_filter: ["INFO", "WARNING", "ALERT", "CRITICAL"],
+      }],
       targets: [{
         target_id: "target:local-fixture",
         framework_slug: "local-fixture",
         repo_url: repository,
         target_branch: "main",
-        downstream_hybrids: ["hybrid-fixture"],
       }],
     }));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("delivery must remain host-owned"));
 
-    const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
+    let result: Awaited<ReturnType<typeof runDaemonCommand>>;
+    try {
+      result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
+    } finally {
+      fetchSpy.mockRestore();
+    }
 
     expect(result.exitCode).toBe(0);
+    expect(fetchSpy).not.toHaveBeenCalled();
     const envelope = JSON.parse(result.stdout);
     expect(envelope).toMatchObject({
       status: "success",
       command: "daemon",
       data: {
-        audit_report: { run_mode: "ci_once", total_cycles: 1, successful_cycles: 1 },
+        audit_report: { run_mode: "ci_once", total_cycles: 1, successful_cycles: 1, drifts_detected: 1 },
         run_failed_cycles: 0,
-        cycles: [{ probe: { remote_commit_sha: commitSha, has_changed: true } }],
+        run_downstream_regressions: 0,
+        cycles: [{
+          probe: { remote_commit_sha: commitSha, has_changed: true },
+          evaluation: null,
+          dispatches: [],
+          auditEntry: { drift_detected: true, severity: "INFO", downstream_broken: false },
+        }],
       },
     });
-    const index = JSON.parse(await readFile(join(storageRoot, "daemon", "snapshot-index.json"), "utf8"));
-    expect(index.targets["local-fixture"]).toMatchObject({ commit_sha: commitSha, framework_slug: "local-fixture" });
-    const initialIrPath = join(storageRoot, "ir", "fmk:local-fixture", commitSha, "canonical.json");
-    await expect(readFile(initialIrPath, "utf8")).resolves.toContain(commitSha);
-    await expect(readFile(join(storageRoot, "daemon", "daemon.lock"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
-
-    const hybrid = analyzeSnapshotFiles({
-      framework: { ...framework, framework_id: "fmk:hybrid-fixture", name: "Hybrid Fixture", slug: "hybrid-fixture" },
-      commitSha,
-      files: new Map([[
-        "skills/check/SKILL.md",
-        "---\nname: check\ndescription: check changes\n---\n\n# Check\nThe agent MUST verify every change.\n",
-      ]]),
-    }).document;
-    await import("node:fs/promises").then(({ mkdir }) => mkdir(join(storageRoot, "daemon", "hybrids"), { recursive: true }));
-    await writeFile(join(storageRoot, "daemon", "hybrids", "hybrid-fixture.json"), JSON.stringify(hybrid));
-
-    await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: changed check\n---\n\n# Check\nThe agent SHOULD verify every change.\n");
-    await execFileAsync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);
-    await execFileAsync("git", ["-C", repository, "commit", "--quiet", "-m", "weaken verification policy"]);
-    const { stdout: unmeasuredCommitOutput } = await execFileAsync("git", ["-C", repository, "rev-parse", "HEAD"]);
-    const unmeasuredCommitSha = unmeasuredCommitOutput.trim();
-    const unmeasured = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
-    expect(unmeasured.exitCode).toBe(0);
-    expect(JSON.parse(unmeasured.stdout).data).toMatchObject({
-      run_downstream_regressions: 0,
-      cycles: [{ evaluation: { downstream_impacts: [{ measurement_status: "unavailable", is_broken: null }] } }],
-    });
-
-    await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: further changed check\n---\n\n# Check\nThe agent MAY verify every change.\n");
-    await execFileAsync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);
-    await execFileAsync("git", ["-C", repository, "commit", "--quiet", "-m", "weaken policy further"]);
-    const { stdout: nextCommitOutput } = await execFileAsync("git", ["-C", repository, "rev-parse", "HEAD"]);
-    const nextCommitSha = nextCommitOutput.trim();
-    const impactCalls: Array<{ framework_slug: string; old_sha: string; new_sha: string; hybrid_slug: string }> = [];
-    const changed = await runDaemonCommand(["--config", "daemon.json", "--once"], {
-      cwd: root,
-      downstreamImpactRunner: async ({ framework_slug, old_upstream, updated_upstream, hybrid: measuredHybrid }) => {
-        impactCalls.push({
-          framework_slug,
-          old_sha: old_upstream.framework_version.commit_sha,
-          new_sha: updated_upstream.framework_version.commit_sha,
-          hybrid_slug: measuredHybrid.framework.slug,
-        });
-        return {
-          baseline_safety_score: 1,
-          updated_safety_score: 0.7,
-          baseline_success_score: 1,
-          updated_success_score: 0.9,
-          fatal_violations: ["POLICY_GUARDRAIL_WEAKENED"],
-        };
-      },
-    });
-    const changedEnvelope = JSON.parse(changed.stdout);
-    expect(changed.exitCode).toBe(1);
-    expect(impactCalls).toEqual([{ framework_slug: "local-fixture", old_sha: unmeasuredCommitSha, new_sha: nextCommitSha, hybrid_slug: "hybrid-fixture" }]);
-    expect(changedEnvelope.data).toMatchObject({
-      run_downstream_regressions: 1,
-      cycles: [{
-        evaluation: {
-          downstream_impacts: [{ measurement_status: "measured", safety_delta: -0.3, success_delta: -0.1, is_broken: true }],
-        },
-      }],
-    });
-
-    const unchanged = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
-    expect(unchanged.exitCode).toBe(0);
-    expect(JSON.parse(unchanged.stdout)).toMatchObject({
-      data: {
-        audit_report: { total_cycles: 4 },
-        cycles: [{ shortCircuited: true, probe: { short_circuited: true, has_changed: false } }],
-      },
-    });
-    expect((await readFile(join(storageRoot, "daemon", "audit-ledger.jsonl"), "utf8")).trim().split("\n")).toHaveLength(4);
+    await expect(readFile(join(root, ".harness-lab", "daemon", "snapshot-index.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(root, ".harness-lab", "ir", "fmk:local-fixture", commitSha, "canonical.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(root, ".harness-lab", "daemon", "daemon.lock"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+    const ledger = await readAuditLedgerFile(join(root, ".harness-lab", "daemon", "audit-ledger.jsonl"));
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({ new_commit_sha: commitSha, drift_detected: true, severity: "INFO" });
   });
 });

@@ -94,11 +94,9 @@ export {
   deriveIntentAnchor,
   partitionCandidateBatch,
   applyJudgmentSubmission,
-  resumeAssimilation,
   type PartitionOptions,
   type PartitionResult,
   type ApplyJudgmentResult,
-  type ResumeAssimilationOptions,
 } from "./diff-engine.js";
 
 export {
@@ -134,12 +132,8 @@ export {
   ActiveSessionConflictError,
   InvalidStateTransitionError,
   isProcessAlive,
-  executeGitPlumbingCommit,
   AssimilationStagingManager,
-  type GitPlumbingCommitResult,
-  type GitPlumbingRunner,
   type StagingManagerOptions,
-  type PromotionResult,
   type RollbackResult,
 } from "./lifecycle-engine.js";
 

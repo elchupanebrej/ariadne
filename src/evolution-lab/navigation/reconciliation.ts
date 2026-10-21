@@ -1,6 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { lstat, mkdir, readdir, readFile, rename, rm, writeFile, chmod } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { z } from "zod";
 import {
@@ -160,80 +159,6 @@ export async function planNavigationPromotion(
     idempotent: false,
     managedOutputPaths: [...newExpected].sort((a, b) => a.localeCompare(b)),
   };
-}
-
-/**
- * Applies a multi-file generation while retaining same-filesystem backups until
- * the supplied commit step succeeds. A failed write or commit restores every
- * previously present file and removes every newly created output.
- */
-export async function applyFileSetAtomically(
-  writes: readonly NavigationFileWrite[],
-  deletes: readonly string[],
-  commit: () => Promise<void>,
-): Promise<void> {
-  const writeByPath = new Map(writes.map((write) => [resolve(write.path), write] as const));
-  const deletePaths = [...new Set(deletes.map((path) => resolve(path)))].filter((path) => !writeByPath.has(path));
-  const allPaths = [...new Set([...writeByPath.keys(), ...deletePaths])].sort((a, b) => a.localeCompare(b));
-  const temporaryByPath = new Map<string, string>();
-  const backupByPath = new Map<string, string | null>();
-  const activated: string[] = [];
-
-  try {
-    for (const path of allPaths) {
-      await mkdir(dirname(path), { recursive: true });
-      const info = await maybeLstat(path);
-      if (info && !info.isFile()) {
-        throw new NavigationReconciliationError(`Managed output target '${path}' is not a regular file`);
-      }
-      const write = writeByPath.get(path);
-      if (!write) continue;
-      const temporaryPath = `${path}.ariadne-next-${randomUUID()}`;
-      await writeFile(temporaryPath, write.content);
-      await chmod(temporaryPath, write.executable ? 0o755 : info ? info.mode & 0o777 : 0o644);
-      temporaryByPath.set(path, temporaryPath);
-    }
-
-    for (const path of allPaths) {
-      const info = await maybeLstat(path);
-      if (info) {
-        const backupPath = `${path}.ariadne-previous-${randomUUID()}`;
-        await rename(path, backupPath);
-        backupByPath.set(path, backupPath);
-      } else {
-        backupByPath.set(path, null);
-      }
-      activated.push(path);
-      const temporaryPath = temporaryByPath.get(path);
-      if (temporaryPath) await rename(temporaryPath, path);
-    }
-
-    await commit();
-  } catch (error) {
-    const rollbackErrors: string[] = [];
-    for (const path of [...activated].reverse()) {
-      try {
-        await rm(path, { force: true });
-        const backupPath = backupByPath.get(path);
-        if (backupPath) await rename(backupPath, path);
-      } catch (rollbackError) {
-        rollbackErrors.push(`${path}: ${errorMessage(rollbackError)}`);
-      }
-    }
-    await cleanupTemporaryFiles(temporaryByPath.values());
-    if (rollbackErrors.length > 0) {
-      throw new NavigationReconciliationError(
-        `Navigation promotion failed and rollback was incomplete: ${rollbackErrors.join("; ")}; original error: ${errorMessage(error)}`,
-        rollbackErrors,
-      );
-    }
-    throw error;
-  }
-
-  await cleanupTemporaryFiles(temporaryByPath.values());
-  await Promise.all([...backupByPath.values()].filter((path): path is string => Boolean(path)).map(async (path) => {
-    await rm(path, { force: true }).catch(() => undefined);
-  }));
 }
 
 function validateProjection(projection: NavigationProjection): Map<string, NavigationProjectionFile> {
@@ -464,21 +389,4 @@ async function listFiles(root: string): Promise<string[]> {
   };
   await visit(root);
   return output;
-}
-
-async function maybeLstat(path: string) {
-  try {
-    return await lstat(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-    throw error;
-  }
-}
-
-async function cleanupTemporaryFiles(paths: Iterable<string>): Promise<void> {
-  await Promise.all([...paths].map(async (path) => rm(path, { force: true }).catch(() => undefined)));
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

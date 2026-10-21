@@ -136,17 +136,6 @@ export class MetisSubstrateEngine {
   }
 
   /**
-   * Atomically persists the Substrate index to disk.
-   */
-  async saveIndex(index: MetisSubstrateIndex): Promise<void> {
-    await mkdir(this.substrateDir, { recursive: true });
-    const tempPath = `${this.indexPath}.tmp.${randomUUID()}`;
-    const payload = JSON.stringify(index, null, 2);
-    await writeFile(tempPath, payload, "utf8");
-    await rename(tempPath, this.indexPath);
-  }
-
-  /**
  * Writes a deterministic extraction proposal to an isolated proposal path.
  * Accepted composition and generation activation own all substrate writes.
    */

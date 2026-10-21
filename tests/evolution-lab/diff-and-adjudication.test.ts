@@ -20,7 +20,6 @@ import {
   computeTokenOverlapSimilarity,
   partitionCandidateBatch,
   applyJudgmentSubmission,
-  resumeAssimilation,
 } from "../../src/evolution-lab/substrate/diff-engine.js";
 import {
   MetisSubstrateIndexSchema,
@@ -512,7 +511,7 @@ describe("Substrate Diff, Equivalence Partitioning, and ADR-0031 Resumption Hand
   });
 
   describe("CLI Resumption Command", () => {
-    it("resumes assimilation via ariadne metis resume-assimilation", async () => {
+    it("rejects legacy judgments without changing an active substrate index", async () => {
       // Prepare staging files
       const stagingDir = join(tempDir, "staging");
       await mkdir(stagingDir, { recursive: true });
@@ -585,10 +584,10 @@ describe("Substrate Diff, Equivalence Partitioning, and ADR-0031 Resumption Hand
         { stdout: stdout.stream, stderr: stderr.stream, cwd: tempDir },
       );
 
-      expect(exitCode).toBe(0);
-      const out = JSON.parse(stdout.read());
-      expect(out.status).toBe("success");
-      expect(out.data.quarantinedAtoms).toContain("vendor:cowboy-deploy:force-push-policy");
+      expect(exitCode).not.toBe(0);
+      const out = JSON.parse(stderr.read());
+      expect(JSON.stringify(out)).toMatch(/compose submit|request-bound|unsupported/i);
+      expect(existsSync(join(tempDir, "substrate", "index.json"))).toBe(false);
     });
 
     it("rejects invalid submission files with informative error", async () => {

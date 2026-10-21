@@ -11,7 +11,6 @@ import { SnapshotSyncError, syncFrameworkSnapshot } from "../ingestion/snapshot-
 import { runAnalyzeCommand } from "./analyze.js";
 import type { Tier2Classifier } from "../extraction/decomposition.js";
 import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
-import type { DownstreamImpactBenchmarkRunner } from "../daemon/engine.js";
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
@@ -59,7 +58,7 @@ Usage:
   evolution-lab synthesize  --recipe <recipe_path> --out <dir>
   evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
-  evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
+  evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <run_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
   evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]
   evolution-lab nav         (open|catalog|show|recommend|route|load|next) [options]
 
@@ -95,7 +94,7 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   synthesize: "Usage: evolution-lab synthesize --recipe <recipe_path> --out <dir>",
   eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
-  assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
+  assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <run_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
   compose: "Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]",
   nav: NAVIGATION_HELP,
 };
@@ -107,13 +106,6 @@ export interface EvolutionLabCliOptions {
   tier2Classifier?: Tier2Classifier;
   behavioralRunner?: DifferentialBehavioralRunner;
   benchmarkRunner?: import("../evaluation/engine.js").BenchmarkRunner;
-  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
-  testRunner?: (
-    skillSlug: string,
-    testFiles: string[],
-  ) => Promise<{ passed: boolean; failures?: string[] }>;
-  archOracleRunner?: () => Promise<{ passed: boolean; violations?: string[] }>;
-  gitPlumbingRunner?: import("../substrate/lifecycle-engine.js").GitPlumbingRunner;
   runGit?: import("../daemon/engine.js").GitRunner;
   generationResolver?: NavigationGenerationResolver;
 }
@@ -203,9 +195,6 @@ export async function runEvolutionLabCli(
         cwd,
         storageRoot,
         registry: options.registry,
-        testRunner: options.testRunner,
-        archOracleRunner: options.archOracleRunner,
-        gitPlumbingRunner: options.gitPlumbingRunner,
         runGit: options.runGit,
       });
     }
@@ -216,7 +205,7 @@ export async function runEvolutionLabCli(
       });
     }
     if (command === "nav") return await runNavigationCommand(commandArgs, { cwd, generationResolver: options.generationResolver });
-    return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });
+    return await runDaemonCommand(commandArgs, { cwd });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
       return failureResult(command || "sync", 2, "INVALID_ARGUMENTS", error.message, startedAt);

@@ -1,6 +1,6 @@
 # 24: Migrate assimilation callers and retire every legacy writer
 
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 22-migrate-discovery-namespace, 23-route-analysis-entrypoints
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#5-existing-modules-keep-change-call-retire)
@@ -28,4 +28,12 @@ Verify the delivered behavior and its falsifying cases through the public comman
 ## Boundaries
 
 Preserve the deterministic CLI / external semantic judge boundary and host ownership of execution and delivery state. Extend only the relevant accepted-result stages; this ticket cannot waive unfinished stages or independently activate a partial result. Keep source-fidelity, structural, semantic, execution and universal-quality claims distinct.
+
+## Implementation status (2026-10-22)
+
+Assimilation start/resume now route through composition requests and request-bound work submissions; polling and the daemon report upstream observations without dispatching delivery or mutating snapshot/index state. The direct substrate resume/index writers and navigation multi-file writer were removed. Legacy staging promotion rejects session manifests and delegates only a complete `ApprovedGeneration` bound by an `ActivationPlan` to the generation activation authority. Missing submissions remain pending, and the focused tests verify that active pointers, indexes, and Thread sentinels remain unchanged.
+
+The production host receipt and qualified filesystem activation adapter are not available in this checkout. Therefore in-place cutover remains blocked and this issue needs human-owned host integration before its remaining acceptance criteria can be completed.
+
+Verification run: impacted suites (7 files, 69 tests), `npm run build`, and `npm run test:arch` (2 files, 6 tests) passed.
 

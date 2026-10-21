@@ -101,7 +101,7 @@ export async function runTalosVerificationBarrier(
   options: TalosBarrierOptions = {},
 ): Promise<TalosVerificationAttestation> {
   const sessionId = options.sessionId ?? randomUUID();
-  const testedSkills: string[] = [];
+  const testedSkills = new Set<string>();
 
   // ==========================================
   // GATE 1: SCHEMA & AST GATE
@@ -116,7 +116,7 @@ export async function runTalosVerificationBarrier(
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       const slug = entry.name;
-      testedSkills.push(slug);
+      testedSkills.add(slug);
       const skillFile = join(stagingPaths.skills_dir, slug, "SKILL.md");
 
       gate1Assertions++;
@@ -357,7 +357,7 @@ export async function runTalosVerificationBarrier(
       }
 
       if (options.testRunner) {
-        testedSkills.push(slug);
+        testedSkills.add(slug);
         const testRes = await options.testRunner(slug, testFiles);
         if (!testRes.passed) {
           gate3Violations.push(
@@ -467,7 +467,7 @@ export async function runTalosVerificationBarrier(
   if (gate1Result.passed && gate2Result.passed) {
     highestRung = 2; // Static & AST + Kahn DAG chainability
   }
-  if (gate3Result.status === "passed" && testedSkills.length > 0) {
+  if (gate3Result.status === "passed" && testedSkills.size > 0) {
     highestRung = 3; // Executed autonomous B7 unit tests
   }
   if (gate4Result.status === "passed" && options.candidateEvaluation && options.incumbentPhase) {
@@ -483,7 +483,7 @@ export async function runTalosVerificationBarrier(
     evaluated_at: new Date().toISOString(),
     all_gates_passed: allGatesPassed,
     gates,
-    tested_skills: testedSkills,
+    tested_skills: [...testedSkills].sort((left, right) => left.localeCompare(right)),
     thread_evidentiary_rung: highestRung,
     hysteresis_delta: hysteresisDelta,
   };
