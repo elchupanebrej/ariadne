@@ -269,10 +269,21 @@ describe("generation activation authority", () => {
     const currentPlan = planActivation(current, f.base.generation_ref, f.workspace);
     await activateGeneration(currentPlan, f.fs);
 
+    const approvedClosureBefore = structuredClone([...f.fs.approved.entries()]);
+    const immutableEvidenceBefore = [...f.fs.artifacts.entries()].map(([digest, bytes]) => [digest, Buffer.from(bytes)]);
+    const retainedBaseBefore = await f.fs.readMaterializedGeneration(f.fs.generationPath(f.base));
+    const passthroughManifestBefore = structuredClone(f.fs.observation!.namespace_passthrough_manifest);
+    const passthroughBytesBefore = [...f.fs.unmanagedNamespace.entries()].map(([path, bytes]) => [path, Buffer.from(bytes)]);
+
     const receipt = await rollbackGeneration(f.base, current.generation_ref, f.workspace, f.fs);
     expect(receipt).toMatchObject({ operation: "rollback", previous_active: current.generation_ref, active_generation: f.base.generation_ref });
     expect(f.fs.activePointer).toBe(f.base.generation_ref);
     expect(f.fs.pointerSwapCount).toBe(2);
+    expect([...f.fs.approved.entries()]).toEqual(approvedClosureBefore);
+    expect([...f.fs.artifacts.entries()].map(([digest, bytes]) => [digest, Buffer.from(bytes)])).toEqual(immutableEvidenceBefore);
+    expect(await f.fs.readMaterializedGeneration(f.fs.generationPath(f.base))).toEqual(retainedBaseBefore);
+    expect(f.fs.observation!.namespace_passthrough_manifest).toEqual(passthroughManifestBefore);
+    expect([...f.fs.unmanagedNamespace.entries()].map(([path, bytes]) => [path, Buffer.from(bytes)])).toEqual(passthroughBytesBefore);
 
     const noLongerRetained = await fixture();
     const noTarget = await noLongerRetained.fs.makeGeneration("old-target");
@@ -394,6 +405,7 @@ async function fixture(options: { candidateLinkTarget?: string; gitRequired?: bo
       : { required: false },
   };
   const fs = new FakeQualifiedFilesystem(workspace);
+  fs.unmanagedNamespace.set("host-owned/SKILL.md", new Uint8Array(passthroughBytes));
   fs.registerGeneration(base);
   fs.registerApproved(generation);
   fs.activePointer = base.generation_ref;
@@ -475,6 +487,7 @@ class FakeQualifiedFilesystem implements QualifiedFilesystemAdapter {
   readonly alive = new Set<string>([processKey(CURRENT_PROCESS)]);
   readonly locks = new Map<string, ActivationLock>();
   readonly artifacts = new Map<string, Uint8Array>();
+  readonly unmanagedNamespace = new Map<string, Uint8Array>();
   readonly approved = new Map<string, ApprovedGeneration>();
   readonly generations = new Map<string, Map<string, MaterializedArtifact>>();
   readonly intents = new Map<string, ActivationIntent>();

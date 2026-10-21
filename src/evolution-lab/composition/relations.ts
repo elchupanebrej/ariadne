@@ -73,6 +73,38 @@ export async function prepareRelationScopeRequest(
   const sourceIRSet = s01Root ? ((await store.getJson(s01Root)) as SourceIRSet | null) : null;
   const atoms = sourceIRSet?.atoms || {};
 
+  // Preserve source identity as data. Skill IDs are the exact join between atom
+  // witnesses and registered inventory entries; slug aliases are a fallback for
+  // older SourceIR records that retain a namespaced skill ID but no inventory row.
+  const frameworkBySkill = new Map<string, string>();
+  for (const [frameworkId, inventory] of Object.entries(runStatus.inventories ?? {})) {
+    for (const skill of inventory.skills) frameworkBySkill.set(skill.skill_id, frameworkId);
+  }
+  const frameworkBySlug = new Map<string, string | null>();
+  for (const source of runStatus.sources) {
+    const aliases = [source.framework_slug, source.framework_id, ...(source.registered_aliases ?? [])]
+      .filter((alias): alias is string => Boolean(alias));
+    for (const alias of aliases) {
+      const prior = frameworkBySlug.get(alias);
+      frameworkBySlug.set(alias, prior === undefined || prior === source.framework_id ? source.framework_id : null);
+    }
+  }
+  const frameworkForAtom = (atomRef: string): string | undefined => {
+    const atom = atoms[atomRef];
+    const identities = new Set<string>();
+    for (const witness of atom?.source_witnesses ?? []) {
+      const exactFramework = frameworkBySkill.get(witness);
+      if (exactFramework) {
+        identities.add(exactFramework);
+        continue;
+      }
+      const namespacedSkill = /^skill:([^:]+):/.exec(witness);
+      const aliasFramework = namespacedSkill ? frameworkBySlug.get(namespacedSkill[1]) : undefined;
+      if (aliasFramework) identities.add(aliasFramework);
+    }
+    return identities.size === 1 ? [...identities][0] : undefined;
+  };
+
   // Sort atom refs canonically to guarantee deterministic cell ordering
   const sortedAtomRefs = Object.keys(acceptedBasis.atom_audits || {}).sort();
   const totalAtoms = sortedAtomRefs.length;
@@ -86,26 +118,12 @@ export async function prepareRelationScopeRequest(
   for (let i = 0; i < totalAtoms; i++) {
     const atomA = sortedAtomRefs[i];
     const defA = atoms[atomA];
-    const skillA = defA?.source_witnesses?.find((witness) =>
-      witness.includes("mattpocock") || witness.includes("superpowers"),
-    ) || atomA;
-    const frameworkA = skillA.includes("mattpocock")
-      ? "fmk:mattpocock-skills"
-      : skillA.includes("superpowers")
-      ? "fmk:obra-superpowers"
-      : undefined;
+    const frameworkA = frameworkForAtom(atomA);
 
     for (let j = i + 1; j < totalAtoms; j++) {
       const atomB = sortedAtomRefs[j];
       const defB = atoms[atomB];
-      const skillB = defB?.source_witnesses?.find((witness) =>
-        witness.includes("mattpocock") || witness.includes("superpowers"),
-      ) || atomB;
-      const frameworkB = skillB.includes("mattpocock")
-        ? "fmk:mattpocock-skills"
-        : skillB.includes("superpowers")
-        ? "fmk:obra-superpowers"
-        : undefined;
+      const frameworkB = frameworkForAtom(atomB);
 
       const cellKey = `cell:${atomA}::${atomB}`;
       cellKeys.push(cellKey);
@@ -206,8 +224,36 @@ export async function prepareRelationScopeRequest(
   const priorAccumulated = runStatus.stage_roots.S03_accumulated
     ? await store.getJson<AccumulatedRelations>(runStatus.stage_roots.S03_accumulated)
     : null;
-  const resolved = new Set(Object.keys(priorAccumulated?.cell_verdicts ?? {}));
-  for (const block of Object.values(priorAccumulated?.block_verdicts ?? {})) {
+  let currentAccumulated = priorAccumulated;
+  if (priorAccumulated) {
+    const validCellKeys = new Set(cellKeys);
+    const cellVerdicts = Object.fromEntries(Object.entries(priorAccumulated.cell_verdicts).filter(([cellKey]) => validCellKeys.has(cellKey)));
+    const blockVerdicts = Object.fromEntries(Object.entries(priorAccumulated.block_verdicts).flatMap(([blockKey, block]) => {
+      const validBlockCells = block.cell_keys.filter((cellKey) => validCellKeys.has(cellKey));
+      return validBlockCells.length > 0 ? [[blockKey, { ...block, cell_keys: validBlockCells }]] : [];
+    }));
+    if (
+      priorAccumulated.atom_set_root !== atomSetRoot ||
+      Object.keys(cellVerdicts).length !== Object.keys(priorAccumulated.cell_verdicts).length ||
+      Object.keys(blockVerdicts).length !== Object.keys(priorAccumulated.block_verdicts).length
+    ) {
+      const migratedDigest = await store.putJson({
+        ...priorAccumulated,
+        atom_set_root: atomSetRoot,
+        cell_verdicts: cellVerdicts,
+        block_verdicts: blockVerdicts,
+      }, "ariadne.relations.accumulated");
+      runStatus.stage_roots.S03_accumulated = migratedDigest;
+      currentAccumulated = {
+        ...priorAccumulated,
+        atom_set_root: atomSetRoot,
+        cell_verdicts: cellVerdicts,
+        block_verdicts: blockVerdicts,
+      };
+    }
+  }
+  const resolved = new Set(Object.keys(currentAccumulated?.cell_verdicts ?? {}));
+  for (const block of Object.values(currentAccumulated?.block_verdicts ?? {})) {
     block.cell_keys.forEach((key) => resolved.add(key));
   }
   const coreMatchesCurrentScope = Boolean(

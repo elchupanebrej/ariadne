@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { computeCanonicalDigest } from "./canonical-serialization.js";
-import { invalidateResultClosure, recordResultDependencies } from "./invalidation.js";
+import { invalidateResultClosure, invalidateRootAndDependents, recordResultDependencies } from "./invalidation.js";
 import { buildSourceInventory } from "./inventory.js";
 import {
   continueAtomization,
@@ -55,9 +55,14 @@ import type {
   AnalysisArtifactStore,
   CompletionReport,
   ComposeRequest,
+  InvalidatedResult,
+  AccumulatedRelations,
   PendingObligation,
+  RelationScope,
   RunStatus,
   SourceInventory,
+  SourceIRSet,
+  SourceRegistration,
   SourceRevision,
   StageId,
   SubmitResult,
@@ -276,6 +281,450 @@ export async function rebaseComposition(
     prepared_request: preparedRequest,
     status,
   };
+}
+
+export interface SourceInventoryChange {
+  framework_id: string;
+  path: string;
+  change: "added" | "removed" | "changed";
+  previous_sha256?: string;
+  next_sha256?: string;
+}
+
+export interface SourceVectorUpdateReport {
+  run_id: string;
+  previous_run_revision: string;
+  run_revision: string;
+  previous_source_vector_digest: string;
+  source_vector_digest: string;
+  added_framework_ids: string[];
+  removed_framework_ids: string[];
+  changed_framework_ids: string[];
+  added_skill_ids: string[];
+  revised_skill_ids: string[];
+  removed_skill_ids: string[];
+  source_inventory_changes: SourceInventoryChange[];
+  invalidated_results: InvalidatedResult[];
+  invalidated_root_keys: string[];
+  preserved_skill_verdict_refs: Record<string, string>;
+  preserved_relation_cell_keys: string[];
+  reopened_obligations: PendingObligation[];
+  status: RunStatus;
+}
+
+/**
+ * Pins a run to a newly inventoried source vector and reopens only work whose
+ * immutable source subjects changed. Accepted verdict CAS objects for unchanged
+ * skills remain reachable and reusable; stage aggregates are rebuilt against the
+ * new vector before the run can continue.
+ */
+export async function updateCompositionSources(
+  runRef: RunStatus | string,
+  registrations: SourceRegistration[],
+  store: AnalysisArtifactStore,
+  options: { storageRoot?: string } = {},
+): Promise<SourceVectorUpdateReport> {
+  if (!Array.isArray(registrations) || registrations.length === 0) {
+    throw new Error("Source-vector update requires at least one registered source");
+  }
+  const registrationIds = registrations.map((registration) => registration.framework_id);
+  if (registrationIds.some((frameworkId) => !frameworkId?.trim())) {
+    throw new Error("Source-vector update requires a framework ID for every source");
+  }
+  if (new Set(registrationIds).size !== registrationIds.length) {
+    throw new Error("Source-vector update cannot contain duplicate framework IDs");
+  }
+
+  const runId = typeof runRef === "string" ? runRef : runRef.run_id;
+  const persisted = await store.loadRunStatus(runId);
+  if (!persisted) throw new Error(`Composition run '${runId}' not found`);
+  if (typeof runRef !== "string" && runRef.run_revision !== persisted.run_revision) {
+    const error = new Error(
+      `Run '${runId}' changed from ${runRef.run_revision} to ${persisted.run_revision}; reload before updating sources`,
+    ) as Error & { code?: string };
+    error.code = "RUN_CHANGED";
+    throw error;
+  }
+
+  const storageRoot = options.storageRoot || ".harness-lab";
+  const pinned = await Promise.all(registrations.map(async (registration) => {
+    const result = await buildSourceInventory(registration, storageRoot);
+    if (registration.framework_slug && registration.framework_slug !== result.revision.framework_slug) {
+      throw new Error(
+        `Registered slug '${registration.framework_slug}' does not match snapshot slug '${result.revision.framework_slug}' for '${registration.framework_id}'`,
+      );
+    }
+    return result;
+  }));
+  const nextSources = pinned.map(({ revision }) => revision).sort(compareSourceRevisions);
+  const nextInventories = Object.fromEntries(pinned.map(({ revision, inventory }) => [revision.framework_id, inventory]));
+  const previousSources = [...persisted.sources].sort(compareSourceRevisions);
+  const previousInventories = persisted.inventories;
+  const previousSourceVectorDigest = sourceVectorDigest(previousSources, previousInventories);
+  const nextSourceVectorDigest = sourceVectorDigest(nextSources, nextInventories);
+  if (nextSourceVectorDigest === previousSourceVectorDigest) {
+    throw new Error(`Source vector for run '${runId}' is unchanged`);
+  }
+
+  const previousById = new Map(previousSources.map((source) => [source.framework_id, source]));
+  const nextById = new Map(nextSources.map((source) => [source.framework_id, source]));
+  const previousIds = new Set(previousById.keys());
+  const nextIds = new Set(nextById.keys());
+  const addedFrameworkIds = [...nextIds].filter((id) => !previousIds.has(id)).sort();
+  const removedFrameworkIds = [...previousIds].filter((id) => !nextIds.has(id)).sort();
+  const changedFrameworkIds = [...previousIds].filter((id) => {
+    const oldSource = previousById.get(id)!;
+    const newSource = nextById.get(id);
+    return Boolean(newSource && sourceRevisionDigest(oldSource) !== sourceRevisionDigest(newSource));
+  }).sort();
+  const revisedFrameworkIds = new Set(changedFrameworkIds);
+  const changedFrameworkSet = new Set([...removedFrameworkIds, ...changedFrameworkIds]);
+
+  const previousSkills = indexInventorySkills(previousInventories);
+  const nextSkills = indexInventorySkills(nextInventories);
+  const addedSkillIds: string[] = [];
+  const revisedSkillIds: string[] = [];
+  const removedSkillIds: string[] = [];
+  const staleSkillIds = new Set<string>();
+  const pendingSkillIds = new Set<string>();
+  for (const [skillId, nextSkill] of nextSkills) {
+    const oldSkill = previousSkills.get(skillId);
+    if (!oldSkill) {
+      addedSkillIds.push(skillId);
+      pendingSkillIds.add(skillId);
+      continue;
+    }
+    const changed = oldSkill.framework_id !== nextSkill.framework_id ||
+      revisedFrameworkIds.has(nextSkill.framework_id) ||
+      oldSkill.skill.sha256 !== nextSkill.skill.sha256 ||
+      oldSkill.skill.primary_path !== nextSkill.skill.primary_path ||
+      oldSkill.skill.byte_size !== nextSkill.skill.byte_size;
+    if (changed) {
+      revisedSkillIds.push(skillId);
+      staleSkillIds.add(skillId);
+      pendingSkillIds.add(skillId);
+    }
+  }
+  for (const [skillId, oldSkill] of previousSkills) {
+    if (!nextSkills.has(skillId)) {
+      removedSkillIds.push(skillId);
+      staleSkillIds.add(skillId);
+      continue;
+    }
+    if (changedFrameworkSet.has(oldSkill.framework_id) && !pendingSkillIds.has(skillId)) {
+      // A revision identity change rebinds source spans even when file bytes happen
+      // to match. Re-review those skill witnesses under the new immutable revision.
+      revisedSkillIds.push(skillId);
+      staleSkillIds.add(skillId);
+      pendingSkillIds.add(skillId);
+    }
+  }
+  addedSkillIds.sort();
+  revisedSkillIds.sort();
+  removedSkillIds.sort();
+
+  const sourceInventoryChanges = compareSourceInventories(previousInventories, nextInventories);
+  const previousIRRoot = persisted.stage_roots.S01_accumulated || persisted.stage_roots.S01;
+  const previousIR = previousIRRoot ? await store.getJson<SourceIRSet>(previousIRRoot) : null;
+  const previousRelationScope = persisted.stage_roots.S03_scope
+    ? await store.getJson<RelationScope>(persisted.stage_roots.S03_scope)
+    : null;
+  const previousRelations = persisted.stage_roots.S03_accumulated
+    ? await store.getJson<AccumulatedRelations>(persisted.stage_roots.S03_accumulated)
+    : null;
+
+  const status: RunStatus = {
+    ...persisted,
+    sources: previousSources,
+    inventories: { ...previousInventories },
+    stage_roots: { ...persisted.stage_roots },
+    pending_obligations: [...persisted.pending_obligations],
+    result_dependencies: { ...(persisted.result_dependencies ?? {}) },
+    invalidated_results: [...(persisted.invalidated_results ?? [])],
+    accepted_submissions: [...(persisted.accepted_submissions ?? [])],
+  };
+  const previousRunRevision = status.run_revision;
+  const updatedRevision = nextRunRevision(status.run_revision);
+  const invalidationBatches = [
+    invalidateRootAndDependents(status, "S00", `source-vector:${nextSourceVectorDigest}`, updatedRevision),
+    invalidateRootAndDependents(status, "S01", `source-vector:${nextSourceVectorDigest}`, updatedRevision),
+    invalidateResultClosure(
+      status,
+      [
+        ...[...changedFrameworkSet].flatMap((frameworkId) => {
+          const source = previousById.get(frameworkId);
+          return source ? [`source:${source.framework_id}:${source.commit_sha}:${source.snapshot_digest}`] : [];
+        }),
+        ...[...staleSkillIds].flatMap((skillId) => [`atomization:${skillId}`, `source-skill:${skillId}`]),
+        `source-vector:${previousSourceVectorDigest}`,
+      ],
+      updatedRevision,
+    ),
+  ];
+  const invalidatedResults = mergeInvalidatedResults(invalidationBatches.flatMap((batch) => batch.invalidated_results));
+  const invalidatedRootKeys = [...new Set(invalidationBatches.flatMap((batch) => batch.invalidated_root_keys))].sort();
+
+  status.sources = nextSources;
+  status.inventories = nextInventories;
+  status.run_revision = updatedRevision;
+  status.run_complete = false;
+  status.approval_state = "unapproved";
+  status.activation_state = "inactive";
+  status.status = "awaiting_judgment";
+  status.next_request = undefined;
+  status.accepted_submissions = [];
+
+  let updatedIR: SourceIRSet | null = previousIR;
+  if (previousIR) {
+    const survivingSkills = Object.fromEntries(
+      Object.entries(previousIR.skills).filter(([skillId]) => !staleSkillIds.has(skillId) && nextSkills.has(skillId)),
+    );
+    const retainedAtoms = new Set(Object.values(survivingSkills).flatMap((verdict) => verdict.atoms.map((atom) => atom.ref)));
+    const retainedObligations = new Set(Object.values(survivingSkills).flatMap((verdict) => verdict.obligations.map((obligation) => obligation.ref)));
+    updatedIR = {
+      ...previousIR,
+      skills: survivingSkills,
+      atoms: Object.fromEntries(Object.entries(previousIR.atoms).filter(([atomRef]) => retainedAtoms.has(atomRef))),
+      obligations: Object.fromEntries(Object.entries(previousIR.obligations).filter(([obligationRef]) => retainedObligations.has(obligationRef))),
+      source_vector_digest: nextSourceVectorDigest,
+      ...(previousIR.verdict_refs
+        ? { verdict_refs: Object.fromEntries(Object.entries(previousIR.verdict_refs).filter(([skillId]) => skillId in survivingSkills)) }
+        : {}),
+    };
+    const accumulatedDigest = await store.putJson(updatedIR, "ariadne.ir.source_set");
+    status.stage_roots.S01_accumulated = accumulatedDigest;
+    recordResultDependencies(status, accumulatedDigest, [
+      `source-vector:${nextSourceVectorDigest}`,
+      ...Object.entries(updatedIR.verdict_refs ?? {}).flatMap(([skillId, verdictRef]) => [verdictRef, `atomization:${skillId}`]),
+    ]);
+  }
+
+  const preservedSkillVerdictRefs = Object.fromEntries(
+    Object.entries(updatedIR?.verdict_refs ?? {}).filter(([skillId]) => !staleSkillIds.has(skillId)),
+  );
+  const activeAtomRefs = new Set(Object.keys(updatedIR?.atoms ?? {}));
+  const preservedRelationCellKeys: string[] = [];
+  if (previousRelations) {
+    const validScopeCells = new Set((previousRelationScope?.cell_keys ?? Object.keys(previousRelations.cell_verdicts)).filter((cellKey) => {
+      const pair = parseRelationCellKey(cellKey);
+      return pair !== undefined && activeAtomRefs.has(pair[0]) && activeAtomRefs.has(pair[1]);
+    }));
+    const cellVerdicts = Object.fromEntries(Object.entries(previousRelations.cell_verdicts).filter(([cellKey]) => {
+      const pair = parseRelationCellKey(cellKey);
+      const keep = validScopeCells.has(cellKey) && pair !== undefined && activeAtomRefs.has(pair[0]) && activeAtomRefs.has(pair[1]);
+      if (keep) preservedRelationCellKeys.push(cellKey);
+      return keep;
+    }));
+    const blockVerdicts = Object.fromEntries(Object.entries(previousRelations.block_verdicts).flatMap(([blockKey, block]) => {
+      const cellKeys = block.cell_keys.filter((cellKey) => validScopeCells.has(cellKey));
+      if (cellKeys.length === 0) return [];
+      preservedRelationCellKeys.push(...cellKeys);
+      return [[blockKey, { ...block, cell_keys: cellKeys }]];
+    }));
+    const atomSetRoot = computeCanonicalDigest([...activeAtomRefs].sort(), "ariadne.relations.atom_set");
+    const relationDigest = await store.putJson({
+      ...previousRelations,
+      atom_set_root: atomSetRoot,
+      source_vector_digest: nextSourceVectorDigest,
+      cell_verdicts: cellVerdicts,
+      block_verdicts: blockVerdicts,
+    }, "ariadne.relations.accumulated");
+    status.stage_roots.S03_accumulated = relationDigest;
+    recordResultDependencies(status, relationDigest, [
+      `source-vector:${nextSourceVectorDigest}`,
+      ...Object.keys(cellVerdicts).map((cellKey) => `relation-cell:${cellKey}`),
+      ...Object.keys(blockVerdicts).map((blockKey) => `relation-block:${blockKey}`),
+    ]);
+  }
+
+  const invalidatedStages = new Set([
+    ...invalidatedRootKeys.map((rootKey) => /^S\d\d/.exec(rootKey)?.[0]).filter(Boolean),
+    ...status.pending_obligations.map((obligation) => obligation.stage),
+  ]);
+  const reopenedObligations: PendingObligation[] = [];
+  const obligationBySkill = new Map(status.pending_obligations.filter((obligation) => obligation.stage === "S01").map((obligation) => [obligation.scope_key, obligation]));
+  status.pending_obligations = status.pending_obligations
+    .filter((obligation) => {
+      if (obligation.stage === "S01") return !staleSkillIds.has(obligation.scope_key) && nextSkills.has(obligation.scope_key);
+      if (!updatedIR) return true;
+      if (obligation.stage === "S02") return activeAtomRefs.has(obligation.scope_key);
+      if (obligation.stage === "S03" && obligation.id.startsWith("ob:s03:cell:")) {
+        const pair = parseRelationCellKey(obligation.scope_key);
+        return !pair || (activeAtomRefs.has(pair[0]) && activeAtomRefs.has(pair[1]));
+      }
+      return true;
+    })
+    .map((obligation) => {
+      if (obligation.stage === "S01") return obligation;
+      if (!invalidatedStages.has(obligation.stage)) return obligation;
+      if (obligation.stage === "S03" && obligation.id.startsWith("ob:s03:cell:") && preservedRelationCellKeys.includes(obligation.scope_key)) {
+        return { ...obligation, minimum_evidence: "satisfied_by_accepted_relation" };
+      }
+      const reopened = { ...obligation, minimum_evidence: initialEvidenceForObligation(obligation) };
+      reopenedObligations.push(reopened);
+      return reopened;
+    });
+  for (const skillId of [...pendingSkillIds].sort()) {
+    const prior = obligationBySkill.get(skillId);
+    const obligation: PendingObligation = prior
+      ? { ...prior, minimum_evidence: "source-span-witnesses" }
+      : {
+          id: `ob:s01:${skillId}`,
+          stage: "S01",
+          scope_key: skillId,
+          requirement_ids: ["R02"],
+          claim_ref: `clm:atomization:${skillId}`,
+          required_method: "external-llm-judgment",
+          minimum_evidence: "source-span-witnesses",
+          reason: `Requires external atomic semantic decomposition and responsibility specification for ${nextSkills.get(skillId)?.skill.name ?? skillId}`,
+        };
+    status.pending_obligations.push(obligation);
+    reopenedObligations.push(obligation);
+  }
+
+  if (updatedIR && [...nextSkills.keys()].every((skillId) => skillId in updatedIR!.skills) && pendingSkillIds.size === 0) {
+    const s01Digest = await store.putJson(updatedIR, "ariadne.stage.S01");
+    status.stage_roots.S01 = s01Digest;
+    recordResultDependencies(status, s01Digest, [
+      "root:S01_accumulated",
+      `source-vector:${nextSourceVectorDigest}`,
+      ...Object.entries(updatedIR.verdict_refs ?? {}).flatMap(([skillId, verdictRef]) => [verdictRef, `atomization:${skillId}`]),
+    ]);
+    status.stage = "S01";
+  } else {
+    delete status.stage_roots.S01;
+    status.stage = "S00";
+  }
+  const s00Digest = await store.putJson({
+    sources: status.sources,
+    inventories: status.inventories,
+    base_generation: status.base_generation,
+    source_vector_digest: nextSourceVectorDigest,
+  }, "ariadne.stage.S00");
+  status.stage_roots.S00 = s00Digest;
+  recordResultDependencies(status, s00Digest, [
+    `base:${status.base_generation}`,
+    `source-vector:${nextSourceVectorDigest}`,
+    ...status.sources.map((source) => `source:${source.framework_id}:${source.commit_sha}:${source.snapshot_digest}`),
+  ]);
+  status.updated_at = new Date().toISOString();
+  await store.saveRunStatus(status);
+
+  return {
+    run_id: status.run_id,
+    previous_run_revision: previousRunRevision,
+    run_revision: updatedRevision,
+    previous_source_vector_digest: previousSourceVectorDigest,
+    source_vector_digest: nextSourceVectorDigest,
+    added_framework_ids: addedFrameworkIds,
+    removed_framework_ids: removedFrameworkIds,
+    changed_framework_ids: changedFrameworkIds,
+    added_skill_ids: addedSkillIds,
+    revised_skill_ids: [...new Set(revisedSkillIds)].sort(),
+    removed_skill_ids: removedSkillIds,
+    source_inventory_changes: sourceInventoryChanges,
+    invalidated_results: invalidatedResults,
+    invalidated_root_keys: invalidatedRootKeys,
+    preserved_skill_verdict_refs: preservedSkillVerdictRefs,
+    preserved_relation_cell_keys: [...new Set(preservedRelationCellKeys)].sort(),
+    reopened_obligations: reopenedObligations,
+    status,
+  };
+}
+
+function compareSourceRevisions(left: SourceRevision, right: SourceRevision): number {
+  return left.framework_id.localeCompare(right.framework_id);
+}
+
+function sourceRevisionDigest(source: SourceRevision): string {
+  return computeCanonicalDigest(source, "ariadne.composition.source-revision");
+}
+
+function sourceVectorDigest(sources: SourceRevision[], inventories: Record<string, SourceInventory>): string {
+  return computeCanonicalDigest(
+    sources.slice().sort(compareSourceRevisions).map((source) => ({
+      ...source,
+      snapshot_inventory_root: inventories[source.framework_id]?.snapshot_inventory_root,
+    })),
+    "ariadne.composition.source-vector",
+  );
+}
+
+function indexInventorySkills(inventories: Record<string, SourceInventory>): Map<string, { framework_id: string; skill: SourceInventory["skills"][number] }> {
+  const indexed = new Map<string, { framework_id: string; skill: SourceInventory["skills"][number] }>();
+  for (const [framework_id, inventory] of Object.entries(inventories)) {
+    for (const skill of inventory.skills) {
+      if (indexed.has(skill.skill_id)) throw new Error(`Source vector contains duplicate skill ID '${skill.skill_id}'`);
+      indexed.set(skill.skill_id, { framework_id, skill });
+    }
+  }
+  return indexed;
+}
+
+function compareSourceInventories(
+  previous: Record<string, SourceInventory>,
+  next: Record<string, SourceInventory>,
+): SourceInventoryChange[] {
+  const changes: SourceInventoryChange[] = [];
+  for (const frameworkId of [...new Set([...Object.keys(previous), ...Object.keys(next)])].sort()) {
+    const oldFiles = new Map((previous[frameworkId]?.files ?? []).map((file) => [file.path, file]));
+    const newFiles = new Map((next[frameworkId]?.files ?? []).map((file) => [file.path, file]));
+    for (const path of [...new Set([...oldFiles.keys(), ...newFiles.keys()])].sort()) {
+      const oldFile = oldFiles.get(path);
+      const newFile = newFiles.get(path);
+      if (!oldFile && newFile) {
+        changes.push({ framework_id: frameworkId, path, change: "added", next_sha256: newFile.sha256 });
+      } else if (oldFile && !newFile) {
+        changes.push({ framework_id: frameworkId, path, change: "removed", previous_sha256: oldFile.sha256 });
+      } else if (oldFile && newFile && (oldFile.sha256 !== newFile.sha256 || oldFile.git_mode !== newFile.git_mode || oldFile.kind !== newFile.kind)) {
+        changes.push({ framework_id: frameworkId, path, change: "changed", previous_sha256: oldFile.sha256, next_sha256: newFile.sha256 });
+      }
+    }
+  }
+  return changes;
+}
+
+function mergeInvalidatedResults(results: InvalidatedResult[]): InvalidatedResult[] {
+  const merged = new Map<string, InvalidatedResult>();
+  for (const result of results) {
+    const prior = merged.get(result.result_ref);
+    if (!prior) {
+      merged.set(result.result_ref, result);
+      continue;
+    }
+    merged.set(result.result_ref, {
+      ...prior,
+      root_keys: [...new Set([...prior.root_keys, ...result.root_keys])].sort(),
+      invalidated_by: [...new Set([...prior.invalidated_by, ...result.invalidated_by])].sort(),
+    });
+  }
+  return [...merged.values()];
+}
+
+function parseRelationCellKey(cellKey: string): [string, string] | undefined {
+  if (!cellKey.startsWith("cell:")) return undefined;
+  const remainder = cellKey.slice("cell:".length);
+  const separator = remainder.indexOf("::");
+  if (separator <= 0 || separator + 2 >= remainder.length) return undefined;
+  return [remainder.slice(0, separator), remainder.slice(separator + 2)];
+}
+
+function initialEvidenceForObligation(obligation: PendingObligation): string {
+  if (obligation.stage === "S02") return "responsibility_non_redundancy_witness";
+  if (obligation.stage === "S03") {
+    if (obligation.id.includes(":set:") || obligation.scope_key.startsWith("set:")) return "all_cells_and_complete_set_audit";
+    if (obligation.id === "ob:s03:complete_scope") return "complete_triangular_matrix";
+    return "accepted_relation_verdict";
+  }
+  if (obligation.stage === "S04") return "accepted-composition-plan";
+  if (obligation.stage === "S05") return "compiled-artifact-closure";
+  if (obligation.stage === "S06") return "source-fidelity-receipt";
+  if (obligation.stage === "S07") return "whole-graph-workflow-proposal";
+  if (obligation.stage === "S08") return "paired-host-execution-and-qualitative-receipts";
+  if (obligation.stage === "S09") return "justified-default-and-pareto-review";
+  if (obligation.stage === "S10") return "navigation-conformance";
+  if (obligation.stage === "S11") return "candidate-readiness-gate";
+  return "activation-receipt";
 }
 
 export async function prepareStage(

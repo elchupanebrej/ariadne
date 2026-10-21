@@ -191,11 +191,17 @@ export async function submitSharedCore(
     if (!classDef.members || !Array.isArray(classDef.members) || classDef.members.length < 2) {
       throw new SharedCoreError(`Shared class '${classKey}' must contain at least 2 member atoms`, "INVALID_CLASS");
     }
+    if (new Set(classDef.members).size !== classDef.members.length) {
+      throw new SharedCoreError(`Shared class '${classKey}' contains duplicate member atoms`, "INVALID_CLASS");
+    }
     for (const m of classDef.members) {
       if (!sourceIRSet.atoms[m]) {
         throw new SharedCoreError(`Member atom '${m}' in class '${classKey}' does not resolve`, "INVALID_CLASS");
       }
     }
+
+    const dispositionMap = { ...(classDef.disposition_map ?? {}) };
+    for (const member of classDef.members) dispositionMap[member] ??= "IDENTICAL";
 
     if (!classDef.exemplar_ref || !classDef.members.includes(classDef.exemplar_ref)) {
       throw new SharedCoreError(
@@ -204,6 +210,8 @@ export async function submitSharedCore(
       );
     }
 
+    validateClassPairDispositions(classKey, classDef.members, dispositionMap, accumulated);
+
     if (!classDef.exemplar_rationale || classDef.exemplar_rationale.trim().length < 15) {
       throw new SharedCoreError(
         `Class '${classKey}' must provide meaningful exemplar rationale (not an invented rank)`,
@@ -211,11 +219,7 @@ export async function submitSharedCore(
       );
     }
 
-    const dispositionMap = classDef.disposition_map || {};
     for (const m of classDef.members) {
-      if (!dispositionMap[m]) {
-        dispositionMap[m] = "IDENTICAL";
-      }
       assignedAtoms.add(m);
 
       if (dispositionMap[m] === "EXTENSION") {
@@ -351,4 +355,83 @@ export async function submitSharedCore(
     next_requests: [s04Request],
     stage_status: "advanced",
   };
+}
+
+function validateClassPairDispositions(
+  classKey: string,
+  members: string[],
+  dispositions: Record<string, "IDENTICAL" | "EXTENSION" | "ALTERNATIVE_MODE">,
+  accumulated: AccumulatedRelations,
+): void {
+  for (const atomRef of Object.keys(dispositions)) {
+    if (!members.includes(atomRef)) {
+      throw new SharedCoreError(
+        `Shared class '${classKey}' has a disposition for non-member atom '${atomRef}'`,
+        "RELATION_DISPOSITION_MISMATCH",
+      );
+    }
+    if (!(["IDENTICAL", "EXTENSION", "ALTERNATIVE_MODE"] as const).includes(dispositions[atomRef])) {
+      throw new SharedCoreError(
+        `Shared class '${classKey}' has an unsupported disposition for member atom '${atomRef}'`,
+        "RELATION_DISPOSITION_MISMATCH",
+      );
+    }
+  }
+
+  for (let i = 0; i < members.length; i++) {
+    for (let j = i + 1; j < members.length; j++) {
+      const left = members[i];
+      const right = members[j];
+      const pair = lookupRelation(left, right, accumulated);
+      if (!pair) {
+        throw new SharedCoreError(
+          `Shared class '${classKey}' has no accepted pair verdict for '${left}' and '${right}'`,
+          "RELATION_DISPOSITION_MISMATCH",
+        );
+      }
+      const leftDisposition = dispositions[left] ?? "IDENTICAL";
+      const rightDisposition = dispositions[right] ?? "IDENTICAL";
+      if (pair.relation === "INDEPENDENT" || pair.relation === "CONFLICT") {
+        throw new SharedCoreError(
+          `Shared class '${classKey}' cannot include ${pair.relation} pair '${left}' and '${right}'`,
+          "RELATION_DISPOSITION_MISMATCH",
+        );
+      }
+      if (pair.relation === "IDENTICAL" && (leftDisposition !== "IDENTICAL" || rightDisposition !== "IDENTICAL")) {
+        throw new SharedCoreError(
+          `Shared class '${classKey}' dispositions for IDENTICAL pair '${left}' and '${right}' must both be IDENTICAL`,
+          "RELATION_DISPOSITION_MISMATCH",
+        );
+      }
+      if (pair.relation === "EXTENSION") {
+        const extensionMember = pair.direction === "a_extends_b"
+          ? left
+          : pair.direction === "b_extends_a"
+          ? right
+          : undefined;
+        const baseMember = extensionMember === left ? right : extensionMember === right ? left : undefined;
+        if (
+          !extensionMember ||
+          !baseMember ||
+          dispositions[extensionMember] !== "EXTENSION" ||
+          dispositions[baseMember] === "EXTENSION"
+        ) {
+          throw new SharedCoreError(
+            `Shared class '${classKey}' extension dispositions do not match the directional pair verdict for '${left}' and '${right}'`,
+            "RELATION_DISPOSITION_MISMATCH",
+          );
+        }
+      }
+      if (
+        pair.relation === "CROSS_MODE" &&
+        (leftDisposition === "EXTENSION" || rightDisposition === "EXTENSION" ||
+          (leftDisposition !== "ALTERNATIVE_MODE" && rightDisposition !== "ALTERNATIVE_MODE"))
+      ) {
+        throw new SharedCoreError(
+          `Shared class '${classKey}' must preserve CROSS_MODE pair '${left}' and '${right}' as an alternative mode`,
+          "RELATION_DISPOSITION_MISMATCH",
+        );
+      }
+    }
+  }
 }

@@ -120,6 +120,8 @@ export interface SourceIRSet {
   skills: Record<string, SkillAtomizationVerdict>;
   atoms: Record<string, ComponentDefinitionV2>;
   obligations: Record<string, SourceObligation>;
+  /** Source-vector identity this active aggregate was materialized against. */
+  source_vector_digest?: Digest;
   supersessions?: Array<{ prior_ref: string; new_ref: string; reason: string }>;
   /** Immutable accepted verdict CAS refs keyed by their source skill membership. */
   verdict_refs?: Record<string, Digest>;
@@ -224,6 +226,8 @@ export interface RelationBlockVerdict {
 
 export interface AccumulatedRelations {
   atom_set_root: Digest;
+  /** Source-vector identity this accepted pair-set aggregate was materialized against. */
+  source_vector_digest?: Digest;
   cell_verdicts: Record<string, RelationCellVerdict>;
   block_verdicts: Record<string, RelationBlockVerdict>;
   supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
