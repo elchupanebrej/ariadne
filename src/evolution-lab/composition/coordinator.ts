@@ -13,6 +13,11 @@ import {
   showBasisAuditRequest,
   submitBasisAudit,
 } from "./basis-audit.js";
+import {
+  prepareRelationScopeRequest,
+  showRelationScopeRequest,
+  submitRelations,
+} from "./relations.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -154,6 +159,9 @@ export async function prepareStage(
   if (stage === "S02") {
     return prepareBasisAuditRequest(status, store, options);
   }
+  if (stage === "S03") {
+    return prepareRelationScopeRequest(status, store, options);
+  }
   throw new Error(`Stage preparation for '${stage}' is not yet supported`);
 }
 
@@ -167,6 +175,9 @@ export async function showWorkRequest(
   for (const rId of runIds) {
     const status = await store.loadRunStatus(rId);
     if (status && status.next_request?.request_id === requestId) {
+      if (status.next_request.stage === "S03" || status.next_request.kind === "relations") {
+        return showRelationScopeRequest(requestId, store, page, pageSize);
+      }
       if (status.next_request.stage === "S02" || status.next_request.kind === "basis-audit") {
         return showBasisAuditRequest(requestId, store, page, pageSize);
       }
@@ -182,6 +193,9 @@ export async function submitStage(
   store: AnalysisArtifactStore,
 ): Promise<SubmitResult> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (submission.kind === "relations") {
+    return submitRelations(status, submission, store);
+  }
   if (submission.kind === "basis-audit") {
     return submitBasisAudit(status, submission, store);
   }

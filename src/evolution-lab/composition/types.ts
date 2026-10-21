@@ -163,9 +163,70 @@ export interface AcceptedBasis {
   created_at: string;
 }
 
+export type RelationVerdictKind =
+  | "IDENTICAL"
+  | "EXTENSION"
+  | "CROSS_MODE"
+  | "INDEPENDENT"
+  | "CONFLICT";
+
+export interface RelationCell {
+  cell_key: string;
+  atom_a: string;
+  atom_b: string;
+  framework_a?: string;
+  framework_b?: string;
+  cross_framework: boolean;
+  category_a?: BasisDimension;
+  category_b?: BasisDimension;
+  same_category: boolean;
+  diagnostic_hints?: {
+    lexical_overlap?: number;
+    ast_overlap?: number;
+    heuristic_category_match?: boolean;
+  };
+  status: "pending" | "accepted" | "block_disposed" | "reused";
+}
+
+export interface RelationScope {
+  atom_set_root: Digest;
+  sorted_atom_refs: string[];
+  total_atoms: number;
+  total_cells: number;
+  cell_keys: string[];
+  page_size: number;
+  total_pages: number;
+  page_digests: Digest[];
+  cells: Record<string, RelationCell>;
+}
+
+export interface RelationCellVerdict {
+  cell_key: string;
+  relation: RelationVerdictKind;
+  direction?: "a_extends_b" | "b_extends_a" | "bidirectional" | "none";
+  rationale: string;
+  uncertainty?: string;
+  source_witnesses?: string[];
+}
+
+export interface RelationBlockVerdict {
+  block_key: string;
+  cell_keys: string[];
+  relation: RelationVerdictKind;
+  rationale: string;
+  uncertainty?: string;
+}
+
+export interface AccumulatedRelations {
+  atom_set_root: Digest;
+  cell_verdicts: Record<string, RelationCellVerdict>;
+  block_verdicts: Record<string, RelationBlockVerdict>;
+  supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
-  evidence_chunks: Record<string, SkillEvidenceChunk | BasisAuditEvidenceChunk>;
+  evidence_chunks: Record<string, SkillEvidenceChunk | BasisAuditEvidenceChunk | RelationCell>;
 }
 
 export interface SourceRevision {
