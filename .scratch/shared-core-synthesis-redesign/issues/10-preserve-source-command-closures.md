@@ -1,6 +1,6 @@
 # 10: Preserve complete source command and target behavior
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 09-compile-portable-source-realizations
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#5-existing-modules-keep-change-call-retire)

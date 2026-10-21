@@ -463,6 +463,53 @@ export interface LoadedSkillTrace {
   resolved_instructions: string[];
 }
 
+export interface SourceCommandClosure {
+  command_name: string;
+  framework_id: string;
+  aliases: string[];
+  target_skill_id: string;
+  target_bundle_ref: string;
+  mode_binding: Record<string, unknown>;
+  context_mappings: Record<string, string>;
+  input_contracts: Record<string, string>;
+  transitive_assets: CompiledAsset[];
+  target_profile: "portable" | "native";
+  native_executable_path?: string;
+}
+
+export interface CommandInvocationResult {
+  command_name: string;
+  resolved_skill_id: string;
+  selected_bundle_ref: string;
+  selected_mode: string;
+  resolved_inputs: Record<string, unknown>;
+  transitive_asset_refs: string[];
+  executed_instructions: string[];
+}
+
+export interface SourceArchiveRestorationResult {
+  framework_id: string;
+  commit_sha: string;
+  kind: "archival_conservation";
+  files_restored: Array<{
+    path: string;
+    byte_size: number;
+    content_hash: Digest;
+    git_mode: "100644" | "100755" | "120000";
+    symlink_target?: string;
+  }>;
+  total_bytes: number;
+}
+
+export interface NativeProjectionResult {
+  source_skill_id: string;
+  target_profile: "native";
+  native_executable_path: string;
+  executable_content: string;
+  git_mode: "100755";
+  content_hash: Digest;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
   evidence_chunks: Record<string, unknown>;

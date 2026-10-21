@@ -29,6 +29,12 @@ import {
   compilePortableSourceRealizations,
   CandidateSkillLoader,
 } from "./source-realizations.js";
+import {
+  buildCommandClosures,
+  invokeSourceCommand,
+  restoreSourceArchive,
+  compileNativeExecutionProjection,
+} from "./command-closures.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -256,7 +262,15 @@ export async function continueComposition(
   return status;
 }
 
-export { compileSharedBundles, compilePortableSourceRealizations, CandidateSkillLoader };
+export {
+  compileSharedBundles,
+  compilePortableSourceRealizations,
+  CandidateSkillLoader,
+  buildCommandClosures,
+  invokeSourceCommand,
+  restoreSourceArchive,
+  compileNativeExecutionProjection,
+};
 
 export async function describeCompletion(
   runRef: RunStatus | string,
