@@ -16,4 +16,5 @@ export * from "./fidelity-verification.js";
 export * from "./workflow-proposals.js";
 export * from "./workflow-selection.js";
 export * from "./generation.js";
+export * from "./activation-authority.js";
 export * from "./coordinator.js";
