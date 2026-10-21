@@ -5,8 +5,11 @@ import {
   type DisplacementDecision,
   type ReweaveThreadResult,
   MasterThreadManifestSchema,
+  MasterThreadManifestV3Schema,
+  type MasterThreadManifestV3,
 } from "./moirai-schema.js";
 import { type ContextPointerType } from "../substrate/manifest-schema.js";
+import { computeCanonicalDigest } from "../composition/canonical-serialization.js";
 
 export interface ReweaveThreadOptions {
   allowParityDisplacement?: boolean;
@@ -25,24 +28,16 @@ export function incrementManifestVersion(version: string): string {
 }
 
 /**
- * Evaluates whether an incoming candidate phase displaces an incumbent phase
- * using Moirai's Two-Tiered Hysteresis Objective Function.
- *
- * Tier 1 (Epistemic hard gate):
- * - Talos Test Invariant: Candidate must achieve 100% pass rate (talos_pass_rate === 1.0).
- * - Epistemic Downgrade Prohibited: candidate.evidentiary_rung cannot be lower than incumbent.evidentiary_rung.
- * - Unconditional Upgrade: If candidate.evidentiary_rung > incumbent.evidentiary_rung, displacement is UNCONDITIONAL.
- *
- * Tier 2 (Hysteresis token gate at parity):
- * - When evidentiary rungs are equal, displacement requires a prompt token reduction of at least 15% (Delta >= 0.15).
- * - Candidates with Delta < 0.15 are rejected to prevent pipeline flapping and churn.
+ * Evaluates a local phase replacement after its applicable Talos gate.
+ * Declared evidentiary rungs are carried for diagnostics only; they cannot
+ * force or prevent displacement. Comparable token measurements must show at
+ * least 15% savings to provide local replacement stability. Whole-workflow
+ * topology selection uses the evaluated workflow selector instead.
  */
 export function evaluateCandidateDisplacement(
   candidate: CandidatePhaseEvaluation,
   incumbent: MasterPhaseDefinition,
 ): DisplacementDecision {
-  const epistemicDelta = candidate.evidentiary_rung - incumbent.evidentiary_rung;
-
   // Tier 1 Hard Gate: Talos Test Invariant
   if (candidate.talos_pass_rate !== 1.0) {
     return {
@@ -50,47 +45,34 @@ export function evaluateCandidateDisplacement(
       reason: "TALOS_TEST_SUITE_FAILED",
       candidate_rung: candidate.evidentiary_rung,
       incumbent_rung: incumbent.evidentiary_rung,
-      epistemic_delta: epistemicDelta,
+      epistemic_delta: candidate.evidentiary_rung - incumbent.evidentiary_rung,
     };
   }
 
-  // Tier 1 Hard Gate: Epistemic Downgrade Prohibited
-  if (candidate.evidentiary_rung < incumbent.evidentiary_rung) {
-    return {
-      displaced: false,
-      reason: "EVIDENTIARY_DOWNGRADE_PROHIBITED",
-      candidate_rung: candidate.evidentiary_rung,
-      incumbent_rung: incumbent.evidentiary_rung,
-      epistemic_delta: epistemicDelta,
-    };
-  }
-
-  // Tier 1: Unconditional Evidentiary Upgrade
-  if (candidate.evidentiary_rung > incumbent.evidentiary_rung) {
-    return {
-      displaced: true,
-      reason: "UNCONDITIONAL_EVIDENTIARY_UPGRADE",
-      candidate_rung: candidate.evidentiary_rung,
-      incumbent_rung: incumbent.evidentiary_rung,
-      epistemic_delta: epistemicDelta,
-    };
-  }
-
-  // Tier 2: Parity with Hysteresis Token Efficiency Gate (Delta >= 15%)
   const incumbentTokens =
     candidate.incumbent_tokens ??
     incumbent.baseline_prompt_tokens ??
-    incumbent.prompt_tokens ??
-    0;
-  const candidateTokens =
-    candidate.prompt_tokens_measured ??
-    candidate.prompt_tokens ??
-    0;
+    incumbent.prompt_tokens;
+  const candidateTokens = candidate.prompt_tokens_measured ?? candidate.prompt_tokens;
 
-  let tokenDelta = 0;
-  if (incumbentTokens > 0) {
-    tokenDelta = (incumbentTokens - candidateTokens) / incumbentTokens;
+  if (
+    incumbentTokens === undefined ||
+    !Number.isFinite(incumbentTokens) ||
+    incumbentTokens <= 0 ||
+    candidateTokens === undefined ||
+    !Number.isFinite(candidateTokens) ||
+    candidateTokens < 0
+  ) {
+    return {
+      displaced: false,
+      reason: "COMPARABLE_TOKEN_EVIDENCE_REQUIRED",
+      candidate_rung: candidate.evidentiary_rung,
+      incumbent_rung: incumbent.evidentiary_rung,
+      epistemic_delta: candidate.evidentiary_rung - incumbent.evidentiary_rung,
+    };
   }
+
+  const tokenDelta = (incumbentTokens - candidateTokens) / incumbentTokens;
 
   // Hysteresis threshold: 15% (0.15) with float tolerance
   if (tokenDelta >= 0.15 - 1e-9) {
@@ -98,7 +80,7 @@ export function evaluateCandidateDisplacement(
       displaced: true,
       reason: "HYSTERESIS_THRESHOLD_EXCEEDED",
       token_delta: Number(tokenDelta.toFixed(4)),
-      epistemic_delta: 0,
+      epistemic_delta: candidate.evidentiary_rung - incumbent.evidentiary_rung,
       candidate_rung: candidate.evidentiary_rung,
       incumbent_rung: incumbent.evidentiary_rung,
     };
@@ -106,9 +88,9 @@ export function evaluateCandidateDisplacement(
 
   return {
     displaced: false,
-    reason: "INSUFFICIENT_TOKEN_SAVINGS_AT_PARITY",
+    reason: "INSUFFICIENT_TOKEN_SAVINGS_AFTER_GATES",
     token_delta: Number(tokenDelta.toFixed(4)),
-    epistemic_delta: 0,
+    epistemic_delta: candidate.evidentiary_rung - incumbent.evidentiary_rung,
     candidate_rung: candidate.evidentiary_rung,
     incumbent_rung: incumbent.evidentiary_rung,
   };
@@ -411,4 +393,19 @@ export function reweaveMasterThread(
     displaced_skill_id: incumbent.active_micro_skill_id,
     promoted_skill_id: candidate.candidate_skill_id,
   };
+}
+
+/**
+ * Validates and returns a selected Thread v3 projection without rendering or
+ * changing any evaluated operational body. The caller supplies only graph
+ * structure and immutable definition, bundle, selection, and evidence refs.
+ */
+export function compileSelectedThread(thread: MasterThreadManifestV3): MasterThreadManifestV3 {
+  const parsed = MasterThreadManifestV3Schema.parse(thread);
+  const { thread_ref: _threadRef, ...payload } = parsed;
+  const expectedRevision = computeCanonicalDigest(payload, "ariadne.master.thread.v3");
+  if (parsed.thread_ref.revision !== expectedRevision) {
+    throw new Error("THREAD_REF_MISMATCH: Thread v3 reference does not bind its exact compiled graph and evidence vector");
+  }
+  return parsed;
 }

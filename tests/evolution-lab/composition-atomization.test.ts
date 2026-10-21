@@ -85,6 +85,7 @@ describe("S01 Revision-Bound External Atomization", () => {
             commit_sha: source.commit_sha,
             total_files: skills.length,
             skills_count: skills.length,
+            commands_count: 0,
             files: [],
             skills,
             commands: [],

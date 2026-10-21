@@ -9,6 +9,30 @@ export {
 } from "./audit.js";
 export { REFERENCE_FRAMEWORKS } from "./registry/reference-frameworks.js";
 export {
+  UNIVERSAL_QUALITY_DIMENSIONS,
+  freezeUniversalWorkflowSelectionPolicy,
+  selectAndPersistWorkflowForRun,
+  selectEvaluatedWorkflow,
+  type CandidateWorkflowTrial,
+  type CandidateWorkflowTrials,
+  type EvaluatedWorkflowSelectionResult,
+  type PersistedWorkflowSelectionResult,
+  type HardConstraintStatus,
+  type QualityRelation,
+  type RetainedWorkflowAlternative,
+  type SelectEvaluatedWorkflowInput,
+  type UniversalQualityDimension,
+  type UniversalQualityDimensionId,
+  type UniversalWorkflowSelectionPolicy,
+  type UniversalWorkflowSelectionPolicyInput,
+  type UniversalWorkflowSource,
+  type UniversalWorkflowSuperiorityClaim,
+  type WorkflowBaselineAssessment,
+  type WorkflowCandidateAssessment,
+  type WorkflowDimensionAssessment,
+  type WorkflowPairwiseComparison,
+} from "./composition/workflow-selection.js";
+export {
   FrameworkIdSchema,
   FrameworkRegistryConfigSchema,
   FrameworkSourceConfigSchema,
@@ -452,6 +476,8 @@ export {
   CandidatePhaseEvaluationSchema,
   DisplacementDecisionSchema,
   ReweaveThreadResultSchema,
+  MasterThreadManifestV3Schema,
+  compileSelectedThread,
   createDefaultMasterThreadManifest,
   evaluateCandidateDisplacement,
   validateContractChainability,
@@ -470,6 +496,7 @@ export {
   type DisplacementDecision,
   type ReweaveThreadResult,
   type ReweaveThreadOptions,
+  type MasterThreadManifestV3,
 } from "./reconstruction/index.js";
 
 export * from "./navigation/index.js";

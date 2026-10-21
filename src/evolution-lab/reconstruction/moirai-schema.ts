@@ -184,6 +184,155 @@ export const MasterThreadManifestSchema = z.object({
 });
 export type MasterThreadManifest = z.infer<typeof MasterThreadManifestSchema>;
 
+const ThreadObjectRefSchema = z.object({
+  kind: z.string().min(1),
+  id: z.string().min(1),
+  revision: z.string().regex(/^[a-f0-9]{64}$/, "Expected a lowercase SHA-256 revision"),
+});
+
+const ThreadPredicateNodeSchema: z.ZodType<unknown> = z.lazy(() => z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("constant"), value: z.boolean() }),
+  z.object({ kind: z.literal("field_exists"), field: z.string().min(1) }),
+  z.object({ kind: z.literal("equals"), field: z.string().min(1), value: z.unknown() }),
+  z.object({ kind: z.literal("in"), field: z.string().min(1), values: z.array(z.unknown()) }),
+  z.object({ kind: z.literal("and"), children: z.array(z.lazy(() => ThreadPredicateNodeSchema)).min(1) }),
+  z.object({ kind: z.literal("or"), children: z.array(z.lazy(() => ThreadPredicateNodeSchema)).min(1) }),
+  z.object({ kind: z.literal("not"), child: z.lazy(() => ThreadPredicateNodeSchema) }),
+])) as z.ZodType<unknown>;
+
+export const ThreadV3PhaseModeBindingSchema = z.object({
+  mode_ref: ThreadObjectRefSchema,
+  bundle_guard: ThreadPredicateNodeSchema,
+  selection_guard: ThreadPredicateNodeSchema.optional(),
+  typed_parameters: z.record(z.string(), z.string()),
+});
+export type ThreadV3PhaseModeBinding = z.infer<typeof ThreadV3PhaseModeBindingSchema>;
+
+export const ThreadV3PhaseSchema = z.object({
+  phase_id: z.string().min(1),
+  instance_ref: ThreadObjectRefSchema,
+  name: z.string().min(1),
+  description: z.string(),
+  bundle_ref: ThreadObjectRefSchema,
+  definition_refs: z.array(ThreadObjectRefSchema).min(1),
+  mode_bindings: z.array(ThreadV3PhaseModeBindingSchema).min(1),
+  input_pointers: z.array(z.string().min(1)),
+  output_pointers: z.array(z.string().min(1)),
+  context_fallbacks: z.record(ContextPointerTypeSchema, ContextFallbackSchema).optional(),
+  gate: z.object({ kind: MasterPathGateKindSchema, mandatory: z.boolean() }).optional(),
+  claim_refs: z.array(z.string().min(1)),
+});
+export type ThreadV3Phase = z.infer<typeof ThreadV3PhaseSchema>;
+
+export const ThreadV3TransitionSchema = z.object({
+  from_phase: z.string().min(1),
+  target_phase: z.string().min(1),
+  condition: z.enum(["ON_SUCCESS", "ON_FALSIFICATION", "ON_INVARIANT_BREACH", "ON_CHECKPOINT_RECOVERY"]),
+  guard_predicate: ThreadPredicateNodeSchema.optional(),
+  required_output_pointers: z.array(z.string().min(1)),
+});
+
+export const ThreadV3BypassSchema = z.object({
+  from_phase: z.string().min(1),
+  target_phase: z.string().min(1),
+  condition: z.enum(["ON_SUCCESS", "ON_FALSIFICATION", "ON_INVARIANT_BREACH", "ON_CHECKPOINT_RECOVERY"]),
+  guard_predicate: ThreadPredicateNodeSchema,
+  required_output_pointers: z.array(z.string().min(1)),
+  bypassed_phase_ids: z.array(z.string().min(1)).min(1),
+});
+
+export const ThreadV3RecoverySchema = z.object({
+  recovery_id: z.string().min(1),
+  from_phase: z.string().min(1),
+  target_phase: z.string().min(1),
+  max_iterations: z.number().int().positive(),
+  progress_condition: z.string().min(1),
+  checkpoint_required: z.boolean(),
+});
+
+export const ThreadV3EvidenceSchema = z.object({
+  scope: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("whole-workflow") }),
+    z.object({ kind: z.literal("phase"), phase_id: z.string().min(1) }),
+  ]),
+  claim_ref: z.string().min(1),
+  status: z.enum(["supported", "inconclusive"]),
+  method: z.literal("universal-quality-trial"),
+  trial_plan_refs: z.array(ThreadObjectRefSchema).min(1),
+  receipt_refs: z.array(ThreadObjectRefSchema).min(1),
+});
+
+export const ThreadV3AlternativeSchema = z.object({
+  candidate_ref: ThreadObjectRefSchema,
+  name: z.string().min(1),
+  relation_to_default: z.enum(["pareto-incomparable", "dominated-by-default", "pending"]),
+  rationale: z.string().min(1),
+});
+
+export const MasterThreadManifestV3Schema = z.object({
+  schema_revision: z.literal("3.0.0"),
+  version: z.string().min(1),
+  thread_ref: ThreadObjectRefSchema,
+  selection_ref: ThreadObjectRefSchema,
+  selected_candidate_ref: ThreadObjectRefSchema,
+  task_domain: z.object({ id: z.string().min(1), description: z.string().min(1) }),
+  source_revision_vector: z.array(z.object({ framework_id: z.string().min(1), revision: z.string().min(1) })).min(2),
+  evidence_vector: z.array(ThreadV3EvidenceSchema).min(1),
+  entry_phase_id: z.string().min(1),
+  terminal_phase_ids: z.array(z.string().min(1)).min(1),
+  phases: z.array(ThreadV3PhaseSchema).min(1),
+  transitions: z.array(ThreadV3TransitionSchema),
+  bypasses: z.array(ThreadV3BypassSchema),
+  recovery_loops: z.array(ThreadV3RecoverySchema),
+  retained_alternatives: z.array(ThreadV3AlternativeSchema),
+}).superRefine((thread, context) => {
+  const phaseIds = new Set<string>();
+  for (const [index, phase] of thread.phases.entries()) {
+    if (phaseIds.has(phase.phase_id)) {
+      context.addIssue({ code: "custom", path: ["phases", index, "phase_id"], message: `Duplicate phase ID '${phase.phase_id}'` });
+    }
+    phaseIds.add(phase.phase_id);
+  }
+  if (!phaseIds.has(thread.entry_phase_id)) {
+    context.addIssue({ code: "custom", path: ["entry_phase_id"], message: "Entry phase is not declared" });
+  }
+  if (new Set(thread.terminal_phase_ids).size !== thread.terminal_phase_ids.length) {
+    context.addIssue({ code: "custom", path: ["terminal_phase_ids"], message: "Terminal phase IDs must be unique" });
+  }
+  for (const [index, terminalId] of thread.terminal_phase_ids.entries()) {
+    if (!phaseIds.has(terminalId)) {
+      context.addIssue({ code: "custom", path: ["terminal_phase_ids", index], message: `Unknown terminal phase '${terminalId}'` });
+    }
+  }
+  for (const [collectionKey, collection] of [
+    ["transitions", thread.transitions],
+    ["bypasses", thread.bypasses],
+    ["recovery_loops", thread.recovery_loops],
+  ] as const) {
+    for (const [index, edge] of collection.entries()) {
+      if (!phaseIds.has(edge.from_phase)) {
+        context.addIssue({ code: "custom", path: [collectionKey, index, "from_phase"], message: `Unknown source phase '${edge.from_phase}'` });
+      }
+      if (!phaseIds.has(edge.target_phase)) {
+        context.addIssue({ code: "custom", path: [collectionKey, index, "target_phase"], message: `Unknown target phase '${edge.target_phase}'` });
+      }
+    }
+  }
+  for (const [index, bypass] of thread.bypasses.entries()) {
+    for (const [skippedIndex, skipped] of bypass.bypassed_phase_ids.entries()) {
+      if (!phaseIds.has(skipped)) {
+        context.addIssue({ code: "custom", path: ["bypasses", index, "bypassed_phase_ids", skippedIndex], message: `Unknown bypassed phase '${skipped}'` });
+      }
+    }
+  }
+  for (const [index, evidence] of thread.evidence_vector.entries()) {
+    if (evidence.scope.kind === "phase" && !phaseIds.has(evidence.scope.phase_id)) {
+      context.addIssue({ code: "custom", path: ["evidence_vector", index, "scope", "phase_id"], message: `Unknown evidence phase '${evidence.scope.phase_id}'` });
+    }
+  }
+});
+export type MasterThreadManifestV3 = z.infer<typeof MasterThreadManifestV3Schema>;
+
 export const CandidatePhaseEvaluationSchema = z.object({
   phase_id: z.string().min(1),
   candidate_skill_id: z.string().min(1),

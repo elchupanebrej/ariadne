@@ -108,7 +108,7 @@ describe("Moirai Golden Path Schemas", () => {
   });
 });
 
-describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
+describe("Moirai local replacement stability policy", () => {
   const incumbent: MasterPhaseDefinition = {
     id: "implementation",
     name: "Test-Driven Implementation",
@@ -128,34 +128,54 @@ describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
     invariants: ["Tests must fail before implementation"],
   };
 
-  it("unconditionally displaces incumbent when candidate has higher evidentiary rung and passes Talos", () => {
+  it("does not let a higher declared rung bypass the local token stability threshold", () => {
     const candidate: CandidatePhaseEvaluation = {
       phase_id: "implementation",
       candidate_skill_id: "tdd-formal-verification",
       evidentiary_rung: 7, // 7 > 3
       talos_pass_rate: 1.0,
-      prompt_tokens_measured: 5500, // Even with higher token usage, higher rung wins
+      prompt_tokens_measured: 5500, // Higher declared rung does not bypass worse local cost.
     };
 
     const decision = evaluateCandidateDisplacement(candidate, incumbent);
-    expect(decision.displaced).toBe(true);
-    expect(decision.reason).toBe("UNCONDITIONAL_EVIDENTIARY_UPGRADE");
+    expect(decision.displaced).toBe(false);
+    expect(decision.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AFTER_GATES");
+    expect(decision.token_delta).toBe(-0.375);
     expect(decision.epistemic_delta).toBe(4);
   });
 
-  it("strictly rejects candidate with lower evidentiary rung", () => {
+  it("allows a lower declared rung only when the local token stability threshold is met", () => {
     const candidate: CandidatePhaseEvaluation = {
       phase_id: "implementation",
       candidate_skill_id: "quick-hack",
       evidentiary_rung: 2, // 2 < 3
       talos_pass_rate: 1.0,
-      prompt_tokens_measured: 500, // Highly token efficient, but low epistemic conviction
+      prompt_tokens_measured: 500,
     };
 
     const decision = evaluateCandidateDisplacement(candidate, incumbent);
-    expect(decision.displaced).toBe(false);
-    expect(decision.reason).toBe("EVIDENTIARY_DOWNGRADE_PROHIBITED");
+    expect(decision.displaced).toBe(true);
+    expect(decision.reason).toBe("HYSTERESIS_THRESHOLD_EXCEEDED");
+    expect(decision.token_delta).toBe(0.875);
     expect(decision.epistemic_delta).toBe(-1);
+  });
+
+  it("does not treat missing comparable token measurements as zero cost", () => {
+    const candidate: CandidatePhaseEvaluation = {
+      phase_id: "implementation",
+      candidate_skill_id: "unmeasured-candidate",
+      evidentiary_rung: 10,
+      talos_pass_rate: 1,
+    };
+
+    const decision = evaluateCandidateDisplacement(candidate, {
+      ...incumbent,
+      baseline_prompt_tokens: undefined,
+      prompt_tokens: undefined,
+    });
+
+    expect(decision.displaced).toBe(false);
+    expect(decision.reason).toBe("COMPARABLE_TOKEN_EVIDENCE_REQUIRED");
   });
 
   it("strictly rejects candidate when Talos test suite pass rate is below 1.0", () => {
@@ -184,7 +204,7 @@ describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
     expect(decisionParity.reason).toBe("TALOS_TEST_SUITE_FAILED");
   });
 
-  it("at evidentiary parity: displaces incumbent when prompt token savings exceed 15% threshold", () => {
+  it("displaces a locally comparable candidate when prompt token savings meet the 15% threshold", () => {
     // 4000 -> 3200 = 800 tokens saved = 20% savings (Delta = 0.20 >= 0.15)
     const candidate20Percent: CandidatePhaseEvaluation = {
       phase_id: "implementation",
@@ -214,7 +234,7 @@ describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
     expect(decision15.token_delta).toBe(0.15);
   });
 
-  it("at evidentiary parity: rejects candidate when prompt token savings are below 15% threshold", () => {
+  it("rejects a locally comparable candidate when prompt token savings are below 15% threshold", () => {
     // 4000 -> 3700 = 300 tokens saved = 7.5% savings (Delta = 0.075 < 0.15)
     const candidate7Percent: CandidatePhaseEvaluation = {
       phase_id: "implementation",
@@ -226,7 +246,7 @@ describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
 
     const decision = evaluateCandidateDisplacement(candidate7Percent, incumbent);
     expect(decision.displaced).toBe(false);
-    expect(decision.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AT_PARITY");
+    expect(decision.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AFTER_GATES");
     expect(decision.token_delta).toBe(0.075);
 
     // Negative savings: 4000 -> 4500 (candidate consumes more tokens)
@@ -240,7 +260,7 @@ describe("Moirai Two-Tiered Hysteresis Objective Function", () => {
 
     const decisionWorse = evaluateCandidateDisplacement(candidateWorse, incumbent);
     expect(decisionWorse.displaced).toBe(false);
-    expect(decisionWorse.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AT_PARITY");
+    expect(decisionWorse.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AFTER_GATES");
   });
 });
 
@@ -415,7 +435,7 @@ describe("Contract Chainability Invariant Validation", () => {
 });
 
 describe("Moirai Dynamic Thread Re-weaving", () => {
-  it("successfully re-weaves master thread when candidate upgrades evidentiary rung", () => {
+  it("re-weaves a higher-rung candidate only when it clears local token hysteresis", () => {
     const manifest = createDefaultMasterThreadManifest();
     const candidate: CandidatePhaseEvaluation = {
       phase_id: "framing",
@@ -430,7 +450,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     const result = reweaveMasterThread(manifest, candidate);
     expect(result.success).toBe(true);
     expect(result.reweaved).toBe(true);
-    expect(result.reason).toBe("UNCONDITIONAL_EVIDENTIARY_UPGRADE");
+    expect(result.reason).toBe("HYSTERESIS_THRESHOLD_EXCEEDED");
     expect(result.manifest.version).toBe("2.0.1");
     expect(result.displaced_skill_id).toBe("ariadne-frame");
     expect(result.promoted_skill_id).toBe("deep-epistemic-frame");
@@ -460,6 +480,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
       candidate_skill_id: "stronger-review",
       evidentiary_rung: 10,
       talos_pass_rate: 1,
+      prompt_tokens_measured: 2000,
       candidate_phase: {
         ...replacement,
         active_micro_skill_id: "stronger-review",
@@ -514,7 +535,7 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
     const result = reweaveMasterThread(manifest, candidate);
     expect(result.success).toBe(false);
     expect(result.reweaved).toBe(false);
-    expect(result.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AT_PARITY");
+    expect(result.reason).toBe("INSUFFICIENT_TOKEN_SAVINGS_AFTER_GATES");
     expect(result.manifest.version).toBe("2.0.0"); // Manifest unmodified
   });
 
@@ -528,6 +549,8 @@ describe("Moirai Dynamic Thread Re-weaving", () => {
       candidate_skill_id: "defective-frame",
       evidentiary_rung: 9, // Higher rung
       talos_pass_rate: 1.0,
+      incumbent_tokens: 1500,
+      prompt_tokens_measured: 1200,
       candidate_phase: {
         id: "framing",
         name: "Broken Framing",
