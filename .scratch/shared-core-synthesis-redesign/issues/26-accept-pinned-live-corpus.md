@@ -1,6 +1,6 @@
 # 26: Accept the pinned 38+15 corpus with live evidence
 
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 25-verify-empty-state-end-to-end
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#3-stage-transitions)
@@ -29,3 +29,14 @@ Retain the live external judgment, execution, qualitative evaluation, host-pilot
 
 The host owns external model/provider choice, execution, permissions, retries and scheduling. Missing required evidence is pending/unavailable or failed, never a pass. Preserve original archives and prior approved generations; do not change task/rubric thresholds to make a run pass.
 
+## Comments
+
+The tracked corpus receipt verifies included archive bytes, modes, links, and the 38/15 inventory only. No live semantic, per-skill fidelity or quality-trial, fresh-host pilot, or qualified activation receipts are present. Keep this ticket open until external evidence is retained with immutable source, artifact, task, rubric, host, and target identities:
+
+- External S01–S04 atomization, independence/coverage, complete relation/core, and composition judgments from an empty candidate run.
+- All 53 source realizations and mappings, plus per-skill semantic and matched host-fidelity receipts across applicable modes and strata.
+- Preregistered universal-candidate versus both source baselines execution trials, separate qualitative judgments, and resolved uncertainty or explicit inconclusive results.
+- Fresh-host navigator pilot on the exact artifact closure, and qualified-target filesystem capability, guarded activation, and rollback receipts.
+- Final R01–R10 and D01–D25 evidence report, retaining failures and pending obligations.
+
+Deterministic replay, archive integrity, and structural checks do not satisfy these live-evidence obligations.
