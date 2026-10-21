@@ -1,4 +1,9 @@
-import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
+import {
+  APPROVED_GENERATION_SCHEMA_VERSION,
+  ApprovedGenerationSchema,
+  type ApprovedGeneration,
+} from "./generation.js";
 import type {
   AcceptedBasis,
   AccumulatedRelations,
@@ -51,6 +56,102 @@ function computeSimpleLexicalOverlap(textA: string, textB: string): number {
   return union > 0 ? intersection / union : 0;
 }
 
+interface PinnedBaseRelationInputs {
+  generation: ApprovedGeneration;
+  sourceIRRoot: string;
+  acceptedBasisRoot: string;
+  sourceIR: SourceIRSet;
+  acceptedBasis: AcceptedBasis;
+}
+
+async function resolvePinnedBaseRelationInputs(
+  generationRef: string,
+  store: AnalysisArtifactStore,
+): Promise<PinnedBaseRelationInputs> {
+  const runIds = (await store.listRuns()).sort();
+  for (const runId of runIds) {
+    const status = await store.loadRunStatus(runId);
+    if (!status) continue;
+
+    const candidateRoots = [
+      status.stage_roots.S11,
+      ...(status.invalidated_results ?? [])
+        .filter((result) => result.root_keys.includes("S11"))
+        .map((result) => result.result_ref),
+    ].filter((root): root is string => Boolean(root));
+
+    for (const root of [...new Set(candidateRoots)]) {
+      const rawGeneration = await store.getJson<unknown>(root);
+      if (!rawGeneration || typeof rawGeneration !== "object" ||
+          (rawGeneration as { generation_ref?: unknown }).generation_ref !== generationRef) {
+        continue;
+      }
+
+      let generation: ApprovedGeneration;
+      try {
+        generation = ApprovedGenerationSchema.parse(rawGeneration);
+      } catch (error) {
+        throw new RelationScopeError(
+          `Pinned base generation '${generationRef}' has an invalid immutable closure: ${error instanceof Error ? error.message : String(error)}`,
+          "INVALID_BASE_GENERATION_CLOSURE",
+        );
+      }
+      const { generation_ref: actualGenerationRef, ...generationPayload } = generation;
+      const contentAddressedRef = `generation:${computeCanonicalDigest(
+        generationPayload,
+        "ariadne.approved.generation",
+        APPROVED_GENERATION_SCHEMA_VERSION,
+      )}`;
+      if (contentAddressedRef !== actualGenerationRef) {
+        throw new RelationScopeError(
+          `Pinned base generation '${generationRef}' does not match its immutable content identity`,
+          "INVALID_BASE_GENERATION_CLOSURE",
+        );
+      }
+
+      const sourceIRRoot = generation.accepted_stage_refs.S01;
+      const acceptedBasisRoot = generation.accepted_stage_refs.S02;
+      if (!sourceIRRoot || !acceptedBasisRoot) {
+        throw new RelationScopeError(
+          `Pinned base generation '${generationRef}' does not retain accepted S01 and S02 roots`,
+          "MISSING_BASE_GENERATION_CLOSURE",
+        );
+      }
+      const retainedRoots = new Set(generation.retained_cas_roots);
+      const requiredClosureRoots = [
+        ...Object.values(generation.accepted_stage_refs),
+        generation.gate_report_ref,
+        generation.completion_report_ref,
+        ...generation.complete_artifact_manifest.map(({ digest }) => digest),
+      ];
+      if (requiredClosureRoots.some((ref) => !retainedRoots.has(ref))) {
+        throw new RelationScopeError(
+          `Pinned base generation '${generationRef}' omits a required immutable closure root`,
+          "INVALID_BASE_GENERATION_CLOSURE",
+        );
+      }
+
+      const [sourceIR, acceptedBasis] = await Promise.all([
+        store.getJson<SourceIRSet>(sourceIRRoot),
+        store.getJson<AcceptedBasis>(acceptedBasisRoot),
+      ]);
+      if (!sourceIR || !acceptedBasis) {
+        throw new RelationScopeError(
+          `Pinned base generation '${generationRef}' has missing accepted atomization or basis content`,
+          "MISSING_BASE_GENERATION_CLOSURE",
+        );
+      }
+
+      return { generation, sourceIRRoot, acceptedBasisRoot, sourceIR, acceptedBasis };
+    }
+  }
+
+  throw new RelationScopeError(
+    `Pinned base generation '${generationRef}' has no matching retained S11 closure in the artifact store`,
+    "BASE_GENERATION_NOT_FOUND",
+  );
+}
+
 export async function prepareRelationScopeRequest(
   runStatus: RunStatus,
   store: AnalysisArtifactStore,
@@ -71,7 +172,37 @@ export async function prepareRelationScopeRequest(
 
   const s01Root = runStatus.stage_roots.S01;
   const sourceIRSet = s01Root ? ((await store.getJson(s01Root)) as SourceIRSet | null) : null;
-  const atoms = sourceIRSet?.atoms || {};
+  const incomingAtomRefs = Object.keys(acceptedBasis.atom_audits || {}).sort();
+  if (incomingAtomRefs.length > 0 && !sourceIRSet) {
+    throw new RelationScopeError("Unable to load SourceIRSet for accepted atoms", "MISSING_ATOM_CONTENT");
+  }
+
+  const baseInputs = runStatus.base_generation === "empty"
+    ? null
+    : await resolvePinnedBaseRelationInputs(runStatus.base_generation, store);
+  const baseAtomRefs = Object.keys(baseInputs?.acceptedBasis.atom_audits ?? {}).sort();
+  const sortedAtomRefs = [...new Set([...incomingAtomRefs, ...baseAtomRefs])].sort();
+  const incomingAtoms = sourceIRSet?.atoms ?? {};
+  const baseAtoms = baseInputs?.sourceIR.atoms ?? {};
+  const atoms: SourceIRSet["atoms"] = {};
+
+  for (const atomRef of sortedAtomRefs) {
+    const incomingAtom = incomingAtomRefs.includes(atomRef) ? incomingAtoms[atomRef] : undefined;
+    const baseAtom = baseAtomRefs.includes(atomRef) ? baseAtoms[atomRef] : undefined;
+    if ((incomingAtomRefs.includes(atomRef) && !incomingAtom) || (baseAtomRefs.includes(atomRef) && !baseAtom)) {
+      throw new RelationScopeError(
+        `Accepted atom '${atomRef}' is missing from its pinned SourceIRSet`,
+        "MISSING_ATOM_CONTENT",
+      );
+    }
+    if (incomingAtom && baseAtom && canonicalSerialize(incomingAtom) !== canonicalSerialize(baseAtom)) {
+      throw new RelationScopeError(
+        `Atom reference '${atomRef}' resolves to different accepted definitions in the incoming sources and pinned base generation`,
+        "ATOM_REFERENCE_COLLISION",
+      );
+    }
+    atoms[atomRef] = incomingAtom ?? baseAtom!;
+  }
 
   // Preserve source identity as data. Skill IDs are the exact join between atom
   // witnesses and registered inventory entries; slug aliases are a fallback for
@@ -84,6 +215,13 @@ export async function prepareRelationScopeRequest(
   for (const source of runStatus.sources) {
     const aliases = [source.framework_slug, source.framework_id, ...(source.registered_aliases ?? [])]
       .filter((alias): alias is string => Boolean(alias));
+    for (const alias of aliases) {
+      const prior = frameworkBySlug.get(alias);
+      frameworkBySlug.set(alias, prior === undefined || prior === source.framework_id ? source.framework_id : null);
+    }
+  }
+  for (const source of baseInputs?.generation.source_vector ?? []) {
+    const aliases = [source.framework_slug, source.framework_id, ...(source.registered_aliases ?? [])];
     for (const alias of aliases) {
       const prior = frameworkBySlug.get(alias);
       frameworkBySlug.set(alias, prior === undefined || prior === source.framework_id ? source.framework_id : null);
@@ -105,12 +243,29 @@ export async function prepareRelationScopeRequest(
     return identities.size === 1 ? [...identities][0] : undefined;
   };
 
-  // Sort atom refs canonically to guarantee deterministic cell ordering
-  const sortedAtomRefs = Object.keys(acceptedBasis.atom_audits || {}).sort();
+  // Bind the complete incoming + retained-base scope to the exact immutable
+  // accepted roots and atom definitions that supplied it.
   const totalAtoms = sortedAtomRefs.length;
   const totalCells = (totalAtoms * (totalAtoms - 1)) / 2;
-
-  const atomSetRoot = computeCanonicalDigest(sortedAtomRefs, "ariadne.relations.atom_set");
+  const atomSetRoot = computeCanonicalDigest({
+    base_generation: runStatus.base_generation,
+    incoming: {
+      source_ir_root: s01Root ?? null,
+      accepted_basis_root: s02Root,
+      accepted_atom_set_root: acceptedBasis.atom_set_root,
+    },
+    pinned_base: baseInputs ? {
+      generation_ref: baseInputs.generation.generation_ref,
+      source_ir_root: baseInputs.sourceIRRoot,
+      accepted_basis_root: baseInputs.acceptedBasisRoot,
+      accepted_atom_set_root: baseInputs.acceptedBasis.atom_set_root,
+    } : null,
+    sorted_atom_refs: sortedAtomRefs,
+    atom_definitions: Object.fromEntries(sortedAtomRefs.map((atomRef) => [
+      atomRef,
+      computeCanonicalDigest(atoms[atomRef], "ariadne.relations.atom_definition"),
+    ])),
+  }, "ariadne.relations.atom_set");
 
   const cellKeys: string[] = [];
   const cells: Record<string, RelationCell> = {};
@@ -224,33 +379,12 @@ export async function prepareRelationScopeRequest(
   const priorAccumulated = runStatus.stage_roots.S03_accumulated
     ? await store.getJson<AccumulatedRelations>(runStatus.stage_roots.S03_accumulated)
     : null;
-  let currentAccumulated = priorAccumulated;
-  if (priorAccumulated) {
-    const validCellKeys = new Set(cellKeys);
-    const cellVerdicts = Object.fromEntries(Object.entries(priorAccumulated.cell_verdicts).filter(([cellKey]) => validCellKeys.has(cellKey)));
-    const blockVerdicts = Object.fromEntries(Object.entries(priorAccumulated.block_verdicts).flatMap(([blockKey, block]) => {
-      const validBlockCells = block.cell_keys.filter((cellKey) => validCellKeys.has(cellKey));
-      return validBlockCells.length > 0 ? [[blockKey, { ...block, cell_keys: validBlockCells }]] : [];
-    }));
-    if (
-      priorAccumulated.atom_set_root !== atomSetRoot ||
-      Object.keys(cellVerdicts).length !== Object.keys(priorAccumulated.cell_verdicts).length ||
-      Object.keys(blockVerdicts).length !== Object.keys(priorAccumulated.block_verdicts).length
-    ) {
-      const migratedDigest = await store.putJson({
-        ...priorAccumulated,
-        atom_set_root: atomSetRoot,
-        cell_verdicts: cellVerdicts,
-        block_verdicts: blockVerdicts,
-      }, "ariadne.relations.accumulated");
-      runStatus.stage_roots.S03_accumulated = migratedDigest;
-      currentAccumulated = {
-        ...priorAccumulated,
-        atom_set_root: atomSetRoot,
-        cell_verdicts: cellVerdicts,
-        block_verdicts: blockVerdicts,
-      };
-    }
+  let currentAccumulated = priorAccumulated?.atom_set_root === atomSetRoot ? priorAccumulated : null;
+  if (priorAccumulated && !currentAccumulated) {
+    // Verdicts are scoped to the exact accepted atom definitions, source roots,
+    // base generation, and complete pair set. Keep the old CAS artifact for
+    // history, but do not rebind its verdicts to this changed scope.
+    delete runStatus.stage_roots.S03_accumulated;
   }
   const resolved = new Set(Object.keys(currentAccumulated?.cell_verdicts ?? {}));
   for (const block of Object.values(currentAccumulated?.block_verdicts ?? {})) {

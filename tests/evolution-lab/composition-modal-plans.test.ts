@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runEvolutionLabCli } from "../../src/evolution-lab/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -22,6 +22,7 @@ import type {
   SkillAtomizationVerdict,
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
+import { seedSyntheticCompositionSnapshots } from "./helpers/synthetic-composition-snapshots.js";
 
 const PINNED_MATT_POCOCK = {
   framework_id: "fmk:mattpocock-skills",
@@ -44,7 +45,17 @@ async function setupCompletedS03(tempDir: string) {
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
+  const storageRoot = join(tempDir, "synthetic-source-snapshots");
+  await seedSyntheticCompositionSnapshots(storageRoot, [
+    {
+      ...PINNED_MATT_POCOCK,
+      skill_names: fixtureSkillNames(38, "matt"),
+    },
+    {
+      ...PINNED_SUPERPOWERS,
+      skill_names: fixtureSkillNames(15, "superpowers"),
+    },
+  ]);
   const status = await startComposition(request, store, { storageRoot });
   const s01Set = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -157,6 +168,10 @@ async function setupCompletedS03(tempDir: string) {
   expect(postS03.stage_roots.S03).toBeDefined();
 
   return { store, status: postS03, s01IR };
+}
+
+function fixtureSkillNames(count: number, prefix: string): string[] {
+  return Array.from({ length: count }, (_, index) => `${prefix}-fixture-${index + 1}`);
 }
 
 describe("S04 Complete Modal and Source Realization Plans", () => {
@@ -471,7 +486,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const showJson = JSON.parse(showRes.stdout);
       expect(showJson.data.page).toBe(1);
 
-      // 3. CLI submit invalid predicate AST -> exitCode 2
+      // 3. CLI submit invalid predicate AST -> validation failure exitCode 1
       const invalidSubPath = join(tempDir, "invalid-plan.json");
       await writeFile(
         invalidSubPath,
@@ -510,7 +525,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
         tempDir,
         "--json",
       ]);
-      expect(submitRes.exitCode).toBe(2);
+      expect(submitRes.exitCode).toBe(1);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

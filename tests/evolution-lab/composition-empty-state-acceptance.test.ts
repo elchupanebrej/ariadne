@@ -422,7 +422,7 @@ describe("empty-state shared-core acceptance fixture", () => {
       ["compose", "seal", "--run", initial.run_id, "--request", sealRequestPath, "--out", analysisRoot, "--json"],
       { cwd: root, storageRoot: snapshotsRoot },
     );
-    expect(sealed.exitCode).toBe(3);
+    expect(sealed.exitCode).toBe(1);
     const sealEnvelope = JSON.parse(sealed.stdout) as { status: string; diagnostics: Array<{ message: string }> };
     expect(sealEnvelope.status).toBe("error");
     expect(sealEnvelope.diagnostics[0]?.message).toContain("Cannot seal without current accepted stage root");

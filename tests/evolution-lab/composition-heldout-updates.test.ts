@@ -104,6 +104,171 @@ describe("held-out framework generalization and source-vector updates", () => {
     }
   });
 
+  it("includes retained base-generation atoms from the exact approved S11 closure in relation scope", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-retained-base-relations-"));
+    try {
+      const store = new FileAnalysisArtifactStore(tempDir);
+      const baseSource = sourceRevision("fmk:retained", "retained", "d");
+      const incomingSource = sourceRevision("fmk:incoming", "incoming", "e");
+      const retainedAtomRef = "atom:retained:only-in-base";
+      const incomingAtomRefs = ["atom:incoming:one", "atom:incoming:two"];
+      const baseIR: SourceIRSet = {
+        skills: {},
+        atoms: { [retainedAtomRef]: atom(retainedAtomRef, "skill:retained:only-in-base", "Retained base responsibility") },
+        obligations: {},
+      };
+      const incomingIR: SourceIRSet = {
+        skills: {},
+        atoms: Object.fromEntries(incomingAtomRefs.map((ref, index) => [
+          ref,
+          atom(ref, `skill:incoming:item-${index}`, `Incoming responsibility ${index}`),
+        ])),
+        obligations: {},
+      };
+      const baseIRRoot = await store.putJson(baseIR, "fixture.base-source-ir");
+      const baseBasisRoot = await store.putJson(acceptedBasisFor([retainedAtomRef]), "fixture.base-basis");
+      const incomingIRRoot = await store.putJson(incomingIR, "fixture.incoming-source-ir");
+      const incomingBasisRoot = await store.putJson(acceptedBasisFor(incomingAtomRefs), "fixture.incoming-basis");
+      const generation = await storeApprovedGenerationFixture(store, baseSource, baseIRRoot, baseBasisRoot);
+      const retainedRunStatus: RunStatus = {
+        run_id: "run-retained-generation",
+        run_revision: "rev-001",
+        stage: "S11",
+        status: "ready_to_activate",
+        run_complete: false,
+        approval_state: "approved",
+        activation_state: "inactive",
+        base_generation: "empty",
+        sources: [baseSource],
+        inventories: {},
+        pending_obligations: [],
+        stage_roots: { S01: baseIRRoot, S02: baseBasisRoot, S11: generation.cas_root },
+        created_at: "2026-10-22T00:00:00.000Z",
+        updated_at: "2026-10-22T00:00:00.000Z",
+      };
+      await store.saveRunStatus(retainedRunStatus);
+      const status: RunStatus = {
+        run_id: "run-new-source-vector",
+        run_revision: "rev-001",
+        stage: "S02",
+        status: "advanced",
+        run_complete: false,
+        approval_state: "unapproved",
+        activation_state: "inactive",
+        base_generation: generation.generation_ref,
+        sources: [incomingSource],
+        inventories: { [incomingSource.framework_id]: inventory(incomingSource, "skill:incoming:item") },
+        pending_obligations: [],
+        stage_roots: { S01: incomingIRRoot, S02: incomingBasisRoot },
+        created_at: "2026-10-22T00:00:00.000Z",
+        updated_at: "2026-10-22T00:00:00.000Z",
+      };
+
+      const workSet = await prepareRelationScopeRequest(status, store);
+      const scope = await store.getJson<RelationScope>(status.stage_roots.S03_scope!);
+
+      expect(workSet.request.scope).toEqual([
+        `cell:${incomingAtomRefs[0]}::${incomingAtomRefs[1]}`,
+        `cell:${incomingAtomRefs[0]}::${retainedAtomRef}`,
+        `cell:${incomingAtomRefs[1]}::${retainedAtomRef}`,
+      ]);
+      expect(scope?.sorted_atom_refs).toEqual([...incomingAtomRefs, retainedAtomRef].sort());
+      expect(scope?.base_generation).toBe(generation.generation_ref);
+      expect(scope?.cells[`cell:${incomingAtomRefs[0]}::${retainedAtomRef}`]).toMatchObject({
+        framework_a: incomingSource.framework_id,
+        framework_b: baseSource.framework_id,
+        cross_framework: true,
+      });
+      expect(scope?.atom_set_root).not.toBe(
+        computeCanonicalDigest([...incomingAtomRefs].sort(), "ariadne.relations.atom_set"),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails closed for missing or foreign pinned bases and unresolved accepted base atom content", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-unresolved-base-relations-"));
+    try {
+      const store = new FileAnalysisArtifactStore(tempDir);
+      const baseSource = sourceRevision("fmk:retained", "retained", "d");
+      const incomingSource = sourceRevision("fmk:incoming", "incoming", "e");
+      const retainedAtomRef = "atom:retained:only-in-base";
+      const incomingAtomRef = "atom:incoming:current";
+      const incomingIRRoot = await store.putJson({
+        skills: {},
+        atoms: { [incomingAtomRef]: atom(incomingAtomRef, "skill:incoming:current", "Current responsibility") },
+        obligations: {},
+      } satisfies SourceIRSet, "fixture.incoming-source-ir");
+      const incomingBasisRoot = await store.putJson(acceptedBasisFor([incomingAtomRef]), "fixture.incoming-basis");
+      const incomingStatus = (baseGeneration: string): RunStatus => ({
+        run_id: `run-${baseGeneration.slice(-8)}`,
+        run_revision: "rev-001",
+        stage: "S02",
+        status: "advanced",
+        run_complete: false,
+        approval_state: "unapproved",
+        activation_state: "inactive",
+        base_generation: baseGeneration,
+        sources: [incomingSource],
+        inventories: {},
+        pending_obligations: [],
+        stage_roots: { S01: incomingIRRoot, S02: incomingBasisRoot },
+        created_at: "2026-10-22T00:00:00.000Z",
+        updated_at: "2026-10-22T00:00:00.000Z",
+      });
+
+      const foreignIRRoot = await store.putJson({ skills: {}, atoms: {}, obligations: {} } satisfies SourceIRSet, "fixture.foreign-source-ir");
+      const foreignBasisRoot = await store.putJson(acceptedBasisFor([]), "fixture.foreign-basis");
+      const foreignGeneration = await storeApprovedGenerationFixture(store, baseSource, foreignIRRoot, foreignBasisRoot);
+      const otherRetainedGeneration = await storeApprovedGenerationFixture(
+        store,
+        incomingSource,
+        incomingIRRoot,
+        incomingBasisRoot,
+      );
+      await store.saveRunStatus({
+        ...incomingStatus("empty"),
+        run_id: "run-foreign-generation",
+        stage: "S11",
+        status: "ready_to_activate",
+        approval_state: "approved",
+        sources: [incomingSource],
+        stage_roots: { S01: incomingIRRoot, S02: incomingBasisRoot, S11: otherRetainedGeneration.cas_root },
+      });
+
+      await expect(prepareRelationScopeRequest(incomingStatus(`generation:${"f".repeat(64)}`), store))
+        .rejects.toMatchObject({ code: "BASE_GENERATION_NOT_FOUND" });
+      await expect(prepareRelationScopeRequest(incomingStatus(foreignGeneration.generation_ref), store))
+        .rejects.toMatchObject({ code: "BASE_GENERATION_NOT_FOUND" });
+
+      const missingAtomBasisRoot = await store.putJson(acceptedBasisFor([retainedAtomRef]), "fixture.missing-base-atom-basis");
+      const missingAtomIRRoot = await store.putJson({ skills: {}, atoms: {}, obligations: {} } satisfies SourceIRSet, "fixture.missing-base-atom-ir");
+      const missingAtomGeneration = await storeApprovedGenerationFixture(store, baseSource, missingAtomIRRoot, missingAtomBasisRoot);
+      await store.saveRunStatus({
+        run_id: "run-base-missing-atom-content",
+        run_revision: "rev-001",
+        stage: "S11",
+        status: "ready_to_activate",
+        run_complete: false,
+        approval_state: "approved",
+        activation_state: "inactive",
+        base_generation: "empty",
+        sources: [baseSource],
+        inventories: {},
+        pending_obligations: [],
+        stage_roots: { S01: missingAtomIRRoot, S02: missingAtomBasisRoot, S11: missingAtomGeneration.cas_root },
+        created_at: "2026-10-22T00:00:00.000Z",
+        updated_at: "2026-10-22T00:00:00.000Z",
+      });
+
+      await expect(prepareRelationScopeRequest(incomingStatus(missingAtomGeneration.generation_ref), store))
+        .rejects.toMatchObject({ code: "MISSING_ATOM_CONTENT" });
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("exposes a persisted source-vector revision update seam", () => {
     expect(coordinator.updateCompositionSources).toBeTypeOf("function");
   });
@@ -443,6 +608,82 @@ describe("held-out framework generalization and source-vector updates", () => {
     }
   });
 });
+
+function acceptedBasisFor(atomRefs: string[]): AcceptedBasis {
+  const atomAudits: AcceptedBasis["atom_audits"] = {};
+  for (const atomRef of atomRefs) {
+    atomAudits[atomRef] = {
+      atom_ref: atomRef,
+      atomicity_judgment: "accepted",
+      responsibility_rationale: `One accepted responsibility for ${atomRef}.`,
+      removal_witness: `Removing ${atomRef} loses its accepted responsibility.`,
+      within_source_independence: { is_independent: true },
+    };
+  }
+  return {
+    basis_ref: `basis:${computeCanonicalDigest(atomRefs, "fixture.accepted-atoms")}`,
+    atom_set_root: computeCanonicalDigest([...atomRefs].sort(), "fixture.atom-set"),
+    atom_audits: atomAudits,
+    obligation_coverage: {},
+    within_source_independence_verified: true,
+    whole_source_coverage_verified: true,
+    total_atoms: atomRefs.length,
+    total_obligations: 0,
+    created_at: "2026-10-22T00:00:00.000Z",
+  };
+}
+
+async function storeApprovedGenerationFixture(
+  store: FileAnalysisArtifactStore,
+  source: SourceRevision,
+  sourceIRRoot: string,
+  acceptedBasisRoot: string,
+): Promise<{ generation_ref: string; cas_root: string }> {
+  const gateReportRef = await store.putJson({ fixture: "passed gate report" }, "fixture.generation-gate");
+  const completionReportRef = await store.putJson({ fixture: "candidate ready" }, "fixture.generation-completion");
+  const acceptedStageRefs: Record<string, string> = { S01: sourceIRRoot, S02: acceptedBasisRoot };
+  for (const stage of ["S00", "S03", "S04", "S05_bundles", "S05_realizations", "S06", "S07", "S08", "S09", "S10"]) {
+    acceptedStageRefs[stage] = await store.putJson({ fixture: `accepted ${stage}` }, `fixture.generation.${stage}`);
+  }
+  const generationPayload = {
+    schema: "1.0.0" as const,
+    input_roots: { S01: sourceIRRoot, S02: acceptedBasisRoot },
+    source_vector: [source],
+    accepted_stage_refs: acceptedStageRefs,
+    complete_artifact_manifest: [{
+      path: "fixture/retained.txt",
+      digest: source.snapshot_digest,
+      git_mode: "100644" as const,
+      kind: "other" as const,
+      source_refs: [source.framework_id],
+    }],
+    gate_report_ref: gateReportRef,
+    completion_report_ref: completionReportRef,
+    policy_compiler_versions: {
+      policy_version: "fixture-policy-v1",
+      policy_digest: source.manifest_digest,
+      trust_policy_digest: source.archive_digest,
+      compiler_versions: { fixture: "1.0.0" },
+    },
+    retained_cas_roots: [
+      ...Object.values(acceptedStageRefs),
+      gateReportRef,
+      completionReportRef,
+      source.snapshot_digest,
+    ].sort(),
+  };
+  const generationRef = `generation:${computeCanonicalDigest(
+    generationPayload,
+    "ariadne.approved.generation",
+    "1.0.0",
+  )}`;
+  const casRoot = await store.putJson(
+    { ...generationPayload, generation_ref: generationRef },
+    "ariadne.generation.approved",
+    "1.0.0",
+  );
+  return { generation_ref: generationRef, cas_root: casRoot };
+}
 
 function sourceRevision(framework_id: string, framework_slug: string, marker: string): SourceRevision {
   return {

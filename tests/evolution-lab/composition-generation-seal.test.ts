@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runComposeCommand } from "../../src/evolution-lab/cli/compose.js";
@@ -24,6 +24,54 @@ describe("compose seal public seam", () => {
       expect(missingRequest.stderr).toContain("--request <file>");
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("maps compose outcomes to the documented 0/1/2/3 exit contract", async () => {
+    const fixture = await makeSealFixture();
+    try {
+      const success = await runComposeCommand(
+        ["status", "--run", fixture.status.run_id, "--out", fixture.store.rootDir, "--json"],
+      );
+      expect(success.exitCode).toBe(0);
+
+      const invalidArgs = await runComposeCommand(["seal", "--json"]);
+      expect(invalidArgs.exitCode).toBe(2);
+
+      const malformedRequestPath = join(fixture.store.rootDir, "malformed-seal.json");
+      await writeFile(malformedRequestPath, "{not-json");
+      const invalidInput = await runComposeCommand([
+        "seal", "--run", fixture.status.run_id, "--request", malformedRequestPath,
+        "--out", fixture.store.rootDir, "--json",
+      ]);
+      expect(invalidInput.exitCode).toBe(1);
+
+      fixture.request.physical_membership.pop();
+      const { artifact_bytes: artifactBytes, ...sealRequest } = fixture.request;
+      const blockedRequestPath = join(fixture.store.rootDir, "blocked-seal.json");
+      await writeFile(blockedRequestPath, JSON.stringify({
+        ...sealRequest,
+        artifact_content_base64: Object.fromEntries(Object.entries(artifactBytes).map(([path, bytes]) => [
+          path,
+          Buffer.from(bytes).toString("base64"),
+        ])),
+      }));
+      const blocked = await runComposeCommand([
+        "seal", "--run", fixture.status.run_id, "--request", blockedRequestPath,
+        "--out", fixture.store.rootDir, "--json",
+      ]);
+      expect(blocked.exitCode).toBe(1);
+      expect(JSON.parse(blocked.stdout).data.decision).toBe("blocked");
+
+      const internalRoot = join(fixture.store.rootDir, "corrupt-store");
+      await mkdir(join(internalRoot, "runs", "run-corrupt"), { recursive: true });
+      await writeFile(join(internalRoot, "runs", "run-corrupt", "status.json"), "{");
+      const internal = await runComposeCommand([
+        "status", "--run", "run-corrupt", "--out", internalRoot, "--json",
+      ]);
+      expect(internal.exitCode).toBe(3);
+    } finally {
+      await fixture.dispose();
     }
   });
 

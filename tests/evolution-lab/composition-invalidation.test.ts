@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { runComposeCommand } from "../../src/evolution-lab/cli/compose.js";
 import { invalidateResultClosure } from "../../src/evolution-lab/composition/invalidation.js";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
+import { computeCanonicalDigest } from "../../src/evolution-lab/composition/canonical-serialization.js";
 import type { AcceptedBasis, RunStatus, SourceIRSet } from "../../src/evolution-lab/composition/types.js";
 
 describe("composition rebase and exact invalidation", () => {
@@ -178,6 +179,23 @@ describe("composition rebase and exact invalidation", () => {
       };
       const sourceRoot = await store.putJson(sourceIR, "fixture.source-ir");
       const basisRoot = await store.putJson(acceptedBasis, "fixture.accepted-basis");
+      const baseGeneration = await storeApprovedGenerationFixture(store, sourceRoot, basisRoot);
+      await store.saveRunStatus({
+        run_id: "run-retained-base-generation",
+        run_revision: "rev-001",
+        stage: "S11",
+        status: "ready_to_activate",
+        run_complete: false,
+        approval_state: "approved",
+        activation_state: "inactive",
+        base_generation: "empty",
+        sources: [baseGeneration.source],
+        inventories: {},
+        pending_obligations: [],
+        stage_roots: { S01: sourceRoot, S02: basisRoot, S11: baseGeneration.cas_root },
+        created_at: "2026-10-21T00:00:00.000Z",
+        updated_at: "2026-10-21T00:00:00.000Z",
+      });
       const rootKeys = ["S00", "S01", "S02", "S03_scope", "S03_request", "S03_accumulated", "S03", "S04", "S05_bundles", "S05_realizations", "S06"];
       const stageRoots: Record<string, string> = { S01: sourceRoot, S02: basisRoot };
       for (const rootKey of rootKeys) {
@@ -230,7 +248,7 @@ describe("composition rebase and exact invalidation", () => {
       await store.saveRunStatus(status);
 
       const result = await runComposeCommand(
-        ["rebase", "--run", status.run_id, "--base", "generation-new", "--out", tempDir, "--json"],
+        ["rebase", "--run", status.run_id, "--base", baseGeneration.generation_ref, "--out", tempDir, "--json"],
         { cwd: tempDir },
       );
 
@@ -238,7 +256,7 @@ describe("composition rebase and exact invalidation", () => {
       const response = JSON.parse(result.stdout);
       expect(response.status).toBe("success");
       const rebased = response.data.status;
-      expect(rebased.base_generation).toBe("generation-new");
+      expect(rebased.base_generation).toBe(baseGeneration.generation_ref);
       expect(rebased.run_revision).toBe("rev-008");
       expect(rebased.run_complete).toBe(false);
       expect(rebased.approval_state).toBe("unapproved");
@@ -276,10 +294,80 @@ describe("composition rebase and exact invalidation", () => {
         ["submit", "--run", status.run_id, "--submission", staleSubmissionPath, "--out", tempDir, "--json"],
         { cwd: tempDir },
       );
-      expect(stale.exitCode).toBe(4);
+      expect(stale.exitCode).toBe(1);
       expect(JSON.parse(stale.stdout).diagnostics[0].message).toMatch(/does not match pending request/);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+
+async function storeApprovedGenerationFixture(
+  store: FileAnalysisArtifactStore,
+  sourceRoot: string,
+  acceptedBasisRoot: string,
+): Promise<{
+  generation_ref: string;
+  cas_root: string;
+  source: {
+    framework_id: string;
+    framework_slug: string;
+    commit_sha: string;
+    tree_hash: string;
+    snapshot_digest: string;
+    manifest_digest: string;
+    archive_digest: string;
+    discovery_config_version: string;
+    repository_locator: string;
+  };
+}> {
+  const source = {
+    framework_id: "fmk:rebase-fixture",
+    framework_slug: "rebase-fixture",
+    commit_sha: "f".repeat(40),
+    tree_hash: "e".repeat(40),
+    snapshot_digest: "a".repeat(64),
+    manifest_digest: "b".repeat(64),
+    archive_digest: "c".repeat(64),
+    discovery_config_version: "1.0.0",
+    repository_locator: "https://example.invalid/rebase-fixture.git",
+  };
+  const acceptedStageRefs = Object.fromEntries(await Promise.all([
+    "S00", "S01", "S02", "S03", "S04", "S05_bundles", "S05_realizations", "S06", "S07", "S08", "S09", "S10",
+  ].map(async (stage) => [
+    stage,
+    stage === "S01" ? sourceRoot : stage === "S02" ? acceptedBasisRoot : await store.putJson({ stage }, `fixture.retained.${stage}`),
+  ]))) as Record<string, string>;
+  const gateReportRef = await store.putJson({ fixture: "passed gate report" }, "fixture.retained.gate");
+  const completionReportRef = await store.putJson({ fixture: "candidate ready" }, "fixture.retained.completion");
+  const generationPayload = {
+    schema: "1.0.0" as const,
+    input_roots: { S01: sourceRoot, S02: acceptedBasisRoot },
+    source_vector: [source],
+    accepted_stage_refs: acceptedStageRefs,
+    complete_artifact_manifest: [{
+      path: "fixture/retained.txt",
+      digest: source.snapshot_digest,
+      git_mode: "100644" as const,
+      kind: "other" as const,
+      source_refs: [source.framework_id],
+    }],
+    gate_report_ref: gateReportRef,
+    completion_report_ref: completionReportRef,
+    policy_compiler_versions: {
+      policy_version: "fixture-policy-v1",
+      policy_digest: source.manifest_digest,
+      trust_policy_digest: source.archive_digest,
+      compiler_versions: { fixture: "1.0.0" },
+    },
+    retained_cas_roots: [
+      ...Object.values(acceptedStageRefs),
+      gateReportRef,
+      completionReportRef,
+      source.snapshot_digest,
+    ].sort(),
+  };
+  const generationRef = `generation:${computeCanonicalDigest(generationPayload, "ariadne.approved.generation", "1.0.0")}`;
+  const casRoot = await store.putJson({ ...generationPayload, generation_ref: generationRef }, "ariadne.generation.approved", "1.0.0");
+  return { generation_ref: generationRef, cas_root: casRoot, source };
+}
   });
 });

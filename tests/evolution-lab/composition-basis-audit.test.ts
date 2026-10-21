@@ -446,7 +446,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         tempDir,
         "--json",
       ]);
-      expect(invalidSubmitRes.exitCode).toBe(2);
+      expect(invalidSubmitRes.exitCode).toBe(1);
 
       const malformedEnvelopePath = join(tempDir, "malformed-envelope.json");
       await writeFile(malformedEnvelopePath, JSON.stringify({
@@ -469,7 +469,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         tempDir,
         "--json",
       ]);
-      expect(malformedSubmitRes.exitCode).toBe(2);
+      expect(malformedSubmitRes.exitCode).toBe(1);
       expect(JSON.parse(malformedSubmitRes.stdout).diagnostics[0].message).toContain("Invalid work submission: evidence_refs");
       expect(await getCompositionStatus(status.run_id, store)).toEqual(beforeMalformedSubmit);
 

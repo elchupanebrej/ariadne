@@ -97,6 +97,7 @@ evolution-lab compose start --request compose-request.json --out <analysis-root>
 evolution-lab compose prepare --run <id> --stage <stage> --json
 evolution-lab compose submit --run <id> --submission <file> --json
 evolution-lab compose status --run <id> --json
+evolution-lab compose compile --run <id> --assets <assets.json> --json
 evolution-lab validate --ir .harness-lab/ir/<framework-id>/<sha>/canonical.json
 evolution-lab compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
 evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir> [--behavioral]
@@ -105,6 +106,11 @@ evolution-lab synthesize --recipe <recipe.json|recipe.yaml> --out <dir>
 evolution-lab eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
 evolution-lab daemon --config <config.json> [--poll-interval <sec>] [--once]
 ```
+
+`compose compile --assets` accepts a JSON object keyed by each asset path
+declared in the accepted composition plan. Every entry supplies its literal
+`content` and may specify `git_mode` and `kind`; undeclared or missing assets
+fail compilation.
 
 Synthesis accepts the internal recipe JSON schema and the documented YAML
 recipe shape (`name`, `version`, `sources`, `overrides.dimension_defaults`,

@@ -202,6 +202,17 @@ export async function compileSharedBundles(
     throw new BundleCompilationError("No bundle specs found in composition plan", "INVALID_PLAN");
   }
 
+  const declaredAssetRefs = new Set(bundleEntries.flatMap(([, bundle]) => bundle.asset_refs ?? []));
+  for (const assetRef of Object.keys(options.assets ?? {})) {
+    validateAssetPath(assetRef);
+    if (!declaredAssetRefs.has(assetRef)) {
+      throw new BundleCompilationError(
+        `Asset '${assetRef}' was supplied but is not declared by the accepted composition plan`,
+        "UNDECLARED_ASSET",
+      );
+    }
+  }
+
   // 1. Verify acyclicity and compute transitive dependencies for all bundles
   for (const [bRef, bDef] of bundleEntries) {
     if (!bDef.single_responsibility_claim || bDef.single_responsibility_claim.trim().length < 10) {
@@ -243,9 +254,11 @@ export async function compileSharedBundles(
         body = sourceIRSet.atoms[atomRef].canonical_body;
       }
 
-      // If still not found, provide standard fallback instruction representation from atomRef
-      if (!body) {
-        body = `Operational instruction body for component '${atomRef}'.`;
+      if (typeof body !== "string" || body.trim().length === 0) {
+        throw new BundleCompilationError(
+          `Bundle '${bRef}' references atom '${atomRef}' without an accepted canonical body`,
+          "MISSING_CANONICAL_BODY",
+        );
       }
 
       canonicalBodies[atomRef] = body;
@@ -260,7 +273,13 @@ export async function compileSharedBundles(
       validateAssetPath(assetRef);
 
       const provided = options.assets?.[assetRef];
-      const content = provided?.content ?? `Asset content for ${assetRef}`;
+      if (!provided || typeof provided.content !== "string") {
+        throw new BundleCompilationError(
+          `Bundle '${bRef}' requires explicit content for declared asset '${assetRef}'`,
+          "MISSING_ASSET_CONTENT",
+        );
+      }
+      const content = provided.content;
       const gitMode = provided?.git_mode ?? (assetRef.endsWith(".sh") ? "100755" : "100644");
       const kind = provided?.kind ?? (assetRef.endsWith(".sh") ? "script" : assetRef.endsWith(".json") ? "reference" : "template");
 
