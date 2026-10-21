@@ -41,6 +41,13 @@ export interface WorkflowPhaseDefinition {
   evidentiary_rung: number;
   input_pointers: string[];
   output_pointers: string[];
+  context_fallbacks?: Record<string, unknown>;
+  definition_refs?: string[];
+  claim_refs?: string[];
+  mode_bindings?: Array<{
+    mode_id: string;
+    guard_predicate?: PredicateNode;
+  }>;
   gate?: {
     kind: "review" | "validation";
     mandatory: boolean;
@@ -196,6 +203,30 @@ export function validateWorkflowProposal(
       );
     }
 
+    if (acceptedBundles) {
+      const bundle = acceptedBundles[p.active_bundle_ref];
+      if (bundle) {
+        for (const definitionRef of p.definition_refs ?? []) {
+          if (!(definitionRef in bundle.canonical_bodies)) {
+            errors.push(`UNKNOWN_DEFINITION_REF: Phase '${p.phase_id}' references missing bundle definition '${definitionRef}'`);
+          }
+        }
+        for (const binding of p.mode_bindings ?? []) {
+          if (!(binding.mode_id in bundle.rendered_modes)) {
+            errors.push(`UNKNOWN_MODE_REF: Phase '${p.phase_id}' references missing bundle mode '${binding.mode_id}'`);
+          }
+          if (binding.guard_predicate) {
+            try {
+              validatePredicateAST(binding.guard_predicate);
+            } catch (err: unknown) {
+              const msg = err instanceof Error ? err.message : String(err);
+              errors.push(`INVALID_MODE_PREDICATE: Phase '${p.phase_id}' mode '${binding.mode_id}': ${msg}`);
+            }
+          }
+        }
+      }
+    }
+
     // Quarantined practice check
     if (quarantinedPractices.includes(p.phase_id) || quarantinedPractices.includes(p.active_bundle_ref)) {
       errors.push(
@@ -237,6 +268,14 @@ export function validateWorkflowProposal(
     if (phaseMap.has(t.from_phase) && phaseMap.has(t.target_phase)) {
       forwardAdj.get(t.from_phase)?.push(t.target_phase);
       reverseAdj.get(t.target_phase)?.push(t.from_phase);
+    }
+    if (t.guard_predicate) {
+      try {
+        validatePredicateAST(t.guard_predicate);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        errors.push(`INVALID_TRANSITION_PREDICATE: ${msg}`);
+      }
     }
   }
 
@@ -391,7 +430,7 @@ export function validateWorkflowProposal(
 }
 
 export function evaluateBypassCondition(
-  bypass: WorkflowBypass,
+  bypass: WorkflowBypassRule,
   context: Record<string, unknown>,
 ): { can_bypass: boolean; evaluation: boolean | "unknown"; reason?: string } {
   try {
