@@ -342,6 +342,72 @@ export interface AcceptedComposition {
   created_at: string;
 }
 
+export interface CompiledAsset {
+  asset_ref: string;
+  relative_path: string;
+  content_digest: Digest;
+  git_mode: "100644" | "100755";
+  asset_kind: "script" | "template" | "reference" | "binary";
+  byte_length: number;
+  content?: string;
+}
+
+export interface CompiledBundle {
+  bundle_ref: string;
+  single_responsibility_claim: string;
+  entry_operation: {
+    name: string;
+    inputs: Record<string, string>;
+    outputs: Record<string, string>;
+  };
+  canonical_bodies: Record<string, string>;
+  rendered_modes: Record<string, {
+    mode_name: string;
+    predicate: PredicateNode;
+    typed_parameters: Record<string, string>;
+    rendered_body: string;
+    is_default?: boolean;
+    forbidden_combinations?: string[];
+  }>;
+  dependencies: BundleDependency[];
+  transitive_dependencies: string[];
+  localized_assets: CompiledAsset[];
+  package_dependencies: string[];
+  usability_policy: {
+    policy_version: string;
+    truncate_allowed: boolean;
+    full_instructions_conserved: boolean;
+  };
+  content_hash: Digest;
+  byte_length: number;
+}
+
+export interface StructuralCheckReceipt {
+  check_name: string;
+  category: "structural";
+  target_ref: string;
+  passed: boolean;
+  details: string;
+}
+
+export interface BundleArtifactSet {
+  artifact_set_ref: string;
+  stage: "S05";
+  stage_input_root: Digest;
+  generator_version: string;
+  bundles: Record<string, CompiledBundle>;
+  output_memberships: Array<{
+    bundle_ref: string;
+    path: string;
+    content_hash: Digest;
+    byte_length: number;
+  }>;
+  dependency_identities: Record<string, string[]>;
+  load_identities: Record<string, Digest>;
+  structural_checks: Record<string, StructuralCheckReceipt>;
+  created_at: string;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
   evidence_chunks: Record<string, unknown>;

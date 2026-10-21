@@ -24,6 +24,7 @@ import {
   showCompositionPlanRequest,
   submitCompositionPlan,
 } from "./composition-plan.js";
+import { compileSharedBundles } from "./bundle-compilation.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -234,6 +235,10 @@ export async function continueComposition(
   store: AnalysisArtifactStore,
 ): Promise<RunStatus> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (status.stage_roots.S04 && !status.stage_roots.S05_bundles) {
+    const { updatedStatus } = await compileSharedBundles(status, store);
+    return updatedStatus;
+  }
   if (status.stage === "S02" || (status.stage === "S01" && status.stage_roots.S02_accumulated)) {
     return continueBasisAudit(status, store);
   }
@@ -242,6 +247,8 @@ export async function continueComposition(
   }
   return status;
 }
+
+export { compileSharedBundles };
 
 export async function describeCompletion(
   runRef: RunStatus | string,

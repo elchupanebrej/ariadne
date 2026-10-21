@@ -7,4 +7,5 @@ export * from "./basis-audit.js";
 export * from "./relations.js";
 export * from "./shared-core.js";
 export * from "./composition-plan.js";
+export * from "./bundle-compilation.js";
 export * from "./coordinator.js";

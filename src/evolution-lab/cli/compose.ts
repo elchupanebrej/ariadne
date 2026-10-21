@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { FileAnalysisArtifactStore } from "../composition/store.js";
 import {
+  compileSharedBundles,
   continueComposition,
   getCompositionStatus,
   prepareStage,
@@ -283,12 +284,54 @@ export async function runComposeCommand(
       };
     }
 
+    if (subcommand === "compile") {
+      let runId: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const runStatus = await getCompositionStatus(runId, store);
+      const result = await compileSharedBundles(runStatus, store);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", result),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Compiled ${Object.keys(result.artifactSet.bundles).length} bundles for run ${runStatus.run_id}\nArtifactSet: ${result.artifactSet.artifact_set_ref}\n`,
+        stderr: "",
+      };
+    }
+
     throw new Error(`Unknown compose subcommand '${subcommand}'`);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     const code = (err as any)?.code || "COMPOSE_ERROR";
     let exitCode = 2;
-    if (code === "UNCOVERED_OBLIGATION" || code === "REDUNDANCY_DETECTED" || code === "REQUIRED_OBLIGATION_REJECTED" || code === "PENDING_CELLS" || code === "UNSUPPORTED_OBLIGATION") {
+    if (
+      code === "UNCOVERED_OBLIGATION" ||
+      code === "REDUNDANCY_DETECTED" ||
+      code === "REQUIRED_OBLIGATION_REJECTED" ||
+      code === "PENDING_CELLS" ||
+      code === "UNSUPPORTED_OBLIGATION" ||
+      code === "MISSING_DEPENDENCY" ||
+      code === "DEPENDENCY_CYCLE"
+    ) {
       exitCode = 3;
     } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION") {
       exitCode = 4;
