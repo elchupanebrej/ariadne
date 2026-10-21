@@ -288,7 +288,7 @@ export async function runComposeCommand(
     const message = err instanceof Error ? err.message : String(err);
     const code = (err as any)?.code || "COMPOSE_ERROR";
     let exitCode = 2;
-    if (code === "UNCOVERED_OBLIGATION" || code === "REDUNDANCY_DETECTED" || code === "REQUIRED_OBLIGATION_REJECTED") {
+    if (code === "UNCOVERED_OBLIGATION" || code === "REDUNDANCY_DETECTED" || code === "REQUIRED_OBLIGATION_REJECTED" || code === "PENDING_CELLS") {
       exitCode = 3;
     } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION") {
       exitCode = 4;

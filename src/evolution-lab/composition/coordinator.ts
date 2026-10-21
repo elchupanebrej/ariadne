@@ -18,6 +18,7 @@ import {
   showRelationScopeRequest,
   submitRelations,
 } from "./relations.js";
+import { submitSharedCore } from "./shared-core.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -193,6 +194,9 @@ export async function submitStage(
   store: AnalysisArtifactStore,
 ): Promise<SubmitResult> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (submission.kind === "shared-core") {
+    return submitSharedCore(status, submission, store);
+  }
   if (submission.kind === "relations") {
     return submitRelations(status, submission, store);
   }

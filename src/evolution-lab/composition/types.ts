@@ -224,6 +224,35 @@ export interface AccumulatedRelations {
   supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
 }
 
+export type AtomDisposition =
+  | "shared"
+  | "delta"
+  | "mode"
+  | "source_only"
+  | "conflict";
+
+export interface SharedClassResult {
+  class_id: string;
+  domain: string;
+  members: string[];
+  exemplar_ref: string;
+  exemplar_rationale: string;
+  canonical_definition: ComponentDefinitionV2;
+  disposition_map: Record<string, "IDENTICAL" | "EXTENSION" | "ALTERNATIVE_MODE">;
+  residuals?: Record<string, { delta_statement: string; residual_atom_ref?: string }>;
+}
+
+export interface AcceptedSharedCore {
+  core_ref: string;
+  atom_set_root: Digest;
+  scope_digest: Digest;
+  classes: Record<string, SharedClassResult>;
+  atom_dispositions: Record<string, AtomDisposition>;
+  quarantined_atoms: string[];
+  source_only_atoms: string[];
+  created_at: string;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
   evidence_chunks: Record<string, SkillEvidenceChunk | BasisAuditEvidenceChunk | RelationCell>;
