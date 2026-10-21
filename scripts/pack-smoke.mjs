@@ -87,6 +87,7 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     "synthesize",
     "eval",
     "daemon",
+    "nav",
   ];
   const expectedAriadneHelp = [
     "ariadne init [--root <path>]",
@@ -137,9 +138,30 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
         throw new Error(`${packageManager}: ${label} --help is missing command grammar "evolution-lab ${command}"`);
       }
       const subcommandHelp = runNpx([...args.slice(0, label === "ariadne lab" ? 2 : 1), command, "--help"], cwd).toString();
-      if (!subcommandHelp.includes(`Usage: evolution-lab ${command}`)) {
+      const hasExpectedUsage = command === "nav"
+        ? subcommandHelp.includes("evolution-lab nav open") && subcommandHelp.includes("evolution-lab nav next")
+        : subcommandHelp.includes(`Usage: evolution-lab ${command}`);
+      if (!hasExpectedUsage) {
         throw new Error(`${packageManager}: ${label} ${command} --help has an unexpected grammar`);
       }
+    }
+  }
+
+  const directNavigationVersion = JSON.parse(runNpx(["evolution-lab", "nav", "version", "--json"], cwd).toString());
+  const bridgeNavigationVersion = JSON.parse(runNpx(["ariadne", "lab", "nav", "version", "--json"], cwd).toString());
+  const expectedNavigationFeatures = [
+    "nav.open.v1",
+    "nav.catalog.v1",
+    "nav.show.v1",
+    "nav.recommend.v1",
+    "nav.route.v1",
+    "nav.load.v1",
+    "nav.next.v1",
+  ];
+  for (const [label, result] of [["evolution-lab", directNavigationVersion], ["ariadne lab", bridgeNavigationVersion]]) {
+    if (result.status !== "success" || result.data?.navigation_schema !== "1.0.0" ||
+        !expectedNavigationFeatures.every((feature) => result.data?.required_cli_features?.includes(feature))) {
+      throw new Error(`${packageManager}: ${label} nav version did not publish schema and feature detection`);
     }
   }
 

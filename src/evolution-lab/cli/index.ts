@@ -47,3 +47,4 @@ export { runValidateCommand, type ValidateCommandOptions, type ValidateCommandRe
 export { runVisualizeCommand, type VisualizeCommandOptions, type VisualizeCommandResult } from "./visualize.js";
 export { runAssimilateCommand, type AssimilateCommandOptions, type AssimilateCommandResult } from "./assimilate.js";
 export { runComposeCommand, type ComposeCommandOptions, type ComposeCommandResult } from "./compose.js";
+export { runNavigationCommand, NAVIGATION_HELP, type NavigationCommandOptions, type NavigationCommandResult } from "./nav.js";

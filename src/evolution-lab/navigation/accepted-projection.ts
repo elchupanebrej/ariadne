@@ -9,7 +9,7 @@ import { isHermeticLocalPath } from "../substrate/manifest-schema.js";
 import { sha256 } from "./digest.js";
 import { NavigationSlugConflictError } from "./projection.js";
 import { AcceptedBundleCatalogSchema, buildAcceptedBundleCatalog } from "./accepted-bundle-catalog.js";
-import { AcceptedNavigationTaskSchema, planAcceptedNavigationRoute } from "./accepted-route-planner.js";
+import { AcceptedNavigationTaskSchema, planAcceptedNavigationRoute, type AcceptedTaskRoute } from "./accepted-route-planner.js";
 import { recommendFromAcceptedBundleCatalog } from "./accepted-recommendation.js";
 
 export const ACCEPTED_NAVIGATION_PROJECTION_VERSION = "1.0.0" as const;
@@ -20,7 +20,16 @@ export const ACCEPTED_NAVIGATION_PATHS = {
   candidateManifest: ".harness-lab/navigation/candidate-manifest.json",
   navigatorSkill: ".agents/skills/ariadne-navigator/SKILL.md",
   exampleTask: ".harness-lab/navigation/examples/task.json",
+  exampleNextRequest: ".harness-lab/navigation/examples/next-request.json",
+  exampleLoadBindings: ".harness-lab/navigation/examples/load-bindings.json",
+  exampleStepResult: ".harness-lab/navigation/examples/step-result.json",
 } as const;
+
+const CANDIDATE_HANDOFF_EXAMPLE_PATHS = new Set<string>([
+  ACCEPTED_NAVIGATION_PATHS.exampleNextRequest,
+  ACCEPTED_NAVIGATION_PATHS.exampleLoadBindings,
+  ACCEPTED_NAVIGATION_PATHS.exampleStepResult,
+]);
 
 const DigestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const BundleDefinitionRecordSchema = z.record(z.string(), BundleDefinitionSchema);
@@ -85,6 +94,7 @@ export const AcceptedNavigationOwnershipManifestSchema = z.object({
   generation_seal: z.literal("pending"),
   renderer_version: z.literal(ACCEPTED_NAVIGATION_PROJECTION_VERSION),
   projection_input_root: DigestSchema,
+  artifact_set_root: DigestSchema,
   input_stages: z.array(InputStageSchema).length(4),
   namespace_provenance: z.object({
     declared_overlays: z.array(z.string().min(1)),
@@ -109,8 +119,20 @@ export const AcceptedNavigationOwnershipManifestSchema = z.object({
       }
     }
   }
+  if (manifest.artifact_set_root !== acceptedNavigationArtifactSetRoot(manifest.output_digests)) {
+    context.addIssue({ code: "custom", path: ["artifact_set_root"], message: "Candidate artifact-set root does not match the stable generated artifacts" });
+  }
 });
 export type AcceptedNavigationOwnershipManifest = z.infer<typeof AcceptedNavigationOwnershipManifestSchema>;
+
+/** Root of generated navigation artifacts, excluding host request/result examples that embed this identity. */
+export function acceptedNavigationArtifactSetRoot(outputDigests: Record<string, string>): string {
+  const stableArtifacts = Object.entries(outputDigests)
+    .filter(([path]) => !CANDIDATE_HANDOFF_EXAMPLE_PATHS.has(path))
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([path, digest]) => ({ path, digest }));
+  return computeCanonicalDigest(stableArtifacts, "ariadne.navigation.candidate.artifact-set", ACCEPTED_NAVIGATION_PROJECTION_VERSION);
+}
 
 export interface AcceptedNavigationProjection {
   status: {
@@ -148,12 +170,32 @@ export function compileAcceptedNavigationProjection(inputValue: unknown): Accept
   AcceptedBundleCatalogSchema.parse(catalog);
 
   const slugByBundleId = assignSkillSlugs(catalog, input.namespace_inventory.existing_skill_slugs);
-  const exampleTask = buildExampleTask(thread, catalog);
-  const validatedExample = AcceptedNavigationTaskSchema.parse(exampleTask);
-  const exampleRoute = planAcceptedNavigationRoute(thread, catalog, validatedExample);
+  const stageIdentity = makeStageIdentities(input, thread);
+  const projectionInputRoot = computeCanonicalDigest({
+    renderer_version: ACCEPTED_NAVIGATION_PROJECTION_VERSION,
+    input_stages: stageIdentity,
+    declared_overlays: sortedUnique(input.declared_overlays),
+    namespace_inventory_digest: input.namespace_inventory.digest,
+    existing_skill_slugs: sortedUnique(input.namespace_inventory.existing_skill_slugs.map(normalizeSkillSlug)),
+  }, "ariadne.navigation.projection.input", ACCEPTED_NAVIGATION_PROJECTION_VERSION);
+  let validatedExample = AcceptedNavigationTaskSchema.parse(buildExampleTask(thread, catalog));
+  let exampleRoute = planAcceptedNavigationRoute(thread, catalog, validatedExample);
   if (exampleRoute.status === "no-route") {
     throw new AcceptedNavigationProjectionError(`Cannot emit a runnable task example: ${exampleRoute.violations.join("; ")}`);
   }
+  const initialExampleRoute = exampleRoute.status === "routed" ? exampleRoute.route : exampleRoute.routes[0]!;
+  const firstStep = initialExampleRoute.steps[0];
+  if (firstStep && firstStep.mode_bindings.length > 1 && validatedExample.preferred_modes.length === 0) {
+    validatedExample = AcceptedNavigationTaskSchema.parse({
+      ...validatedExample,
+      preferred_modes: [firstStep.mode_bindings[0]!.mode_ref.id],
+    });
+    exampleRoute = planAcceptedNavigationRoute(thread, catalog, validatedExample);
+    if (exampleRoute.status === "no-route") {
+      throw new AcceptedNavigationProjectionError(`Cannot emit a runnable task example with its declared mode choice: ${exampleRoute.violations.join("; ")}`);
+    }
+  }
+  const selectedExampleRoute = exampleRoute.status === "routed" ? exampleRoute.route : exampleRoute.routes[0]!;
   const recommendation = recommendFromAcceptedBundleCatalog(catalog, validatedExample);
   if (recommendation.outcome === "no-match") {
     throw new AcceptedNavigationProjectionError("Generated task example is not recommendable from the accepted bundle catalog");
@@ -188,15 +230,14 @@ export function compileAcceptedNavigationProjection(inputValue: unknown): Accept
 
   ensureUniqueOutputPaths(generated);
   generated.sort((left, right) => left.path.localeCompare(right.path));
+  const artifactSetRoot = acceptedNavigationArtifactSetRoot(Object.fromEntries(generated.map((output) => [output.path, output.content_hash])));
+  const handoffExamples = buildHostHandoffExamples(`candidate:${artifactSetRoot}`, validatedExample, selectedExampleRoute, thread, catalog);
+  addJsonOutput(generated, ACCEPTED_NAVIGATION_PATHS.exampleNextRequest, "example", handoffExamples.request);
+  addJsonOutput(generated, ACCEPTED_NAVIGATION_PATHS.exampleLoadBindings, "example", handoffExamples.loadBindings);
+  addJsonOutput(generated, ACCEPTED_NAVIGATION_PATHS.exampleStepResult, "example", handoffExamples.stepResult);
+  ensureUniqueOutputPaths(generated);
+  generated.sort((left, right) => left.path.localeCompare(right.path));
   const outputDigests = Object.fromEntries(generated.map((output) => [output.path, output.content_hash] as const));
-  const stageIdentity = makeStageIdentities(input, thread);
-  const projectionInputRoot = computeCanonicalDigest({
-    renderer_version: ACCEPTED_NAVIGATION_PROJECTION_VERSION,
-    input_stages: stageIdentity,
-    declared_overlays: sortedUnique(input.declared_overlays),
-    namespace_inventory_digest: input.namespace_inventory.digest,
-    existing_skill_slugs: sortedUnique(input.namespace_inventory.existing_skill_slugs.map(normalizeSkillSlug)),
-  }, "ariadne.navigation.projection.input", ACCEPTED_NAVIGATION_PROJECTION_VERSION);
   const ownershipManifest = AcceptedNavigationOwnershipManifestSchema.parse({
     schema_version: "1.0.0",
     candidate: true,
@@ -205,6 +246,7 @@ export function compileAcceptedNavigationProjection(inputValue: unknown): Accept
     generation_seal: "pending",
     renderer_version: ACCEPTED_NAVIGATION_PROJECTION_VERSION,
     projection_input_root: projectionInputRoot,
+    artifact_set_root: artifactSetRoot,
     input_stages: stageIdentity.map((stage) => ({
       ...stage,
       output_digests: outputDigests,
@@ -312,6 +354,102 @@ function buildExampleTask(thread: MasterThreadManifestV3, catalog: AcceptedBundl
   };
 }
 
+function buildHostHandoffExamples(
+  generationId: string,
+  task: z.infer<typeof AcceptedNavigationTaskSchema>,
+  route: AcceptedTaskRoute,
+  thread: MasterThreadManifestV3,
+  catalog: AcceptedBundleCatalog,
+) {
+  const step = route.steps[0];
+  if (!step) throw new AcceptedNavigationProjectionError("Generated route has no first occurrence for the host handoff example");
+  const bundle = catalog.bundles.find(({ bundle_ref }) => bundle_ref.id === step.bundle_ref.id && bundle_ref.revision === step.bundle_ref.revision);
+  if (!bundle) throw new AcceptedNavigationProjectionError(`Generated example bundle '${step.bundle_ref.id}' is absent from the accepted catalog`);
+  const phase = step.phase_id ? thread.phases.find(({ phase_id }) => phase_id === step.phase_id) : undefined;
+  const requiredInputs = [...new Set([
+    ...Object.keys(bundle.definition.typed_contracts.inputs),
+    ...step.context_resolutions.map(({ pointer }) => pointer),
+    ...(phase?.input_pointers ?? []),
+  ])].sort();
+  const missingInputs = requiredInputs.filter((pointer) => !Object.hasOwn(task.context, pointer));
+  if (missingInputs.length > 0) throw new AcceptedNavigationProjectionError(`Generated example lacks host context for ${missingInputs.join(", ")}`);
+  const inputBindings = Object.fromEntries(requiredInputs.map((pointer) => [pointer, task.context[pointer]!]));
+  const modeBinding = step.mode_bindings.find(({ mode_ref }) => task.preferred_modes.includes(mode_ref.id) || task.preferred_modes.includes(mode_ref.id.slice(mode_ref.id.indexOf("#") + 1)))
+    ?? (step.mode_bindings.length === 1 ? step.mode_bindings[0] : undefined);
+  if (!modeBinding) throw new AcceptedNavigationProjectionError(`Generated example needs an explicit mode choice for '${step.bundle_ref.id}'`);
+  const requiredOutputPointers = [...new Set([
+    ...Object.keys(bundle.definition.typed_contracts.outputs),
+    ...(phase?.output_pointers ?? []),
+    ...thread.transitions.filter((edge) => edge.from_phase === phase?.phase_id).flatMap((edge) => edge.required_output_pointers),
+    ...thread.bypasses.filter((edge) => edge.from_phase === phase?.phase_id).flatMap((edge) => edge.required_output_pointers),
+  ])].sort();
+  const taskDigest = navigationExampleDigest(task);
+  const routeDigest = navigationExampleDigest(route);
+  const occurrenceId = `occurrence:${computeCanonicalDigest({
+    route: routeDigest,
+    index: 0,
+    step_id: step.step_id,
+    bundle_ref: step.bundle_ref,
+  }, "ariadne.navigation.occurrence", "1.0.0").slice(0, 32)}`;
+  const requestDigest = computeCanonicalDigest({
+    generation_id: generationId,
+    task_digest: taskDigest,
+    route_digest: routeDigest,
+    occurrence_id: occurrenceId,
+    bundle_ref: step.bundle_ref,
+    definition_refs: step.definition_refs,
+    mode_ref: modeBinding.mode_ref,
+    input_bindings: inputBindings,
+    required_output_pointers: requiredOutputPointers,
+  }, "ariadne.navigation.step-request", "1.0.0");
+  const cursor = {
+    schema_version: "1.0.0",
+    generation_id: generationId,
+    task_digest: taskDigest,
+    selected_route_digest: routeDigest,
+    transition_history: [],
+    context_bindings: task.context,
+    authorization_mode: "recommend",
+  };
+  const request = { schema_version: "1.0.0", task, cursor };
+  const loadBindings = {
+    schema_version: "1.0.0",
+    generation_id: generationId,
+    task_id: task.task_id,
+    route_digest: routeDigest,
+    task,
+    cursor,
+    occurrence_id: occurrenceId,
+    request_digest: requestDigest,
+    bundle_ref: step.bundle_ref,
+    definition_refs: step.definition_refs,
+    mode_ref: modeBinding.mode_ref,
+    typed_parameters: modeBinding.typed_parameters,
+    input_bindings: inputBindings,
+  };
+  const stepResult = {
+    request_digest: requestDigest,
+    occurrence_id: occurrenceId,
+    bundle_instance_ref: step.bundle_ref,
+    loaded_definition_refs: step.definition_refs,
+    outcome: "needs_decision",
+    output_bindings: {},
+    evidence_refs: [],
+    host_inspection: {
+      inspected: true,
+      satisfies_step: false,
+      definition_refs: step.definition_refs,
+      gate_evidence: [],
+      notes: "Example checkpoint: the host inspected the loaded instruction and needs an explicit user decision before continuing.",
+    },
+  };
+  return { request, loadBindings, stepResult };
+}
+
+function navigationExampleDigest(value: unknown): string {
+  return sha256(canonicalSerialize(value));
+}
+
 function choosePredicateFacts(predicate: unknown, facts: Record<string, unknown>): void {
   if (!predicate || typeof predicate !== "object" || !("kind" in predicate)) return;
   const node = predicate as Record<string, unknown>;
@@ -362,7 +500,7 @@ function renderNavigatorSkill(
     "",
     "## Example task",
     "",
-    "The compiler generated and schema-validated this task from the selected Thread and accepted catalog:",
+    `The compiler generated and schema-validated this task from the selected Thread and accepted catalog. The file is ${ACCEPTED_NAVIGATION_PATHS.exampleTask}:`,
     "",
     "```json",
     stableJson(task).trimEnd(),
@@ -370,9 +508,22 @@ function renderNavigatorSkill(
     "",
     "## Host-owned handoff",
     "",
-    "Use `nav open`, `nav catalog`, `nav recommend`, and `nav route` with this pinned candidate manifest. Recommendation is the default. Automatic routing requires explicit user authorization and still returns one step at a time.",
-    "For the example profile, the first accepted bundle is " + firstBundle + ". Load that exact bundle through nav load and verify its referenced definition and asset digests before showing its instruction to the user.",
-    "The host owns task interpretation, user permission, execution, inspection, context bindings, and its cursor/result envelope. Ariadne does not infer completion from files or store task progress. Follow only the declared Thread transitions, guards, bypasses, gates, recovery bounds, and route context resolutions. If any input is missing or ambiguous, return a checkpoint; do not present a partial route as executable.",
+    "Check `evolution-lab nav version --json` and verify the schema and required feature list before using this handoff. Use `nav open`, `nav catalog`, `nav show`, `nav recommend`, and `nav route` with the same explicit candidate manifest. Recommendation is the default. Automatic routing requires an explicit host authorization receipt and still returns one step at a time.",
+    `The generated example task requests ${JSON.stringify(task.requirements.map(({ capability_id }) => capability_id))}. A runnable host cursor is in ${ACCEPTED_NAVIGATION_PATHS.exampleNextRequest}. Continue it with:`,
+    "",
+    "```sh",
+    `evolution-lab nav next --candidate-manifest ${ACCEPTED_NAVIGATION_PATHS.candidateManifest} --request ${ACCEPTED_NAVIGATION_PATHS.exampleNextRequest} --json`,
+    "```",
+    "",
+    `For this example profile, the first accepted bundle is ${firstBundle}. Exact load bindings are in ${ACCEPTED_NAVIGATION_PATHS.exampleLoadBindings}; load it with:`,
+    "",
+    "```sh",
+    `evolution-lab nav load --candidate-manifest ${ACCEPTED_NAVIGATION_PATHS.candidateManifest} --bundle ${firstBundle} --bindings ${ACCEPTED_NAVIGATION_PATHS.exampleLoadBindings} --json`,
+    "```",
+    "",
+    `The load response contains the shared canonical body, selected mode body, definition references, input bindings, and verified asset paths. The host checks those references and digests, then inspects the actual work before submitting a result. ${ACCEPTED_NAVIGATION_PATHS.exampleStepResult} is a valid needs-decision checkpoint example: adapt it only after host inspection, preserving the request digest and occurrence ID from nav next.`,
+    "",
+    `The host owns task interpretation, user permission, execution, inspection, context bindings, and the cursor/result envelope. Ariadne does not infer completion from files or store task progress. Follow only the declared Thread transitions, guards, bypasses, gates, recovery bounds, and route context resolutions. Missing input, an ambiguous mode, or a required user choice returns a checkpoint; do not present a partial route as executable.`,
     "",
   ].join("\n");
 }

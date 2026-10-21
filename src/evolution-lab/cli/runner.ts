@@ -30,6 +30,8 @@ import { runValidateCommand } from "./validate.js";
 import { runVisualizeCommand } from "./visualize.js";
 import { runAssimilateCommand } from "./assimilate.js";
 import { runComposeCommand } from "./compose.js";
+import { runNavigationCommand, NAVIGATION_HELP } from "./nav.js";
+import type { NavigationGenerationResolver } from "../navigation/host-invocation.js";
 
 export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 
@@ -60,6 +62,7 @@ Usage:
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
   evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
   evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]
+  evolution-lab nav         (open|catalog|show|recommend|route|load|next) [options]
 
 Options:
   -h, --help  Show command help
@@ -93,6 +96,7 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
   assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
   compose: "Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]",
+  nav: NAVIGATION_HELP,
 };
 
 export interface EvolutionLabCliOptions {
@@ -110,6 +114,7 @@ export interface EvolutionLabCliOptions {
   archOracleRunner?: () => Promise<{ passed: boolean; violations?: string[] }>;
   gitPlumbingRunner?: import("../substrate/lifecycle-engine.js").GitPlumbingRunner;
   runGit?: import("../daemon/engine.js").GitRunner;
+  generationResolver?: NavigationGenerationResolver;
 }
 
 export interface EvolutionLabCliResult {
@@ -210,6 +215,7 @@ export async function runEvolutionLabCli(
         storageRoot,
       });
     }
+    if (command === "nav") return await runNavigationCommand(commandArgs, { cwd, generationResolver: options.generationResolver });
     return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
