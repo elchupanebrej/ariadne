@@ -46,6 +46,12 @@ Independent branches include basis analysis and trial-receipt work after atomiza
 | [26-accept-pinned-live-corpus](issues/26-accept-pinned-live-corpus.md) | [25-verify-empty-state-end-to-end](issues/25-verify-empty-state-end-to-end.md) | Drive persisted external semantic requests and host trials without preauthored atoms/classes/Thread, obtain all 53 source fidelities and universal-vs-both comparisons, perform fresh-host pilot and guarded activation; unavailable evidence cannot close acceptance. |
 | [27-verify-held-out-framework-and-updates](issues/27-verify-held-out-framework-and-updates.md) | [25-verify-empty-state-end-to-end](issues/25-verify-empty-state-end-to-end.md) | Use an independent third overlap corpus and source additions/deletions to prove no pair-specific hardcoding, exact invalidation/rebase, unrelated memberships preserved and reproducible recovery. |
 
+## Implementation status note
+
+| Ticket | Status | Evidence / remaining criterion |
+| --- | --- | --- |
+| [17-deliver-installed-navigator-handoff](issues/17-deliver-installed-navigator-handoff.md) | `ready-for-human` | CLI/API contract, negative cases, build, architecture checks and npm/pnpm/yarn package smoke (including fixture-backed installed protocol flow) are recorded in the issue. Genuine accepted S08/S09 artifacts and a host inspection receipt for a real shared bundle are absent; that evidence is required before resolution. |
+
 ## Defect ownership
 
 Owners below include implementation and acceptance tickets. The full observable oracle for each defect remains in the linked acceptance matrix; owning a ticket does not establish that the defect is fixed.

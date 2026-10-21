@@ -149,6 +149,8 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
 
   const directNavigationVersion = JSON.parse(runNpx(["evolution-lab", "nav", "version", "--json"], cwd).toString());
   const bridgeNavigationVersion = JSON.parse(runNpx(["ariadne", "lab", "nav", "version", "--json"], cwd).toString());
+  const directNavigationFeatures = JSON.parse(runNpx(["evolution-lab", "nav", "features", "--json"], cwd).toString());
+  const bridgeNavigationFeatures = JSON.parse(runNpx(["ariadne", "lab", "nav", "features", "--json"], cwd).toString());
   const expectedNavigationFeatures = [
     "nav.open.v1",
     "nav.catalog.v1",
@@ -158,11 +160,213 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     "nav.load.v1",
     "nav.next.v1",
   ];
-  for (const [label, result] of [["evolution-lab", directNavigationVersion], ["ariadne lab", bridgeNavigationVersion]]) {
+  for (const [label, result] of [
+    ["evolution-lab", directNavigationVersion],
+    ["ariadne lab", bridgeNavigationVersion],
+    ["evolution-lab", directNavigationFeatures],
+    ["ariadne lab", bridgeNavigationFeatures],
+  ]) {
     if (result.status !== "success" || result.data?.navigation_schema !== "1.0.0" ||
         !expectedNavigationFeatures.every((feature) => result.data?.required_cli_features?.includes(feature))) {
-      throw new Error(`${packageManager}: ${label} nav version did not publish schema and feature detection`);
+      throw new Error(`${packageManager}: ${label} nav version/features did not publish schema and feature detection`);
     }
+  }
+
+  const legacyRoot = join(cwd, "pack-smoke-legacy-source");
+  mkdirSync(legacyRoot, { recursive: true });
+  writeFileSync(join(legacyRoot, "preserved-sentinel.txt"), "legacy bytes remain intact\n");
+  for (const [label, prefix] of [
+    ["evolution-lab", ["evolution-lab"]],
+    ["ariadne-lab", ["ariadne", "lab"]],
+  ]) {
+    const migrationOutput = join(cwd, `pack-smoke-legacy-output-${label}`);
+    const migration = runNpxCapture([
+      ...prefix,
+      "compose",
+      "migrate",
+      "--legacy-root",
+      legacyRoot,
+      "--out",
+      migrationOutput,
+      "--json",
+    ], cwd);
+    if (migration.status !== 0) {
+      throw new Error(`${packageManager}: ${label} compose migrate failed\n${migration.stdout}\n${migration.stderr}`);
+    }
+    const envelope = JSON.parse(migration.stdout);
+    if (envelope.status !== "success" || envelope.command !== "compose" ||
+        envelope.data?.approval_state !== "unapproved" || envelope.data?.activation_state !== "unchanged" ||
+        envelope.data?.cutover_ready !== false ||
+        !existsSync(join(migrationOutput, "shadow", "candidate.json")) ||
+        readFileSync(join(migrationOutput, "backup", "legacy", "preserved-sentinel.txt"), "utf8") !== "legacy bytes remain intact\n") {
+      throw new Error(`${packageManager}: ${label} compose migrate did not preserve the fixture as an unapproved shadow candidate`);
+    }
+  }
+
+  // Candidate output paths are workspace-relative; run the installed CLI with
+  // the consumer directory as its cwd so the generated .agents and
+  // .harness-lab paths resolve exactly as they would for a host workspace.
+  const navigationPilotRoot = cwd;
+  const navigationPilotOutputs = JSON.parse(readFileSync(join(repoRoot, "tests/fixtures/installed-navigation-pilot/outputs.json"), "utf8"));
+  for (const output of navigationPilotOutputs) {
+    const outputPath = join(navigationPilotRoot, output.path);
+    mkdirSync(dirname(outputPath), { recursive: true });
+    writeFileSync(outputPath, output.content);
+  }
+  const candidateManifestPath = join(navigationPilotRoot, ".harness-lab/navigation/candidate-manifest.json");
+  const taskPath = join(navigationPilotRoot, ".harness-lab/navigation/examples/task.json");
+  const task = JSON.parse(readFileSync(taskPath, "utf8"));
+  const invokeInstalledNav = (args) => {
+    const result = runNpxCapture(["evolution-lab", "nav", ...args, "--json"], cwd);
+    if (result.status !== 0) {
+      throw new Error(`${packageManager}: installed nav ${args[0]} failed\n${result.stdout}\n${result.stderr}`);
+    }
+    return JSON.parse(result.stdout);
+  };
+  const candidatePin = invokeInstalledNav(["open", "--candidate-manifest", candidateManifestPath]);
+  if (candidatePin.status !== "success" || candidatePin.data?.candidate !== true) {
+    throw new Error(`${packageManager}: installed nav open did not pin the generated unapproved candidate`);
+  }
+  const catalog = invokeInstalledNav(["catalog", "--candidate-manifest", candidateManifestPath]);
+  if (catalog.status !== "success" || !catalog.data?.catalog?.bundles?.some(({ bundle_ref }) => bundle_ref.id === "bundle:frame")) {
+    throw new Error(`${packageManager}: installed nav catalog did not discover the generated shared bundle`);
+  }
+  const shown = invokeInstalledNav(["show", "--candidate-manifest", candidateManifestPath, "--skill", "bundle:frame"]);
+  if (shown.status !== "success" || !shown.data?.definitions?.main?.includes("Accepted canonical body for bundle:frame.")) {
+    throw new Error(`${packageManager}: installed nav show did not expose the generated shared bundle body`);
+  }
+  const recommendation = invokeInstalledNav(["recommend", "--candidate-manifest", candidateManifestPath, "--task", taskPath]);
+  if (recommendation.status !== "success" || recommendation.data?.recommendation?.outcome !== "recommend") {
+    throw new Error(`${packageManager}: installed nav recommend did not use the generated catalog example`);
+  }
+  const missingContextTaskPath = join(navigationPilotRoot, "missing-context-task.json");
+  writeFileSync(missingContextTaskPath, JSON.stringify({ ...task, task_id: `${task.task_id}-missing-context`, context: {} }));
+  const missingContext = invokeInstalledNav(["route", "--candidate-manifest", candidateManifestPath, "--task", missingContextTaskPath]);
+  if (missingContext.status !== "success" || missingContext.data?.status !== "checkpoint") {
+    throw new Error(`${packageManager}: installed nav route did not checkpoint when generated task context was unavailable`);
+  }
+
+  const routed = invokeInstalledNav(["route", "--candidate-manifest", candidateManifestPath, "--task", taskPath]);
+  if (routed.status !== "success" || routed.data?.status !== "routed") {
+    throw new Error(`${packageManager}: installed nav route did not return a generated candidate route`);
+  }
+  const route = routed.data;
+  const nextRequestPath = join(navigationPilotRoot, "host-next-request.json");
+  const writeNextRequest = (cursor) => writeFileSync(nextRequestPath, JSON.stringify({ schema_version: "1.0.0", task, cursor }));
+  let cursor = structuredClone(route.cursor_seed);
+  writeNextRequest(cursor);
+  const firstStepEnvelope = invokeInstalledNav(["next", "--candidate-manifest", candidateManifestPath, "--request", nextRequestPath]);
+  if (firstStepEnvelope.status !== "success" || firstStepEnvelope.data?.status !== "step") {
+    throw new Error(`${packageManager}: installed nav next did not return the first host-owned occurrence`);
+  }
+  const firstStep = firstStepEnvelope.data;
+  const firstMode = firstStep.mode_bindings[0];
+  const firstLoadPath = join(navigationPilotRoot, "host-load-bindings.json");
+  writeFileSync(firstLoadPath, JSON.stringify({
+    schema_version: "1.0.0",
+    generation_id: route.generation_id,
+    task_id: task.task_id,
+    route_digest: route.route.route_digest,
+    task,
+    cursor,
+    occurrence_id: firstStep.occurrence_id,
+    request_digest: firstStep.request_digest,
+    bundle_ref: firstStep.bundle_ref,
+    definition_refs: firstStep.definition_refs,
+    mode_ref: firstMode.mode_ref,
+    typed_parameters: firstMode.typed_parameters,
+    input_bindings: firstStep.input_bindings,
+  }));
+  const loadedFirst = invokeInstalledNav(["load", "--candidate-manifest", candidateManifestPath, "--bundle", firstStep.bundle_ref.id, "--bindings", firstLoadPath]);
+  if (loadedFirst.status !== "success" || loadedFirst.data?.status !== "loaded" ||
+      !loadedFirst.data.body.includes(`Accepted canonical body for ${firstStep.bundle_ref.id}.`)) {
+    throw new Error(`${packageManager}: installed nav load did not return the accepted common bundle body`);
+  }
+  const firstOutputs = Object.fromEntries(firstStep.required_output_pointers.map((pointer) => [pointer, task.context[pointer] ?? `host-inspected:${firstStep.bundle_ref.id}:${pointer}`]));
+  const forgedCursor = structuredClone(cursor);
+  forgedCursor.transition_history.push({
+    request_digest: firstStep.request_digest,
+    occurrence_id: "occurrence:forged-host-result",
+    bundle_instance_ref: firstStep.bundle_ref,
+    loaded_definition_refs: loadedFirst.data.loaded_definition_refs,
+    outcome: "success",
+    output_bindings: firstOutputs,
+    evidence_refs: [],
+    host_inspection: {
+      inspected: true,
+      satisfies_step: true,
+      definition_refs: loadedFirst.data.loaded_definition_refs,
+      gate_evidence: [],
+      notes: "Fixture host inspected the installed bundle output.",
+    },
+  });
+  Object.assign(forgedCursor.context_bindings, firstOutputs);
+  writeNextRequest(forgedCursor);
+  const recovery = invokeInstalledNav(["next", "--candidate-manifest", candidateManifestPath, "--request", nextRequestPath]);
+  if (recovery.data?.status !== "invalid_result" || recovery.data?.code !== "INVALID_RESULT_OCCURRENCE" || !recovery.data?.recovery_guidance) {
+    throw new Error(`${packageManager}: installed nav next did not return actionable recovery for a forged result occurrence`);
+  }
+
+  cursor = structuredClone(route.cursor_seed);
+  let currentStep = firstStep;
+  let terminal;
+  for (let index = 0; index < route.route.route.steps.length; index += 1) {
+    const mode = currentStep.mode_bindings[0];
+    const bindingsPath = join(navigationPilotRoot, `host-load-${index}.json`);
+    writeFileSync(bindingsPath, JSON.stringify({
+      schema_version: "1.0.0",
+      generation_id: route.generation_id,
+      task_id: task.task_id,
+      route_digest: route.route.route_digest,
+      task,
+      cursor,
+      occurrence_id: currentStep.occurrence_id,
+      request_digest: currentStep.request_digest,
+      bundle_ref: currentStep.bundle_ref,
+      definition_refs: currentStep.definition_refs,
+      mode_ref: mode.mode_ref,
+      typed_parameters: mode.typed_parameters,
+      input_bindings: currentStep.input_bindings,
+    }));
+    const loaded = invokeInstalledNav(["load", "--candidate-manifest", candidateManifestPath, "--bundle", currentStep.bundle_ref.id, "--bindings", bindingsPath]);
+    if (loaded.data?.status !== "loaded" || !loaded.data.body.includes(`Accepted canonical body for ${currentStep.bundle_ref.id}.`)) {
+      throw new Error(`${packageManager}: installed host could not inspect loaded bundle ${currentStep.bundle_ref.id}`);
+    }
+    const outputBindings = Object.fromEntries(currentStep.required_output_pointers.map((pointer) => [pointer, task.context[pointer] ?? `host-output:${currentStep.bundle_ref.id}:${pointer}`]));
+    const gateEvidence = currentStep.phase_id === "review"
+      ? [{ gate: "review", status: "passed", claim_refs: currentStep.required_gate_claims, receipt_refs: [`receipt:${currentStep.occurrence_id}:review`] }]
+      : [];
+    cursor.transition_history.push({
+      request_digest: currentStep.request_digest,
+      occurrence_id: currentStep.occurrence_id,
+      bundle_instance_ref: currentStep.bundle_ref,
+      loaded_definition_refs: loaded.data.loaded_definition_refs,
+      outcome: "success",
+      output_bindings: outputBindings,
+      evidence_refs: gateEvidence.flatMap(({ receipt_refs }) => receipt_refs),
+      host_inspection: {
+        inspected: true,
+        satisfies_step: true,
+        definition_refs: loaded.data.loaded_definition_refs,
+        gate_evidence: gateEvidence,
+        notes: `Fixture host inspected ${currentStep.bundle_ref.id} from the installed package.`,
+      },
+    });
+    Object.assign(cursor.context_bindings, outputBindings);
+    writeNextRequest(cursor);
+    const continuation = invokeInstalledNav(["next", "--candidate-manifest", candidateManifestPath, "--request", nextRequestPath]);
+    if (index === route.route.route.steps.length - 1) {
+      terminal = continuation.data;
+      break;
+    }
+    if (continuation.data?.status !== "step") {
+      throw new Error(`${packageManager}: installed nav next did not continue after inspected occurrence ${currentStep.occurrence_id}`);
+    }
+    currentStep = continuation.data;
+  }
+  if (terminal?.status !== "complete" || !terminal.result_occurrences?.length ||
+      existsSync(join(navigationPilotRoot, ".harness-lab/navigation/cursor.json"))) {
+    throw new Error(`${packageManager}: installed host did not reach a terminal result while keeping cursor state host-owned`);
   }
 
   const ariadneRoot = join(cwd, "ariadne-root-contract");
@@ -303,6 +507,8 @@ const REQUIRED_FILES = [
   "package/dist/cli/index.js",
   "package/bin/evolution-lab",
   "package/docs/evolution-lab-cli.md",
+  "package/.agents/skills/evolution-lab/SKILL.md",
+  "package/.agents/skills/evolution-lab/references/judgment-templates.md",
 ];
 
 const DISALLOWED_PATTERNS = [
@@ -324,6 +530,7 @@ const ALLOWED_PATTERNS = [
   /^package\/dist\//,
   /^package\/bin\/evolution-lab$/,
   /^package\/docs\/evolution-lab-cli\.md$/,
+  /^package\/\.agents\/skills\/evolution-lab\/(?:SKILL\.md|references\/judgment-templates\.md)$/,
 ];
 
 const tmpBase = mkdtempSync(join(tmpdir(), "ariadne-pack-smoke-"));
@@ -413,24 +620,22 @@ try {
     run(process.execPath, [testImportScript], consumerNpm);
 
     // Skill Bundle test
-    const canonicalSkills = [...skillBundle.SKILL_BUNDLE];
-    for (const skill of canonicalSkills) {
+    const canonicalSkillCheckerPaths = skillBundle.bundleTarballRequiredFiles()
+      .filter((path) => path.endsWith("/example/check.mjs"))
+      .map((path) => path.replace(/^package\//, ""));
+    for (const checkerPath of canonicalSkillCheckerPaths) {
       const checker = join(
         consumerNpm,
         "node_modules",
         ...packageName.split("/"),
-        ".agents",
-        "skills",
-        skill,
-        "example",
-        "check.mjs",
+        ...checkerPath.split("/"),
       );
       if (!existsSync(checker)) {
-        throw new Error(`Missing canonical skill checker: ${checker}`);
+        throw new Error(`Missing required canonical skill checker: ${checker}`);
       }
       const out = run(process.execPath, [checker], consumerNpm).toString();
       if (!out.includes("All verification checks passed!")) {
-        throw new Error(`Skill ${skill} check failed:\n${out}`);
+        throw new Error(`Canonical skill checker ${checkerPath} failed:\n${out}`);
       }
     }
 
