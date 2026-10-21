@@ -683,3 +683,30 @@ export interface AnalysisArtifactStore {
   loadRunStatus(runId: string): Promise<RunStatus | null>;
   listRuns(): Promise<string[]>;
 }
+
+export type {
+  TrialTrack,
+  TrustBoundary,
+  EvidenceProvenance,
+  MetricThreshold,
+  ConfidenceStoppingRule,
+  TrialPlanSubjectApplicability,
+  TrialPlanTask,
+  TrialPlanInput,
+  TrialPlan,
+  HostConfig,
+  TrialRequest,
+  LoadedDefinitionWitness,
+  HostIdentity,
+  ExecutionReceipt,
+  JudgeIdentity,
+  QualitativeItemVerdict,
+  QualitativeReceipt,
+  TrustPolicy,
+  ArtifactResolver,
+  ValidationOutcome,
+  AggregatedMetric,
+  TrialCellResult,
+  ComparisonResult,
+} from "./trial-receipts.js";
+

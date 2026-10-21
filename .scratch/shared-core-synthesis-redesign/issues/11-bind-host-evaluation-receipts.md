@@ -1,6 +1,6 @@
 # 11: Accept task-bound host execution and qualitative receipts
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 03-accept-source-atomization
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#6-trialevidenceapproval-contracts)

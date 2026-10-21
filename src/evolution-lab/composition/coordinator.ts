@@ -35,6 +35,21 @@ import {
   restoreSourceArchive,
   compileNativeExecutionProjection,
 } from "./command-closures.js";
+import {
+  freezeTrialPlan,
+  deriveTrialRequests,
+  validateExecutionReceipt,
+  validateQualitativeReceipt,
+  aggregateTrialResults,
+  createStoreArtifactResolver,
+  computeHostConfigDigest,
+  type TrialPlan,
+  type ExecutionReceipt,
+  type QualitativeReceipt,
+  type ComparisonResult,
+  type TrustPolicy,
+  type ValidationOutcome,
+} from "./trial-receipts.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -331,3 +346,103 @@ export async function describeCompletion(
     },
   };
 }
+
+export async function submitTrialReceipts(
+  runId: string,
+  plan: TrialPlan,
+  executions: ExecutionReceipt[],
+  store: AnalysisArtifactStore,
+  options: {
+    qualitative?: QualitativeReceipt[];
+    trustPolicy?: TrustPolicy;
+    rubricDigest?: string;
+  } = {},
+): Promise<{
+  validationResults: Record<string, ValidationOutcome>;
+  qualitativeValidationResults?: Record<string, ValidationOutcome>;
+  comparisonResult?: ComparisonResult;
+  stageRoot?: string;
+}> {
+  const status = await store.loadRunStatus(runId);
+  if (!status) {
+    throw new Error(`Run ${runId} not found`);
+  }
+
+  const resolver = createStoreArtifactResolver(store);
+  const requests = deriveTrialRequests(plan, {
+    host_id: "coordinator",
+    model: "coordinator",
+    provider: "coordinator",
+    configuration: {},
+    config_digest: plan.host_config_digest,
+  });
+  const requestMap = new Map(requests.map((r) => [r.trial_id, r]));
+
+  const validationResults: Record<string, ValidationOutcome> = {};
+  for (const exec of executions) {
+    const req = requestMap.get(exec.trial_id);
+    if (!req) {
+      validationResults[exec.trial_id] = {
+        valid: false,
+        errors: [`UNPLANNED_TRIAL: Trial ${exec.trial_id} is not part of plan ${plan.plan_id}`],
+        receipt_id: exec.receipt_id,
+        trial_id: exec.trial_id,
+      };
+      continue;
+    }
+    validationResults[exec.trial_id] = await validateExecutionReceipt(req, exec, resolver, options.trustPolicy);
+  }
+
+  const qualitativeValidationResults: Record<string, ValidationOutcome> = {};
+  if (options.qualitative) {
+    for (const qual of options.qualitative) {
+      const req = requestMap.get(qual.trial_id);
+      if (!req) {
+        qualitativeValidationResults[qual.trial_id] = {
+          valid: false,
+          errors: [`UNPLANNED_TRIAL: Qualitative trial ${qual.trial_id} is not part of plan ${plan.plan_id}`],
+          receipt_id: qual.receipt_id,
+          trial_id: qual.trial_id,
+        };
+        continue;
+      }
+      qualitativeValidationResults[qual.trial_id] = await validateQualitativeReceipt(
+        req,
+        qual,
+        options.rubricDigest || plan.tasks.find((t) => t.task_id === req.task_id)?.rubric_digest || "",
+        resolver,
+      );
+    }
+  }
+
+  const allExecsValid = Object.values(validationResults).every((v) => v.valid);
+  const allQualValid = Object.values(qualitativeValidationResults).every((v) => v.valid);
+
+  let comparisonResult: ComparisonResult | undefined;
+  let stageRoot: string | undefined;
+
+  if (allExecsValid && allQualValid) {
+    comparisonResult = aggregateTrialResults(plan, executions, options.qualitative);
+    stageRoot = await store.putJson(comparisonResult, "ariadne.stage.S06");
+    status.stage_roots.S06 = stageRoot;
+    await store.saveRunStatus(status);
+  }
+
+  return {
+    validationResults,
+    qualitativeValidationResults,
+    comparisonResult,
+    stageRoot,
+  };
+}
+
+export {
+  freezeTrialPlan,
+  deriveTrialRequests,
+  validateExecutionReceipt,
+  validateQualitativeReceipt,
+  aggregateTrialResults,
+  createStoreArtifactResolver,
+  computeHostConfigDigest,
+};
+

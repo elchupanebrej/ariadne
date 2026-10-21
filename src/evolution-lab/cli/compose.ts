@@ -10,8 +10,20 @@ import {
   showWorkRequest,
   startComposition,
   submitStage,
+  freezeTrialPlan,
+  deriveTrialRequests,
+  submitTrialReceipts,
+  aggregateTrialResults,
 } from "../composition/coordinator.js";
-import type { ComposeRequest, StageId, WorkSubmission } from "../composition/types.js";
+import type {
+  ComposeRequest,
+  StageId,
+  WorkSubmission,
+  TrialPlan,
+  TrialPlanInput,
+  ExecutionReceipt,
+  QualitativeReceipt,
+} from "../composition/types.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 
 export interface ComposeCommandOptions {
@@ -332,6 +344,136 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Compiled ${Object.keys(bundleSet?.bundles || {}).length} bundles and ${Object.keys(realRes.artifactSet.realizations).length} source realizations for run ${runStatus.run_id}\nArtifactSet: ${realRes.artifactSet.artifact_set_ref}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "trial-plan") {
+      let planFile: string | undefined;
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--plan" && i + 1 < filteredArgs.length) {
+          planFile = filteredArgs[++i];
+        }
+      }
+      if (!planFile) throw new Error("Missing required argument --plan <file>");
+
+      const absPlan = isAbsolute(planFile) ? planFile : resolve(cwd, planFile);
+      const raw = await readFile(absPlan, "utf8");
+      const planInput = JSON.parse(raw) as TrialPlanInput;
+      const frozenPlan = freezeTrialPlan(planInput);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", frozenPlan),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Frozen TrialPlan ${frozenPlan.plan_id} (digest: ${frozenPlan.plan_digest})\nTrack: ${frozenPlan.track}\nTasks: ${frozenPlan.tasks.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "submit-receipts") {
+      let runId: string | undefined;
+      let planFile: string | undefined;
+      let execsFile: string | undefined;
+      let qualFile: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--plan" && i + 1 < filteredArgs.length) {
+          planFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--executions" && i + 1 < filteredArgs.length) {
+          execsFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--qualitative" && i + 1 < filteredArgs.length) {
+          qualFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!planFile) throw new Error("Missing required argument --plan <file>");
+      if (!execsFile) throw new Error("Missing required argument --executions <file>");
+
+      const absPlan = isAbsolute(planFile) ? planFile : resolve(cwd, planFile);
+      const absExecs = isAbsolute(execsFile) ? execsFile : resolve(cwd, execsFile);
+      const rawPlan = JSON.parse(await readFile(absPlan, "utf8"));
+      const plan: TrialPlan = rawPlan.plan_digest ? rawPlan : freezeTrialPlan(rawPlan as TrialPlanInput);
+      const execs = JSON.parse(await readFile(absExecs, "utf8")) as ExecutionReceipt[];
+
+      let qual: QualitativeReceipt[] | undefined;
+      if (qualFile) {
+        const absQual = isAbsolute(qualFile) ? qualFile : resolve(cwd, qualFile);
+        qual = JSON.parse(await readFile(absQual, "utf8")) as QualitativeReceipt[];
+      }
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+
+      const submitRes = await submitTrialReceipts(runId, plan, execs, store, { qualitative: qual });
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", submitRes),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Submitted trial receipts for run ${runId}\nValid executions: ${Object.values(submitRes.validationResults).filter((v) => v.valid).length}/${execs.length}\nOverall comparison status: ${submitRes.comparisonResult?.overall_status ?? "unaggregated"}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "eval-summary") {
+      let planFile: string | undefined;
+      let execsFile: string | undefined;
+      let qualFile: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--plan" && i + 1 < filteredArgs.length) {
+          planFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--executions" && i + 1 < filteredArgs.length) {
+          execsFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--qualitative" && i + 1 < filteredArgs.length) {
+          qualFile = filteredArgs[++i];
+        }
+      }
+
+      if (!planFile) throw new Error("Missing required argument --plan <file>");
+      if (!execsFile) throw new Error("Missing required argument --executions <file>");
+
+      const absPlan = isAbsolute(planFile) ? planFile : resolve(cwd, planFile);
+      const absExecs = isAbsolute(execsFile) ? execsFile : resolve(cwd, execsFile);
+      const rawPlan = JSON.parse(await readFile(absPlan, "utf8"));
+      const plan: TrialPlan = rawPlan.plan_digest ? rawPlan : freezeTrialPlan(rawPlan as TrialPlanInput);
+      const execs = JSON.parse(await readFile(absExecs, "utf8")) as ExecutionReceipt[];
+
+      let qual: QualitativeReceipt[] | undefined;
+      if (qualFile) {
+        const absQual = isAbsolute(qualFile) ? qualFile : resolve(cwd, qualFile);
+        qual = JSON.parse(await readFile(absQual, "utf8")) as QualitativeReceipt[];
+      }
+
+      const comparison = aggregateTrialResults(plan, execs, qual);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", comparison),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Comparison: ${comparison.comparison_id}\nTrack: ${comparison.track}\nOverall status: ${comparison.overall_status}\nExecuted: ${comparison.executed_cells}/${comparison.total_planned_cells}\nPassed: ${comparison.passed_cells}, Failed: ${comparison.failed_cells}, Inconclusive: ${comparison.inconclusive_cells}, Pending: ${comparison.pending_cells.length}\n`,
         stderr: "",
       };
     }

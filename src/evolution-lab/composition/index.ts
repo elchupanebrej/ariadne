@@ -10,4 +10,5 @@ export * from "./composition-plan.js";
 export * from "./bundle-compilation.js";
 export * from "./source-realizations.js";
 export * from "./command-closures.js";
+export * from "./trial-receipts.js";
 export * from "./coordinator.js";
