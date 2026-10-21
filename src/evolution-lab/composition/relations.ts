@@ -86,7 +86,9 @@ export async function prepareRelationScopeRequest(
   for (let i = 0; i < totalAtoms; i++) {
     const atomA = sortedAtomRefs[i];
     const defA = atoms[atomA];
-    const skillA = defA?.source_witnesses?.[0]?.path || atomA;
+    const skillA = defA?.source_witnesses?.find((witness) =>
+      witness.includes("mattpocock") || witness.includes("superpowers"),
+    ) || atomA;
     const frameworkA = skillA.includes("mattpocock")
       ? "fmk:mattpocock-skills"
       : skillA.includes("superpowers")
@@ -96,7 +98,9 @@ export async function prepareRelationScopeRequest(
     for (let j = i + 1; j < totalAtoms; j++) {
       const atomB = sortedAtomRefs[j];
       const defB = atoms[atomB];
-      const skillB = defB?.source_witnesses?.[0]?.path || atomB;
+      const skillB = defB?.source_witnesses?.find((witness) =>
+        witness.includes("mattpocock") || witness.includes("superpowers"),
+      ) || atomB;
       const frameworkB = skillB.includes("mattpocock")
         ? "fmk:mattpocock-skills"
         : skillB.includes("superpowers")

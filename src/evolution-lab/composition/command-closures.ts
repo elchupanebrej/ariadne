@@ -247,7 +247,7 @@ export async function restoreSourceArchive(
     commit_sha: source.commit_sha,
     kind: "archival_conservation",
     files_restored: filesRestored,
-    totalBytes,
+    total_bytes: totalBytes,
   };
 }
 

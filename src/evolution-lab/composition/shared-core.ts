@@ -27,6 +27,16 @@ export class SharedCoreError extends Error {
   }
 }
 
+interface SharedClassSubmission {
+  domain?: string;
+  members: string[];
+  exemplar_ref: string;
+  exemplar_rationale: string;
+  disposition_map?: Record<string, "IDENTICAL" | "EXTENSION" | "ALTERNATIVE_MODE">;
+  residuals?: SharedClassResult["residuals"];
+  canonical_definition?: Partial<Pick<ComponentDefinitionV2, "normative_statement" | "canonical_body">>;
+}
+
 export function lookupRelation(
   atomA: string,
   atomB: string,
@@ -172,7 +182,7 @@ export async function submitSharedCore(
   const quarantinedAtoms: string[] = [];
   const sourceOnlyAtoms: string[] = [];
 
-  const rawClasses = (submission.verdicts?.classes as Record<string, any>) || {};
+  const rawClasses = (submission.verdicts?.classes as Record<string, SharedClassSubmission>) || {};
 
   // Track atoms grouped into shared classes
   const assignedAtoms = new Set<string>();

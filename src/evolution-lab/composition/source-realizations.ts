@@ -1,8 +1,8 @@
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
 import { recordResultDependencies } from "./invalidation.js";
-import type { AnalysisArtifactStore } from "./store.js";
 import type {
   AcceptedComposition,
+  AnalysisArtifactStore,
   BundleArtifactSet,
   CompiledSourceRealization,
   CompositionPlan,

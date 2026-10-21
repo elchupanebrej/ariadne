@@ -286,7 +286,7 @@ export async function prepareStage(
     return prepareBasisAuditRequest(status, store, options);
   }
   if (stage === "S03") {
-    return prepareRelationScopeRequest(status, store, options);
+    return prepareRelationScopeRequest(status, store);
   }
   if (stage === "S04") {
     return prepareCompositionPlanRequest(status, store);

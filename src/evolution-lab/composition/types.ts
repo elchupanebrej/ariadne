@@ -78,6 +78,7 @@ export interface ComponentDefinitionV2 {
   ref: string;
   dimension: BasisDimension;
   normative_statement: string;
+  canonical_body?: string;
   applicability?: string;
   constraints?: string[];
   spans: SourceSpan[];
@@ -515,9 +516,9 @@ export interface NativeProjectionResult {
   content_hash: Digest;
 }
 
-export interface WorkRequestSet {
+export interface WorkRequestSet<TChunk = unknown> {
   request: WorkRequest;
-  evidence_chunks: Record<string, unknown>;
+  evidence_chunks: Record<string, TChunk>;
 }
 
 export interface SourceRevision {

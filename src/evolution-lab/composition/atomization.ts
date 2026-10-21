@@ -108,7 +108,7 @@ export async function prepareAtomizationRequest(
   runStatus: RunStatus,
   store: AnalysisArtifactStore,
   options: { storageRoot?: string } = {},
-): Promise<WorkRequestSet> {
+): Promise<WorkRequestSet<SkillEvidenceChunk>> {
   const storageRoot = options.storageRoot || ".harness-lab";
   const evidenceChunks: Record<string, SkillEvidenceChunk> = {};
   const allSkillIds: string[] = [];
@@ -177,7 +177,7 @@ export async function prepareAtomizationRequest(
     created_at: now,
   };
 
-  const workRequestSet: WorkRequestSet = {
+  const workRequestSet: WorkRequestSet<SkillEvidenceChunk> = {
     request,
     evidence_chunks: evidenceChunks,
   };
@@ -221,7 +221,7 @@ export async function showAtomizationRequest(
   }
 
   const setDigest = targetRunStatus.stage_roots.S01_request;
-  const set = setDigest ? await store.getJson<WorkRequestSet>(setDigest) : null;
+  const set = setDigest ? await store.getJson<WorkRequestSet<SkillEvidenceChunk>>(setDigest) : null;
   const allChunks = set ? Object.values(set.evidence_chunks) : [];
 
   const totalItems = allChunks.length;

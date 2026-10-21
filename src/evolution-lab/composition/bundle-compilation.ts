@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
 import { recordResultDependencies } from "./invalidation.js";
-import type { AnalysisArtifactStore } from "./store.js";
 import type {
   AcceptedComposition,
   AcceptedSharedCore,
+  AnalysisArtifactStore,
   BundleArtifactSet,
   BundleDefinition,
   BundleDependency,
