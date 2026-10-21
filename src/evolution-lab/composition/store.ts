@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { canonicalSerialize, computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
+import { captureStageRootDependencies } from "./invalidation.js";
 import type { AnalysisArtifactStore, Digest, RunStatus } from "./types.js";
 
 export class FileAnalysisArtifactStore implements AnalysisArtifactStore {
@@ -62,6 +63,7 @@ export class FileAnalysisArtifactStore implements AnalysisArtifactStore {
   }
 
   async saveRunStatus(runStatus: RunStatus): Promise<void> {
+    captureStageRootDependencies(runStatus);
     const runDir = join(this.runsDir, runStatus.run_id);
     const historyDir = join(runDir, "history");
     await mkdir(historyDir, { recursive: true });

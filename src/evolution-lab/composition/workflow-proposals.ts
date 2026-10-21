@@ -10,6 +10,7 @@ import type {
   WorkRequest,
   WorkSubmission,
 } from "./types.js";
+import type { ContextFallback, ContextPointerType } from "../substrate/manifest-schema.js";
 
 export type TransitionCondition =
   | "ON_SUCCESS"
@@ -41,7 +42,7 @@ export interface WorkflowPhaseDefinition {
   evidentiary_rung: number;
   input_pointers: string[];
   output_pointers: string[];
-  context_fallbacks?: Record<string, unknown>;
+  context_fallbacks?: Partial<Record<ContextPointerType, ContextFallback>>;
   definition_refs?: string[];
   claim_refs?: string[];
   mode_bindings?: Array<{

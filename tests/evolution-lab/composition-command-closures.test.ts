@@ -425,7 +425,7 @@ describe("S05 Preserve Source Command Closures (Ticket 10)", () => {
       expect(restoreResult.framework_id).toBe(PINNED_MATT_POCOCK.framework_id);
       expect(restoreResult.commit_sha).toBe(PINNED_MATT_POCOCK.commit_sha);
       expect(restoreResult.files_restored.length).toBeGreaterThan(0);
-      expect(restoreResult.totalBytes).toBeGreaterThan(0);
+      expect(restoreResult.total_bytes).toBeGreaterThan(0);
 
       const sampleFile = restoreResult.files_restored[0];
       expect(sampleFile.content_hash).toMatch(/^[a-f0-9]{64}$/);

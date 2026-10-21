@@ -1,4 +1,5 @@
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { recordResultDependencies } from "./invalidation.js";
 import type {
   AcceptedComposition,
   AcceptedSharedCore,
@@ -408,6 +409,15 @@ export async function submitCompositionPlan(
 
   const compDigest = await store.putJson(acceptedComposition, "ariadne.composition.accepted");
   runStatus.stage_roots.S04 = compDigest;
+  recordResultDependencies(runStatus, compDigest, [
+    "root:S03",
+    "root:S01",
+    "rubric:composition:v1",
+    ...Object.entries(modes).map(([modeRef, mode]) =>
+      `mode:${modeRef}:${computeCanonicalDigest(mode, "ariadne.composition.mode")}`,
+    ),
+    ...Object.values(bundles).flatMap((bundle) => (bundle.asset_refs ?? []).map((assetRef) => `asset:${assetRef}`)),
+  ]);
   runStatus.stage = "S04";
   runStatus.status = "advanced";
 

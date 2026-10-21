@@ -9,6 +9,7 @@ import {
   type QualitativeReceipt,
   type TrialPlan,
   type TrialPlanInput,
+  type TrustPolicy,
 } from "../../src/evolution-lab/composition/trial-receipts.js";
 import type { CompiledBundle, ObjectRef } from "../../src/evolution-lab/composition/types.js";
 import { compileWorkflowProposal, type WorkflowProposal, type WorkflowProposalInput } from "../../src/evolution-lab/composition/workflow-proposals.js";
@@ -80,6 +81,7 @@ function makeProposalInput(spec: CandidateSpec): WorkflowProposalInput {
     input_pointers: ["TASK_PROMPT"],
     output_pointers: ["PLAN_POINTER"],
     definition_refs: ["main"],
+    context_fallbacks: { DOMAIN_CONTEXT: "PROMPT_USER" as const },
     mode_bindings: [{ mode_id: "default" }],
   };
   const review = {
@@ -362,7 +364,10 @@ function buildSelection(specs: CandidateSpec[], defaultCandidateId: string, defa
 }
 
 const artifactResolver = { hasArtifact: () => true };
-const trustedTestHost = { trusted_hosts: ["selection-test-host"], required_evidence_provenance: ["live_host_execution"] };
+const trustedTestHost: TrustPolicy = {
+  trusted_hosts: ["selection-test-host"],
+  required_evidence_provenance: ["live_host_execution"],
+};
 
 describe("evaluated universal workflow selection and Thread v3", () => {
   it("selects only an eligible Pareto-frontier default and compiles the exact graph with bound references", async () => {
@@ -399,6 +404,7 @@ describe("evaluated universal workflow selection and Thread v3", () => {
       { framework_id: SOURCE_B.framework_id, revision: SOURCE_B.revision },
     ]);
     expect(thread.phases[0]?.mode_bindings[0]?.mode_ref.id).toBe("bundle:frame#default");
+    expect(thread.phases[0]?.context_fallbacks).toEqual({ DOMAIN_CONTEXT: "PROMPT_USER" });
     expect(thread.transitions[0]?.guard_predicate).toEqual({ kind: "equals", field: "task_ready", value: true });
     expect(thread.phases.some((phase) => phase.gate?.mandatory)).toBe(true);
     expect(JSON.stringify(thread)).not.toContain("private operational body");

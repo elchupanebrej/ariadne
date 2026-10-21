@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
-import type { AnalysisArtifactStore } from "./store.js";
+import { recordResultDependencies } from "./invalidation.js";
 import type {
   AcceptedComposition,
   AcceptedSharedCore,
+  AnalysisArtifactStore,
   BundleArtifactSet,
   BundleDefinition,
   BundleDependency,
@@ -399,6 +400,19 @@ export async function compileSharedBundles(
     },
     updated_at: now,
   };
+
+  recordResultDependencies(updatedStatus, bundleSetDigest, [
+    "root:S04",
+    `compiler:shared-bundles:${COMPILER_VERSION}`,
+    `policy:usability:${USABILITY_POLICY_VERSION}`,
+    ...Object.entries(plan.modes ?? {}).map(([modeRef, mode]) =>
+      `mode:${modeRef}:${computeCanonicalDigest(mode, "ariadne.composition.mode")}`,
+    ),
+    ...Object.values(artifactSet.bundles).flatMap((bundle) => bundle.localized_assets.flatMap((asset) => [
+      `asset:${asset.asset_ref}`,
+      `asset:${asset.asset_ref}:${asset.content_digest}:${asset.git_mode}`,
+    ])),
+  ]);
 
   await store.saveRunStatus(updatedStatus);
 
