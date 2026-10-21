@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { computeCanonicalDigest } from "./canonical-serialization.js";
 import { buildSourceInventory } from "./inventory.js";
+import {
+  continueAtomization,
+  prepareAtomizationRequest,
+  showAtomizationRequest,
+  submitAtomization,
+} from "./atomization.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -9,7 +15,11 @@ import type {
   RunStatus,
   SourceInventory,
   SourceRevision,
+  StageId,
+  SubmitResult,
   WorkRequest,
+  WorkRequestSet,
+  WorkSubmission,
 } from "./types.js";
 
 export async function startComposition(
@@ -121,6 +131,51 @@ export async function getCompositionStatus(
   const status = await store.loadRunStatus(runId);
   if (!status) {
     throw new Error(`Composition run '${runId}' not found`);
+  }
+  return status;
+}
+
+export async function prepareStage(
+  runRef: RunStatus | string,
+  stage: StageId,
+  store: AnalysisArtifactStore,
+  options: { storageRoot?: string } = {},
+): Promise<WorkRequestSet> {
+  const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (stage === "S01") {
+    return prepareAtomizationRequest(status, store, options);
+  }
+  throw new Error(`Stage preparation for '${stage}' is not yet supported`);
+}
+
+export async function showWorkRequest(
+  requestId: string,
+  store: AnalysisArtifactStore,
+  page = 1,
+  pageSize = 10,
+) {
+  return showAtomizationRequest(requestId, store, page, pageSize);
+}
+
+export async function submitStage(
+  runRef: RunStatus | string,
+  submission: WorkSubmission,
+  store: AnalysisArtifactStore,
+): Promise<SubmitResult> {
+  const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (status.stage === "S00" || status.stage === "S01") {
+    return submitAtomization(status, submission, store);
+  }
+  throw new Error(`Submission for stage '${status.stage}' is not supported`);
+}
+
+export async function continueComposition(
+  runRef: RunStatus | string,
+  store: AnalysisArtifactStore,
+): Promise<RunStatus> {
+  const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (status.stage === "S00" || status.stage === "S01") {
+    return continueAtomization(status, store);
   }
   return status;
 }

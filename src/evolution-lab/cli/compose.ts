@@ -1,8 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { FileAnalysisArtifactStore } from "../composition/store.js";
-import { getCompositionStatus, startComposition } from "../composition/coordinator.js";
-import type { ComposeRequest } from "../composition/types.js";
+import {
+  continueComposition,
+  getCompositionStatus,
+  prepareStage,
+  showWorkRequest,
+  startComposition,
+  submitStage,
+} from "../composition/coordinator.js";
+import type { ComposeRequest, StageId, WorkSubmission } from "../composition/types.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 
 export interface ComposeCommandOptions {
@@ -123,6 +130,155 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Run: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nComplete: ${runStatus.run_complete}\nApproval: ${runStatus.approval_state}\nActivation: ${runStatus.activation_state}\nPending: ${runStatus.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "prepare") {
+      let runId: string | undefined;
+      let stage: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--stage" && i + 1 < filteredArgs.length) {
+          stage = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!stage) throw new Error("Missing required argument --stage <stage>");
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const workSet = await prepareStage(runId, stage as StageId, store, { storageRoot });
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", workSet),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Prepared work request ${workSet.request.request_id} for stage ${stage}\nScope items: ${workSet.request.scope.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "show") {
+      let requestId: string | undefined;
+      let pageStr: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--request" && i + 1 < filteredArgs.length) {
+          requestId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--page" && i + 1 < filteredArgs.length) {
+          pageStr = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!requestId) throw new Error("Missing required argument --request <id>");
+      const page = pageStr ? parseInt(pageStr, 10) : 1;
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const pageResult = await showWorkRequest(requestId, store, page);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", pageResult),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Request: ${pageResult.request.request_id}\nPage: ${pageResult.page}/${pageResult.total_pages}\nItems: ${pageResult.items.length}/${pageResult.total_items}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "submit") {
+      let runId: string | undefined;
+      let submissionFile: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--submission" && i + 1 < filteredArgs.length) {
+          submissionFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!submissionFile) throw new Error("Missing required argument --submission <file>");
+
+      const absSubmission = isAbsolute(submissionFile) ? submissionFile : resolve(cwd, submissionFile);
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+
+      const subContent = await readFile(absSubmission, "utf8");
+      const submission = JSON.parse(subContent) as WorkSubmission;
+
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const submitResult = await submitStage(runId, submission, store);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", submitResult),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Accepted submission: ${submitResult.accepted_submission_ref}\nResolved keys: ${submitResult.resolved_keys.length}\nPending keys: ${submitResult.pending_keys.length}\nStage status: ${submitResult.stage_status}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "continue") {
+      let runId: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const runStatus = await continueComposition(runId, store);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", runStatus),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Run: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nPending obligations: ${runStatus.pending_obligations.length}\n`,
         stderr: "",
       };
     }

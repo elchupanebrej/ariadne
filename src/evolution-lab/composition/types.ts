@@ -28,6 +28,43 @@ export const STAGE_IDS: readonly StageId[] = [
   "S06", "S07", "S08", "S09", "S10", "S11", "S12",
 ] as const;
 
+export const BASIS_DIMENSIONS = [
+  "Contracts",
+  "Operations",
+  "Workflows",
+  "Traits",
+  "Policies",
+  "Artifacts",
+  "State",
+  "Adapters",
+  "Verification",
+] as const;
+
+export type BasisDimension = (typeof BASIS_DIMENSIONS)[number];
+
+export const RELATIONSHIP_KINDS = [
+  "invokes",
+  "depends_on",
+  "precedes",
+  "produces",
+  "consumes",
+  "reads",
+  "modifies",
+  "invalidates",
+  "constrains",
+  "configures",
+  "verifies",
+  "overrides",
+  "implements",
+  "specializes",
+  "composes",
+  "conflicts_with",
+  "equivalent_to",
+  "derived_from",
+] as const;
+
+export type RelationshipKind = (typeof RELATIONSHIP_KINDS)[number];
+
 export interface SourceSpan {
   source_ref: string;
   path: string;
@@ -35,6 +72,59 @@ export interface SourceSpan {
   byte_range: [number, number]; // [startByte, endByte)
   derived_lines?: [number, number];
   role?: string;
+}
+
+export interface ComponentDefinitionV2 {
+  ref: string;
+  dimension: BasisDimension;
+  normative_statement: string;
+  applicability?: string;
+  constraints?: string[];
+  spans: SourceSpan[];
+  origin: "source" | "derived";
+  source_witnesses?: string[];
+  dependencies?: Array<{ kind: RelationshipKind; target: string }>;
+}
+
+export interface SourceObligation {
+  ref: string;
+  skill_membership: string;
+  normative_statement: string;
+  applicability?: string;
+  spans: SourceSpan[];
+  strength?: "mandatory" | "recommended" | "optional";
+  exceptions?: string[];
+}
+
+export interface SkillAtomizationVerdict {
+  skill_id: string;
+  atoms: ComponentDefinitionV2[];
+  obligations: SourceObligation[];
+  relationships: Array<{ kind: RelationshipKind; source: string; target: string }>;
+  remainder?: string;
+}
+
+export interface SkillEvidenceChunk {
+  skill_id: string;
+  framework_id: string;
+  commit_sha: string;
+  path: string;
+  file_hash: Digest;
+  frontmatter_span: SourceSpan;
+  sections: Array<{ title: string; span: SourceSpan; content: string }>;
+  raw_content: string;
+}
+
+export interface SourceIRSet {
+  skills: Record<string, SkillAtomizationVerdict>;
+  atoms: Record<string, ComponentDefinitionV2>;
+  obligations: Record<string, SourceObligation>;
+  supersessions?: Array<{ prior_ref: string; new_ref: string; reason: string }>;
+}
+
+export interface WorkRequestSet {
+  request: WorkRequest;
+  evidence_chunks: Record<string, SkillEvidenceChunk>;
 }
 
 export interface SourceRevision {
