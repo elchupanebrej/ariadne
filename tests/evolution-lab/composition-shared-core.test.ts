@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runEvolutionLabCli } from "../../src/evolution-lab/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -15,29 +15,21 @@ import type {
   SkillAtomizationVerdict,
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import {
+  createSyntheticCompositionSources,
+  makeSyntheticCompositionRootWritable,
+} from "./helpers/synthetic-composition-sources.js";
 
 async function setupCompletedScope(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
+  const storageRoot = join(tempDir, "synthetic-storage");
+  const sources = await createSyntheticCompositionSources(storageRoot);
   const request: ComposeRequest = {
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
+    sources,
     base_generation: "empty",
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
   const status = await startComposition(request, store, { storageRoot });
   const s01Set = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -141,6 +133,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         /Cannot accept shared core: .* cells remain unjudged/,
       );
     } finally {
+      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -240,6 +233,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const coreRes2 = await submitStage(status, coreSub2, store);
       expect(coreRes2.stage_status).toBe("advanced");
     } finally {
+      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -350,6 +344,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         }, store),
       ).rejects.toThrow(/requires explicit residual delta statement/);
     } finally {
+      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -360,17 +355,17 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const { store, status, s03Set, s01IR } = await setupCompletedScope(tempDir);
       const atomList = Object.keys(s01IR.atoms);
 
-      // Pick one atom from Matt Pocock and one from Superpowers
-      const mpAtom = atomList.find((a) => a.includes("mattpocock"))!;
-      const spAtom = atomList.find((a) => a.includes("superpowers"))!;
+      // Pair one member from each generated synthetic source fixture.
+      const contractFixtureAtom = atomList.find((a) => a.includes("mattpocock"))!;
+      const workflowFixtureAtom = atomList.find((a) => a.includes("superpowers"))!;
 
       const sharedCellKey = s03Set.request.scope.find(
-        (k) => (k.includes(mpAtom) && k.includes(spAtom)),
+        (k) => (k.includes(contractFixtureAtom) && k.includes(workflowFixtureAtom)),
       )!;
 
       const remainingCells = s03Set.request.scope.filter((k) => k !== sharedCellKey);
 
-      // Complete all cells: mpAtom and spAtom are IDENTICAL, all other pairs are INDEPENDENT
+      // Complete all cells: the fixture pair is IDENTICAL, all other pairs are INDEPENDENT.
       await submitStage(status, {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
@@ -380,7 +375,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
           [sharedCellKey]: {
             cell_key: sharedCellKey,
             relation: "IDENTICAL",
-            rationale: "Exact behavioral and contract equivalence between Matt Pocock and Superpowers",
+            rationale: "Exact behavioral and contract equivalence in the generated synthetic fixture pair",
           },
           "block:all_remaining": {
             block_key: "block:all_remaining",
@@ -403,12 +398,12 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
           classes: {
             shared_tdd_core: {
               domain: "tdd",
-              members: [mpAtom, spAtom],
-              exemplar_ref: mpAtom,
-              exemplar_rationale: "Matt Pocock definition chosen as canonical exemplar for explicit invariant typing",
+              members: [contractFixtureAtom, workflowFixtureAtom],
+              exemplar_ref: contractFixtureAtom,
+              exemplar_rationale: "Synthetic contract fixture selected as the canonical exemplar for the test invariant",
               disposition_map: {
-                [mpAtom]: "IDENTICAL",
-                [spAtom]: "IDENTICAL",
+                [contractFixtureAtom]: "IDENTICAL",
+                [workflowFixtureAtom]: "IDENTICAL",
               },
             },
           },
@@ -430,13 +425,13 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       expect(acceptedCore.classes.shared_tdd_core).toBeDefined();
 
       // Check both source member references survive!
-      expect(acceptedCore.classes.shared_tdd_core.members).toContain(mpAtom);
-      expect(acceptedCore.classes.shared_tdd_core.members).toContain(spAtom);
-      expect(acceptedCore.atom_dispositions[mpAtom]).toBe("shared");
-      expect(acceptedCore.atom_dispositions[spAtom]).toBe("shared");
+      expect(acceptedCore.classes.shared_tdd_core.members).toContain(contractFixtureAtom);
+      expect(acceptedCore.classes.shared_tdd_core.members).toContain(workflowFixtureAtom);
+      expect(acceptedCore.atom_dispositions[contractFixtureAtom]).toBe("shared");
+      expect(acceptedCore.atom_dispositions[workflowFixtureAtom]).toBe("shared");
 
       // Check remaining atoms are source_only
-      const otherAtom = atomList.find((a) => a !== mpAtom && a !== spAtom)!;
+      const otherAtom = atomList.find((a) => a !== contractFixtureAtom && a !== workflowFixtureAtom)!;
       expect(acceptedCore.atom_dispositions[otherAtom]).toBe("source_only");
       expect(acceptedCore.source_only_atoms).toContain(otherAtom);
 
@@ -444,6 +439,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       expect(finalStatus.next_request?.stage).toBe("S04");
       expect(finalStatus.next_request?.kind).toBe("composition");
     } finally {
+      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -503,7 +499,14 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const subJson = JSON.parse(submitRes.stdout);
       expect(subJson.status).toBe("success");
       expect(subJson.data.stage_status).toBe("advanced");
+      expect(subJson.data.completion_report).toMatchObject({
+        run_id: status.run_id,
+        run_complete: false,
+        approval_state: "unapproved",
+        activation_state: "inactive",
+      });
     } finally {
+      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });

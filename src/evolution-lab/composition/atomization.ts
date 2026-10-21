@@ -445,7 +445,7 @@ export async function submitAtomization(
 
   const nextRequests: WorkRequest[] = [];
 
-  // Check if S01 is completely resolved (all 53 skills accounted for)
+  // Check if S01 is completely resolved (all source skills accounted for).
   if (remainingPendingKeys.length === 0) {
     const s01StageRoot = await store.putJson(sourceIRSet, "ariadne.stage.S01");
     runStatus.stage_roots.S01 = s01StageRoot;

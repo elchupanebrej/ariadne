@@ -71,6 +71,7 @@ import {
   type GenerationSealRequestWithBytes,
   type GenerationSealResult,
 } from "./generation.js";
+import { WorkSubmissionSchema } from "./types.js";
 
 export async function startComposition(
   request: ComposeRequest,
@@ -329,29 +330,37 @@ export async function submitStage(
   submission: WorkSubmission,
   store: AnalysisArtifactStore,
 ): Promise<SubmitResult> {
+  const parsedSubmission = WorkSubmissionSchema.safeParse(submission);
+  if (!parsedSubmission.success) {
+    const issues = parsedSubmission.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid work submission: ${issues}`);
+  }
+  const validatedSubmission = parsedSubmission.data;
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
-  if (submission.kind === "composition") {
-    return submitCompositionPlan(status, submission, store);
+  if (validatedSubmission.kind === "composition") {
+    return submitCompositionPlan(status, validatedSubmission, store);
   }
-  if (submission.kind === "shared-core") {
-    return submitSharedCore(status, submission, store);
+  if (validatedSubmission.kind === "shared-core") {
+    return submitSharedCore(status, validatedSubmission, store);
   }
-  if (submission.kind === "relations") {
-    return submitRelations(status, submission, store);
+  if (validatedSubmission.kind === "relations") {
+    return submitRelations(status, validatedSubmission, store);
   }
-  if (submission.kind === "basis-audit") {
-    return submitBasisAudit(status, submission, store);
+  if (validatedSubmission.kind === "basis-audit") {
+    return submitBasisAudit(status, validatedSubmission, store);
   }
-  if (submission.kind === "atomization") {
-    return submitAtomization(status, submission, store);
+  if (validatedSubmission.kind === "atomization") {
+    return submitAtomization(status, validatedSubmission, store);
   }
   if (status.stage === "S02" || (status.stage === "S01" && status.next_request?.kind === "basis-audit")) {
-    return submitBasisAudit(status, submission, store);
+    return submitBasisAudit(status, validatedSubmission, store);
   }
   if (status.stage === "S00" || status.stage === "S01") {
-    return submitAtomization(status, submission, store);
+    return submitAtomization(status, validatedSubmission, store);
   }
-  throw new Error(`Submission for stage '${status.stage}' and kind '${submission.kind}' is not supported`);
+  throw new Error(`Submission for stage '${status.stage}' and kind '${validatedSubmission.kind}' is not supported`);
 }
 
 export async function continueComposition(

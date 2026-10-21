@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
   syncFrameworkSnapshot,
   SnapshotReconstructionManifestSchema,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
 import { sliceSourceFile } from "../../src/evolution-lab/extraction/pipeline.js";
+import { runLegacyEvidenceAdapter } from "./helpers/legacy-evidence-cli.js";
 
 const temporaryRoots: string[] = [];
 
@@ -30,7 +30,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.base, fixture.storageRoot, fixture.registry, "base");
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "core-prepare",
         "--base", fixture.base.framework.slug,
@@ -84,7 +84,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     const judgmentsFile = join(fixture.root, "core-judgments-submission.json");
     await writeFile(judgmentsFile, `${JSON.stringify(submission, null, 2)}\n`);
 
-    const submitted = await runEvolutionLabCli(
+    const submitted = await runLegacyEvidenceAdapter(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -100,7 +100,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
 
     const outDir = join(fixture.root, "reconstructed-output");
 
-    const result = await runEvolutionLabCli(
+    const result = await runLegacyEvidenceAdapter(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -117,6 +117,11 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     expect(envelope.status).toBe("success");
     expect(envelope.command).toBe("reconstruct-snapshots");
     expect(envelope.diagnostics).toEqual([]);
+    expect(envelope.data).toMatchObject({
+      artifact_role: "legacy-reconstruction-proposal",
+      accepted_executable_realization: false,
+      pending_acceptance_stages: ["S04", "S05", "S06", "S11"],
+    });
 
     const baseData = envelope.data.base as Record<string, unknown>;
     const targetData = envelope.data.target as Record<string, unknown>;
@@ -129,6 +134,8 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
       file_count: 3,
       unit_count: 2,
       remainder_slice_count: 1,
+      archive_conservation_status: "verified",
+      accepted_executable_realization: false,
       integrity: {
         source_revision_verified: true,
         provenance_verified: true,
@@ -148,6 +155,8 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
       file_count: 3,
       unit_count: 2,
       remainder_slice_count: 1,
+      archive_conservation_status: "verified",
+      accepted_executable_realization: false,
       integrity: {
         source_revision_verified: true,
         provenance_verified: true,
@@ -209,7 +218,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.base, fixture.storageRoot, fixture.registry, "base");
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "core-prepare",
         "--base", fixture.base.framework.slug,
@@ -256,7 +265,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     const incompleteFile = join(fixture.root, "incomplete-core.json");
     await writeFile(incompleteFile, `${JSON.stringify(incompleteSubmission, null, 2)}\n`);
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -269,7 +278,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
 
-    const result = await runEvolutionLabCli(
+    const result = await runLegacyEvidenceAdapter(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -297,7 +306,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
     // Without running core-submit:
-    const missingCoreResult = await runEvolutionLabCli(
+    const missingCoreResult = await runLegacyEvidenceAdapter(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -313,6 +322,29 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     const envelope = parseEnvelope(missingCoreResult.stdout);
     expect(envelope.status).toBe("error");
     expect(envelope.diagnostics[0]?.message).toContain("Core classification not found");
+  });
+
+  it("does not let legacy snapshot reconstruction write into the active substrate root", async () => {
+    const fixture = await createTwoFrameworkFixture();
+    await writeRegistry(fixture.storageRoot, fixture.registry);
+
+    const result = await runLegacyEvidenceAdapter(
+      [
+        "reconstruct-snapshots",
+        "--base", fixture.base.framework.slug,
+        "--target", fixture.target.framework.slug,
+        "--base-commit", fixture.base.commitSha,
+        "--target-commit", fixture.target.commitSha,
+        "--out", join(fixture.storageRoot, "substrate"),
+        "--json",
+      ],
+      { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
+    );
+
+    expect(result.exitCode).toBe(2);
+    const envelope = parseEnvelope(result.stdout);
+    expect(envelope.status).toBe("error");
+    expect(envelope.diagnostics[0]?.message).toContain("use compose seal/activate");
   });
 });
 
@@ -451,11 +483,11 @@ async function syncPrepareAndDecompose(
   prefix: "base" | "target",
 ): Promise<void> {
   await syncFrameworkSnapshot(f.framework, { storageRoot });
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     ["discover", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     ["prepare", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
@@ -533,7 +565,7 @@ async function syncPrepareAndDecompose(
   const judgmentsFile = join(storageRoot, `submission-${prefix}.json`);
   await writeFile(judgmentsFile, `${JSON.stringify(decomposition, null, 2)}\n`);
 
-  const submitResult = await runEvolutionLabCli(
+  const submitResult = await runLegacyEvidenceAdapter(
     [
       "submit",
       "--repo", f.framework.slug,

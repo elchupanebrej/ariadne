@@ -21,6 +21,7 @@ import { PersistedCoreClassificationSchema } from "../evidence/core-classificati
 import { discoverUnits, DiscoveryManifestSchema } from "../extraction/discovery.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
 import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
+import { assertProposalOutputDirectory } from "./proposal-output.js";
 import {
   reconstructFrameworkFromCoreAndExtensions,
   SnapshotReconstructionIntegrityError,
@@ -225,6 +226,9 @@ export async function runReconstructSnapshotsCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        artifact_role: "legacy-reconstruction-proposal",
+        accepted_executable_realization: false,
+        pending_acceptance_stages: ["S04", "S05", "S06", "S11"],
         base: formatFrameworkResult(baseResult),
         target: formatFrameworkResult(targetResult),
       },
@@ -236,6 +240,10 @@ export async function runReconstructSnapshotsCommand(
 }
 
 function formatFrameworkResult(result: ReconstructFrameworkResult) {
+  const archiveConserved = result.integrity.source_revision_verified
+    && result.integrity.provenance_verified
+    && result.integrity.scope_complete
+    && result.integrity.remainder_byte_conservation;
   return {
     framework_id: result.manifest.framework_id,
     commit_sha: result.manifest.commit_sha,
@@ -246,6 +254,8 @@ function formatFrameworkResult(result: ReconstructFrameworkResult) {
     core_component_count: result.coreComponentCount,
     extension_component_count: result.extensionComponentCount,
     remainder_slice_count: result.remainderSliceCount,
+    archive_conservation_status: archiveConserved ? "verified" : "not-verified",
+    accepted_executable_realization: false,
     integrity: result.integrity,
   };
 }
@@ -321,11 +331,17 @@ async function resolveSelections(
     targetFramework.framework_id,
     targetCommitSha,
   );
-  const outputPath = args.outputPath
+  const requestedOutputPath = args.outputPath
     ? isAbsolute(args.outputPath)
       ? args.outputPath
       : resolve(cwd, args.outputPath)
     : defaultOut;
+  let outputPath: string;
+  try {
+    outputPath = assertProposalOutputDirectory({ outputPath: requestedOutputPath, cwd, storageRoot });
+  } catch (error) {
+    throw new ReconstructSnapshotsCommandError(error instanceof Error ? error.message : String(error), 2);
+  }
 
   return { storageRoot, baseFramework, baseCommitSha, targetFramework, targetCommitSha, outputPath };
 }

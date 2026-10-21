@@ -130,6 +130,14 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
 
   it("replays from a directory of individual saved judgment files", async () => {
     const fixture = await createReplayFixture();
+    const activeEvidenceManifestPath = join(
+      fixture.storageRoot,
+      "evidence",
+      fixture.base.framework.framework_id,
+      fixture.base.commitSha,
+      "evidence-manifest.json",
+    );
+    const existingActiveEvidenceManifest = await readFile(activeEvidenceManifestPath);
 
     const replayResult = await runEvolutionLabCli(
       [
@@ -147,8 +155,25 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     expect(replayResult.exitCode).toBe(0);
     const envelope = parseEnvelope(replayResult.stdout);
     expect(envelope.status).toBe("success");
+    expect(envelope.data).toMatchObject({
+      artifact_role: "historical-evidence-replay",
+      replay_status: "completed-from-persisted-judgments",
+      fresh_model_execution: false,
+      fresh_host_execution: false,
+      accepted_result_created: false,
+      active_generation_changed: false,
+      completion_scope: "saved-judgment-replay-only",
+      coordinator_completion_report: null,
+    });
+    expect(envelope.data.historical_judgment_inputs).toMatchObject({
+      base_decomposition: expect.stringMatching(/^[a-f0-9]{64}$/),
+      target_decomposition: expect.stringMatching(/^[a-f0-9]{64}$/),
+      core: expect.stringMatching(/^[a-f0-9]{64}$/),
+      roundtrip: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
     expect(envelope.data.roundtrip.complete).toBe(true);
     expect(envelope.data.roundtrip.total_skills).toBe(4);
+    await expect(readFile(activeEvidenceManifestPath)).resolves.toEqual(existingActiveEvidenceManifest);
   });
 
   it("replays using explicit judgment file arguments", async () => {

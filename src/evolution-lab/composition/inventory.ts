@@ -166,31 +166,6 @@ export async function buildSourceInventory(
     files.push(record);
   }
 
-  // Acceptance snapshot checks
-  if (
-    source.framework_id === "fmk:mattpocock-skills" &&
-    source.commit_sha === "49dd158d1076134a641b33efb035946536778336"
-  ) {
-    if (skills.length !== 38 || files.length !== 190) {
-      throw new InventoryError(
-        `Matt Pocock snapshot expectation violated: expected 38 skills/190 entries, found ${skills.length} skills/${files.length} entries`,
-        "INCOMPLETE_SCOPE",
-      );
-    }
-  }
-
-  if (
-    (source.framework_id === "fmk:obra-superpowers" || source.framework_slug === "superpowers") &&
-    source.commit_sha === "bb92a77741419a4ab5f06e711a283343f1ada0c3"
-  ) {
-    if (skills.length !== 15 || files.length !== 238) {
-      throw new InventoryError(
-        `Superpowers snapshot expectation violated: expected 15 skills/238 entries, found ${skills.length} skills/${files.length} entries`,
-        "INCOMPLETE_SCOPE",
-      );
-    }
-  }
-
   const inventorySummary = {
     framework_id: source.framework_id,
     commit_sha: source.commit_sha,

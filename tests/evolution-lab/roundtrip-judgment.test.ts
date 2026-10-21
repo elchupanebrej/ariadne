@@ -5,13 +5,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
   syncFrameworkSnapshot,
   RoundtripEvidenceManifestSchema,
   PersistedRoundtripJudgmentsSchema,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
 import { sliceSourceFile } from "../../src/evolution-lab/extraction/pipeline.js";
+import { runLegacyEvidenceAdapter } from "./helpers/legacy-evidence-cli.js";
 
 const temporaryRoots: string[] = [];
 
@@ -29,7 +29,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const fixture = await createCompleteRoundtripFixture();
 
     // 1. roundtrip-prepare
-    const prepResult = await runEvolutionLabCli(
+    const prepResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-prepare",
         "--base", fixture.base.framework.slug,
@@ -150,7 +150,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const submissionPath = join(fixture.root, "all-confident-judgments.json");
     await writeFile(submissionPath, `${JSON.stringify(submission, null, 2)}\n`);
 
-    const submitResult = await runEvolutionLabCli(
+    const submitResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -195,7 +195,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     });
 
     // 3. roundtrip-continue succeeds
-    const continueResult = await runEvolutionLabCli(
+    const continueResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-continue",
         "--base", fixture.base.framework.slug,
@@ -216,7 +216,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
   it("detects incomplete coverage when some skills lack judgments", async () => {
     const fixture = await createCompleteRoundtripFixture();
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "roundtrip-prepare",
         "--base", fixture.base.framework.slug,
@@ -261,7 +261,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const partialPath = join(fixture.root, "partial-judgments.json");
     await writeFile(partialPath, `${JSON.stringify(partialSubmission, null, 2)}\n`);
 
-    const submitResult = await runEvolutionLabCli(
+    const submitResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -279,7 +279,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     expect(submitEnvelope.data.status.total_unresolved).toBe(1);
 
     // roundtrip-continue must fail with code 1
-    const continueResult = await runEvolutionLabCli(
+    const continueResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-continue",
         "--base", fixture.base.framework.slug,
@@ -300,7 +300,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
   it("detects uncertain and negative judgments and supports incremental resolution", async () => {
     const fixture = await createCompleteRoundtripFixture();
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "roundtrip-prepare",
         "--base", fixture.base.framework.slug,
@@ -372,7 +372,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const imperfectPath = join(fixture.root, "imperfect-judgments.json");
     await writeFile(imperfectPath, `${JSON.stringify(imperfectSubmission, null, 2)}\n`);
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -385,7 +385,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
 
-    const continueFails = await runEvolutionLabCli(
+    const continueFails = await runLegacyEvidenceAdapter(
       [
         "roundtrip-continue",
         "--base", fixture.base.framework.slug,
@@ -435,7 +435,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const resolvedPath = join(fixture.root, "resolved-judgments.json");
     await writeFile(resolvedPath, `${JSON.stringify(resolvedSubmission, null, 2)}\n`);
 
-    const submitResolved = await runEvolutionLabCli(
+    const submitResolved = await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -452,7 +452,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     expect(submitResolvedEnvelope.data.status.complete).toBe(true);
 
     // roundtrip-continue now succeeds!
-    const continueSucceeds = await runEvolutionLabCli(
+    const continueSucceeds = await runLegacyEvidenceAdapter(
       [
         "roundtrip-continue",
         "--base", fixture.base.framework.slug,
@@ -469,7 +469,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
   it("enforces validation invariants on external LLM judgments", async () => {
     const fixture = await createCompleteRoundtripFixture();
 
-    await runEvolutionLabCli(
+    await runLegacyEvidenceAdapter(
       [
         "roundtrip-prepare",
         "--base", fixture.base.framework.slug,
@@ -505,7 +505,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const badSkillPath = join(fixture.root, "bad-skill.json");
     await writeFile(badSkillPath, `${JSON.stringify(badSkillSubmission, null, 2)}\n`);
 
-    const badSkillResult = await runEvolutionLabCli(
+    const badSkillResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -549,7 +549,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     const badAspectPath = join(fixture.root, "bad-aspect.json");
     await writeFile(badAspectPath, `${JSON.stringify(badAspectSubmission, null, 2)}\n`);
 
-    const badAspectResult = await runEvolutionLabCli(
+    const badAspectResult = await runLegacyEvidenceAdapter(
       [
         "roundtrip-submit",
         "--base", fixture.base.framework.slug,
@@ -665,7 +665,7 @@ async function createCompleteRoundtripFixture(): Promise<CompleteFixture> {
   await syncAndDecompose({ framework: targetFramework, commitSha: targetSha }, storageRoot, registry, "target");
 
   // Core prepare
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     [
       "core-prepare",
       "--base", baseFramework.slug,
@@ -719,7 +719,7 @@ async function createCompleteRoundtripFixture(): Promise<CompleteFixture> {
   const coreJudgmentsFile = join(root, "core-submission.json");
   await writeFile(coreJudgmentsFile, `${JSON.stringify(coreSubmission, null, 2)}\n`);
 
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     [
       "core-submit",
       "--base", baseFramework.slug,
@@ -733,7 +733,7 @@ async function createCompleteRoundtripFixture(): Promise<CompleteFixture> {
   );
 
   // Reconstruct snapshots
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     [
       "reconstruct-snapshots",
       "--base", baseFramework.slug,
@@ -765,11 +765,11 @@ async function syncAndDecompose(
   prefix: "base" | "target",
 ): Promise<void> {
   await syncFrameworkSnapshot(f.framework, { storageRoot });
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     ["discover", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     ["prepare", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
@@ -848,7 +848,7 @@ async function syncAndDecompose(
   const judgmentsFile = join(storageRoot, `submission-${prefix}.json`);
   await writeFile(judgmentsFile, `${JSON.stringify(decomposition, null, 2)}\n`);
 
-  await runEvolutionLabCli(
+  await runLegacyEvidenceAdapter(
     ["submit", "--repo", f.framework.slug, "--commit", f.commitSha, "--judgments", judgmentsFile, "--json"],
     { storageRoot, registry },
   );

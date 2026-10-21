@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { ZodError } from "zod";
@@ -106,12 +107,6 @@ export async function runReplayCommand(
     });
     tempDirsToClean = resolved.tempDirs;
 
-    const cliOptions = {
-      cwd: options.cwd,
-      storageRoot,
-      registry: options.registry,
-    };
-
     // Step 0: Sync snapshots if requested
     if (args.sync) {
       await syncFrameworkSnapshot(baseFramework, {
@@ -125,6 +120,26 @@ export async function runReplayCommand(
         commitSha: targetCommitSha,
       });
     }
+
+    // Replay is an isolated historical projection. Legacy evidence adapters
+    // may write their former record format, so run them in a disposable store.
+    const replayStorageRoot = await mkdtemp(join(tmpdir(), "evolution-lab-replay-store-"));
+    tempDirsToClean.push(replayStorageRoot);
+    for (const [framework, commitSha] of [
+      [baseFramework, baseCommitSha],
+      [targetFramework, targetCommitSha],
+    ] as const) {
+      const sourceSnapshot = join(storageRoot, "snapshots", framework.framework_id, commitSha);
+      const replaySnapshot = join(replayStorageRoot, "snapshots", framework.framework_id, commitSha);
+      await mkdir(join(replaySnapshot, ".."), { recursive: true });
+      await cp(sourceSnapshot, replaySnapshot, { recursive: true });
+    }
+
+    const cliOptions = {
+      cwd: options.cwd,
+      storageRoot: replayStorageRoot,
+      registry: options.registry,
+    };
 
     // Step 1: Base framework decomposition
     const basePrep = await runPrepareCommand(
@@ -339,17 +354,35 @@ export async function runReplayCommand(
 
     // Read evidence manifests to provide complete source manifest summaries
     const baseManifestRaw = JSON.parse(
-      await readFile(resolveEvidenceManifestPath(storageRoot, baseFramework.framework_id, baseCommitSha), "utf8"),
+      await readFile(resolveEvidenceManifestPath(replayStorageRoot, baseFramework.framework_id, baseCommitSha), "utf8"),
     );
     const targetManifestRaw = JSON.parse(
-      await readFile(resolveEvidenceManifestPath(storageRoot, targetFramework.framework_id, targetCommitSha), "utf8"),
+      await readFile(resolveEvidenceManifestPath(replayStorageRoot, targetFramework.framework_id, targetCommitSha), "utf8"),
     );
+
+    const historicalJudgmentInputs = {
+      base_decomposition: await sha256File(resolved.baseDecomposition),
+      target_decomposition: await sha256File(resolved.targetDecomposition),
+      ...(resolved.baseBasis ? { base_basis: await sha256File(resolved.baseBasis) } : {}),
+      ...(resolved.targetBasis ? { target_basis: await sha256File(resolved.targetBasis) } : {}),
+      core: await sha256File(resolved.core),
+      roundtrip: await sha256File(resolved.roundtrip),
+    };
 
     const baseRecon = reconData?.base as Record<string, any> | undefined;
     const targetRecon = reconData?.target as Record<string, any> | undefined;
     const rtStatus = rtContinueData?.status as Record<string, any> | undefined;
 
     const summaryData = {
+      artifact_role: "historical-evidence-replay",
+      replay_status: "completed-from-persisted-judgments",
+      historical_judgment_inputs: historicalJudgmentInputs,
+      fresh_model_execution: false,
+      fresh_host_execution: false,
+      accepted_result_created: false,
+      active_generation_changed: false,
+      completion_scope: "saved-judgment-replay-only",
+      coordinator_completion_report: null,
       base_framework_id: baseFramework.framework_id,
       base_commit_sha: baseCommitSha,
       target_framework_id: targetFramework.framework_id,
@@ -397,6 +430,9 @@ export async function runReplayCommand(
       },
       roundtrip: {
         complete: rtStatus?.complete ?? true,
+        completion_scope: "saved-judgment-replay-only",
+        fresh_model_execution: false,
+        fresh_host_execution: false,
         base_skill_count: rtStatus?.base?.total_skills ?? 0,
         target_skill_count: rtStatus?.target?.total_skills ?? 0,
         total_skills: rtStatus?.total_skills ?? 0,
@@ -420,6 +456,10 @@ export async function runReplayCommand(
       );
     }
   }
+}
+
+async function sha256File(path: string): Promise<string> {
+  return createHash("sha256").update(await readFile(path)).digest("hex");
 }
 
 function parseReplayArguments(args: readonly string[]): ReplayArguments {

@@ -441,7 +441,7 @@ export async function submitCompositionPlan(
     expected_schema: "BundleAndRealizationArtifactSet",
     hard_constraints: [
       "Pure deterministic compilation",
-      "All 53 source skill versions represented",
+      "All source skill versions represented",
       "Hermetic dependency and asset closures",
     ],
     created_at: now,

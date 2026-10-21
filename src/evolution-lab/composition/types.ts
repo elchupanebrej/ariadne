@@ -637,17 +637,19 @@ export interface InvalidatedResult {
   invalidated_at_revision: string;
 }
 
-export interface WorkSubmission {
-  request_id: string;
-  run_id: string;
-  kind: string;
-  submitter_id: string;
-  verdicts: Record<string, unknown>;
-  rationale: string;
-  uncertainty?: string;
-  evidence_refs: string[];
-  supersedes?: string[];
-}
+export const WorkSubmissionSchema = z.object({
+  request_id: z.string().min(1),
+  run_id: z.string().min(1),
+  kind: z.string().min(1),
+  submitter_id: z.string().min(1),
+  verdicts: z.record(z.string(), z.unknown()),
+  rationale: z.string().min(1),
+  uncertainty: z.string().optional(),
+  evidence_refs: z.array(z.string().min(1)),
+  supersedes: z.array(z.string().min(1)).optional(),
+}).passthrough();
+
+export type WorkSubmission = z.infer<typeof WorkSubmissionSchema>;
 
 export interface SubmitResult {
   accepted_submission_ref: string;

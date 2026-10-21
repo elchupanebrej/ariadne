@@ -129,13 +129,15 @@ async function runMetisDigest(args: readonly string[], io: CliIO): Promise<numbe
   }
 
   const lines = [
-    "Metis Digestion Complete",
+    "Metis Digest Proposal Prepared",
     `Source:    ${source}`,
     `Framework: ${result.framework_id}`,
-    `Digested Skills (${result.skills_digested.length}):`,
-    ...result.skills_digested.map((slug) => `  - ${slug} (${result.physical_skills_dir}/${slug})`),
-    `Components: ${result.components_ingested} ingested, ${result.components_deduplicated} deduplicated`,
-    "Autonomous Verification: Generated (B7 Verification)",
+    `Proposed Skills (${result.skills_proposed.length}):`,
+    ...result.skills_proposed.map((slug) => `  - ${slug}`),
+    `Proposed Components: ${result.components_proposed}`,
+    `Proposal: ${result.proposal_path}`,
+    `Pending external judgments: ${result.pending_obligations.length}`,
+    "Active substrate: unchanged",
   ];
 
   io.stdout.write(`${lines.join("\n")}\n`);

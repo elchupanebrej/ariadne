@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { chmod, mkdir, readFile, readdir, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import {
@@ -25,7 +25,6 @@ import {
   type ComponentDefinition,
   type Skill,
 } from "../metamodel/schema.js";
-import { renderPortableSkill } from "../reconstruction/reconstructors.js";
 import { analyzeSnapshotFiles } from "../extraction/decomposition.js";
 import { type FrameworkSourceConfig } from "../registry/schema.js";
 
@@ -37,16 +36,25 @@ export interface MetisSubstrateOptions {
 export interface DigestOptions {
   frameworkName?: string;
   commitSha?: string;
+  /** @deprecated Proposals do not render a physical skill projection. */
   modes?: SubstrateSkillMode[];
 }
 
 export interface DigestResult {
+  artifact_role: "digest-proposal";
   framework_id: string;
   commit_sha: string;
-  skills_digested: string[];
-  components_ingested: number;
-  components_deduplicated: number;
-  physical_skills_dir: string;
+  skills_proposed: string[];
+  components_proposed: number;
+  proposal_digest: string;
+  proposal_path: string;
+  pending_obligations: Array<{
+    id: string;
+    stage: "S01";
+    scope_key: string;
+    requirement_ids: ["R02"];
+    required_method: "external-judgment";
+  }>;
 }
 
 export interface MetisStatusSkillInfo {
@@ -139,141 +147,45 @@ export class MetisSubstrateEngine {
   }
 
   /**
-   * Ingests a Canonical IR Document into the Metis Substrate, deduplicating components,
-   * updating the index, and synchronizing the physical skill filesystem mirror.
+ * Writes a deterministic extraction proposal to an isolated proposal path.
+ * Accepted composition and generation activation own all substrate writes.
    */
   async digestDocument(
     document: CanonicalIRDocument,
     options: DigestOptions = {},
   ): Promise<DigestResult> {
     const validatedDoc = CanonicalIRDocumentSchema.parse(document);
-    const index = await this.loadIndex();
-    const now = new Date().toISOString();
-
-    let componentsIngested = 0;
-    let componentsDeduplicated = 0;
-    const digestedSkillSlugs: string[] = [];
-
-    await mkdir(this.skillsDir, { recursive: true });
-
-    for (const skill of validatedDoc.skills) {
-      const skillVersion = validatedDoc.skill_versions.find(
-        (v) => v.skill_id === skill.id,
-      );
-      const skillComponents = validatedDoc.component_definitions.filter((c) =>
-        skillVersion ? skillVersion.component_ids.includes(c.id) : true,
-      );
-      const skillRemainders = skillVersion ? skillVersion.remainder.slices : [];
-
-      // Deduplicate and index components
-      for (const component of skillComponents) {
-        const contentHash = computeComponentContentHash(component);
-        const existing = index.components[contentHash];
-        if (existing) {
-          componentsDeduplicated += 1;
-          if (!existing.source_frameworks.includes(validatedDoc.framework.id)) {
-            existing.source_frameworks.push(validatedDoc.framework.id);
-          }
-          if (!existing.skill_slugs.includes(skill.slug)) {
-            existing.skill_slugs.push(skill.slug);
-          }
-          existing.last_seen_at = now;
-        } else {
-          componentsIngested += 1;
-          const newRecord: SubstrateComponentRecord = {
-            id: component.id,
-            dimension: component.dimension,
-            name: component.name,
-            description: component.description,
-            normative_statement: component.normative_statement,
-            attributes: component.attributes,
-            content_hash: contentHash,
-            source_frameworks: [validatedDoc.framework.id],
-            skill_slugs: [skill.slug],
-            first_seen_at: now,
-            last_seen_at: now,
-          };
-          index.components[contentHash] = newRecord;
-        }
-      }
-
-      // Reconstruct portable SKILL.md
-      const renderedSkill = renderPortableSkill({
-        name: skill.name,
-        description: skill.description,
-        frameworkName: validatedDoc.framework.name,
-        components: skillComponents,
-        remainders: skillRemainders,
-        modes: options.modes,
-      });
-
-      // Synchronize physical mirror
-      const skillPhysicalDir = resolveSubstrateSkillDirectory(this.storageRoot, skill.slug);
-      const testsDir = join(skillPhysicalDir, "tests");
-      await mkdir(testsDir, { recursive: true });
-
-      const skillFilePath = join(skillPhysicalDir, "SKILL.md");
-      await writeFile(skillFilePath, renderedSkill, "utf8");
-
-      const testFilePath = join(testsDir, "verify.test.ts");
-      const verificationSuite = renderVerificationSuite(skill, skillComponents);
-      await writeFile(testFilePath, verificationSuite, "utf8");
-
-      const verifyShPath = join(skillPhysicalDir, "verify.sh");
-      const verifyScript = renderVerifyScript(skill);
-      await writeFile(verifyShPath, verifyScript, "utf8");
-      try {
-        await chmod(verifyShPath, 0o755);
-      } catch {
-        // Ignored on environments that do not support POSIX permissions
-      }
-
-      const contentHash = createHash("sha256").update(renderedSkill, "utf8").digest("hex");
-      const dimensions = [...new Set(skillComponents.map((c) => c.dimension))] as BasisDimension[];
-      const existingSkill = index.skills[skill.slug];
-
-      const skillRecord: SubstrateSkillRecord = {
-        slug: skill.slug,
-        name: skill.name,
-        description: skill.description,
-        version: "1.0.0",
-        source_frameworks: [
-          ...new Set([...(existingSkill?.source_frameworks ?? []), validatedDoc.framework.id]),
-        ],
-        component_ids: skillComponents.map((c) => c.id),
-        remainder_slice_ids: skillRemainders.map((s) => s.id),
-        content_hash: contentHash,
-        canonical_basis_dimensions: dimensions.length > 0 ? dimensions : ["Contracts"],
-        physical_path: `skills/${skill.slug}`,
-        verification_suite_path: `skills/${skill.slug}/tests/verify.test.ts`,
-        modes: options.modes,
-        digested_at: now,
-      };
-
-      index.skills[skill.slug] = skillRecord;
-      digestedSkillSlugs.push(skill.slug);
-    }
-
-    index.stats.total_skills = Object.keys(index.skills).length;
-    index.stats.total_components = Object.keys(index.components).length;
-    index.stats.total_deduplicated_components += componentsDeduplicated;
-    index.updated_at = now;
-
-    await this.saveIndex(index);
+    const serialized = `${JSON.stringify(validatedDoc, null, 2)}\n`;
+    const proposalDigest = createHash("sha256").update("ariadne.digest-proposal.v1\0", "utf8").update(serialized, "utf8").digest("hex");
+    const proposalPath = join(
+      this.storageRoot,
+      "proposals",
+      "digest",
+      validatedDoc.framework.slug,
+      validatedDoc.framework_version.commit_sha,
+      `${proposalDigest}.json`,
+    );
+    await persistImmutableProposal(proposalPath, serialized);
 
     return {
+      artifact_role: "digest-proposal",
       framework_id: validatedDoc.framework.id,
       commit_sha: validatedDoc.framework_version.commit_sha,
-      skills_digested: digestedSkillSlugs,
-      components_ingested: componentsIngested,
-      components_deduplicated: componentsDeduplicated,
-      physical_skills_dir: this.skillsDir,
+      skills_proposed: validatedDoc.skills.map((skill) => skill.slug),
+      components_proposed: validatedDoc.component_definitions.length,
+      proposal_digest: proposalDigest,
+      proposal_path: proposalPath,
+      pending_obligations: validatedDoc.skill_versions.map((version) => ({
+        id: `ob:s01:${version.id}`,
+        stage: "S01" as const,
+        scope_key: version.id,
+        requirement_ids: ["R02"] as ["R02"],
+        required_method: "external-judgment" as const,
+      })),
     };
   }
 
-  /**
-   * Digests a local directory or Canonical IR document into the Substrate.
-   */
+  /** Reads a local directory or proposal IR and records an isolated digest proposal. */
   async digestSource(sourcePath: string, options: DigestOptions = {}): Promise<DigestResult> {
     const resolvedPath = isAbsolute(sourcePath) ? sourcePath : resolve(this.cwd, sourcePath);
     if (!existsSync(resolvedPath)) {
@@ -376,6 +288,28 @@ export class MetisSubstrateEngine {
         total_equivalence_classes: 0,
       },
     };
+  }
+}
+
+async function persistImmutableProposal(path: string, payload: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  try {
+    const existing = await readFile(path, "utf8");
+    if (existing !== payload) throw new Error(`Digest proposal content mismatch at '${path}'`);
+    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+
+  const temporaryPath = `${path}.pending-${process.pid}-${randomUUID()}`;
+  try {
+    await writeFile(temporaryPath, payload, { flag: "wx", mode: 0o600 });
+    await rename(temporaryPath, path);
+  } catch (error) {
+    await rm(temporaryPath, { force: true }).catch(() => undefined);
+    const existing = await readFile(path, "utf8").catch(() => undefined);
+    if (existing === payload) return;
+    throw error;
   }
 }
 

@@ -1,8 +1,10 @@
 # Evolution Lab CLI
 
-The Evolution Lab collects a pinned repository snapshot, discovers its units,
-builds and validates Canonical IR, then compares, reconstructs, visualizes,
-synthesizes, or evaluates that IR. It has no runtime LLM dependency.
+The Evolution Lab collects pinned repository snapshots and produces structural
+analysis proposals. Composition runs bind evidence to pinned requests and report
+pending work, approval, and activation separately. Legacy analysis and
+reconstruction commands remain proposal, archive, or historical replay tools;
+they do not create an accepted or active generation.
 
 ## Build and install
 
@@ -59,8 +61,10 @@ frameworks there, or edit the generated registry. For example:
 
 `--repo` accepts either the registry slug or its `framework_id`. `--commit`
 pins a full commit SHA; without it, the default ref is resolved. Snapshots are
-stored under `.harness-lab/snapshots/<framework-id>/<commit-sha>/` and Canonical
-IR under `.harness-lab/ir/<framework-id>/<commit-sha>/canonical.json`.
+stored under `.harness-lab/snapshots/<framework-id>/<commit-sha>/`. `analyze`
+writes a structural proposal under `.harness-lab/proposals/analysis/`; it does
+not overwrite a canonical accepted-result root. Older IR under `.harness-lab/ir/`
+can still be read by legacy tools as historical input.
 The sealed snapshot contains `source.tar` and its manifest. Ingestion does not
 extract archive members to a `raw/` directory; discovery, validation, daemon
 processing, and reconstruction read files through the manifest-verifying
@@ -87,7 +91,12 @@ coverage; consumers should treat incomplete ASTs as partial evidence.
 ```sh
 evolution-lab sync --repo my-framework [--commit <sha>]
 evolution-lab discover --repo my-framework [--commit <sha>]
-evolution-lab analyze --repo my-framework [--commit <sha>] --deterministic-only
+evolution-lab analyze --repo my-framework [--commit <sha>]
+evolution-lab prepare --repo my-framework [--commit <sha>]
+evolution-lab compose start --request compose-request.json --out <analysis-root> --json
+evolution-lab compose prepare --run <id> --stage <stage> --json
+evolution-lab compose submit --run <id> --submission <file> --json
+evolution-lab compose status --run <id> --json
 evolution-lab validate --ir .harness-lab/ir/<framework-id>/<sha>/canonical.json
 evolution-lab compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
 evolution-lab reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir> [--behavioral]
@@ -102,13 +111,30 @@ recipe shape (`name`, `version`, `sources`, `overrides.dimension_defaults`,
 and `target_export`). YAML source `include` selectors may use inline or
 indented lists. The parser rejects YAML features outside this recipe shape.
 
-`discover` reads the sealed snapshot archive and does not run decomposition or
-write Canonical IR. `analyze` performs deterministic extraction and persists
-the result. `--enable-llm` activates an injected `tier2Classifier` supplied to
-`runEvolutionLabCli`; it classifies unnormalized remainder slices and records
-`llm-structured` provenance in the resulting IR. Evolution Lab does not select
-or invoke a model provider. Without an injected classifier, the command returns
-an actionable configuration error.
+`discover` reads the sealed snapshot archive and does not run semantic review or
+write accepted IR. `analyze` performs structural extraction and writes a
+proposal with explicit pending judgment obligations. Its compatibility flag
+`--enable-llm` is rejected with prepare/submit guidance; an injected
+`tier2Classifier` callback is never invoked. The legacy `submit`,
+`basis-submit`, `core-submit`, and `roundtrip-submit` commands return a
+structured unsupported/pending response and do not write the old evidence
+store. Submit request-bound work through `compose submit`, which validates the
+common `WorkSubmission` envelope and the coordinator's pending request, scope,
+and evidence references. Existing old evidence records remain readable as
+historical input.
+
+Metis digest writes a content-addressed digest proposal under
+`.harness-lab/proposals/digest/` and leaves the active substrate unchanged.
+Synthesis writes `synthesis-proposal` artifacts; heuristic recipe selection is
+reported as proposal authority, and its response does not claim acceptance or
+activation. Both commands reject active substrate output destinations.
+
+`reconstruct-snapshots` reports byte-conservation status for the archived
+source projection and explicitly reports that it did not produce an accepted
+executable realization. `replay` hashes the saved judgment files it consumed,
+uses a disposable evidence store, and labels its complete round-trip result as
+historical judgment replay only. It does not claim fresh model or host
+execution, composition completion, approval, or activation.
 
 `reconstruct --behavioral` additionally compares baseline and reconstructed
 execution traces against the Tier 2 thresholds. Hosts provide a

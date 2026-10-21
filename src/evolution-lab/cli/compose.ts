@@ -5,6 +5,7 @@ import {
   compilePortableSourceRealizations,
   compileSharedBundles,
   continueComposition,
+  describeCompletion,
   getCompositionStatus,
   rebaseComposition,
   prepareStage,
@@ -374,11 +375,12 @@ export async function runComposeCommand(
 
       const store = new FileAnalysisArtifactStore(absOutDir);
       const submitResult = await submitStage(runId, submission, store);
+      const completionReport = await describeCompletion(runId, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", submitResult),
+          stdout: emitJson("success", { ...submitResult, completion_report: completionReport }),
           stderr: "",
         };
       }

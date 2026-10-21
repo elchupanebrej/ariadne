@@ -50,7 +50,15 @@ describe("reconstruct CLI command handler", () => {
     );
 
     expect(result.exitCode).toBe(0);
-    expect(JSON.parse(result.stdout).status).toBe("success");
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: "success",
+      data: {
+        artifact_role: "legacy-reconstruction-proposal",
+        accepted_executable_realization: false,
+        archive_conservation_status: "not-applicable",
+        behavioral_status: "not-run",
+      },
+    });
     const skill = await readFile(join(outputPath, ".agents/skills/tdd/SKILL.md"), "utf8");
     const report = JSON.parse(await readFile(join(storageRoot, "reconstructions", "example-harness-0123456789ab-portable-skills", "structural-fidelity.json"), "utf8"));
     expect(skill).toContain("## Normative Contracts");
@@ -182,5 +190,24 @@ describe("reconstruct CLI command handler", () => {
     expect(JSON.parse(result.stdout).data.structural_verdict).toBe("PASS");
     expect(await readFile(join(outputPath, "README.md"))).toEqual(sourceFiles.get("README.md"));
     expect((await stat(join(outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
+    expect(JSON.parse(result.stdout).data.archive_conservation_status).toBe("verified");
+  });
+
+  it("refuses to publish a legacy reconstruction into the active substrate", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "ariadne-reconstruct-active-"));
+    temporaryDirectories.push(cwd);
+    const { document } = analyzeSnapshotFiles({ framework, commitSha, files: new Map([["skills/tdd/SKILL.md", "# TDD\nVerify behavior.\n"]]) });
+    const irPath = join(cwd, "canonical.json");
+    const storageRoot = join(cwd, "storage");
+    await writeFile(irPath, `${JSON.stringify(document)}\n`);
+
+    const result = await runReconstructCommand(
+      ["--ir", irPath, "--target-format", "portable-skills", "--out", join(storageRoot, "substrate", "skills")],
+      { cwd, storageRoot },
+    );
+
+    expect(result.exitCode).toBe(2);
+    expect(JSON.parse(result.stdout).diagnostics[0].message).toContain("compose seal/activate");
+    await expect(stat(join(storageRoot, "substrate", "skills"))).rejects.toMatchObject({ code: "ENOENT" });
   });
 });

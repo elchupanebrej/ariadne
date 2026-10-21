@@ -4,19 +4,16 @@ export { runCompareCommand, type CompareCommandOptions, type CompareCommandResul
 export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";
 export { runDiscoverCommand, type DiscoverCommandOptions, type DiscoverCommandResult } from "./discover.js";
 export { runPrepareCommand, type PrepareCommandOptions, type PrepareCommandResult } from "./prepare.js";
-export { runSubmitCommand, type SubmitCommandOptions, type SubmitCommandResult } from "./submit.js";
 export { runContinueCommand, type ContinueCommandOptions, type ContinueCommandResult } from "./continue.js";
 export {
   runBasisContinueCommand,
   runBasisPrepareCommand,
-  runBasisSubmitCommand,
   type BasisCommandOptions,
   type BasisCommandResult,
 } from "./basis-audit.js";
 export {
   runCoreContinueCommand,
   runCorePrepareCommand,
-  runCoreSubmitCommand,
   type CoreCommandOptions,
   type CoreCommandResult,
 } from "./core-classification.js";
@@ -30,7 +27,6 @@ export {
 export {
   runRoundtripContinueCommand,
   runRoundtripPrepareCommand,
-  runRoundtripSubmitCommand,
   type RoundtripCommandOptions,
   type RoundtripCommandResult,
 } from "./roundtrip-judgment.js";
