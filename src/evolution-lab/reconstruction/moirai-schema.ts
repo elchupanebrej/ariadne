@@ -218,7 +218,7 @@ export const ThreadV3PhaseSchema = z.object({
   mode_bindings: z.array(ThreadV3PhaseModeBindingSchema).min(1),
   input_pointers: z.array(z.string().min(1)),
   output_pointers: z.array(z.string().min(1)),
-  context_fallbacks: z.record(ContextPointerTypeSchema, ContextFallbackSchema).optional(),
+  context_fallbacks: z.partialRecord(ContextPointerTypeSchema, ContextFallbackSchema).optional(),
   gate: z.object({ kind: MasterPathGateKindSchema, mandatory: z.boolean() }).optional(),
   claim_refs: z.array(z.string().min(1)),
 });

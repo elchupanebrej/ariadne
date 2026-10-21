@@ -1026,7 +1026,7 @@ function buildAssessments(
       }
     }
     const baselineOkay = baselineAssessments.length === policy.source_frameworks.length && baselineAssessments.every(supportedBaseline);
-    if (!baselineOkay && hardStatus !== "failed") reasons.push("The candidate has a quality regression or inconclusive dimension against at least one required original baseline.");
+    if (!baselineOkay) reasons.push("The candidate has a quality regression or inconclusive dimension against at least one required original baseline.");
     const eligible = hardStatus === "passed" && qualityStatus === "passed" && baselineOkay;
     return {
       candidate_ref: candidateRef(proposal),
