@@ -12,6 +12,7 @@ export {
   startComposition,
   getCompositionStatus,
   rebaseComposition,
+  updateCompositionSources,
   prepareStage,
   showWorkRequest,
   submitStage,
@@ -37,6 +38,8 @@ export {
   compileWorkflowCandidateArtifact,
   prepareWorkflowProposalRequest,
   validateCandidateSetOptions,
+  type SourceInventoryChange,
+  type SourceVectorUpdateReport,
 } from "./composition/coordinator.js";
 export { FileAnalysisArtifactStore } from "./composition/store.js";
 export { WorkSubmissionSchema } from "./composition/types.js";
@@ -50,6 +53,7 @@ export type {
   QualitativeReceipt,
   RunStatus,
   SkillSemanticFidelityVerdict,
+  SourceRegistration,
   SourceInventory,
   SourceRealizationArtifactSet,
   SourceRevision,

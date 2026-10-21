@@ -56,12 +56,14 @@ describe("empty-state shared-core acceptance fixture", () => {
 
     for (const name of [
       "startComposition",
+      "updateCompositionSources",
       "prepareStage",
       "submitStage",
       "continueComposition",
       "sealGeneration",
       "planActivation",
       "activateGeneration",
+      "rollbackGeneration",
       "pinGeneration",
       "readPinnedArtifact",
       "prepareSemanticFidelityRequest",
@@ -160,6 +162,66 @@ describe("empty-state shared-core acceptance fixture", () => {
     expect(runStatus.stage_roots).not.toHaveProperty("S07");
     expect(runStatus).not.toHaveProperty("thread");
     expect(runStatus).not.toHaveProperty("routes");
+  });
+
+  it("updates an installed empty-state run with a held-out source and persists the source vector report", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-installed-source-update-"));
+    temporaryRoots.push(root);
+    const groundTruth = JSON.parse(await readFile(join(fixtureDirectory, "ground-truth.json"), "utf8")) as {
+      sources: Array<{ key: string; framework_id: string; framework_slug: string; aliases: string[] }>;
+    };
+    const snapshotsRoot = join(root, "snapshot-storage");
+    const analysisRoot = join(root, "analysis");
+    const sources = await createLocalSnapshots(root, snapshotsRoot, groundTruth.sources);
+    const store = new labApi.FileAnalysisArtifactStore(analysisRoot);
+    const started = await labApi.startComposition({
+      sources,
+      base_generation: "empty",
+      task_domain_policy: "synthetic empty-state source-update acceptance only",
+      out_dir: analysisRoot,
+    }, store, { storageRoot: snapshotsRoot });
+
+    const originalSource = sources[0];
+    const originalSpec = groundTruth.sources[0];
+    if (!originalSource || !originalSpec) throw new Error("Missing synthetic source registration for held-out fixture");
+    const heldOutFramework = {
+      framework_id: "fmk:held-out",
+      name: "Held-Out Synthetic Source",
+      slug: "held-out",
+      description: "Synthetic protocol fixture source; no live semantic evidence.",
+      repository_url: join(root, "repositories", originalSpec.key),
+      default_ref: "main",
+      adapter_type: "agent-skills",
+      discovery_patterns: ["skills/**/SKILL.md"],
+      exclude_patterns: [".git/**"],
+      max_file_size_bytes: 100_000,
+      tags: ["test", "synthetic", "held-out"],
+      enabled: true,
+      reference_role: "primary",
+      pinned_commit_sha: originalSource.commit_sha,
+    };
+    await labApi.syncFrameworkSnapshot(heldOutFramework, { storageRoot: snapshotsRoot });
+    const heldOutRegistration = {
+      framework_id: heldOutFramework.framework_id,
+      framework_slug: heldOutFramework.slug,
+      repository_locator: "local-fixture:held-out",
+      commit_sha: originalSource.commit_sha,
+      registered_aliases: [heldOutFramework.slug],
+    };
+
+    const report = await labApi.updateCompositionSources(started, [...sources, heldOutRegistration], store, { storageRoot: snapshotsRoot });
+    const persisted = await store.loadRunStatus(started.run_id);
+
+    expect(report.added_framework_ids).toEqual([heldOutFramework.framework_id]);
+    expect(report.added_skill_ids.length).toBeGreaterThan(0);
+    expect(report.added_skill_ids.every((skillId: string) => skillId.startsWith("skill:held-out:"))).toBe(true);
+    expect(report.status).toMatchObject({ stage: "S00", status: "awaiting_judgment", run_revision: report.run_revision });
+    expect(persisted).toMatchObject({
+      run_revision: report.run_revision,
+      sources: report.status.sources,
+      stage_roots: report.status.stage_roots,
+      status: "awaiting_judgment",
+    });
   });
 
   it("starts from two local snapshots with only S00, then keeps seven of eight skills pending after a protocol replay", async () => {
