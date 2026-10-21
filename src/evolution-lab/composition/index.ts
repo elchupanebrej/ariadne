@@ -11,4 +11,5 @@ export * from "./bundle-compilation.js";
 export * from "./source-realizations.js";
 export * from "./command-closures.js";
 export * from "./trial-receipts.js";
+export * from "./fidelity-verification.js";
 export * from "./coordinator.js";

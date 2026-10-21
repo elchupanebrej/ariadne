@@ -14,6 +14,7 @@ import {
   deriveTrialRequests,
   submitTrialReceipts,
   aggregateTrialResults,
+  buildFidelityVerificationReport,
 } from "../composition/coordinator.js";
 import type {
   ComposeRequest,
@@ -23,7 +24,10 @@ import type {
   TrialPlanInput,
   ExecutionReceipt,
   QualitativeReceipt,
+  SourceRealizationArtifactSet,
+  SkillSemanticFidelityVerdict,
 } from "../composition/types.js";
+import type { BehavioralFidelityReport } from "../reconstruction/behavioral-oracle.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 
 export interface ComposeCommandOptions {
@@ -474,6 +478,58 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Comparison: ${comparison.comparison_id}\nTrack: ${comparison.track}\nOverall status: ${comparison.overall_status}\nExecuted: ${comparison.executed_cells}/${comparison.total_planned_cells}\nPassed: ${comparison.passed_cells}, Failed: ${comparison.failed_cells}, Inconclusive: ${comparison.inconclusive_cells}, Pending: ${comparison.pending_cells.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "verify-fidelity") {
+      let runId: string | undefined;
+      let realFile: string | undefined;
+      let semFile: string | undefined;
+      let diffFile: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--realizations" && i + 1 < filteredArgs.length) {
+          realFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--semantic" && i + 1 < filteredArgs.length) {
+          semFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--differential" && i + 1 < filteredArgs.length) {
+          diffFile = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!realFile) throw new Error("Missing required argument --realizations <file>");
+      if (!semFile) throw new Error("Missing required argument --semantic <file>");
+      if (!diffFile) throw new Error("Missing required argument --differential <file>");
+
+      const absReal = isAbsolute(realFile) ? realFile : resolve(cwd, realFile);
+      const absSem = isAbsolute(semFile) ? semFile : resolve(cwd, semFile);
+      const absDiff = isAbsolute(diffFile) ? diffFile : resolve(cwd, diffFile);
+
+      const realizationSet = JSON.parse(await readFile(absReal, "utf8")) as SourceRealizationArtifactSet;
+      const semanticVerdicts = JSON.parse(await readFile(absSem, "utf8")) as Record<string, SkillSemanticFidelityVerdict>;
+      const differentialReports = JSON.parse(await readFile(absDiff, "utf8")) as Record<string, BehavioralFidelityReport>;
+
+      const report = buildFidelityVerificationReport({
+        runId,
+        realizationSet,
+        semanticVerdicts,
+        differentialReportsByFramework: differentialReports,
+      });
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", report),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Fidelity Verification Report: ${report.report_id}\nOverall verdict: ${report.overall_verdict}\nFrameworks: ${report.evaluated_frameworks.join(", ")}\n`,
         stderr: "",
       };
     }

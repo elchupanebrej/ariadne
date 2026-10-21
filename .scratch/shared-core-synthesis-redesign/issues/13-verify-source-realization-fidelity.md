@@ -1,6 +1,6 @@
 # 13: Verify each actual source realization against its original
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 10-preserve-source-command-closures, 12-enforce-evidence-aware-gates
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#6-trialevidenceapproval-contracts)

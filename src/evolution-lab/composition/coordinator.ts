@@ -446,3 +446,12 @@ export {
   computeHostConfigDigest,
 };
 
+export {
+  prepareSemanticFidelityRequest,
+  validateSemanticFidelitySubmission,
+  evaluateDifferentialFidelity,
+  buildFidelityVerificationReport,
+  probeInstructionMutation,
+} from "./fidelity-verification.js";
+
+

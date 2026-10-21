@@ -710,3 +710,10 @@ export type {
   ComparisonResult,
 } from "./trial-receipts.js";
 
+export type {
+  SkillSemanticFidelityVerdict,
+  SourceFidelityStrataResult,
+  FidelityVerificationReport,
+} from "./fidelity-verification.js";
+
+
