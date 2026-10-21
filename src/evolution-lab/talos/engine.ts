@@ -14,11 +14,13 @@ import {
   type TalosViolation,
   type TalosWorkflowReport,
 } from "./schema.js";
+import { isTautologicalTestContent } from "./policy.js";
 
 export interface TalosOptions {
   storageRoot?: string;
   cwd?: string;
   workflowsDir?: string;
+  archOracleRunner?: () => Promise<{ passed: boolean; violations?: string[] }>;
 }
 
 /**
@@ -38,8 +40,10 @@ export class TalosVerificationHarness {
   readonly indexPath: string;
   readonly skillsDir: string;
   readonly workflowsDir: string;
+  readonly options: TalosOptions;
 
   constructor(options: TalosOptions = {}) {
+    this.options = options;
     this.cwd = options.cwd ?? process.cwd();
     this.storageRoot = options.storageRoot
       ? isAbsolute(options.storageRoot)
@@ -115,6 +119,22 @@ export class TalosVerificationHarness {
         ? fidelityScores.reduce((sum, score) => sum + score, 0) / fidelityScores.length
         : 1.0;
 
+    let archStatus: "PASS" | "FAIL" = "PASS";
+    if (this.options?.archOracleRunner) {
+      const archRes = await this.options.archOracleRunner();
+      if (!archRes.passed) {
+        archStatus = "FAIL";
+        allViolations.push(
+          ...(archRes.violations || []).map((v) => ({
+            entity: "architecture",
+            code: "ARCHITECTURE_INVARIANT_VIOLATION",
+            message: v,
+            severity: "fatal" as const,
+          })),
+        );
+      }
+    }
+
     const hasFatalViolations = allViolations.some((v) => v.severity === "fatal");
     const verdict = hasFatalViolations ? "FAIL" : "PASS";
 
@@ -127,7 +147,7 @@ export class TalosVerificationHarness {
       workflows_evaluated: workflowReports.length,
       workflows_passed: workflowsPassed,
       structural_fidelity_score: Number(averageFidelity.toFixed(4)),
-      architectural_invariants_status: "PASS",
+      architectural_invariants_status: archStatus,
       skills: skillReports,
       workflows: workflowReports,
       violations: allViolations,
@@ -218,6 +238,20 @@ export class TalosVerificationHarness {
         message: "tests/verify.test.ts is missing; each physical skill must have an autonomous B7 verification suite",
         severity: "fatal",
       });
+    } else {
+      try {
+        const testContent = await readFile(testFile, "utf8");
+        if (isTautologicalTestContent(testContent)) {
+          violations.push({
+            entity: `skills/${slug}/tests/verify.test.ts`,
+            code: "TAUTOLOGICAL_VERIFICATION",
+            message: "Test suite is tautological (expect(true)) and cannot satisfy a behavior claim",
+            severity: "fatal",
+          });
+        }
+      } catch {
+        // file reading issue handled elsewhere
+      }
     }
 
     if (!hasVerifyScript) {

@@ -27,11 +27,19 @@ export const TALOS_GATE_NAMES = [
   "ARCHITECTURE_ORACLE_AND_BENCHMARK_GATE",
 ] as const;
 
+import {
+  GateStatusSchema,
+  type GateStatus,
+  isTautologicalTestContent,
+  deriveEvidentiaryRung,
+} from "./policy.js";
+
 export const TalosGateNameSchema = z.enum(TALOS_GATE_NAMES);
 export type TalosGateName = z.infer<typeof TalosGateNameSchema>;
 
 export const TalosGateResultSchema = z.object({
   gate_name: TalosGateNameSchema,
+  status: GateStatusSchema.optional().default("passed"),
   passed: z.boolean(),
   duration_ms: z.number().nonnegative(),
   assertions_evaluated: z.number().int().positive(),
@@ -40,14 +48,17 @@ export const TalosGateResultSchema = z.object({
 export type TalosGateResult = z.infer<typeof TalosGateResultSchema>;
 
 export const TalosVerificationAttestationSchema = z.object({
-  attestation_id: z.string().uuid(),
-  session_id: z.string().uuid(),
-  evaluated_at: z.string().datetime({ offset: true }),
+  attestation_id: z.string(),
+  session_id: z.string(),
+  evaluated_at: z.string(),
   all_gates_passed: z.boolean(),
+  approval_status: z.enum(["approved", "unapproved", "rejected"]).optional(),
   gates: z.array(TalosGateResultSchema),
   tested_skills: z.array(z.string()),
   thread_evidentiary_rung: z.number().int().min(1).max(10),
   hysteresis_delta: z.number().nullable(),
+  unresolved_obligations: z.array(z.string()).optional(),
+  weak_evidence_notes: z.array(z.string()).optional(),
 });
 export type TalosVerificationAttestation = z.infer<typeof TalosVerificationAttestationSchema>;
 
@@ -71,6 +82,7 @@ export interface TalosBarrierOptions {
   hysteresisDelta?: number | null;
   runNpmArchTest?: boolean;
   executeTests?: boolean;
+  architectureNotApplicableRationale?: string;
   cwd?: string;
 }
 
@@ -193,6 +205,7 @@ export async function runTalosVerificationBarrier(
   const gate1Duration = Math.round(performance.now() - gate1Start);
   const gate1Result: TalosGateResult = {
     gate_name: "SCHEMA_AND_AST_GATE",
+    status: gate1Violations.length === 0 ? "passed" : "failed",
     passed: gate1Violations.length === 0,
     duration_ms: gate1Duration,
     assertions_evaluated: Math.max(1, gate1Assertions),
@@ -288,6 +301,7 @@ export async function runTalosVerificationBarrier(
   const gate2Duration = Math.round(performance.now() - gate2Start);
   const gate2Result: TalosGateResult = {
     gate_name: "KAHN_DAG_CHAINABILITY_GATE",
+    status: gate2Violations.length === 0 ? "passed" : "failed",
     passed: gate2Violations.length === 0,
     duration_ms: gate2Duration,
     assertions_evaluated: Math.max(1, gate2Assertions),
@@ -328,29 +342,53 @@ export async function runTalosVerificationBarrier(
       }
 
       gate3Assertions += testFiles.length;
+
+      let isTautological = false;
+      for (const testFile of testFiles) {
+        const testContent = await readFile(testFile, "utf8");
+        if (testContent.trim().length === 0) {
+          gate3Violations.push(`Test file ${testFile} is empty`);
+        } else if (isTautologicalTestContent(testContent)) {
+          isTautological = true;
+          gate3Violations.push(
+            `Skill "${slug}" test suite in ${testFile} is tautological (expect(true)) and cannot satisfy a behavior claim`,
+          );
+        }
+      }
+
       if (options.testRunner) {
+        testedSkills.push(slug);
         const testRes = await options.testRunner(slug, testFiles);
         if (!testRes.passed) {
           gate3Violations.push(
             ...(testRes.failures ?? [`Autonomous B7 tests failed for skill "${slug}"`]),
           );
+        } else if (isTautological) {
+          gate3Violations.push(
+            `Skill "${slug}" tests executed green but are tautological; behavior claim remains unsatisfied`,
+          );
         }
       } else {
-        // Assert test files are non-empty and well-formed
-        for (const testFile of testFiles) {
-          const testContent = await readFile(testFile, "utf8");
-          if (testContent.trim().length === 0) {
-            gate3Violations.push(`Test file ${testFile} is empty`);
-          }
-        }
+        // Missing runner! Cannot pass behavioral verification without an actual test runner
+        gate3Violations.push(
+          `Skill "${slug}" lacks required test runner; behavioral verification is unavailable`,
+        );
       }
     }
+  }
+
+  let gate3Status: GateStatus = "passed";
+  if (gate3Violations.some((v) => v.includes("lacks required test runner") || v.includes("unavailable"))) {
+    gate3Status = "unavailable";
+  } else if (gate3Violations.length > 0) {
+    gate3Status = "failed";
   }
 
   const gate3Duration = Math.round(performance.now() - gate3Start);
   const gate3Result: TalosGateResult = {
     gate_name: "B7_AUTONOMOUS_TESTS_GATE",
-    passed: gate3Violations.length === 0,
+    status: gate3Status,
+    passed: gate3Status === "passed",
     duration_ms: gate3Duration,
     assertions_evaluated: Math.max(1, gate3Assertions),
     violations: gate3Violations,
@@ -363,6 +401,7 @@ export async function runTalosVerificationBarrier(
   const gate4Violations: string[] = [];
   let gate4Assertions = 0;
   let hysteresisDelta: number | null = options.hysteresisDelta ?? null;
+  let gate4Status: GateStatus = "passed";
 
   // 4a. Architecture Oracle check
   gate4Assertions++;
@@ -374,7 +413,17 @@ export async function runTalosVerificationBarrier(
           "Architecture oracle invariant violation (ADR-0017 engine-only imports)",
         ]),
       );
+      gate4Status = "failed";
     }
+  } else if (options.architectureNotApplicableRationale) {
+    // Justified N/A
+    gate4Status = "not_applicable";
+  } else {
+    // Missing arch runner! Constant architectural PASS is prohibited!
+    gate4Violations.push(
+      "MISSING_RUNNER: Required architecture oracle runner is not provided; constant architectural PASS is prohibited",
+    );
+    gate4Status = "unavailable";
   }
 
   // 4b. Shadow Benchmark Trial & Moirai Hysteresis Evaluation
@@ -389,13 +438,15 @@ export async function runTalosVerificationBarrier(
       gate4Violations.push(
         `Moirai two-tiered hysteresis gate rejected candidate: ${decision.reason}`,
       );
+      gate4Status = "failed";
     }
   }
 
   const gate4Duration = Math.round(performance.now() - gate4Start);
   const gate4Result: TalosGateResult = {
     gate_name: "ARCHITECTURE_ORACLE_AND_BENCHMARK_GATE",
-    passed: gate4Violations.length === 0,
+    status: gate4Status,
+    passed: gate4Status === "passed",
     duration_ms: gate4Duration,
     assertions_evaluated: Math.max(1, gate4Assertions),
     violations: gate4Violations,
@@ -405,11 +456,25 @@ export async function runTalosVerificationBarrier(
   // COMPOSE SIGNED ATTESTATION
   // ==========================================
   const gates = [gate1Result, gate2Result, gate3Result, gate4Result];
-  const allGatesPassed = gates.every((g) => g.passed);
+  // Conjunction of mandatory applicable outcomes; not_applicable does not block approval
+  const allGatesPassed = gates.every((g) => {
+    if (g.status === "not_applicable") return true;
+    return g.passed && g.status === "passed";
+  });
 
+  // Derive evidentiary rung strictly from compatible executed method and passed gates
   let highestRung = 1;
-  if (parsedThreadManifest && parsedThreadManifest.phases.length > 0) {
-    highestRung = Math.max(...parsedThreadManifest.phases.map((p) => p.evidentiary_rung));
+  if (gate1Result.passed && gate2Result.passed) {
+    highestRung = 2; // Static & AST + Kahn DAG chainability
+  }
+  if (gate3Result.status === "passed" && testedSkills.length > 0) {
+    highestRung = 3; // Executed autonomous B7 unit tests
+  }
+  if (gate4Result.status === "passed" && options.candidateEvaluation && options.incumbentPhase) {
+    highestRung = 7; // Benchmark trial with empirical displacement
+  }
+  if (!allGatesPassed) {
+    highestRung = Math.min(highestRung, 2);
   }
 
   const attestation: TalosVerificationAttestation = {

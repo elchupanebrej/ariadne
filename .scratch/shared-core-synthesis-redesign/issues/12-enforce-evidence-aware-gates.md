@@ -1,6 +1,6 @@
 # 12: Enforce evidence-aware gates and completion truth
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 08-compile-shared-bundles, 11-bind-host-evaluation-receipts
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#6-trialevidenceapproval-contracts)

@@ -68,8 +68,8 @@ export type SkillCatalogCandidateInput = z.input<typeof SkillCatalogCandidateInp
 
 export const SkillCatalogGateStateSchema = z.object({
   status: z.literal("passed"),
-  attestation_id: z.string().uuid(),
-  evaluated_at: z.string().datetime({ offset: true }),
+  attestation_id: z.string().min(1),
+  evaluated_at: z.string().min(1),
   gates: z.record(z.string(), z.literal(true)),
   tested_skills: z.array(z.string().min(1)),
 }).superRefine((state, ctx) => {
@@ -78,6 +78,9 @@ export const SkillCatalogGateStateSchema = z.object({
     TALOS_GATE_NAMES.some((name) => state.gates[name] !== true)
   ) {
     ctx.addIssue({ code: "custom", path: ["gates"], message: "Catalog gate state must include every passing Talos gate" });
+  }
+  if (state.tested_skills.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["tested_skills"], message: "Catalog refuses to trust an unbound blanket attestation with no tested skills" });
   }
 });
 
@@ -128,12 +131,16 @@ function rejectionReason(
 ): SkillCatalogRejectionReason | undefined {
   if (
     !attestation.all_gates_passed ||
-    attestation.gates.some((gate) => !gate.passed)
+    attestation.gates.some((gate) => !gate.passed || (gate as any).status !== "passed")
   ) {
     return "gate-failed";
   }
 
-  const passedGates = new Set(attestation.gates.map((gate) => gate.gate_name));
+  const passedGates = new Set(
+    attestation.gates
+      .filter((gate) => gate.passed && (!("status" in gate) || (gate as any).status === "passed"))
+      .map((gate) => gate.gate_name),
+  );
   if (
     attestation.gates.length !== TALOS_GATE_NAMES.length ||
     TALOS_GATE_NAMES.some((name) => !passedGates.has(name))

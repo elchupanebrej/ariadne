@@ -28,3 +28,6 @@ export {
   type TalosBarrierOptions,
 } from "./barrier.js";
 
+export * from "./policy.js";
+
+

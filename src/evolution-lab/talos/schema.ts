@@ -35,7 +35,7 @@ export const TalosWorkflowReportSchema = z.object({
 export type TalosWorkflowReport = z.infer<typeof TalosWorkflowReportSchema>;
 
 export const TalosVerificationReportSchema = z.object({
-  verdict: z.enum(["PASS", "FAIL"]),
+  verdict: z.enum(["PASS", "FAIL", "UNAVAILABLE"]),
   timestamp: z.string(),
   engine: z.string(),
   skills_evaluated: z.number().int().min(0),
@@ -43,7 +43,7 @@ export const TalosVerificationReportSchema = z.object({
   workflows_evaluated: z.number().int().min(0),
   workflows_passed: z.number().int().min(0),
   structural_fidelity_score: z.number().min(0).max(1),
-  architectural_invariants_status: z.enum(["PASS", "FAIL"]),
+  architectural_invariants_status: z.enum(["PASS", "FAIL", "UNAVAILABLE", "UNVERIFIED"]),
   skills: z.array(TalosSkillReportSchema),
   workflows: z.array(TalosWorkflowReportSchema),
   violations: z.array(TalosViolationSchema),
