@@ -19,7 +19,9 @@ import {
   compileWorkflowProposal,
   validateWorkflowProposal,
   compileWorkflowCandidateArtifact,
+  sealGeneration,
 } from "../composition/coordinator.js";
+import { GenerationSealError } from "../composition/generation.js";
 import type {
   ComposeRequest,
   StageId,
@@ -75,6 +77,7 @@ export async function runComposeCommand(
   evolution-lab compose start --request <file> --out <analysis-root> [--json]
   evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
   evolution-lab compose rebase --run <id> --base <generation> [--out <analysis-root>] [--json]
+  evolution-lab compose seal --run <id> --request <file> [--out <analysis-root>] [--json]
   evolution-lab compose migrate --legacy-root <path> --out <isolated-root> [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
@@ -104,6 +107,55 @@ export async function runComposeCommand(
         exitCode: 0,
         stdout: `Migration ${migration.migration_id}\nProgress: ${migration.progress.current}\nPending repairs: ${migration.pending_repair_count}\nCutover ready: no\n`,
         stderr: "",
+      };
+    }
+
+    if (subcommand === "seal") {
+      let runId: string | undefined;
+      let requestFile: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--request" && i + 1 < filteredArgs.length) {
+          requestFile = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (!requestFile) throw new Error("Missing required argument --request <file>");
+
+      const absRequest = isAbsolute(requestFile) ? requestFile : resolve(cwd, requestFile);
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const raw = JSON.parse(await readFile(absRequest, "utf8")) as Record<string, unknown>;
+      const encodedArtifacts = raw.artifact_content_base64;
+      if (!encodedArtifacts || typeof encodedArtifacts !== "object" || Array.isArray(encodedArtifacts)) {
+        throw new Error("Seal request requires artifact_content_base64 keyed by complete output path");
+      }
+      const artifactBytes: Record<string, Buffer> = {};
+      for (const [path, encoded] of Object.entries(encodedArtifacts as Record<string, unknown>)) {
+        if (typeof encoded !== "string") throw new Error(`Base64 artifact content for '${path}' must be a string`);
+        artifactBytes[path] = Buffer.from(encoded, "base64");
+      }
+      const { artifact_content_base64: _encoded, ...sealRequest } = raw;
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const result = await sealGeneration(runId, { ...sealRequest, artifact_bytes: artifactBytes } as any, store);
+      const exitCode = result.decision === "approved" ? 0 : 3;
+
+      if (isJson) {
+        return {
+          exitCode,
+          stdout: emitJson(result.decision === "approved" ? "success" : "error", result),
+          stderr: result.decision === "approved" ? "" : `${result.gate_report.blocked_obligations.length} required generation obligations remain blocked\n`,
+        };
+      }
+      return {
+        exitCode,
+        stdout: `Run: ${result.status.run_id}\nSeal: ${result.decision}\nGeneration: ${result.generation?.generation_ref ?? "none"}\nApproval: ${result.status.approval_state}\nActivation: ${result.status.activation_state}\nComplete: ${result.status.run_complete}\n`,
+        stderr: result.decision === "approved" ? "" : `${result.gate_report.blocked_obligations.length} required generation obligations remain blocked\n`,
       };
     }
 
@@ -662,6 +714,7 @@ export async function runComposeCommand(
     const code = (err as any)?.code || "COMPOSE_ERROR";
     let exitCode = 2;
     if (
+      err instanceof GenerationSealError && ["MISSING_STAGE_ROOT", "STALE_STAGE_ROOT", "PENDING_OBLIGATIONS", "EVIDENCE_ROOT_MISSING", "CAS_ROOT_MISSING"].includes(err.code) ||
       code === "UNCOVERED_OBLIGATION" ||
       code === "REDUNDANCY_DETECTED" ||
       code === "REQUIRED_OBLIGATION_REJECTED" ||
@@ -671,7 +724,7 @@ export async function runComposeCommand(
       code === "DEPENDENCY_CYCLE"
     ) {
       exitCode = 3;
-    } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION") {
+    } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION" || code === "STALE_GATE_EVIDENCE") {
       exitCode = 4;
     }
 

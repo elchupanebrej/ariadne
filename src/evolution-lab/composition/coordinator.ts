@@ -66,6 +66,11 @@ import type {
   WorkSubmission,
   InvalidationPlan,
 } from "./types.js";
+import {
+  sealApprovedGeneration as sealGenerationCandidate,
+  type GenerationSealRequestWithBytes,
+  type GenerationSealResult,
+} from "./generation.js";
 
 export async function startComposition(
   request: ComposeRequest,
@@ -369,6 +374,15 @@ export async function continueComposition(
     return continueAtomization(status, store);
   }
   return status;
+}
+
+/** Seal the exact current S00–S10 closure into an approved, inactive CAS generation. */
+export async function sealGeneration(
+  runRef: RunStatus | string,
+  request: GenerationSealRequestWithBytes,
+  store: AnalysisArtifactStore,
+): Promise<GenerationSealResult> {
+  return sealGenerationCandidate(runRef, request, store);
 }
 
 export {
