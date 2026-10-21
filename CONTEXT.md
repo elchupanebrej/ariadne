@@ -7,7 +7,7 @@
 - **🔨 Daedalus (Дедал — бывший Evolution Lab)**: The architect and engineer. Decomposes multi-skill repositories into AST components, anchors modules by user intent, and maps structural dependencies.
 - **🦁 Chimera (Химера — Движок синтеза)**: Synthesizes disparate skills into coherent hybrid modules with Modal Semantic Cores, reconciling conflicting policies into explicit execution modes.
 - **🌊 Proteus (Протей — Реконструктор)**: The polymorphic projector. Compiles canonical IR into discrete micro-skills, state-machine macro-workflows, and platform configuration overlays (portable Agent Skills, Claude Code, Gemini CLI, OpenCode).
-- **🛡️ Talos (Талос — Харнесс и Верификатор)**: The bronze automaton guard. Runs autonomous verification suites (B7 Verification) and architecture test oracles (`npm run test:arch`) to prevent regression.
+- **🛡️ Talos (Талос — Харнесс и Верификатор)**: The bronze automaton guard. Runs autonomous verification suites (B9 Verification) and architecture test oracles (`npm run test:arch`) to prevent regression.
 - **✂️ Moirai (Мойры — Прядильщицы Пути)**: The adaptive pipeline synthesis and pruning mechanism. Evaluates epistemic evidence and resource trade-offs to weave and re-spin the canonical optimal workflow ("Ariadne's Thread") whenever new skill sources are assimilated.
 
 ---
@@ -16,8 +16,18 @@
 
 ### Substrate ("Metis")
 The central canonical repository of digested agent skills, maintaining a dual representation:
-1. **Substrate Index (IR Graph)**: A content-addressed canonical component graph (B1–B9 basis dimensions: Adapters, Workflows, Policies, Traits, Operations, Contracts, Verification, State, Artifacts), equivalence classes, and lossless source remainder slices.
-2. **Physical Skill Cache**: A runnable filesystem mirror containing standalone, testable skill directories (`.harness-lab/substrate/skills/<slug>/`) used for empirical verification and benchmark harnesses. Each physical skill includes an autonomous verification suite (B7 Verification).
+1. **Substrate Index (IR Graph)**: A content-addressed canonical component graph (B1–B9 basis dimensions: Contracts, Operations, Workflows, Traits, Policies, Artifacts, State, Adapters, Verification), equivalence classes, and lossless source remainder slices.
+2. **Physical Generation Projection (ADR-0034)**: An immutable generation root (`.agents/generations/<gen_id>/`) containing shared executable bundles, source realizations, and empirical evidence receipts. Each physical bundle includes an autonomous verification suite (B9 Verification).
+
+### Semantic Unit Disambiguation (ADR-0034)
+- **Semantic Atom**: A fine-grained, source-bound AST component capturing a single meaning or constraint (across B1–B9: Contracts, Operations, Workflows, Traits, Policies, Artifacts, State, Adapters, Verification); not required to be independently executable.
+- **Executable Bundle**: A discrete, runnable micro-skill packaging a single operational responsibility, its required atoms, localized scripts, templates, and dependencies.
+- **Source Realization**: A compiled executable representation of an original source skill constructed from shared bundle definitions plus source-specific recipes, deltas, and mode bindings.
+- **Original Source Archive**: A byte-accurate, hash-verified restoration of source files preserving exact permissions and symlink targets.
+- **Ariadne's Thread (Master Thread)**: The analyzed canonical workflow graph and state transition matrix, evaluated against empirical evidence and Pareto resource efficiency, interpreted by the host agent.
+- **Platform Overlay**: Harness-specific configuration adapters (hooks, command aliases, environments) for specific host platforms.
+- **Evidence Method / Rung**: Discrete rungs on the Evidentiary Ladder (e.g. AST structural checks vs external LLM semantic judgment vs host behavioral execution vs differential fidelity) bound to specific falsifiable claims.
+- **Completion**: The strict conjunction of all mandatory requirements (R01–R10); missing evidence or partial progress cannot report overall synthesis completion.
 
 ### Skill Digestion
 The automated pipeline that ingests external agent skill repositories, extracts AST-level structures, decomposes them into Canonical Basis (B1–B9) components without information loss, identifies equivalence classes against the existing Substrate, and records newly discovered extensions.
@@ -66,7 +76,7 @@ The iterative learning cycle triggered whenever a new skill source is introduced
 A content-indexed cluster of semantically identical B1–B9 component atoms originating across diverse frameworks, sharing a single Canonical Exemplar while preserving original AST remainder slices in Content-Addressed Storage (CAS) for lossless round-trip reconstruction.
 
 ### Canonical Exemplar (Канонический образец)
-The highest-evidence member atom within an Equivalence Class whose normative statement and verification suite are rendered into the physical mirror (`SKILL.md`) and Proteus runtime projections. Automatically promoted when an incoming atom presents higher evidentiary rank (B7 autonomous test suite passing Talos oracles) than the incumbent.
+The highest-evidence member atom within an Equivalence Class whose normative statement and verification suite are rendered into the physical mirror (`SKILL.md`) and Proteus runtime projections. Automatically promoted when an incoming atom presents higher evidentiary rank (B9 autonomous test suite passing Talos oracles) than the incumbent.
 
 ### Vendor Quarantine Namespace (Вендорный карантин)
 An isolated storage namespace for contradictory skill atoms that violate core project or substrate invariants. Preserves legacy execution fidelity for Proteus command emulation while preventing Golden Path and Canonical Core contamination.
@@ -82,14 +92,14 @@ The framework-neutral derived navigation projection compiled from the gate-appro
 
 ### Hysteresis Objective Function (Целевая функция с гистерезисом)
 The deterministic displacement scoring rule utilized by Moirai:
-1. **Unconditional Epistemic Gate**: If an incoming candidate demonstrates higher Evidentiary Ladder rank ($\text{Rung}_{candidate} > \text{Rung}_{incumbent}$) and 100% Talos B7 pass rate, displacement is unconditional.
+1. **Unconditional Epistemic Gate**: If an incoming candidate demonstrates higher Evidentiary Ladder rank ($\text{Rung}_{candidate} > \text{Rung}_{incumbent}$) and 100% Talos B9 Verification pass rate, displacement is unconditional.
 2. **Hysteresis Efficiency Gate ($\Delta \ge 15\%$)**: At equal Evidentiary Rungs, an incoming candidate displaces an incumbent only if it achieves at least 15% reduction in prompt token overhead via the Context Pointer Protocol, preventing churn and flapping on marginal differences.
 
 ### Contract Chainability Invariant (Инвариант непрерывности контрактов)
 The strict type transitivity constraint governing dynamic phase evolution (addition, modification, or removal of macro-phases) within Ariadne's Thread, requiring that the output context pointers of any preceding phase transitively satisfy the required input context pointers of the succeeding phase ($\text{Output}(P_i) \supseteq \text{Input}(P_{i+1})$).
 
 ### Talos Shadow Benchmark Trial (Теневой бенчмарк Талоса)
-The empirical pre-qualification harness executing candidate micro-skills or workflow mutations in an isolated Git worktree (`.agents/worktrees/talos-eval-<id>`) against synthetic golden fixtures, verifying 100% B7 test assertions and zero architectural invariant violations (`npm run test:arch`) before Moirai updates the Master Thread Manifest.
+The empirical pre-qualification harness executing candidate micro-skills or workflow mutations in an isolated Git worktree (`.agents/worktrees/talos-eval-<id>`) against synthetic golden fixtures, verifying 100% B9 test assertions and zero architectural invariant violations (`npm run test:arch`) before Moirai updates the Master Thread Manifest.
 
 ### Micro-Skill Dependency Manifest (Манифест зависимостей микро-скилла)
 The structured YAML frontmatter schema within physical `SKILL.md` files defining typed input/output context pointer contracts (`context_in`, `context_out`), multi-lifecycle dependencies (`dependencies: [...]`), and canonical aliases, ensuring standalone execution and workflow composability.
@@ -104,7 +114,7 @@ The topological cycle detection and context type chainability oracle executed by
 The finite state machine (`IDLE` $\to$ `DETECTED` $\to$ `DIGESTING` $\to$ `DIFFING` $\to$ `AWAITING_ADJUDICATION` $\to$ `RE_WEAVING` $\to$ `VERIFYING` $\to$ `COMMITTED`, with failure branches `ROLLED_BACK` and `QUARANTINED`) governing atomic updates to the Metis Substrate and Ariadne's Thread whenever upstream repositories drift or new skill packs are ingested.
 
 ### Talos 4-Gate Invariant Barrier (Четырехступенчатый барьер инвариантов Талоса)
-The non-compensatory verification suite executed by Talos against the staging area before permitting transition to `COMMITTED`: (1) Schema & AST Gate, (2) Kahn DAG & Context Chainability Gate, (3) B7 Autonomous Verification Suites (100% pass), and (4) Architecture Oracle & Shadow Benchmark (`npm run test:arch` and Moirai hysteresis threshold).
+The non-compensatory verification suite executed by Talos against the staging area before permitting transition to `COMMITTED`: (1) Schema & AST Gate, (2) Kahn DAG & Context Chainability Gate, (3) B9 Autonomous Verification Suites (100% pass), and (4) Architecture Oracle & Shadow Benchmark (`npm run test:arch` and Moirai hysteresis threshold).
 
 ### Provenance Merkle Tree & Dual-Linking (Древовидная модель происхождения)
 The tamper-evident hierarchical provenance model linking upstream Git commits (`registry.json`) down to atomic B1–B9 AST content hashes (`canonical_ast_hash`), dual-linked via central index (`provenance.json`) and physical `SKILL.md` frontmatter, and referenced within `master-thread.json` phase digests.
