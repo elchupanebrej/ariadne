@@ -15,6 +15,9 @@ import {
   submitTrialReceipts,
   aggregateTrialResults,
   buildFidelityVerificationReport,
+  compileWorkflowProposal,
+  validateWorkflowProposal,
+  compileWorkflowCandidateArtifact,
 } from "../composition/coordinator.js";
 import type {
   ComposeRequest,
@@ -26,6 +29,7 @@ import type {
   QualitativeReceipt,
   SourceRealizationArtifactSet,
   SkillSemanticFidelityVerdict,
+  WorkflowProposalInput,
 } from "../composition/types.js";
 import type { BehavioralFidelityReport } from "../reconstruction/behavioral-oracle.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
@@ -530,6 +534,58 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Fidelity Verification Report: ${report.report_id}\nOverall verdict: ${report.overall_verdict}\nFrameworks: ${report.evaluated_frameworks.join(", ")}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "workflow-proposal") {
+      let propFile: string | undefined;
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--proposal" && i + 1 < filteredArgs.length) {
+          propFile = filteredArgs[++i];
+        }
+      }
+      if (!propFile) throw new Error("Missing required argument --proposal <file>");
+
+      const absProp = isAbsolute(propFile) ? propFile : resolve(cwd, propFile);
+      const raw = await readFile(absProp, "utf8");
+      const input = JSON.parse(raw) as WorkflowProposalInput;
+
+      const compiledProposal = compileWorkflowProposal(input);
+      const validation = validateWorkflowProposal(compiledProposal);
+      const candidateArtifact = compileWorkflowCandidateArtifact(compiledProposal);
+
+      const result = {
+        proposal: compiledProposal,
+        validation,
+        candidate_artifact: candidateArtifact,
+      };
+
+      if (!validation.valid) {
+        if (isJson) {
+          return {
+            exitCode: 2,
+            stdout: emitJson("error", result, validation.errors.map((e) => ({ code: "INVALID_PROPOSAL", message: e }))),
+            stderr: validation.errors.join("\n") + "\n",
+          };
+        }
+        return {
+          exitCode: 2,
+          stdout: "",
+          stderr: `Invalid workflow proposal:\n${validation.errors.join("\n")}\n`,
+        };
+      }
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", result),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Workflow Candidate: ${candidateArtifact.candidate_id} (${candidateArtifact.candidate_digest})\nPhases: ${candidateArtifact.total_phases}\nTerminals: ${candidateArtifact.terminal_states.join(", ")}\n`,
         stderr: "",
       };
     }

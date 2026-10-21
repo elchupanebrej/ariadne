@@ -716,4 +716,20 @@ export type {
   FidelityVerificationReport,
 } from "./fidelity-verification.js";
 
+export type {
+  TransitionCondition,
+  PracticeDisposition,
+  SourcePracticeAccounting,
+  WorkflowPhaseDefinition,
+  WorkflowTransitionRule,
+  WorkflowBypassRule,
+  WorkflowRecoveryRule,
+  WorkflowEditPlan,
+  WorkflowProposalInput,
+  WorkflowProposal,
+  CompiledWorkflowCandidateArtifact,
+  WorkflowValidationResult,
+} from "./workflow-proposals.js";
+
+
 

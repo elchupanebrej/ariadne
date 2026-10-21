@@ -454,4 +454,14 @@ export {
   probeInstructionMutation,
 } from "./fidelity-verification.js";
 
+export {
+  compileWorkflowProposal,
+  validateWorkflowProposal,
+  evaluateBypassCondition,
+  compileWorkflowCandidateArtifact,
+  prepareWorkflowProposalRequest,
+  validateCandidateSetOptions,
+} from "./workflow-proposals.js";
+
+
 
