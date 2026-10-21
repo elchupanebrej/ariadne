@@ -8,4 +8,5 @@ export * from "./relations.js";
 export * from "./shared-core.js";
 export * from "./composition-plan.js";
 export * from "./bundle-compilation.js";
+export * from "./source-realizations.js";
 export * from "./coordinator.js";

@@ -25,6 +25,10 @@ import {
   submitCompositionPlan,
 } from "./composition-plan.js";
 import { compileSharedBundles } from "./bundle-compilation.js";
+import {
+  compilePortableSourceRealizations,
+  CandidateSkillLoader,
+} from "./source-realizations.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -239,6 +243,10 @@ export async function continueComposition(
     const { updatedStatus } = await compileSharedBundles(status, store);
     return updatedStatus;
   }
+  if (status.stage_roots.S05_bundles && !status.stage_roots.S05_realizations) {
+    const { updatedStatus } = await compilePortableSourceRealizations(status, store);
+    return updatedStatus;
+  }
   if (status.stage === "S02" || (status.stage === "S01" && status.stage_roots.S02_accumulated)) {
     return continueBasisAudit(status, store);
   }
@@ -248,7 +256,7 @@ export async function continueComposition(
   return status;
 }
 
-export { compileSharedBundles };
+export { compileSharedBundles, compilePortableSourceRealizations, CandidateSkillLoader };
 
 export async function describeCompletion(
   runRef: RunStatus | string,

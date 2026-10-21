@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { FileAnalysisArtifactStore } from "../composition/store.js";
 import {
+  compilePortableSourceRealizations,
   compileSharedBundles,
   continueComposition,
   getCompositionStatus,
@@ -300,8 +301,25 @@ export async function runComposeCommand(
 
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
-      const runStatus = await getCompositionStatus(runId, store);
-      const result = await compileSharedBundles(runStatus, store);
+      let runStatus = await getCompositionStatus(runId, store);
+      let bundleSet: any;
+
+      if (!runStatus.stage_roots.S05_bundles) {
+        const bundleRes = await compileSharedBundles(runStatus, store);
+        bundleSet = bundleRes.artifactSet;
+        runStatus = bundleRes.updatedStatus;
+      } else {
+        bundleSet = await store.getJson(runStatus.stage_roots.S05_bundles);
+      }
+
+      const realRes = await compilePortableSourceRealizations(runStatus, store);
+      runStatus = realRes.updatedStatus;
+
+      const result = {
+        artifactSet: bundleSet,
+        realizations: realRes.artifactSet,
+        status: runStatus,
+      };
 
       if (isJson) {
         return {
@@ -313,7 +331,7 @@ export async function runComposeCommand(
 
       return {
         exitCode: 0,
-        stdout: `Compiled ${Object.keys(result.artifactSet.bundles).length} bundles for run ${runStatus.run_id}\nArtifactSet: ${result.artifactSet.artifact_set_ref}\n`,
+        stdout: `Compiled ${Object.keys(bundleSet?.bundles || {}).length} bundles and ${Object.keys(realRes.artifactSet.realizations).length} source realizations for run ${runStatus.run_id}\nArtifactSet: ${realRes.artifactSet.artifact_set_ref}\n`,
         stderr: "",
       };
     }

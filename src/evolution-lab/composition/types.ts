@@ -408,6 +408,61 @@ export interface BundleArtifactSet {
   created_at: string;
 }
 
+export interface CompiledSourceRealization {
+  source_skill_id: string;
+  framework_id: string;
+  framework_slug: string;
+  skill_name: string;
+  facade_relative_path: string;
+  facade_content: string;
+  target_profile: "portable" | "native";
+  bundle_refs: string[];
+  mode_bindings: Record<string, unknown>;
+  delta_refs: string[];
+  context_mappings: Record<string, string>;
+  aliases: string[];
+  covered_obligations: string[];
+  content_hash: Digest;
+  byte_length: number;
+}
+
+export interface SourceRealizationArtifactSet {
+  artifact_set_ref: string;
+  stage: "S05";
+  stage_input_root: Digest;
+  bundle_set_root: Digest;
+  generator_version: string;
+  realizations: Record<string, CompiledSourceRealization>;
+  source_memberships: Record<string, string[]>;
+  provenance: Record<string, {
+    source_commit: string;
+    source_skill_id: string;
+    bundle_refs: string[];
+    covered_obligations: string[];
+  }>;
+  output_memberships: Array<{
+    source_skill_id: string;
+    path: string;
+    content_hash: Digest;
+    byte_length: number;
+  }>;
+  created_at: string;
+}
+
+export interface LoadedSkillTrace {
+  source_skill_id: string;
+  framework_id: string;
+  target_profile: "portable" | "native";
+  loaded_bundles: Array<{
+    bundle_ref: string;
+    entry_operation: string;
+    canonical_bodies: Record<string, string>;
+    rendered_mode_body?: string;
+  }>;
+  loaded_asset_refs: string[];
+  resolved_instructions: string[];
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
   evidence_chunks: Record<string, unknown>;
