@@ -122,9 +122,50 @@ export interface SourceIRSet {
   supersessions?: Array<{ prior_ref: string; new_ref: string; reason: string }>;
 }
 
+export type AtomicityJudgment = "accepted" | "uncertain" | "negative" | "split_required";
+export type ObligationCoverageJudgment = "covered" | "uncovered" | "partially_covered";
+
+export interface AtomAuditVerdict {
+  atom_ref: string;
+  atomicity_judgment: AtomicityJudgment;
+  responsibility_rationale: string;
+  removal_witness: string;
+  within_source_independence: {
+    is_independent: boolean;
+    redundancy_with?: string[];
+  };
+  notes?: string;
+}
+
+export interface ObligationCoverageVerdict {
+  obligation_ref: string;
+  coverage_judgment: ObligationCoverageJudgment;
+  covering_atom_refs: string[];
+  disposition?: "covered_by_atom" | "remainder" | "unmapped";
+  notes?: string;
+}
+
+export interface BasisAuditEvidenceChunk {
+  scope_key: string;
+  kind: "atom" | "obligation" | "source_unit";
+  data: unknown;
+}
+
+export interface AcceptedBasis {
+  basis_ref: string;
+  atom_set_root: Digest;
+  atom_audits: Record<string, AtomAuditVerdict>;
+  obligation_coverage: Record<string, ObligationCoverageVerdict>;
+  within_source_independence_verified: boolean;
+  whole_source_coverage_verified: boolean;
+  total_atoms: number;
+  total_obligations: number;
+  created_at: string;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
-  evidence_chunks: Record<string, SkillEvidenceChunk>;
+  evidence_chunks: Record<string, SkillEvidenceChunk | BasisAuditEvidenceChunk>;
 }
 
 export interface SourceRevision {

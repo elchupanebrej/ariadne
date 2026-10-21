@@ -7,6 +7,12 @@ import {
   showAtomizationRequest,
   submitAtomization,
 } from "./atomization.js";
+import {
+  continueBasisAudit,
+  prepareBasisAuditRequest,
+  showBasisAuditRequest,
+  submitBasisAudit,
+} from "./basis-audit.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -145,6 +151,9 @@ export async function prepareStage(
   if (stage === "S01") {
     return prepareAtomizationRequest(status, store, options);
   }
+  if (stage === "S02") {
+    return prepareBasisAuditRequest(status, store, options);
+  }
   throw new Error(`Stage preparation for '${stage}' is not yet supported`);
 }
 
@@ -154,6 +163,16 @@ export async function showWorkRequest(
   page = 1,
   pageSize = 10,
 ) {
+  const runIds = await store.listRuns();
+  for (const rId of runIds) {
+    const status = await store.loadRunStatus(rId);
+    if (status && status.next_request?.request_id === requestId) {
+      if (status.next_request.stage === "S02" || status.next_request.kind === "basis-audit") {
+        return showBasisAuditRequest(requestId, store, page, pageSize);
+      }
+      return showAtomizationRequest(requestId, store, page, pageSize);
+    }
+  }
   return showAtomizationRequest(requestId, store, page, pageSize);
 }
 
@@ -163,10 +182,19 @@ export async function submitStage(
   store: AnalysisArtifactStore,
 ): Promise<SubmitResult> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (submission.kind === "basis-audit") {
+    return submitBasisAudit(status, submission, store);
+  }
+  if (submission.kind === "atomization") {
+    return submitAtomization(status, submission, store);
+  }
+  if (status.stage === "S02" || (status.stage === "S01" && status.next_request?.kind === "basis-audit")) {
+    return submitBasisAudit(status, submission, store);
+  }
   if (status.stage === "S00" || status.stage === "S01") {
     return submitAtomization(status, submission, store);
   }
-  throw new Error(`Submission for stage '${status.stage}' is not supported`);
+  throw new Error(`Submission for stage '${status.stage}' and kind '${submission.kind}' is not supported`);
 }
 
 export async function continueComposition(
@@ -174,6 +202,9 @@ export async function continueComposition(
   store: AnalysisArtifactStore,
 ): Promise<RunStatus> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (status.stage === "S02" || (status.stage === "S01" && status.stage_roots.S02_accumulated)) {
+    return continueBasisAudit(status, store);
+  }
   if (status.stage === "S00" || status.stage === "S01") {
     return continueAtomization(status, store);
   }

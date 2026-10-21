@@ -286,17 +286,25 @@ export async function runComposeCommand(
     throw new Error(`Unknown compose subcommand '${subcommand}'`);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
+    const code = (err as any)?.code || "COMPOSE_ERROR";
+    let exitCode = 2;
+    if (code === "UNCOVERED_OBLIGATION" || code === "REDUNDANCY_DETECTED" || code === "REQUIRED_OBLIGATION_REJECTED") {
+      exitCode = 3;
+    } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION") {
+      exitCode = 4;
+    }
+
     if (isJson) {
       return {
-        exitCode: 2,
+        exitCode,
         stdout: emitJson("error", null, [{ code: "COMPOSE_ERROR", message }]),
         stderr: message + "\n",
       };
     }
     return {
-      exitCode: 2,
+      exitCode,
       stdout: "",
-      stderr: `Error: ${message}\n`,
+      stderr: `Error [${code}]: ${message}\n`,
     };
   }
 }

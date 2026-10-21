@@ -363,6 +363,12 @@ export async function submitAtomization(
     resolvedKeys.add(skillId);
   }
 
+  // If superseding in S01, invalidate downstream S02 audit roots
+  if (supersedesSet.size > 0) {
+    delete runStatus.stage_roots.S02;
+    delete runStatus.stage_roots.S02_accumulated;
+  }
+
   // Save accumulated IR in CAS
   const accumulatedDigest = await store.putJson(sourceIRSet, "ariadne.ir.source_set");
   runStatus.stage_roots.S01_accumulated = accumulatedDigest;
