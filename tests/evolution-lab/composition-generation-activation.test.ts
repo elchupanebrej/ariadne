@@ -27,7 +27,19 @@ import { computeCanonicalDigest, computeRawDigest } from "../../src/evolution-la
 import { activateGeneration as publicActivateGeneration } from "../../src/evolution-lab/index.js";
 
 const D = (value: string) => computeRawDigest(Buffer.from(value));
+const EMPTY_DIGEST = computeRawDigest(Buffer.alloc(0));
 const CURRENT_PROCESS = { pid: 4123, process_start_id: "proc-start-current" } as const;
+
+function makePassthroughManifest(entries: Array<{
+  path: string;
+  kind: "directory" | "file" | "symlink";
+  mode: number;
+  digest: string;
+  link_target?: string;
+}>, rootMode = 0o755) {
+  const payload = { schema_version: "1.0.0" as const, root_mode: rootMode, entries };
+  return { ...payload, digest: computeNamespacePassthroughDigest(payload) };
+}
 
 describe("generation activation authority", () => {
   it("exports the supported activation seam through the evolution-lab API", () => {
@@ -86,16 +98,20 @@ describe("generation activation authority", () => {
 
   it("validates discovery passthrough link metadata before planning", async () => {
     const f = await fixture();
-    const unsafePassthrough = [{
-      path: ".agents/skills/host-owned/escape",
-      digest: D("../../../../outside"),
-      git_mode: "120000" as const,
-      link_target: "../../../../outside",
-    }];
+    const unsafePassthrough = makePassthroughManifest([
+      { path: "host-owned", kind: "directory", mode: 0o755, digest: EMPTY_DIGEST },
+      {
+        path: "host-owned/escape",
+        kind: "symlink",
+        mode: 0o777,
+        digest: D("../../../../outside"),
+        link_target: "../../../../outside",
+      },
+    ]);
     const workspace = {
       ...f.workspace,
       namespace_passthrough_manifest: unsafePassthrough,
-      namespace_passthrough_digest: computeNamespacePassthroughDigest(unsafePassthrough),
+      namespace_passthrough_digest: unsafePassthrough.digest,
     };
 
     expect(() => planActivation(f.generation, f.base.generation_ref, workspace)).toThrowError(
@@ -289,6 +305,40 @@ describe("generation activation authority", () => {
     expect(f.fs.materializeCount).toBe(0);
   });
 
+  it("binds directory membership and exact modes into the activation plan and drift precondition", async () => {
+    const f = await fixture();
+    const plan = planActivation(f.generation, f.base.generation_ref, f.workspace);
+    const plannedManifest = plan.workspace.namespace_passthrough_manifest;
+    expect(plannedManifest).toEqual(f.workspace.namespace_passthrough_manifest);
+    expect(plan.namespace_passthrough_digest).toBe(plannedManifest.digest);
+
+    const changedManifest = makePassthroughManifest(plannedManifest.entries.map((entry) =>
+      entry.path === "host-owned"
+        ? { ...entry, mode: 0o700 }
+        : entry,
+    ), plannedManifest.root_mode);
+    f.fs.observation = {
+      ...f.fs.observation!,
+      namespace_passthrough_manifest: changedManifest,
+      namespace_passthrough_digest: changedManifest.digest,
+    };
+
+    await expect(activateGeneration(plan, f.fs)).rejects.toMatchObject({ code: "NAMESPACE_DRIFT" });
+    expect(f.fs.materializeCount).toBe(0);
+    expect(f.fs.pointerSwapCount).toBe(0);
+  });
+
+  it("rechecks exact passthrough inventory immediately before the pointer swap", async () => {
+    const f = await fixture();
+    const plan = planActivation(f.generation, f.base.generation_ref, f.workspace);
+    f.fs.namespaceDriftAfterFlush = true;
+
+    await expect(activateGeneration(plan, f.fs)).rejects.toMatchObject({ code: "NAMESPACE_DRIFT" });
+    expect(f.fs.materializeCount).toBeGreaterThan(0);
+    expect(f.fs.pointerSwapCount).toBe(0);
+    expect(f.fs.activePointer).toBe(f.base.generation_ref);
+  });
+
   it("rechecks namespace and managed-output snapshots immediately before the pointer swap", async () => {
     const f = await fixture();
     const plan = planActivation(f.generation, f.base.generation_ref, f.workspace);
@@ -305,11 +355,10 @@ async function fixture(options: { candidateLinkTarget?: string; gitRequired?: bo
   const base = await makeGeneration("base");
   const generation = await makeGeneration("candidate", options.candidateLinkTarget);
   const passthroughBytes = Buffer.from("host-owned discovery skill\n");
-  const passthroughManifest = [{
-    path: ".agents/skills/host-owned/SKILL.md",
-    digest: computeRawDigest(passthroughBytes),
-    git_mode: "100644" as const,
-  }];
+  const passthroughManifest = makePassthroughManifest([
+    { path: "host-owned", kind: "directory", mode: 0o750, digest: EMPTY_DIGEST },
+    { path: "host-owned/SKILL.md", kind: "file", mode: 0o640, digest: computeRawDigest(passthroughBytes) },
+  ]);
   const capabilityReceipt: ActivationCapabilityReceipt = {
     schema: "1.0.0",
     workspace_id: "isolated-fixture",
@@ -331,7 +380,7 @@ async function fixture(options: { candidateLinkTarget?: string; gitRequired?: bo
     active_pointer_path: ".ariadne/active-generation",
     activation_directory: ".ariadne/activation",
     namespace_passthrough_manifest: passthroughManifest,
-    namespace_passthrough_digest: computeNamespacePassthroughDigest(passthroughManifest),
+    namespace_passthrough_digest: passthroughManifest.digest,
     managed_output_digest: D("managed output inventory"),
     managed_output_drift: "clean",
     capability_receipt: capabilityReceipt,
@@ -422,6 +471,7 @@ class FakeQualifiedFilesystem implements QualifiedFilesystemAdapter {
   pointerSwapCount = 0;
   gitPreparationCount = 0;
   userIndexMutationCount = 0;
+  namespaceDriftAfterFlush = false;
   readonly alive = new Set<string>([processKey(CURRENT_PROCESS)]);
   readonly locks = new Map<string, ActivationLock>();
   readonly artifacts = new Map<string, Uint8Array>();
@@ -509,10 +559,12 @@ class FakeQualifiedFilesystem implements QualifiedFilesystemAdapter {
   async flushMaterializedArtifact(_path: string, _artifact: CompleteArtifact): Promise<void> {
     if (this.fault === "flush") throw new Error("injected flush fault");
     if (this.driftAfterFlush) this.observation = { ...this.observation!, managed_output_drift: "drifted" };
+    this.applyNamespaceDriftAfterFlush();
   }
   async flushDirectory(_path: string): Promise<void> {
     if (this.fault === "flush") throw new Error("injected directory flush fault");
     if (this.driftAfterFlush) this.observation = { ...this.observation!, managed_output_drift: "drifted" };
+    this.applyNamespaceDriftAfterFlush();
   }
   async readMaterializedGeneration(root: string): Promise<MaterializedArtifact[] | null> {
     const entries = this.generations.get(root);
@@ -545,6 +597,25 @@ class FakeQualifiedFilesystem implements QualifiedFilesystemAdapter {
     this.gitPreparationCount += 1;
     if (this.gitFailure) throw new Error("dedicated-index plumbing unavailable");
     // The adapter contract only permits a dedicated index/ref; user index mutation stays zero.
+  }
+
+  private applyNamespaceDriftAfterFlush(): void {
+    if (!this.namespaceDriftAfterFlush || !this.observation) return;
+    const current = this.observation.namespace_passthrough_manifest;
+    const payload = {
+      schema_version: current.schema_version,
+      root_mode: current.root_mode,
+      entries: current.entries.map((entry) => entry.path === "host-owned"
+        ? { ...entry, mode: 0o700 }
+        : entry),
+    };
+    const changed = { ...payload, digest: computeNamespacePassthroughDigest(payload) };
+    this.observation = {
+      ...this.observation,
+      namespace_passthrough_manifest: changed,
+      namespace_passthrough_digest: changed.digest,
+    };
+    this.namespaceDriftAfterFlush = false;
   }
 }
 

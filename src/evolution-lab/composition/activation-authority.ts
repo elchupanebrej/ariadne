@@ -4,11 +4,15 @@ import { z } from "zod";
 import {
   ApprovedGenerationSchema,
   CompleteArtifactSchema,
-  GenerationArtifactMembershipSchema,
   type ApprovedGeneration,
   type CompleteArtifact,
 } from "./generation.js";
 import { canonicalSerialize, computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
+import {
+  NamespacePassthroughManifestSchema,
+  computeNamespacePassthroughDigest as computeExactNamespacePassthroughDigest,
+  type NamespacePassthroughManifest,
+} from "./namespace-passthrough.js";
 import { NormalizedRelativePathSchema } from "../ingestion/manifest.js";
 
 export const ACTIVATION_SCHEMA_VERSION = "1.0.0" as const;
@@ -51,14 +55,15 @@ export const WorkspaceInventorySchema = z.object({
   generation_directory: NormalizedRelativePathSchema,
   active_pointer_path: NormalizedRelativePathSchema,
   activation_directory: NormalizedRelativePathSchema,
-  namespace_passthrough_manifest: z.array(GenerationArtifactMembershipSchema),
+  namespace_passthrough_manifest: NamespacePassthroughManifestSchema,
   namespace_passthrough_digest: DigestSchema,
   managed_output_digest: DigestSchema,
   managed_output_drift: z.enum(["clean", "drifted"]),
   capability_receipt: ActivationCapabilityReceiptSchema,
   git_recording: GitRecordingPolicySchema,
 }).strict().superRefine((workspace, context) => {
-  if (workspace.namespace_passthrough_digest !== computeNamespacePassthroughDigest(workspace.namespace_passthrough_manifest)) {
+  if (workspace.namespace_passthrough_digest !== workspace.namespace_passthrough_manifest.digest ||
+      workspace.namespace_passthrough_digest !== computeNamespacePassthroughDigest(workspace.namespace_passthrough_manifest)) {
     context.addIssue({ code: "custom", path: ["namespace_passthrough_digest"], message: "Passthrough digest does not match the validated manifest" });
   }
   if (workspace.capability_receipt.workspace_id !== workspace.workspace_id) {
@@ -78,12 +83,12 @@ export const WorkspaceInventorySchema = z.object({
       workspace.activation_directory.startsWith(`${workspace.generation_directory}/`)) {
     context.addIssue({ code: "custom", path: ["activation_directory"], message: "Control and immutable generation directories must be disjoint" });
   }
-  const paths = workspace.namespace_passthrough_manifest.map((entry) => entry.path);
+  const paths = workspace.namespace_passthrough_manifest.entries.map((entry) => entry.path);
   if (new Set(paths).size !== paths.length) {
     context.addIssue({ code: "custom", path: ["namespace_passthrough_manifest"], message: "Passthrough manifest paths must be unique" });
   }
-  workspace.namespace_passthrough_manifest.forEach((entry, index) => {
-    if (entry.git_mode !== "120000") return;
+  workspace.namespace_passthrough_manifest.entries.forEach((entry, index) => {
+    if (entry.kind !== "symlink") return;
     const target = entry.link_target!;
     const resolvedTarget = posix.normalize(posix.join(posix.dirname(entry.path), target));
     if (target.startsWith("/") || target.startsWith("\\") || target.includes("\\") || target.includes("\0") ||
@@ -111,7 +116,14 @@ export const ActivationPlanSchema = z.object({
   namespace_passthrough_digest: DigestSchema,
   managed_output_digest: DigestSchema,
   commit_point: z.literal("atomic-active-pointer-replacement"),
-}).strict();
+}).strict().superRefine((plan, context) => {
+  if (plan.namespace_passthrough_digest !== plan.workspace.namespace_passthrough_digest) {
+    context.addIssue({ code: "custom", path: ["namespace_passthrough_digest"], message: "Activation plan passthrough digest must match its exact workspace manifest" });
+  }
+  if (plan.managed_output_digest !== plan.workspace.managed_output_digest) {
+    context.addIssue({ code: "custom", path: ["managed_output_digest"], message: "Activation plan managed-output digest must match its workspace precondition" });
+  }
+});
 export type ActivationPlan = z.infer<typeof ActivationPlanSchema>;
 
 export const ActivationProcessIdentitySchema = z.object({
@@ -152,7 +164,7 @@ export type ActivationReceipt = z.infer<typeof ActivationReceiptSchema>;
 
 export interface WorkspaceObservation {
   workspace_id: string;
-  namespace_passthrough_manifest: z.infer<typeof GenerationArtifactMembershipSchema>[];
+  namespace_passthrough_manifest: NamespacePassthroughManifest;
   namespace_passthrough_digest: string;
   managed_output_digest: string;
   managed_output_drift: "clean" | "drifted";
@@ -211,9 +223,8 @@ export class ActivationAuthorityError extends Error {
   }
 }
 
-export function computeNamespacePassthroughDigest(manifest: readonly z.infer<typeof GenerationArtifactMembershipSchema>[]): string {
-  const sorted = [...manifest].sort((left, right) => comparePath(left.path, right.path));
-  return computeCanonicalDigest(sorted, "ariadne.activation.namespace-passthrough", ACTIVATION_SCHEMA_VERSION);
+export function computeNamespacePassthroughDigest(manifest: Pick<NamespacePassthroughManifest, "root_mode" | "entries">): string {
+  return computeExactNamespacePassthroughDigest(manifest);
 }
 
 export function planActivation(
@@ -507,10 +518,12 @@ async function assertLockOwned(plan: ActivationPlan, fs: QualifiedFilesystemAdap
 
 async function assertWorkspaceSnapshot(plan: ActivationPlan, fs: QualifiedFilesystemAdapter): Promise<void> {
   const observation = await fs.inspectWorkspace(plan.workspace);
-  const observedPassthrough = z.array(GenerationArtifactMembershipSchema).parse(observation.namespace_passthrough_manifest);
+  const observedPassthrough = NamespacePassthroughManifestSchema.parse(observation.namespace_passthrough_manifest);
   const observedPassthroughDigest = computeNamespacePassthroughDigest(observedPassthrough);
   if (observation.workspace_id !== plan.workspace.workspace_id ||
+      observation.namespace_passthrough_digest !== observedPassthrough.digest ||
       observation.namespace_passthrough_digest !== observedPassthroughDigest ||
+      canonicalSerialize(observedPassthrough) !== canonicalSerialize(plan.workspace.namespace_passthrough_manifest) ||
       observedPassthroughDigest !== plan.namespace_passthrough_digest ||
       observation.namespace_passthrough_digest !== plan.namespace_passthrough_digest ||
       observation.managed_output_digest !== plan.managed_output_digest ||

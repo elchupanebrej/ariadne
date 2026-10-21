@@ -1,6 +1,6 @@
 # 22: Migrate discovery and legacy read aliases coherently
 
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 19-import-legacy-state-as-proposals, 21-activate-and-recover-generation
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#9-activation-api-and-writer-guard)
@@ -24,6 +24,12 @@ Pilot quiescent backed-up discovery-root migration with unmanaged passthrough, s
 ## Verification
 
 Verify the delivered behavior and its falsifying cases through the public command/API seam, using the linked acceptance oracles. Recorded semantic submissions establish deterministic protocol behavior only; claims of actual execution require inspectable host receipts. Any source implementation change must pass the relevant targeted checks and npm run test:arch.
+
+## Comments
+
+The migration API now inventories every unmanaged descendant, including directory and discovery-root modes, exact file-byte digests, and literal symlink targets. Backup creation refuses stale inventories, never traverses links, preserves the source, and verifies both the staged copy and published backup. The pure projection plan maps generated skills under `discovery/skills`, retains passthrough membership through the stable unmanaged store, includes the fixed `.agents/skills` pointer target, and blocks slug/path/symlink conflicts. Legacy read aliases are planned through `.harness-lab/active`; the source registry configuration is excluded. `ActivationPlan` now carries the complete namespace manifest and digest, with exact inventory and managed-output drift checks before materialization and immediately before pointer replacement.
+
+Focused migration and activation checks pass (27 tests), the build passes, and `npm run test:arch` passes. No discovery-root pointer writer or cutover was added. This ticket is ready for a human target-host pilot to verify fresh-host discovery, command/support resolution, atomic rename/symlink behavior, durability, old-generation pinning, and complete rollback on the actual filesystem. Ticket 24 must also integrate and retire the remaining general writers before cutover can be declared.
 
 ## Boundaries
 

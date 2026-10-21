@@ -68,6 +68,33 @@ export {
   type CompleteArtifact,
 } from "./composition/generation.js";
 export {
+  NAMESPACE_PASSTHROUGH_SCHEMA_VERSION,
+  NamespacePassthroughEntrySchema,
+  NamespacePassthroughManifestSchema,
+  type NamespacePassthroughEntry,
+  type NamespacePassthroughManifest,
+} from "./composition/namespace-passthrough.js";
+export {
+  DISCOVERY_GENERATION_SKILLS_ROOT,
+  DISCOVERY_NAMESPACE_POINTER_TARGET,
+  DISCOVERY_NAMESPACE_ROOT_PATH,
+  DISCOVERY_NAMESPACE_SCHEMA_VERSION,
+  DISCOVERY_PASSTHROUGH_STORAGE_ROOT,
+  DiscoveryNamespaceError,
+  DiscoveryPassthroughEntrySchema,
+  DiscoveryPassthroughManifestSchema,
+  captureDiscoveryPassthroughManifest,
+  computeDiscoveryPassthroughDigest,
+  createDiscoveryPassthroughBackup,
+  planDiscoveryNamespaceProjection,
+  planLegacyCanonicalReadAliases,
+  type DiscoveryGenerationOutput,
+  type DiscoveryNamespaceProjectionEntry,
+  type DiscoveryPassthroughEntry,
+  type DiscoveryPassthroughManifest,
+  type LegacyCanonicalReadAliasInput,
+} from "./navigation/discovery-namespace.js";
+export {
   FrameworkIdSchema,
   FrameworkRegistryConfigSchema,
   FrameworkSourceConfigSchema,
