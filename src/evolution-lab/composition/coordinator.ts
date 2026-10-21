@@ -1,0 +1,186 @@
+import { randomUUID } from "node:crypto";
+import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { buildSourceInventory } from "./inventory.js";
+import type {
+  AnalysisArtifactStore,
+  CompletionReport,
+  ComposeRequest,
+  PendingObligation,
+  RunStatus,
+  SourceInventory,
+  SourceRevision,
+  WorkRequest,
+} from "./types.js";
+
+export async function startComposition(
+  request: ComposeRequest,
+  store: AnalysisArtifactStore,
+  options: { storageRoot?: string } = {},
+): Promise<RunStatus> {
+  if (!request.sources || request.sources.length === 0) {
+    throw new Error("ComposeRequest requires at least one source registration");
+  }
+
+  const storageRoot = options.storageRoot || ".harness-lab";
+  const sources: SourceRevision[] = [];
+  const inventories: Record<string, SourceInventory> = {};
+  const stageRoots: Record<string, string> = {};
+
+  for (const src of request.sources) {
+    const { revision, inventory } = await buildSourceInventory(src, storageRoot);
+    sources.push(revision);
+    inventories[revision.framework_id] = inventory;
+  }
+
+  // S00 Stage Root is the canonical hash of all source inventories
+  const s00Payload = {
+    sources,
+    inventories,
+    base_generation: request.base_generation || "empty",
+  };
+  const s00Root = await store.putJson(s00Payload, "ariadne.stage.S00");
+  stageRoots.S00 = s00Root;
+
+  // Derive run ID
+  const runDigest = computeCanonicalDigest({
+    sources: sources.map((s) => ({ framework_id: s.framework_id, commit_sha: s.commit_sha })),
+    base_generation: request.base_generation || "empty",
+  }, "ariadne.composition.run");
+  const runId = `run-${runDigest.slice(0, 16)}`;
+  const now = new Date().toISOString();
+
+  // Create pending obligations for S01 Atomization
+  const pendingObligations: PendingObligation[] = [];
+  const atomizationScope: string[] = [];
+
+  for (const src of sources) {
+    const inv = inventories[src.framework_id];
+    for (const skill of inv.skills) {
+      atomizationScope.push(skill.skill_id);
+      pendingObligations.push({
+        id: `ob:s01:${skill.skill_id}`,
+        stage: "S01",
+        scope_key: skill.skill_id,
+        requirement_ids: ["R02"],
+        claim_ref: `clm:atomization:${skill.skill_id}`,
+        required_method: "external-llm-judgment",
+        minimum_evidence: "source-span-witnesses",
+        reason: `Requires external atomic semantic decomposition and responsibility specification for ${skill.name}`,
+      });
+    }
+  }
+
+  const nextRequest: WorkRequest = {
+    request_id: computeCanonicalDigest({
+      run_id: runId,
+      stage: "S01",
+      kind: "atomization",
+      scope: atomizationScope,
+    }, "ariadne.work.request"),
+    run_id: runId,
+    run_revision: "rev-001",
+    stage: "S01",
+    kind: "atomization",
+    scope: atomizationScope,
+    pending_keys: atomizationScope,
+    expected_schema: "SourceIRSetProposal",
+    hard_constraints: [
+      "No category assignment alone as proof of atomicity",
+      "Conserve all source spans and text",
+      "Explicit responsibility and dependency boundaries",
+    ],
+    created_at: now,
+  };
+
+  const initialStatus: RunStatus = {
+    run_id: runId,
+    run_revision: "rev-001",
+    stage: "S00",
+    status: "awaiting_judgment",
+    run_complete: false,
+    approval_state: "unapproved",
+    activation_state: "inactive",
+    base_generation: request.base_generation || "empty",
+    sources,
+    inventories,
+    pending_obligations: pendingObligations,
+    next_request: nextRequest,
+    stage_roots: stageRoots,
+    created_at: now,
+    updated_at: now,
+  };
+
+  await store.saveRunStatus(initialStatus);
+  return initialStatus;
+}
+
+export async function getCompositionStatus(
+  runId: string,
+  store: AnalysisArtifactStore,
+): Promise<RunStatus> {
+  const status = await store.loadRunStatus(runId);
+  if (!status) {
+    throw new Error(`Composition run '${runId}' not found`);
+  }
+  return status;
+}
+
+export async function describeCompletion(
+  runRef: RunStatus | string,
+  store: AnalysisArtifactStore,
+): Promise<CompletionReport> {
+  const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  const isComplete = status.run_complete && status.approval_state === "approved";
+
+  const missingObligations = status.pending_obligations.map((o) => o.id);
+
+  return {
+    run_id: status.run_id,
+    run_complete: status.run_complete,
+    approval_state: status.approval_state,
+    activation_state: status.activation_state,
+    requirements: {
+      R01: {
+        satisfied: status.sources.length > 0 && status.stage_roots.S00 !== undefined,
+        observable_receipt: status.stage_roots.S00,
+        missing_obligations: [],
+      },
+      R02: {
+        satisfied: status.stage_roots.S02 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s01:") || id.includes(":s02:")),
+      },
+      R03: {
+        satisfied: status.stage_roots.S03 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s03:")),
+      },
+      R04: {
+        satisfied: status.stage_roots.S05 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s04:") || id.includes(":s05:")),
+      },
+      R05: {
+        satisfied: status.stage_roots.S06 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s06:")),
+      },
+      R06: {
+        satisfied: status.stage_roots.S09 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s07:") || id.includes(":s09:")),
+      },
+      R07: {
+        satisfied: status.stage_roots.S08 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s08:")),
+      },
+      R08: {
+        satisfied: status.stage_roots.S10 !== undefined,
+        missing_obligations: missingObligations.filter((id) => id.includes(":s10:")),
+      },
+      R09: {
+        satisfied: status.activation_state === "active",
+        missing_obligations: missingObligations.filter((id) => id.includes(":s11:") || id.includes(":s12:")),
+      },
+      R10: {
+        satisfied: isComplete,
+        missing_obligations: missingObligations,
+      },
+    },
+  };
+}

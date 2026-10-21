@@ -1,0 +1,207 @@
+import { z } from "zod";
+
+export type Digest = string; // 64-char lowercase hexadecimal SHA-256
+
+export interface ObjectRef<T = unknown> {
+  kind: string;
+  id: string;
+  revision: Digest;
+}
+
+export type StageId =
+  | "S00" // Inventory
+  | "S01" // Atomization
+  | "S02" // Basis audit
+  | "S03" // Relations & shared core
+  | "S04" // Modal composition
+  | "S05" // Pure compilation
+  | "S06" // Source fidelity
+  | "S07" // Workflow proposals
+  | "S08" // Comparative trials
+  | "S09" // Selection & thread
+  | "S10" // Navigation projection
+  | "S11" // Approval & sealing
+  | "S12"; // Activation
+
+export const STAGE_IDS: readonly StageId[] = [
+  "S00", "S01", "S02", "S03", "S04", "S05",
+  "S06", "S07", "S08", "S09", "S10", "S11", "S12",
+] as const;
+
+export interface SourceSpan {
+  source_ref: string;
+  path: string;
+  file_hash: Digest;
+  byte_range: [number, number]; // [startByte, endByte)
+  derived_lines?: [number, number];
+  role?: string;
+}
+
+export interface SourceRevision {
+  framework_id: string;
+  framework_slug: string;
+  commit_sha: string;
+  tree_hash: string;
+  snapshot_digest: Digest;
+  manifest_digest: Digest;
+  archive_digest: Digest;
+  discovery_config_version: string;
+  repository_locator: string;
+  registered_aliases?: string[];
+}
+
+export interface DiscoveredSkill {
+  skill_id: string;
+  name: string;
+  primary_path: string;
+  sha256: Digest;
+  byte_size: number;
+}
+
+export interface DiscoveredCommand {
+  name: string;
+  primary_path: string;
+  sha256: Digest;
+  byte_size: number;
+}
+
+export interface ExcludedPath {
+  path: string;
+  reason: string;
+  byte_size?: number;
+  sha256?: Digest;
+}
+
+export interface InventoryFileRecord {
+  path: string;
+  kind: "skill" | "command" | "rule" | "support_asset" | "config" | "excluded";
+  byte_size: number;
+  sha256: Digest;
+  git_mode: string;
+  skill_id?: string;
+  command_name?: string;
+  exclusion_reason?: string;
+}
+
+export interface SourceInventory {
+  framework_id: string;
+  commit_sha: string;
+  total_files: number;
+  skills_count: number;
+  commands_count: number;
+  files: InventoryFileRecord[];
+  skills: DiscoveredSkill[];
+  commands: DiscoveredCommand[];
+  exclusions: ExcludedPath[];
+  snapshot_inventory_root: Digest;
+}
+
+export interface SourceRegistration {
+  framework_id: string;
+  framework_slug?: string;
+  repository_locator?: string;
+  commit_sha: string;
+  discovery_adapter?: string;
+  registered_aliases?: string[];
+}
+
+export interface ComposeRequest {
+  request_id?: string;
+  sources: SourceRegistration[];
+  base_generation?: string | "empty";
+  hard_invariants?: string[];
+  task_domain_policy?: string;
+  discovery_policy?: Record<string, unknown>;
+  evaluation_policy?: Record<string, unknown>;
+  out_dir: string;
+  compiler_version?: string;
+  policy_version?: string;
+}
+
+export interface PendingObligation {
+  id: string;
+  stage: StageId;
+  scope_key: string;
+  requirement_ids: string[];
+  claim_ref: string;
+  required_method: string;
+  minimum_evidence: string;
+  reason: string;
+  predecessor_refs?: string[];
+  prepared_request_ref?: string;
+}
+
+export interface WorkRequest {
+  request_id: string;
+  run_id: string;
+  run_revision: string;
+  stage: StageId;
+  kind: string;
+  scope: string[];
+  pending_keys: string[];
+  expected_schema: string;
+  hard_constraints: string[];
+  created_at: string;
+}
+
+export interface WorkSubmission {
+  request_id: string;
+  run_id: string;
+  kind: string;
+  submitter_id: string;
+  verdicts: Record<string, unknown>;
+  rationale: string;
+  uncertainty?: string;
+  evidence_refs: string[];
+  supersedes?: string[];
+}
+
+export interface SubmitResult {
+  accepted_submission_ref: string;
+  resolved_keys: string[];
+  pending_keys: string[];
+  conflicts: string[];
+  invalidated_refs: string[];
+  next_requests: WorkRequest[];
+  stage_status: string;
+}
+
+export interface CompletionReport {
+  run_id: string;
+  run_complete: boolean;
+  approval_state: "unapproved" | "approved" | "rejected";
+  activation_state: "inactive" | "active" | "rolled_back";
+  requirements: Record<string, {
+    satisfied: boolean;
+    observable_receipt?: string;
+    missing_obligations: string[];
+  }>;
+}
+
+export interface RunStatus {
+  run_id: string;
+  run_revision: string;
+  stage: StageId;
+  status: "in_progress" | "advanced" | "awaiting_judgment" | "awaiting_execution" | "blocked" | "ready_to_activate" | "active";
+  run_complete: boolean;
+  approval_state: "unapproved" | "approved" | "rejected";
+  activation_state: "inactive" | "active" | "rolled_back";
+  base_generation: string | "empty";
+  sources: SourceRevision[];
+  inventories: Record<string, SourceInventory>;
+  pending_obligations: PendingObligation[];
+  next_request?: WorkRequest;
+  stage_roots: Record<string, string>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AnalysisArtifactStore {
+  putArtifact(bytes: Buffer | Uint8Array | string, domainSeparator?: string): Promise<Digest>;
+  getArtifact(digest: Digest): Promise<Buffer | null>;
+  putJson<T>(payload: T, domainSeparator?: string, schemaVersion?: string): Promise<Digest>;
+  getJson<T>(digest: Digest): Promise<T | null>;
+  saveRunStatus(runStatus: RunStatus): Promise<void>;
+  loadRunStatus(runId: string): Promise<RunStatus | null>;
+  listRuns(): Promise<string[]>;
+}

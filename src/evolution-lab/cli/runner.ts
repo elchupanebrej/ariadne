@@ -29,6 +29,7 @@ import { runSynthesizeCommand } from "./synthesize.js";
 import { runValidateCommand } from "./validate.js";
 import { runVisualizeCommand } from "./visualize.js";
 import { runAssimilateCommand } from "./assimilate.js";
+import { runComposeCommand } from "./compose.js";
 
 export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 
@@ -58,6 +59,7 @@ Usage:
   evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
   evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
+  evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]
 
 Options:
   -h, --help  Show command help
@@ -90,6 +92,7 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
   assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
+  compose: "Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]",
 };
 
 export interface EvolutionLabCliOptions {
@@ -199,6 +202,12 @@ export async function runEvolutionLabCli(
         archOracleRunner: options.archOracleRunner,
         gitPlumbingRunner: options.gitPlumbingRunner,
         runGit: options.runGit,
+      });
+    }
+    if (command === "compose") {
+      return await runComposeCommand(commandArgs, {
+        cwd,
+        storageRoot,
       });
     }
     return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });

@@ -1,0 +1,146 @@
+import { readFile } from "node:fs/promises";
+import { isAbsolute, resolve } from "node:path";
+import { FileAnalysisArtifactStore } from "../composition/store.js";
+import { getCompositionStatus, startComposition } from "../composition/coordinator.js";
+import type { ComposeRequest } from "../composition/types.js";
+import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
+
+export interface ComposeCommandOptions {
+  cwd?: string;
+  storageRoot?: string;
+}
+
+export interface ComposeCommandResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+export async function runComposeCommand(
+  argv: readonly string[],
+  options: ComposeCommandOptions = {},
+): Promise<ComposeCommandResult> {
+  const startedAt = Date.now();
+  const cwd = options.cwd ?? process.cwd();
+  const storageRoot = options.storageRoot ?? resolve(cwd, DEFAULT_HARNESS_LAB_DIR);
+
+  const isJson = argv.includes("--json");
+  const filteredArgs = argv.filter((a) => a !== "--json");
+
+  const subcommand = filteredArgs[0];
+
+  function emitJson(status: "success" | "error", data: unknown, diagnostics: Array<{ code: string; message: string }> = []): string {
+    return JSON.stringify({
+      status,
+      command: "compose",
+      execution_time_ms: Date.now() - startedAt,
+      data,
+      diagnostics,
+    }, null, 2) + "\n";
+  }
+
+  if (!subcommand || subcommand === "--help" || subcommand === "-h") {
+    const help = `Usage:
+  evolution-lab compose start --request <file> --out <analysis-root> [--json]
+  evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
+`;
+    return { exitCode: 0, stdout: help, stderr: "" };
+  }
+
+  try {
+    if (subcommand === "start") {
+      let requestPath: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--request" && i + 1 < filteredArgs.length) {
+          requestPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!requestPath) {
+        throw new Error("Missing required argument --request <file>");
+      }
+      if (!outDir) {
+        throw new Error("Missing required argument --out <dir>");
+      }
+
+      const absRequestPath = isAbsolute(requestPath) ? requestPath : resolve(cwd, requestPath);
+      const absOutDir = isAbsolute(outDir) ? outDir : resolve(cwd, outDir);
+
+      const requestContent = await readFile(absRequestPath, "utf8");
+      const request = JSON.parse(requestContent) as ComposeRequest;
+      request.out_dir = absOutDir;
+
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const runStatus = await startComposition(request, store, { storageRoot });
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", runStatus),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Composition run initialized: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nPending obligations: ${runStatus.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "status") {
+      let runId: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) {
+        throw new Error("Missing required argument --run <id>");
+      }
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      const runStatus = await getCompositionStatus(runId, store);
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", runStatus),
+          stderr: "",
+        };
+      }
+
+      return {
+        exitCode: 0,
+        stdout: `Run: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nComplete: ${runStatus.run_complete}\nApproval: ${runStatus.approval_state}\nActivation: ${runStatus.activation_state}\nPending: ${runStatus.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
+    throw new Error(`Unknown compose subcommand '${subcommand}'`);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (isJson) {
+      return {
+        exitCode: 2,
+        stdout: emitJson("error", null, [{ code: "COMPOSE_ERROR", message }]),
+        stderr: message + "\n",
+      };
+    }
+    return {
+      exitCode: 2,
+      stdout: "",
+      stderr: `Error: ${message}\n`,
+    };
+  }
+}
