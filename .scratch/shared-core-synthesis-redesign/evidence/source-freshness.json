@@ -1,0 +1,202 @@
+{
+  "captured_at": "2026-10-21T12:33:25.858930+00:00",
+  "head": "dfcf3a755afc5ad37ecf65ad9fe60c09c52be108",
+  "files": [
+    {
+      "path": "src/cli/commands/metis.ts",
+      "baseline_sha256": "991465a9691bfd899f9e0b1a4257e0374ead6d3c512de6412f4abcb7ef61c6a6",
+      "current_sha256": "991465a9691bfd899f9e0b1a4257e0374ead6d3c512de6412f4abcb7ef61c6a6"
+    },
+    {
+      "path": "src/evolution-lab/cli/analyze.ts",
+      "baseline_sha256": "68b9076e0f079779230dee8595e0a04f555cc0ac234a6db7477b01494ab14a0b",
+      "current_sha256": "68b9076e0f079779230dee8595e0a04f555cc0ac234a6db7477b01494ab14a0b"
+    },
+    {
+      "path": "src/evolution-lab/cli/assimilate.ts",
+      "baseline_sha256": "0cea6f881fae4592480e003037da3f23460b548d88326cdbc0fb8f20aa2464e1",
+      "current_sha256": "0cea6f881fae4592480e003037da3f23460b548d88326cdbc0fb8f20aa2464e1"
+    },
+    {
+      "path": "src/evolution-lab/cli/core-classification.ts",
+      "baseline_sha256": "81ec90a2512d9c5a35c9ab0a125f134600018a3b4eadcce3745074f405118516",
+      "current_sha256": "81ec90a2512d9c5a35c9ab0a125f134600018a3b4eadcce3745074f405118516"
+    },
+    {
+      "path": "src/evolution-lab/cli/eval.ts",
+      "baseline_sha256": "f0da7b0340b23f99daf15eee70d6893b61900fa19809a6f39fff1a2414672e86",
+      "current_sha256": "f0da7b0340b23f99daf15eee70d6893b61900fa19809a6f39fff1a2414672e86"
+    },
+    {
+      "path": "src/evolution-lab/cli/reconstruct.ts",
+      "baseline_sha256": "2e39272a1166a3a74f96813bd4b7c1dfc6570df82ee7af2eed1e839b9ac7bcdb",
+      "current_sha256": "2e39272a1166a3a74f96813bd4b7c1dfc6570df82ee7af2eed1e839b9ac7bcdb"
+    },
+    {
+      "path": "src/evolution-lab/cli/replay.ts",
+      "baseline_sha256": "c89ed3c07f342d0c2b2c72732e098c2bdd3685e32f11caafe858d53862945242",
+      "current_sha256": "c89ed3c07f342d0c2b2c72732e098c2bdd3685e32f11caafe858d53862945242"
+    },
+    {
+      "path": "src/evolution-lab/cli/runner.ts",
+      "baseline_sha256": "414a9cf8f3732037a1f874235a2b95931a76918032df8bf6f847bcfe51198bd2",
+      "current_sha256": "414a9cf8f3732037a1f874235a2b95931a76918032df8bf6f847bcfe51198bd2"
+    },
+    {
+      "path": "src/evolution-lab/cli/synthesize.ts",
+      "baseline_sha256": "b4422e30efaa72de675668d9d89ed0c5c3148499d58dfdd137f54fcdcac84983",
+      "current_sha256": "b4422e30efaa72de675668d9d89ed0c5c3148499d58dfdd137f54fcdcac84983"
+    },
+    {
+      "path": "src/evolution-lab/evidence/basis-audit.ts",
+      "baseline_sha256": "05051de13b232f4996b490d0911074266e6fb9f773abe32ffbf8002b5b440968",
+      "current_sha256": "05051de13b232f4996b490d0911074266e6fb9f773abe32ffbf8002b5b440968"
+    },
+    {
+      "path": "src/evolution-lab/evidence/core-classification.ts",
+      "baseline_sha256": "12dd842ffc34e136561136c9b9a85dd008f3e9c0a238e83bff07a3db80d2f4fc",
+      "current_sha256": "12dd842ffc34e136561136c9b9a85dd008f3e9c0a238e83bff07a3db80d2f4fc"
+    },
+    {
+      "path": "src/evolution-lab/evidence/submit.ts",
+      "baseline_sha256": "0388329c41a6d514e8891cf310407cd072049f09e007d990f87a7d5c06cdd008",
+      "current_sha256": "0388329c41a6d514e8891cf310407cd072049f09e007d990f87a7d5c06cdd008"
+    },
+    {
+      "path": "src/evolution-lab/extraction/decomposition.ts",
+      "baseline_sha256": "be40cac14598efa56e89e659737511112218fc818b8888a18fc1b2e823f855a9",
+      "current_sha256": "be40cac14598efa56e89e659737511112218fc818b8888a18fc1b2e823f855a9"
+    },
+    {
+      "path": "src/evolution-lab/metamodel/schema.ts",
+      "baseline_sha256": "f80944d369b0b3e5522e641df78dfef68073f609e826587b542b0138ad89fc9b",
+      "current_sha256": "f80944d369b0b3e5522e641df78dfef68073f609e826587b542b0138ad89fc9b"
+    },
+    {
+      "path": "src/evolution-lab/navigation/candidate-catalog.ts",
+      "baseline_sha256": "414f83c3c7adb0494ed97a50f2903895035271bf35172c83ea3ae5fc89806501",
+      "current_sha256": "414f83c3c7adb0494ed97a50f2903895035271bf35172c83ea3ae5fc89806501"
+    },
+    {
+      "path": "src/evolution-lab/navigation/projection.ts",
+      "baseline_sha256": "6ebf9c0087761ce3d418eb6df3777cdb0a3bacf1b8c5940c01dc7096e2ae07bd",
+      "current_sha256": "6ebf9c0087761ce3d418eb6df3777cdb0a3bacf1b8c5940c01dc7096e2ae07bd"
+    },
+    {
+      "path": "src/evolution-lab/navigation/route-planner.ts",
+      "baseline_sha256": "0ed675b6ee9710335ea3617d017e8a861d47772b500f6b55752d455ed72d0111",
+      "current_sha256": "0ed675b6ee9710335ea3617d017e8a861d47772b500f6b55752d455ed72d0111"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/behavioral-oracle.ts",
+      "baseline_sha256": "b2a9c5379e055d761c60f1487446bd5dbd1d218f19ab85bac3904dbb4d2df18d",
+      "current_sha256": "b2a9c5379e055d761c60f1487446bd5dbd1d218f19ab85bac3904dbb4d2df18d"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/moirai-engine.ts",
+      "baseline_sha256": "35426356da56c164e6462947e2b9d391f47d812330b76492b84d5c3cfb0b1270",
+      "current_sha256": "35426356da56c164e6462947e2b9d391f47d812330b76492b84d5c3cfb0b1270"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/moirai-schema.ts",
+      "baseline_sha256": "337f5f5835ca42f11e616412ed956004f4f7639e7c3931c45c84051a6f7cabb4",
+      "current_sha256": "337f5f5835ca42f11e616412ed956004f4f7639e7c3931c45c84051a6f7cabb4"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/proteus-dispatcher.ts",
+      "baseline_sha256": "87154e5149310f1e0619b0f65722bda5651d95b38a32b36f59756f2834588df0",
+      "current_sha256": "87154e5149310f1e0619b0f65722bda5651d95b38a32b36f59756f2834588df0"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/proteus-schema.ts",
+      "baseline_sha256": "fd8fc8d91c7f8fc637aee693a76dc9b7817ee990f3e1536d6a286bcca5a03b40",
+      "current_sha256": "fd8fc8d91c7f8fc637aee693a76dc9b7817ee990f3e1536d6a286bcca5a03b40"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/reconstructors.ts",
+      "baseline_sha256": "42add621c7d369f7c74eb8afd260084b1a62f8dd9960ec51155180c032706616",
+      "current_sha256": "42add621c7d369f7c74eb8afd260084b1a62f8dd9960ec51155180c032706616"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/snapshot-reconstruction.ts",
+      "baseline_sha256": "143e4f28316b90d93448b5876402fbe3b0cb63b96e9928c025607ce9d8187796",
+      "current_sha256": "143e4f28316b90d93448b5876402fbe3b0cb63b96e9928c025607ce9d8187796"
+    },
+    {
+      "path": "src/evolution-lab/reconstruction/workflows.ts",
+      "baseline_sha256": "e4fd93cbe434702f804c175de779b09d8c5bc2d1dc54fde4141bb09a1ef8baf4",
+      "current_sha256": "e4fd93cbe434702f804c175de779b09d8c5bc2d1dc54fde4141bb09a1ef8baf4"
+    },
+    {
+      "path": "src/evolution-lab/roundtrip/roundtrip-judgment.ts",
+      "baseline_sha256": "01e20d7eb991678bfc649158514be8dd92ecb28cc14f4e6c0d3fb83cb379028f",
+      "current_sha256": "01e20d7eb991678bfc649158514be8dd92ecb28cc14f4e6c0d3fb83cb379028f"
+    },
+    {
+      "path": "src/evolution-lab/substrate/diff-engine.ts",
+      "baseline_sha256": "eb8dad5bd7f559185ddd721e5710c3bfada6fb16c8a882d7e5fc6ce5ddc313fd",
+      "current_sha256": "eb8dad5bd7f559185ddd721e5710c3bfada6fb16c8a882d7e5fc6ce5ddc313fd"
+    },
+    {
+      "path": "src/evolution-lab/substrate/diff-schema.ts",
+      "baseline_sha256": "2f0195d22c6e153ef811c1887afb1bf580a88bd4c8529919b60fcc7673c531a0",
+      "current_sha256": "2f0195d22c6e153ef811c1887afb1bf580a88bd4c8529919b60fcc7673c531a0"
+    },
+    {
+      "path": "src/evolution-lab/substrate/engine.ts",
+      "baseline_sha256": "72d9d8742c49d2b5c3e40c66d0386298589dfe2c187fcde245f9267fe269b6a9",
+      "current_sha256": "72d9d8742c49d2b5c3e40c66d0386298589dfe2c187fcde245f9267fe269b6a9"
+    },
+    {
+      "path": "src/evolution-lab/substrate/lifecycle-engine.ts",
+      "baseline_sha256": "c8c9832faa592ed721667d720d6d90fef3da1687ff3b286e37971ac3de27719e",
+      "current_sha256": "c8c9832faa592ed721667d720d6d90fef3da1687ff3b286e37971ac3de27719e"
+    },
+    {
+      "path": "src/evolution-lab/substrate/lifecycle-schema.ts",
+      "baseline_sha256": "93675d0f9230b71d3f026451bbe00ffcfe5670219fed2dbf9526a43ea1db9d7e",
+      "current_sha256": "93675d0f9230b71d3f026451bbe00ffcfe5670219fed2dbf9526a43ea1db9d7e"
+    },
+    {
+      "path": "src/evolution-lab/substrate/manifest-parser.ts",
+      "baseline_sha256": "d8aa7ff119a77003deda95b3476b288561a28014e381206067c7dfd69bdfcbb1",
+      "current_sha256": "d8aa7ff119a77003deda95b3476b288561a28014e381206067c7dfd69bdfcbb1"
+    },
+    {
+      "path": "src/evolution-lab/substrate/manifest-schema.ts",
+      "baseline_sha256": "329267fae42558964741ca0833d66780d045d2acb5068f1d2cfa686b3861ea2c",
+      "current_sha256": "329267fae42558964741ca0833d66780d045d2acb5068f1d2cfa686b3861ea2c"
+    },
+    {
+      "path": "src/evolution-lab/substrate/schema.ts",
+      "baseline_sha256": "5eeed8a9dd38a89d6ee611914a42f534b62c50f33b8e0f97e7864bd04c1ee686",
+      "current_sha256": "5eeed8a9dd38a89d6ee611914a42f534b62c50f33b8e0f97e7864bd04c1ee686"
+    },
+    {
+      "path": "src/evolution-lab/synthesis/chimera.ts",
+      "baseline_sha256": "5aea5e173e13895fc60613f7fe98d3634058d3b9956c709c01c193c1de43671f",
+      "current_sha256": "5aea5e173e13895fc60613f7fe98d3634058d3b9956c709c01c193c1de43671f"
+    },
+    {
+      "path": "src/evolution-lab/synthesis/engine.ts",
+      "baseline_sha256": "adb9c90dae223c2f3d8be672d66d7f5b767782bb34191557e5b951158fd1d50b",
+      "current_sha256": "adb9c90dae223c2f3d8be672d66d7f5b767782bb34191557e5b951158fd1d50b"
+    },
+    {
+      "path": "src/evolution-lab/talos/barrier.ts",
+      "baseline_sha256": "9c35d30f07977c913113e5a4ddbc7cf5a67f0d9f5ecdf53389021a86e376d537",
+      "current_sha256": "9c35d30f07977c913113e5a4ddbc7cf5a67f0d9f5ecdf53389021a86e376d537"
+    },
+    {
+      "path": "src/evolution-lab/talos/engine.ts",
+      "baseline_sha256": "9a91070fe2cf3d08ac3126b26d40122486b99c11ff39a554488cb11a5567dade",
+      "current_sha256": "9a91070fe2cf3d08ac3126b26d40122486b99c11ff39a554488cb11a5567dade"
+    },
+    {
+      "path": "tests/evolution-lab/end-to-end-assimilation.test.ts",
+      "baseline_sha256": "ae126c38f506050d20920ce59dc3197055fbc8546112ab4cf28834d71a3cb4ff",
+      "current_sha256": "ae126c38f506050d20920ce59dc3197055fbc8546112ab4cf28834d71a3cb4ff"
+    }
+  ],
+  "drift": []
+}

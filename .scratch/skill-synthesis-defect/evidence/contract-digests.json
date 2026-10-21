@@ -1,0 +1,14 @@
+{
+  "CONTEXT.md": "bb65b5b420a1bfcb6c72be34b11435796aec831cc03ab2e15a5660a17472ad31",
+  "docs/adr/0017-epistemic-graph-as-sole-public-interface.md": "424a44bd654001d21be20fe6bbf70b846fedc284baf9a893dd74c4aafda442b4",
+  "docs/adr/0018-epistemic-focus-and-host-owned-operations.md": "729e46f167e4afe913eca2a6fd00e48497ccad742efb868c3f0546d9d69afcb6",
+  "docs/adr/0025-dual-target-reconstruction-and-differential-fidelity-oracles.md": "e47f2dce184aa5f710c017e555ce8aa23c17df850c12af51018abbc3e71a47b0",
+  "docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md": "cbd4e0c3cb72a30484ccb701f0a32c02cc8da914c8cd6f5d6848df48e51f665a",
+  "docs/adr/0032-semantic-independence-of-canonical-components.md": "fafc78ec91076c717285053708846f49394d3d35e9c1f1952faa3ce9d4c656b8",
+  "docs/adr/0033-epistemic-skill-digestion-and-synthesis-substrate.md": "703599bbe7824c3ef4efd54b64529f10c6878e6c956c4d784b394827d551be2e",
+  ".scratch/epistemic-skill-assimilation/spec.md": "2c2537c0fb1ab03638d28f35115090823505d927e2a9c296a9e5af7b44eee61b",
+  ".scratch/skill-navigation/spec.md": "dec0ce5a0a59b869c3ac9fd35ed0d331fbfeb8887c386b42b3b837d0359e9e7a",
+  ".planning/ariadne/GRAPH.jsonl": "9e7e4e0548fa213fd6e5f7cddbc625510b36d587eec9d80e88a8361b623e86a6",
+  ".planning/ariadne/cards/FRAME-modular-skills.md": "1c79309667237835d9b01dfe959eec0d83be407c6cb0d12aff52f8bce3810bf0",
+  ".planning/ariadne/cards/DEC-digestive-substrate.md": "653a9013fcf1873b1e5a9b69a8d79ee84207172934534bb0e36df91aa32fb34c"
+}

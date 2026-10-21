@@ -1,0 +1,3462 @@
+{
+  "captured_at": "2026-10-21T12:39:59.245114+00:00",
+  "method": "Verify tar regular-file contents, symlink target bytes, mode bits and manifest membership without extracting links. Initial regular-files-only scan incorrectly flagged AGENTS.md; corrected by inspecting type 2 symlink to CLAUDE.md.",
+  "sources": [
+    {
+      "framework_id": "fmk:mattpocock-skills",
+      "slug": "mattpocock-skills",
+      "commit": "49dd158d1076134a641b33efb035946536778336",
+      "sealed": true,
+      "manifest_sha256": "16d4976ffbc63370285761147e4266687f69fa178630a686eff665dc014e0bb4",
+      "snapshot_overall_sha256": "d67f4320aa6df6c32891600ecc5b8d0eced5139655d09f33286987a269d5e157",
+      "included_files": 190,
+      "skill_files": 38,
+      "excluded": [],
+      "archive_entry_count": 190,
+      "unmanifested_entries": [],
+      "mismatches": [],
+      "files": [
+        {
+          "path": ".agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md",
+          "sha256": "8f60cf9bf19f1ee8cc09a15c2e06e1d7a9cb51f79d9a273dd9b20b8a2a494f80",
+          "bytes": 1154,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".agents/adr/0002-ship-as-a-claude-code-plugin.md",
+          "sha256": "75216252f259880e7121b75bab2b8d9a571dcbd0bc4dafcc014232c73e295fd4",
+          "bytes": 6562,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".agents/install-block.md",
+          "sha256": "1cc0c600e68b745613c2d9b0b348c28da28b53e16bd99301c8e5c586ff0dfdc9",
+          "bytes": 5258,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".agents/invocation.md",
+          "sha256": "a8ee3ff9cab8fe247c5de4312320117c001df548960970a2769856349ec09402",
+          "bytes": 3850,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".agents/writing-docs.md",
+          "sha256": "5ab85d0351589f5d9bc3b05b3735d7cbe342b75cf2fb5dc6b489e6099566bfd0",
+          "bytes": 12953,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/README.md",
+          "sha256": "495bd4805f8362853bce99689c1cd75db8c475dfa38930619d2e197d7554db27",
+          "bytes": 512,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/ask-matt-read-skill-first.md",
+          "sha256": "a9a8434022e8ba4334c41f80f8f01a04f4a6cd19b8f9b9415f6ab67922979e08",
+          "bytes": 196,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/code-review-standards-and-subagents.md",
+          "sha256": "c5fb24a1b485436d13a67513d4386705d6a2191685d1e71d521c3083b1157de4",
+          "bytes": 368,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/config.json",
+          "sha256": "61717b21675ba9d99f0fc363253ead2716895a4c043c779727d8c685d48684e8",
+          "bytes": 380,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/diagnosing-bugs-prove-mutation.md",
+          "sha256": "644051db39329181784bd1e403520b32c3e5e0a04f9421ae21dc2f52e33a4f08",
+          "bytes": 232,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/github-tracker-external-pr-list.md",
+          "sha256": "68ee9e72fe623788e5f43dafaa8ba7fee68369ac994f1404fe6dbd9381f0caf6",
+          "bytes": 236,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/grilling-yes-accepts-recommendation.md",
+          "sha256": "434cfe97ec2d4dbe2ca7ab004c55a46a8db6ee08228299161ad24b5e186422af",
+          "bytes": 155,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/handoff-temp-dir.md",
+          "sha256": "757c5b99ee36b11040294daa37bda957e7ebe30e1fa0c5114dc5bcfa561ac55a",
+          "bytes": 166,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/implement-skill-tool-wording.md",
+          "sha256": "8c1dd792b7d2880778fe21d2e921db657cb206293fdd01c1f8069c379c60a5c1",
+          "bytes": 148,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/implement-ticket-reference.md",
+          "sha256": "16d871f6ef8194ce116cc1685b06374affa38cde41ab9c5a7eb3691f9ebe0b07",
+          "bytes": 190,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/setup-tracker-fixes.md",
+          "sha256": "e42b94eb34df86c315f91a4164b3ae132398a142eb2c56b9f4482d1c2b0244ac",
+          "bytes": 384,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/tdd-seam-tradeoffs.md",
+          "sha256": "403a418164dd58068949b26e0fd0d32bf40e5082334e127e540783159cb04f33",
+          "bytes": 181,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/teach-quiz-answer-position.md",
+          "sha256": "23998e0c26d91a7c0fab1b20f3504af1d131ff56117493b4739aa676afd5732a",
+          "bytes": 105,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/teach-workspace-root.md",
+          "sha256": "444f6b2cf0e39057200ad91260bac553bd41a954ca47aa7014e6b11520c3a801",
+          "bytes": 126,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/to-tickets-sub-issues.md",
+          "sha256": "004c4f10285ffcd6e6c80509046ca50057a8791e1701dfaf60b6385ce4a28a41",
+          "bytes": 342,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/wayfinder-labels-refs-research-prs.md",
+          "sha256": "eb40737504c340c3795b6cc9854282f680b65b4ff8771812c3316c54100cf915",
+          "bytes": 315,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/wizard-template-fixes-2.md",
+          "sha256": "39b8d00c160176be980e5796964199dbdc94d264a23e9b838c29e9d1b775ae77",
+          "bytes": 397,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".changeset/wizard-template-fixes.md",
+          "sha256": "1bd42c9701b035d9e658325eb0cc1ad2ec3fdf7145af287e7fa702ecb86b1e99",
+          "bytes": 454,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".claude-plugin/marketplace.json",
+          "sha256": "83e889fed719fc92dc17a4accc69beed7d6c28bc87ec064b515a90a030f72e13",
+          "bytes": 605,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".claude-plugin/plugin.json",
+          "sha256": "15a5a7227915917856ea019ad82584ee877309b5bc3cabfb86b83b7e2cc6e238",
+          "bytes": 1690,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug.yml",
+          "sha256": "c80f1a2a403e9df89be8d2ae705f72d4b2234e7d9faa14d2f43dd9081205e735",
+          "bytes": 1455,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "sha256": "28bccadc3e34198eb01e7cd368db628b7b528a69f11a86e6d08577e969e56a99",
+          "bytes": 254,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/idea.yml",
+          "sha256": "fe1f9d7efcfd0062e467bf4783787f53bf6e01322c89c226ff2048abcd3f9bd0",
+          "bytes": 1585,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/workflows/needs-info.yml",
+          "sha256": "d1f57c0e864694e66f319bf9c3d7096a019b47bcf4d59fe5e747074c429a2f67",
+          "bytes": 1362,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "sha256": "73ce81a83de90d93a63272dae7e1a3ff8d57dc2f8e99424694289dc7174eec46",
+          "bytes": 780,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/workflows/triage-label.yml",
+          "sha256": "d17784874e9b37e7e90743f5fa019ecd3a9b31e0623a4014a2aa68782eef330e",
+          "bytes": 547,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "a7e7370254fc919ab78ddf61e0e3763b80ea7ade18863c6650c329da44b8ec7b",
+          "bytes": 21,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/frozen-misc-skills.md",
+          "sha256": "df55c265d366a5365437c8402bfc6376f0095b4d2d0d9772abaae4dfb731db4e",
+          "bytes": 1384,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/harness-name-collisions.md",
+          "sha256": "d4fae0db17921efb822edcad7af449c700a62beea3a4f3193d73655817580b2c",
+          "bytes": 1606,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/lazy-load-writing-for-agents.md",
+          "sha256": "632d9a790290c4eaec5a4d972e2a157994abd7f4bf940a81406177bb55fde811",
+          "bytes": 740,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/mainstream-issue-trackers-only.md",
+          "sha256": "1a0f3c328099efb3810186fb347a29170e93d4c098ec0b19a376fbc9de36f790",
+          "bytes": 1977,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/native-question-tool.md",
+          "sha256": "24b3780c245e514c6fc8a015cbe701a35b8dae0b65f91518c27631cd1843b9fc",
+          "bytes": 1674,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/new-skills.md",
+          "sha256": "4c82c95cf84ae340a09513db8764848c2e144f94d183ae0407e90eba44c8c52f",
+          "bytes": 1539,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/question-limits.md",
+          "sha256": "a4c7ab33523e8f88b75be6549f657cf086b86d77be48b87d48276311e368cc9d",
+          "bytes": 1259,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/setup-skill-verify-mode.md",
+          "sha256": "aba793ba7b3457fd75e7c2560ec0e98e75a051ecfc5f91f73f16fc97475919bd",
+          "bytes": 1125,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".out-of-scope/subagent-recursion.md",
+          "sha256": "27f48a714d63e1a0f5e6ed827855ba45183622429f8ece30036de15573b170cc",
+          "bytes": 1137,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "6ebdb617a8104a7756d0cf36578ab01103dc9f07e4dc6feb751296b9c402faf7",
+          "bytes": 9,
+          "git_mode": "120000",
+          "link_target": "CLAUDE.md",
+          "skill": false
+        },
+        {
+          "path": "CHANGELOG.md",
+          "sha256": "d1fc00f3751b6ef35935251dd461fb126381631be277aec1d21edd485b4ae89a",
+          "bytes": 55476,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha256": "cd5ad06f3a1f8aa7548e749b12e85f6c2bc4d3911e25853eea3d4324ad742dcb",
+          "bytes": 3957,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "GLOSSARY.md",
+          "sha256": "4b5291aae26ee0cca5ee31c20b4652d3988a063b2348ed48a751ce9c660a5614",
+          "bytes": 1768,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "bytes": 1068,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "README.md",
+          "sha256": "345041d56cf1411b6b3ca1cc54014d26c563890f817f4cb9e2cb193dcd771a3e",
+          "bytes": 16461,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "SCOPE.md",
+          "sha256": "4d5c09ef33193d9db3dac2e6e11e5d6b1abcfe08135d20c8a6d9cd3b0d6ed866",
+          "bytes": 2348,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/agents/triage-labels.md",
+          "sha256": "a44f6ede99c2f01e969685d7b33e53d47386d74d6a365adedb8a42c3b329bcce",
+          "bytes": 1085,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/ask-matt.md",
+          "sha256": "ecefe252d5e91a079350d564ebd0a3c3ea8c4dc3274bebb332f3ce5223757bfa",
+          "bytes": 11204,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/code-review.md",
+          "sha256": "2c14aa2f82064132ee3a5ab16cf3ccb0bc5679801b1e3dcdf4e33b4b738c9330",
+          "bytes": 10996,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/codebase-design.md",
+          "sha256": "06ae3f8d86a89d0a6cf98d36c36605564c6e219aebe5214aa37b476337573f3d",
+          "bytes": 12196,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/diagnosing-bugs.md",
+          "sha256": "0d2f5ab04d9c2af36168ab43e30ac63e3156b732c0a445b5b5ddd81d3f98ead0",
+          "bytes": 10767,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/domain-modeling.md",
+          "sha256": "c5bc4c5cc72814ab242e4a7bc411d44938ec758eba2fcb66a1fb4ebd7f048b37",
+          "bytes": 10572,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/grill-with-docs.md",
+          "sha256": "b15edc0ac4bb4bc2b4cb6f32307d03255108ed282290b10ea83ed9170bbc2181",
+          "bytes": 9857,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/implement-spec.md",
+          "sha256": "6778976cfef5fccf6a4b8974f32517e119dd18fe0bbd00f233f13fa1f00194b7",
+          "bytes": 9764,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/implement.md",
+          "sha256": "8106f9328412a97f4cad3fad9ff4ccf61e609e9a3d384407c78a4ac6e02609f0",
+          "bytes": 10258,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/improve-codebase-architecture.md",
+          "sha256": "abefc0f2577bbc7cdf586581993f2025b0dc8284f2c2371aa308de567cf5eea8",
+          "bytes": 11764,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/pr.md",
+          "sha256": "6ddd7b93d01efc16dfb4e28106f8f75b02b61f3049c22cb39117209549acb226",
+          "bytes": 8079,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/prototype.md",
+          "sha256": "339d6ac4917d1c129860788d6d6aad308299996c3ee034646055d4c91e9df6b5",
+          "bytes": 9516,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/research.md",
+          "sha256": "9953179696fa5d4e8ea82aaf900aaa08d84ce2a43b0a3f87213a73bb9bc60c40",
+          "bytes": 9356,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/resolving-merge-conflicts.md",
+          "sha256": "4b302655469683cdfc5e130ea4d4d2341ececd91525e28ee9d3fc9cb566a46c8",
+          "bytes": 5486,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/retro.md",
+          "sha256": "fbe0893f6e95e6110a18a22246dbfb940f1a0ee9a1c804dce883546c9ef899f8",
+          "bytes": 8828,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/setup-matt-pocock-skills.md",
+          "sha256": "ee9a734b73a5c0cd851904fd073255248af7889ca8cb03b33f9207bf211227b6",
+          "bytes": 9132,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/tdd.md",
+          "sha256": "63bc8fe89693efa68ca0859398155c761f031af1fdbc4419d498b78d9cc2cdc9",
+          "bytes": 10363,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/to-spec.md",
+          "sha256": "f623ea0bbe94e9b314657dd0c9da4c4b7dbb71830cba78af7c2bb70ca79ffa90",
+          "bytes": 8502,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/to-tickets.md",
+          "sha256": "e0f2812c8e47c5951a0efd2715062ed93a4f47e2bfce47cf20960e2ffbb6e72a",
+          "bytes": 10896,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/triage.md",
+          "sha256": "88cb240a6e3d9961732d1b537b8a4fc402d938db7ce1d91425be32ee5d67fdba",
+          "bytes": 12893,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/wayfinder.md",
+          "sha256": "7b123473848da896714e3bd3dbea6fe02341c40c186cb7c9c1f0b3735a12c376",
+          "bytes": 15582,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/engineering/wizard.md",
+          "sha256": "286831fa86754efd12b94899be87fe8223ed607882e0c37580dab852db8dc5a3",
+          "bytes": 9571,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/grill-me.md",
+          "sha256": "3ad2294740ad7de999cbaa1e99badd8b2b1461359639749dea379bfc8b6341dc",
+          "bytes": 6581,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/grilling.md",
+          "sha256": "091d40afb66804d1b7f7e65745ee4b911edddc18d76faf9e9ba9f210f0570bb8",
+          "bytes": 10243,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/handoff.md",
+          "sha256": "8f372c040ce1c785eb1894d5ce2468df29956ed9fb353ac3e0b79449d87bb9a7",
+          "bytes": 8794,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/teach.md",
+          "sha256": "eccbc2f26a22a71f330b21701eeddd6b6fd4534fb09b5cd8ffdc30cff7e6bda7",
+          "bytes": 12422,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/to-questionnaire.md",
+          "sha256": "0a6de031ecf541cc0b84433ed6658f18a3de45042857841e4e0f78fd846ac23a",
+          "bytes": 7815,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/wait-what.md",
+          "sha256": "2725483b1ba687fe31e2178e89d265a7ea34e51c88aeef9b6b6f35bfe0339fa8",
+          "bytes": 3611,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/productivity/writing-for-agents.md",
+          "sha256": "c2f3971e2f4bc1c901c59f5dbbb9343276e601f618bee1d40b1927afe3678365",
+          "bytes": 7699,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "b89967d44b654ceb7b9fcc7e0d6c3f74fb110bb96eb66c65bac14099c729338d",
+          "bytes": 49290,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "package.json",
+          "sha256": "95475078ea00a7d064fed8e296ca6c18022240a0d826d8e63ae8401f2b148d6f",
+          "bytes": 597,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/link-skills.sh",
+          "sha256": "ae1ce5404a1eb90c1e80f6b6ecf101ed05e4efbc5ef62d6d83f896a9377b3878",
+          "bytes": 2240,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/list-skills.sh",
+          "sha256": "9968c1b679e2a08a8e3204f6e72afeea3b51df50299faec12a4c8eed6bcf2f6a",
+          "bytes": 168,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/sync-plugin-version.mjs",
+          "sha256": "1ef892ec79e2f41ffe4c4d051f0e29d70401219499b6a11e717e5db337d78984",
+          "bytes": 1429,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/deprecated/README.md",
+          "sha256": "8b2009e31b7353f318a4321901b1141377e4d395f092934bacde7e9c5b070e26",
+          "bytes": 160,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/README.md",
+          "sha256": "32d9469dda4e6103d952909cb83e657b7bec01bc582b6be4cec3b493f66920fd",
+          "bytes": 4287,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
+          "sha256": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed",
+          "bytes": 4249,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/ask-matt/SKILL.md",
+          "sha256": "1371f5ce005de0992a44b137748bfb960a56948aa9871b405fe9d90b24332e3c",
+          "bytes": 12594,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/ask-matt/agents/openai.yaml",
+          "sha256": "bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c",
+          "bytes": 137,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/code-review/SKILL.md",
+          "sha256": "09eb147f793e4647949edd32dbad278f0554dfb56e0d46b699cd4c2c55bf0357",
+          "bytes": 6670,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/code-review/agents/openai.yaml",
+          "sha256": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
+          "bytes": 100,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/codebase-design/DEEPENING.md",
+          "sha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
+          "bytes": 2553,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/codebase-design/DESIGN-IT-TWICE.md",
+          "sha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
+          "bytes": 2665,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/codebase-design/SKILL.md",
+          "sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+          "bytes": 6446,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/codebase-design/agents/openai.yaml",
+          "sha256": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
+          "bytes": 102,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/diagnosing-bugs/SKILL.md",
+          "sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+          "bytes": 8664,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
+          "sha256": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b",
+          "bytes": 103,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+          "sha256": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503",
+          "bytes": 1316,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/domain-modeling/ADR-FORMAT.md",
+          "sha256": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0",
+          "bytes": 2733,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/domain-modeling/GLOSSARY-FORMAT.md",
+          "sha256": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
+          "bytes": 2300,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/domain-modeling/SKILL.md",
+          "sha256": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+          "bytes": 3346,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/domain-modeling/agents/openai.yaml",
+          "sha256": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
+          "bytes": 101,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/grill-with-docs/SKILL.md",
+          "sha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+          "bytes": 247,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/grill-with-docs/agents/openai.yaml",
+          "sha256": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9",
+          "bytes": 145,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/implement-spec/SKILL.md",
+          "sha256": "7a22dd2e60b8fcece478ced9d2533582adf3520d695acd3ab715341535c9e56d",
+          "bytes": 2780,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/implement-spec/agents/openai.yaml",
+          "sha256": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9",
+          "bytes": 168,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/implement/SKILL.md",
+          "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+          "bytes": 622,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/implement/agents/openai.yaml",
+          "sha256": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
+          "bytes": 139,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/improve-codebase-architecture/HTML-REPORT.md",
+          "sha256": "581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528",
+          "bytes": 6641,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/improve-codebase-architecture/SKILL.md",
+          "sha256": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
+          "bytes": 6000,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
+          "sha256": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1",
+          "bytes": 166,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/pr/CREDITS.md",
+          "sha256": "a7a087127665d7298a72280ef6e19c41ad8404523712a788c8dc3ab414bc2497",
+          "bytes": 604,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/pr/SKILL.md",
+          "sha256": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
+          "bytes": 4169,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/pr/agents/openai.yaml",
+          "sha256": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad",
+          "bytes": 93,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/prototype/LOGIC.md",
+          "sha256": "f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9",
+          "bytes": 6036,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/prototype/SKILL.md",
+          "sha256": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3",
+          "bytes": 2931,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/prototype/UI.md",
+          "sha256": "723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3",
+          "bytes": 6913,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/prototype/agents/openai.yaml",
+          "sha256": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc",
+          "bytes": 100,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/research/SKILL.md",
+          "sha256": "985569f15739c713d6784887c3d186d4ef9ac85bec5ad9c068d25bf0739928e4",
+          "bytes": 794,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/research/agents/openai.yaml",
+          "sha256": "9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d",
+          "bytes": 94,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/retro/SKILL.md",
+          "sha256": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+          "bytes": 4369,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/retro/agents/openai.yaml",
+          "sha256": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
+          "bytes": 146,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+          "sha256": "f148858ffb7f63c03c06fca06e6fdb1d91a35c6b293244b8fdfacd5f4cc028c4",
+          "bytes": 6978,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
+          "sha256": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
+          "bytes": 152,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/domain.md",
+          "sha256": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",
+          "bytes": 2042,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
+          "sha256": "f0653fe106dd8ee7b33be27bd7fe3104b40555896cb45f61997aed20467020c3",
+          "bytes": 4117,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md",
+          "sha256": "591a9e7057382aaccdfbed3f7ea3f2ad07e0cd29f012d18b82ee4e485fd81e24",
+          "bytes": 3816,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
+          "sha256": "7dcda20a2eb4bdc89b95d1143423c0691309921cadae3132e6424f371030506e",
+          "bytes": 1810,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/setup-matt-pocock-skills/triage-labels.md",
+          "sha256": "ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa",
+          "bytes": 1057,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/tdd/SKILL.md",
+          "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+          "bytes": 3629,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/tdd/agents/openai.yaml",
+          "sha256": "ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b",
+          "bytes": 87,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/tdd/mocking.md",
+          "sha256": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef",
+          "bytes": 1481,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/tdd/tests.md",
+          "sha256": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a",
+          "bytes": 2214,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/to-spec/SKILL.md",
+          "sha256": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+          "bytes": 3043,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/to-spec/agents/openai.yaml",
+          "sha256": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb",
+          "bytes": 135,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/to-tickets/SKILL.md",
+          "sha256": "56ec23c5b2782785d4e65bff9e315b6d3aeb4ef977c174a219e99489fada1995",
+          "bytes": 5812,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/to-tickets/agents/openai.yaml",
+          "sha256": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090",
+          "bytes": 146,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/triage/AGENT-BRIEF.md",
+          "sha256": "7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f",
+          "bytes": 7942,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/triage/OUT-OF-SCOPE.md",
+          "sha256": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d",
+          "bytes": 4667,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/triage/SKILL.md",
+          "sha256": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+          "bytes": 6558,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/triage/agents/openai.yaml",
+          "sha256": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
+          "bytes": 135,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/wayfinder/SKILL.md",
+          "sha256": "9be7b478c389605a24517d27752f278933588da97a1b5921b165f455edf4c5b7",
+          "bytes": 12380,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/wayfinder/agents/openai.yaml",
+          "sha256": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073",
+          "bytes": 144,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/wizard/SKILL.md",
+          "sha256": "bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1",
+          "bytes": 4123,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/engineering/wizard/agents/openai.yaml",
+          "sha256": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83",
+          "bytes": 96,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/engineering/wizard/template.sh",
+          "sha256": "6566f147299bc6f1d941e64591ed04385416d543e11f96f564c7228f5018d0ed",
+          "bytes": 9498,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/README.md",
+          "sha256": "740e1d097748d68ebc00cb98de7b2dadbbac0e714af37a0d6a251819c0073584",
+          "bytes": 1676,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/chief-of-staff/SKILL.md",
+          "sha256": "6cc6e47ab5022f3e45e5be0fedbb0f6e645f4f0190d6b0c51c7cd60c2d7c1d98",
+          "bytes": 2112,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/chief-of-staff/agents/openai.yaml",
+          "sha256": "c0f68ed9da6977adc97a791be3bb0830d301b2d27f9c635d92d6f325bffefb83",
+          "bytes": 184,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/claude-handoff/SKILL.md",
+          "sha256": "79357a18425d66d4c24048bedf83dceb79d3bba356f38014950f764a7fab4026",
+          "bytes": 1424,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/claude-handoff/agents/openai.yaml",
+          "sha256": "2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0",
+          "bytes": 141,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/loop-me/SKILL.md",
+          "sha256": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7",
+          "bytes": 2522,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/loop-me/agents/openai.yaml",
+          "sha256": "b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3",
+          "bytes": 140,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+          "sha256": "29acca66ac99d4532e2a6f0370d8125d7cba1e87c9ac66573203c75189d3e6c7",
+          "bytes": 7546,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/setup-ts-deep-modules/agents/openai.yaml",
+          "sha256": "159f680217d50747702620c05fd65734a152185b3219a8ca5ee4630878a354fa",
+          "bytes": 149,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs",
+          "sha256": "3c4973bec69f73b2117654abf9e666a7c28665b213be20e6d39869e29842428e",
+          "bytes": 3712,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/writing-beats/SKILL.md",
+          "sha256": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e",
+          "bytes": 4855,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/writing-beats/agents/openai.yaml",
+          "sha256": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2",
+          "bytes": 142,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/writing-fragments/SKILL.md",
+          "sha256": "298b0edd23df229183630de592ed8aa4289233560f2040691f6eb77caeaad4ea",
+          "bytes": 3558,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/writing-fragments/agents/openai.yaml",
+          "sha256": "81167f25ee8ea1bb4b4958f12b6702ea972ad31b05e03ec91e39fa4bae0c2641",
+          "bytes": 140,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/in-progress/writing-shape/SKILL.md",
+          "sha256": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72",
+          "bytes": 5922,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/in-progress/writing-shape/agents/openai.yaml",
+          "sha256": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd",
+          "bytes": 144,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/README.md",
+          "sha256": "95f0b467b7f3a2bb27421c6536f35392b6846f5ad26b44ab7df00380ed02edf0",
+          "bytes": 684,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/git-guardrails-claude-code/SKILL.md",
+          "sha256": "69b291d655626a01602b998a1836fcb93c058ede68dfafddfd71e87f17074764",
+          "bytes": 2313,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/misc/git-guardrails-claude-code/agents/openai.yaml",
+          "sha256": "d53cd783fc0ac208dec9a4c267989284384785aab6422dccdaed42f9e40243ec",
+          "bytes": 112,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
+          "sha256": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
+          "bytes": 507,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/migrate-to-shoehorn/SKILL.md",
+          "sha256": "de4da4c11d924fac79c924b2ee3d2db4a5cb98386eb490a599119463d036ae72",
+          "bytes": 2795,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/misc/migrate-to-shoehorn/agents/openai.yaml",
+          "sha256": "395c2db852e66a199f1cd07f7ed92d66cb6f0787460c5475926f1a5e778b699d",
+          "bytes": 110,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/scaffold-exercises/SKILL.md",
+          "sha256": "75f5c9d771606fb9762f16522efc954df11c324f87148d8ff069bce166257de9",
+          "bytes": 3589,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/misc/scaffold-exercises/agents/openai.yaml",
+          "sha256": "525b33913340bea7947ad2de17f2a7c5fb94be543345fe80ae753b9a44ba601d",
+          "bytes": 108,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/misc/setup-pre-commit/SKILL.md",
+          "sha256": "c9819d7f1e3b198064edc1faa3154224ed67395e9f07f5d3cea4b67cf0a11a98",
+          "bytes": 2258,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/misc/setup-pre-commit/agents/openai.yaml",
+          "sha256": "acf41db398c5c43afe504008bb7d615a97b6498b0f1f6c5b2395254c0bfb57d1",
+          "bytes": 99,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/README.md",
+          "sha256": "8e39d23dc60e4b3e433ea17f0ed79510c73873a2779e9852920c9791a217efc8",
+          "bytes": 1481,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/grill-me/SKILL.md",
+          "sha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+          "bytes": 157,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/grill-me/agents/openai.yaml",
+          "sha256": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b",
+          "bytes": 137,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/grilling/SKILL.md",
+          "sha256": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15",
+          "bytes": 2049,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/grilling/agents/openai.yaml",
+          "sha256": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+          "bytes": 113,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/handoff/SKILL.md",
+          "sha256": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+          "bytes": 940,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/handoff/agents/openai.yaml",
+          "sha256": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
+          "bytes": 141,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/teach/GLOSSARY-FORMAT.md",
+          "sha256": "9b99859ec28437668130d8f2ce5a342938970f8a1ed4fd38c3eab4f4b5fff210",
+          "bytes": 2122,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/teach/LEARNING-RECORD-FORMAT.md",
+          "sha256": "701fa34b6748aa89e6c960ffb815257f481a7d77fb2900f9028f7edf3fdd6052",
+          "bytes": 2747,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/teach/MISSION-FORMAT.md",
+          "sha256": "8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418",
+          "bytes": 1540,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/teach/RESOURCES-FORMAT.md",
+          "sha256": "e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec",
+          "bytes": 1924,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/teach/SKILL.md",
+          "sha256": "550482c2d674b085c9043b87bfdc14a8f2ec453c736119e7fcbb1e9332bffeba",
+          "bytes": 9733,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/teach/agents/openai.yaml",
+          "sha256": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f",
+          "bytes": 139,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/to-questionnaire/SKILL.md",
+          "sha256": "b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b",
+          "bytes": 2904,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/to-questionnaire/agents/openai.yaml",
+          "sha256": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2",
+          "bytes": 166,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/wait-what/SKILL.md",
+          "sha256": "d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905",
+          "bytes": 396,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/wait-what/agents/openai.yaml",
+          "sha256": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999",
+          "bytes": 158,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
+          "sha256": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
+          "bytes": 2629,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/productivity/writing-for-agents/SKILL.md",
+          "sha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+          "bytes": 10886,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/productivity/writing-for-agents/agents/openai.yaml",
+          "sha256": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b",
+          "bytes": 102,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        }
+      ]
+    },
+    {
+      "framework_id": "fmk:obra-superpowers",
+      "slug": "superpowers",
+      "commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "sealed": true,
+      "manifest_sha256": "1b8d2c542d07b483f3cd4156ff4957fd8fe883b828f89c43e92d592f9737ea46",
+      "snapshot_overall_sha256": "73583ea8235872526381dcc3871028193a2b625418ed5d0561ce39b0f4d04653",
+      "included_files": 238,
+      "skill_files": 15,
+      "excluded": [],
+      "archive_entry_count": 238,
+      "unmanifested_entries": [],
+      "mismatches": [],
+      "files": [
+        {
+          "path": ".agents/plugins/marketplace.json",
+          "sha256": "2b94116c190896480e5054222a744e375976f8ae5bdb66ff0ab6b348dfad4182",
+          "bytes": 363,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".antigravity-plugin/plugin.json",
+          "sha256": "5541e8d6a744ad570e1a6b5e68d5e5d84242268c8e8ede3ca7b79619bffafd0f",
+          "bytes": 668,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".claude-plugin/marketplace.json",
+          "sha256": "c730744e1f3b159652a7d2ee43b3f5e9e177d692d619212638a01f24eb3267a5",
+          "bytes": 514,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".claude-plugin/plugin.json",
+          "sha256": "f1e28bae51b4a6af9ea340868b140362b4a00ba72bd722e7037cec37c23aa0bb",
+          "bytes": 497,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "sha256": "58c36fd4185719c9bee12fab1a03ce6cce48051c36ee9bdd9492235dd7ab2cfd",
+          "bytes": 1730,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".cursor-plugin/plugin.json",
+          "sha256": "a623f01abe3ce86c053ece5f94f9efe1928c8602664201173f187e7ff0c0a04c",
+          "bytes": 578,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".devin-plugin/plugin.json",
+          "sha256": "ac7daa69cf87d44d2a7a67f9a929d62638cef0af4519a99b4c9557d90155c985",
+          "bytes": 575,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".gitattributes",
+          "sha256": "4702b23e09afad9638c184c8900b31af635673ba439c265ecc3d341efb54eaf8",
+          "bytes": 373,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/FUNDING.yml",
+          "sha256": "2f9cdda7b1f3ea4be28bbcc3444c2c6512d7739589e6c5e72fd4f95950d3e7d4",
+          "bytes": 62,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+          "sha256": "32a5b6e5ad3528daac479ad0025502dfad9dd06fe457242c1506ac19c77d6e46",
+          "bytes": 1593,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "sha256": "e955d428a9ac46ed35f407b6532d74d1dade217d89d9a4c7f6b05b72872a004a",
+          "bytes": 241,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/diagnosis_report.md",
+          "sha256": "42f87b4f856c872d01e933d2b2f4e1176e2811d1c36631679af6b9e76c3ee072",
+          "bytes": 1018,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+          "sha256": "59ad1c8a7b5faca0273fa310f6c78fe2a3ec4917d9f3e12fb1220d5381c8f783",
+          "bytes": 1604,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/platform_support.md",
+          "sha256": "006109a23ce39dbf252cc9f8acb59765cc755a1edfeb840efc79035f2c1d44a9",
+          "bytes": 974,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "sha256": "b5cde91d5809bec88f6d11f6e295695549a59ea9fc5e32469ea12ad485cb37fb",
+          "bytes": 5814,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "30b79670d7359590a4f1798e99112d9298d8eed889042aba2ee9a1722dc06ebb",
+          "bytes": 347,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".hermes-plugin/__init__.py",
+          "sha256": "bcd2edb43fda557ca88b44df80781cf760adc21888b49d2cf9e3a6add7733b29",
+          "bytes": 4901,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".hermes-plugin/plugin.yaml",
+          "sha256": "3c9a8f57352a5ebc608bc05de8e2be42a86cf887a0a3fbd1f03287aa8df58187",
+          "bytes": 151,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".kimi-plugin/plugin.json",
+          "sha256": "defa5c228f2ecd51ca4a51af928aa482dd8cda4687006e272d40cf85c466b479",
+          "bytes": 3090,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".muse-plugin/marketplace.json",
+          "sha256": "9001163777872ee0f934602a64b3217f66b3bcff688e135b241756796f6460c4",
+          "bytes": 507,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".muse-plugin/plugin.json",
+          "sha256": "1e1b379d71d7fb7b5a9f5a30f7aecd7be100e01ea037d44e2b732ff7442b61d9",
+          "bytes": 2286,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".opencode/INSTALL.md",
+          "sha256": "5233998c438ef1cef1b1af953e46f965ae7b122876ee16971b0a76d231e2d3a8",
+          "bytes": 5379,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".opencode/plugins/superpowers.js",
+          "sha256": "c979fe5a9fd6fddc9bc9730b34b25989f9d53939eed7d594c4564f6e47495f26",
+          "bytes": 17617,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".pi/extensions/superpowers.ts",
+          "sha256": "39c27000c047f8a1399a76e032e4cd239d7bdb0be168a121f46a2ac719deaae0",
+          "bytes": 4283,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".pre-commit-config.yaml",
+          "sha256": "73070dfddbcb1e94980a2e7172532e5d6403e44aa3f30ef5de30306b77684f32",
+          "bytes": 579,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": ".version-bump.json",
+          "sha256": "cb4a788a2c54b06b798731aa40d929611bd6290e9c09463dad97f4f84adc6761",
+          "bytes": 1020,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "28c88405f9357e01b06fb460fce2078ed0c264b5113160cff59ec6c5ee3cf74f",
+          "bytes": 8983,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "CODE_OF_CONDUCT.md",
+          "sha256": "5604db48bb38684df7b0816cc2a8b2659a9c7efcfb2fa17936e6b16b1ec79316",
+          "bytes": 13724,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "GEMINI.md",
+          "sha256": "0823da8b7277f8b623746d57c0bee75fda02e4c832fe57843e644d0fe633abbc",
+          "bytes": 92,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+          "bytes": 1070,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "README.md",
+          "sha256": "9b7be460027bf53c29f628eee72dceeebb83e52dd5e94a1b6f9828a64c579198",
+          "bytes": 14589,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "RELEASE-NOTES.md",
+          "sha256": "fbe2d94c8b823a448c2b878fa4767a4164c3943de2b8e7be2a46463d94eea6ab",
+          "bytes": 108999,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "assets/antigravity-logo.png",
+          "sha256": "d9eb1f1893e686de4afc7a8305d1e7a125fdf9df3741a28b2aa0999005e60a3a",
+          "bytes": 16690,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "assets/app-icon.png",
+          "sha256": "b7477eb39b5109617fe37e51dd65d8bdd8dff6c40fda49adfbc21eec445777ee",
+          "bytes": 48231,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "assets/superpowers-small.svg",
+          "sha256": "54a632d9ee6197ccbc10d43d42217e23d08375bea63ba8eb4b6af757c1535038",
+          "bytes": 1733,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/README.kimi.md",
+          "sha256": "915b112731bbcb635885ed1c5f24a36b43248bc18689fa253bb4f89c937c6585",
+          "bytes": 2691,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/README.opencode.md",
+          "sha256": "7eebb57660c2e6f6c205643a752e4e26b1f4aae2a8d8f92d16b38ab637980e8f",
+          "bytes": 8758,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/plans/2025-11-22-opencode-support-design.md",
+          "sha256": "4688cb2e4bafa7e6124dd811be57c8873bfb4b8cccb95ddbd7032557a9cfd10b",
+          "bytes": 8831,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/plans/2025-11-22-opencode-support-implementation.md",
+          "sha256": "2cc68cc29ee1174e13a65739b004f2346911a0d89a20744930f9f5b81963b4f3",
+          "bytes": 27539,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/plans/2025-11-28-skills-improvements-from-user-feedback.md",
+          "sha256": "cce0b2e951209ac7d555fcbacfc858d8069b4036019d44dd95bb4334afaf2e65",
+          "bytes": 21033,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/plans/2026-01-17-visual-brainstorming.md",
+          "sha256": "2ff9c06d8c7cf650becb588d74507c5681c55844c61e21160a290cbe26d41ca4",
+          "bytes": 15107,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/porting-to-a-new-harness.md",
+          "sha256": "f30e91289a3f4a11ce529b67ecc081e03be1d1d906628d645618e8129e83f519",
+          "bytes": 52602,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-01-22-document-review-system.md",
+          "sha256": "92875a4d7db7acef7737ace512ed5a6ae29ab76aff421633276a4a824c5d5cf7",
+          "bytes": 8999,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-02-19-visual-brainstorming-refactor.md",
+          "sha256": "fbc67c4e7c5e42ff6e8e647951b749a2610ca2e13639903867258032c175bbbe",
+          "bytes": 18804,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-03-11-zero-dep-brainstorm-server.md",
+          "sha256": "d1e3b19e1111cab0a113519a9d2d9e881080c5fe13c3227e6c22fa88d08dc11d",
+          "bytes": 15576,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-03-23-codex-app-compatibility.md",
+          "sha256": "28b0335e97ceea066ab2eefa9a02eea6bf30d3e580788ce462976efce13dc709",
+          "bytes": 19177,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-04-06-worktree-rototill.md",
+          "sha256": "98d21b8bbbee1d7359aaf65ba74a9f1313d9f5114000613301a00244a415f61f",
+          "bytes": 29210,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-05-06-lift-drill-into-evals.md",
+          "sha256": "3b1b5c8748dde0754872181631ef8b6188d0221b2723106ab2a82d2b9290accd",
+          "bytes": 48218,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-05-07-pi-extension-and-evals.md",
+          "sha256": "887dda265dc5f61ad4a04b9d0da98c059f6d93d08ff79180afbdafa7a000d75e",
+          "bytes": 5748,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-06-09-sdd-task-scoped-review-dispatch.md",
+          "sha256": "1597b91dbf9f8113533c6da8410607c5ac6c47db92b043a1284fff075b037aa8",
+          "bytes": 28766,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-06-09-visual-companion-issues.md",
+          "sha256": "bf939ca1e1398f54e1950193299084836e45767cb00735342e3d7c31ff1fe31e",
+          "bytes": 18930,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-06-10-visual-companion-auth-hardening.md",
+          "sha256": "7387fa4ddbc9bf071088372802c9aed6e44b224875291d2309007d76929af2f2",
+          "bytes": 23632,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-06-11-visual-companion-final-hardening-fixup.md",
+          "sha256": "5604d33566ba5ca9940924819892a6d3f095a8704e2705e3fcc64a23334ca2f3",
+          "bytes": 36149,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-07-06-sdd-plan-scoped-workspace.md",
+          "sha256": "2d1b484cd2a4ead41fd5be842ccbc4c114b7b5eb52135c79190a6f756acbfd39",
+          "bytes": 48630,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-07-15-sdd-fix-loop-redesign.md",
+          "sha256": "83189840f8591276c481187dc742f99f3e6add14eec0f7a782b5150a89024648",
+          "bytes": 77641,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-07-30-codex-efficiency-fixes.md",
+          "sha256": "78e7b8cd163ee78ac16a9ba9fbfffe3ae98b7711c092d75c7283bd325fdf42f7",
+          "bytes": 52609,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-08-06-hermes-version-bump-wiring.md",
+          "sha256": "3a9669467c0db792fb1465ccee38e086349b8415aa7077e1d6b8633f47eab208",
+          "bytes": 9551,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-08-27-diagnosing-superpowers.md",
+          "sha256": "a8a57533a032af65e649a63b9f0f9a306913cc319d3638ec609befcb6c77b7fd",
+          "bytes": 76309,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/plans/2026-10-06-antigravity-marketplace.md",
+          "sha256": "5948b389d7c0b263d2b3175a52fbc32790f6c5d5056e430bb7ae9cc11a76a10b",
+          "bytes": 27810,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-01-22-document-review-system-design.md",
+          "sha256": "19dd839168b9e4a072985e8941aa3ae7cf9101357111620755d50dbeb1bea04b",
+          "bytes": 4723,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-02-19-visual-brainstorming-refactor-design.md",
+          "sha256": "f27d0f9c33cc4f34101fd676d48e73d6259e6cd4e1b3adc477ea81f4c7557af7",
+          "bytes": 9445,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-03-11-zero-dep-brainstorm-server-design.md",
+          "sha256": "8f29bac7d4df2b51062c005fe4d591140f1da3ab2030b28537df6f964637b9e9",
+          "bytes": 6021,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-03-23-codex-app-compatibility-design.md",
+          "sha256": "f351216f0b8abb5f08a9209d71ec3c218c79b1ba9d6a1c68aec990ef00e31a53",
+          "bytes": 13369,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-04-06-worktree-rototill-design.md",
+          "sha256": "757ce61bbcd16dcb8f61fa69778ca7a3b1d26f7a11a0fcea3d302fd99a52ebae",
+          "bytes": 20120,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-05-05-platform-neutral-config-refs-design.md",
+          "sha256": "7a3c5e5fb77a3f8a500e9406283653cfee5edf1b98e58d5f267c5f21905eee19",
+          "bytes": 4886,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-05-05-platform-neutral-prose-design.md",
+          "sha256": "d55fa30a3b1422f8364a81f49c755ada9cc792b2cc10193b1dbd43c551918c19",
+          "bytes": 6038,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-05-05-platform-neutral-readme-design.md",
+          "sha256": "63eb346415386c6850832f4b7414d03570a033eaf37de0b60d2ec4834169896e",
+          "bytes": 2100,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-05-06-lift-drill-into-evals-design.md",
+          "sha256": "fac3785f6f779bd899a6e93bcd60a934b4946ce4f7e8b6129d7910979650a6a1",
+          "bytes": 21059,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-06-09-sdd-task-scoped-review-dispatch-design.md",
+          "sha256": "08b6b77be0d3b95e1d19a3dc320b93bba52917ca9beb0084fd74ecd75c015b59",
+          "bytes": 17835,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-06-10-positive-instruction-redesign-design.md",
+          "sha256": "3a87b9e873728a3a4331437eb90f9fc5f4c9d7d0b88a931cce2bc3bda041b68b",
+          "bytes": 10590,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-06-10-strict-cost-sdd-design.md",
+          "sha256": "e8865d184479ffd4f2fe2c3072bf6a2b70179bbb4565cd6cefcbcb127c9f9b28",
+          "bytes": 15315,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-06-10-visual-companion-auth-hardening-design.md",
+          "sha256": "8d97d0384c61c0400fb67429a4384ad989bdc11953cce160069c368ac1f7e362",
+          "bytes": 8314,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-06-11-visual-companion-final-hardening-fixup-design.md",
+          "sha256": "78c4fbc2b609b1fe3ca0d7aba0f4d800511baf069355d25b37da5cf957dc0e7c",
+          "bytes": 12956,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-07-06-sdd-plan-scoped-workspace-eval-results.md",
+          "sha256": "c4d2f3f086648ee6b949fd0ed999dd7b0a3a8d45ba290b2024389c66b2ed95b7",
+          "bytes": 24547,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-07-06-sdd-plan-scoped-workspace.md",
+          "sha256": "301328cb8dec833dc35e05e90b4c10a6e67ebd915b33a3a5d34f83927094815d",
+          "bytes": 10210,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-07-15-sdd-fix-loop-redesign-design.md",
+          "sha256": "9ed33fe2821fd9d61e198c03e0377a9151294737a6ea34074637c1eef98c1a06",
+          "bytes": 10963,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-07-30-codex-efficiency-fixes-design.md",
+          "sha256": "6a6f81dcea03ebb8ffa710536fc92faab285c7bc894430c3348eb0bfa3fea926",
+          "bytes": 12583,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-08-05-hermes-version-bump-wiring-design.md",
+          "sha256": "f649e3afbd3a14df4c1ac5bd1942ffb4846129836f20b5f2aa3263fd3c19ed69",
+          "bytes": 2196,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-08-27-diagnosing-superpowers-design.md",
+          "sha256": "da21af32ea629de17c3221f08dc4825c0f26d7bea4902f217eba9e5caf7b966d",
+          "bytes": 27042,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-10-05-brainstorming-rebuild-design.md",
+          "sha256": "a15a0ceb2df039469ea15b8f66d001782e1b2c1d0690c0891070ac11389870a3",
+          "bytes": 7480,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/superpowers/specs/2026-10-06-antigravity-marketplace-design.md",
+          "sha256": "db4b3e15709b9ce2b0c40a59c590a5f63ae551b28f6a1104df3306d1d542ab1d",
+          "bytes": 8848,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/testing.md",
+          "sha256": "2959880663be4abecbcf11331e64e435cfadffae2c9e2fb24eb5509224f51f30",
+          "bytes": 3045,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "docs/windows/polyglot-hooks.md",
+          "sha256": "2ddf6e3dba3de202fe5bca3d6ea26f308a0a27be8e785d10842f26cfed2f644b",
+          "bytes": 7119,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "gemini-extension.json",
+          "sha256": "c8b2431e50b1fb626931d9e36a2fb0e00e4c757c430a936db5f1b80820f11d14",
+          "bytes": 187,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "hooks/hooks-cursor.json",
+          "sha256": "53d8ceb3ff5d8bb1c4f283f238cc868b8c1af22e40a3ac30f6d6e4173effefbd",
+          "bytes": 137,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "hooks/hooks.json",
+          "sha256": "47fd72cc8bedf31c72702b35b4ed7bab670294d658c4ce518330337525a3798b",
+          "bytes": 334,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "hooks/run-hook.cmd",
+          "sha256": "d1fcecfe19df2d083994803f73417710f745bd96c0938f594f87096005b1e403",
+          "bytes": 2996,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "hooks/session-start",
+          "sha256": "5c15e62a90ed13ad8e4b3561148c54c26c6ee28b41ec3a55a241f68b400d886d",
+          "bytes": 3938,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "index.js",
+          "sha256": "f0132fd5339befeb99ba903b1619fd9530969e5b4a1ea8cecf0b0a7f0213a099",
+          "bytes": 536,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "package.json",
+          "sha256": "cac93fa9fd478b35465e56b9df4fbf91909f78c8810070f23c202c7cb5474656",
+          "bytes": 433,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/bump-version.sh",
+          "sha256": "76dc971d2bb5d8b322eeb89b1d181f983b37f169a92bdf9883517fc746f657e8",
+          "bytes": 7639,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/lint-shell.sh",
+          "sha256": "aa34cc2dad4b130231bcf21fdd18f3f91e8fd7ab80d88a82a13e1395f32756f8",
+          "bytes": 4088,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/package-codex-plugin.sh",
+          "sha256": "2541617b86519273428d12d18a5f7ec852ac39cfdec74622c01ce71a504bb80d",
+          "bytes": 10338,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/render-antigravity-logo.sh",
+          "sha256": "48a8d329a7e048f5dba229bdb688f71bea7c9feaa1f139176d693ced4eccb9da",
+          "bytes": 2027,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "scripts/sync-to-codex-plugin.sh",
+          "sha256": "90b2117068f55fa095960d1f2c60c389a1b3131958bd132617aabdea49b52ec5",
+          "bytes": 15097,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/SKILL.md",
+          "sha256": "6ee10d1481b8a2580d5336ff66c5c08acc9d4b251b13bbc3bfd31be99c261d43",
+          "bytes": 10073,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/brainstorming/builder-check-prompt.md",
+          "sha256": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e",
+          "bytes": 881,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/scripts/frame-template.html",
+          "sha256": "6a8a4e58bd6a44b904e2e3c57de774481d909204597e1498de53f1b2fecc4c4e",
+          "bytes": 8094,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/scripts/helper.js",
+          "sha256": "43c6d69954a46ec34a2a262bcc62a9a7e83e839c739f199cb72646d397c686e3",
+          "bytes": 5615,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/scripts/server.cjs",
+          "sha256": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca",
+          "bytes": 25699,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/scripts/start-server.sh",
+          "sha256": "a4e5ae84275bcaacd2f84345afeabe59cf7b00ba080e123da7cc1fb226f12847",
+          "bytes": 6908,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/scripts/stop-server.sh",
+          "sha256": "0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf",
+          "bytes": 3263,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/brainstorming/visual-companion.md",
+          "sha256": "6ffcb038b53254bd31debaa15e12dcd4ff24bd63d690e0b644ac6396701cf2e2",
+          "bytes": 13413,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/SKILL.md",
+          "sha256": "5a652f8132cc901eb5ca61f89157839f87a2f20aed037fc7a2b51051bc37cd19",
+          "bytes": 6904,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/analyst-common.md",
+          "sha256": "88801c36070be2a54a8a9a29632b01ab21db053e2e76ee49b5252a9b74ca4090",
+          "bytes": 1582,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/cost-and-time.md",
+          "sha256": "fe97a66d4db3b436816ef82694bda413b522b3a862dd41978da01e358fffecc4",
+          "bytes": 1640,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/plan-adherence.md",
+          "sha256": "1dcbab82033598a2e9c9ee42e950d4b1822d2c871c02cef9e102cdd5cbbda113",
+          "bytes": 1637,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/quality-evidence.md",
+          "sha256": "749d11cf678f379ed77a29274cad456634e0284aa523639a1a214a9f2b986eb1",
+          "bytes": 1476,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/repeated-work.md",
+          "sha256": "895027f2dfa4b1b8bcdb7ac9aec8d45a80bff212fad6ec6cad5ab38fa68322f5",
+          "bytes": 1469,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/request-conflicts.md",
+          "sha256": "e800e38d8b7752c212c76c5c3ed75cd78b749684263ea0c313586f26af6f4b5c",
+          "bytes": 1011,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/scrub-audit.md",
+          "sha256": "5cc48f05a7f81f5f7e05e0c7ceafc0fb8774bcaf75fe88dcb5c7e408026c70ad",
+          "bytes": 1363,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/scrub.md",
+          "sha256": "854cb3320cc5377b493cea2f72519d67983464882db68a0f408a7d0a0f040b8c",
+          "bytes": 1471,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/similar-session.md",
+          "sha256": "b190f713b463df2bb5ec3914647e204074d1bd50643a53159db6d13cace916c1",
+          "bytes": 1711,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/skill-timeline.md",
+          "sha256": "45d604d583b57a77b9033eced8eb875ef342af70fcd66cf7d15c6dc89964890f",
+          "bytes": 1646,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/prompts/stumbles.md",
+          "sha256": "1f2d1f048aff7b8b400006301f1ce8c232ecc7e9d5f705af27a849b2c03ea2e7",
+          "bytes": 1330,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/references/context-safety.md",
+          "sha256": "e6be2bd3495f454d4bedee9484d728d245d1fa656e11fc4ceec5693c16e4730a",
+          "bytes": 990,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/references/github-issues.md",
+          "sha256": "a656f5e15b21c7a200c39c038f5ede74b9d6ea3ceeb90f39af7e930c8d8424d6",
+          "bytes": 1644,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/references/redaction-policy.md",
+          "sha256": "96b16f47074838fe2d7e609577d6f8b0ad460f8378b281a3f96ee23cb5a08bde",
+          "bytes": 2243,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/references/session-discovery.md",
+          "sha256": "6d1dced083e5d978448a78df298cf515531b0eb39b2854a4a2afbffeb69a7435",
+          "bytes": 1859,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/templates/bundle-README.md",
+          "sha256": "2e6ddc6b106028d5ebd00a50ad93a77111d675c219ee1273cd0857869e8d51ec",
+          "bytes": 3672,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/templates/case.md",
+          "sha256": "597892462be83bc478536ec91f7c285f6dd25d119c560734a3a180fe8471301d",
+          "bytes": 2983,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/templates/issue.md",
+          "sha256": "8f28dbfe60602f77dda76d81815cb4e2dce7d3e2a93348890e1581be8310ac1f",
+          "bytes": 1851,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/diagnosing-superpowers/templates/report.md",
+          "sha256": "38295d0fd785e8608f330815c59ebd7047942002ec7085aecbed54681f56b0c1",
+          "bytes": 2359,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/dispatching-parallel-agents/SKILL.md",
+          "sha256": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+          "bytes": 6078,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/executing-plans/SKILL.md",
+          "sha256": "f38e8f2ddcf079f65493adc713c1fed78421dfaf5f4dbf6b3a6b2b1d95466e71",
+          "bytes": 20405,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/executing-plans/scripts/task-done",
+          "sha256": "d0d4f2397c85a4426443ea955e699ef12568b41b408ec6122d4ec2433ee3a5f6",
+          "bytes": 1692,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/executing-plans/scripts/task-start",
+          "sha256": "f833693c8fce3700fc9f841562d80f8015cd40f652c168a3405ac3e46947a1fe",
+          "bytes": 963,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/finishing-a-development-branch/SKILL.md",
+          "sha256": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65",
+          "bytes": 7781,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/receiving-code-review/SKILL.md",
+          "sha256": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+          "bytes": 6203,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/requesting-code-review/SKILL.md",
+          "sha256": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+          "bytes": 2974,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/requesting-code-review/code-reviewer.md",
+          "sha256": "82e370be6b3447523816286195571e4216ba56ba1ad6ad0e87862294c4c78dcb",
+          "bytes": 6449,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/SKILL.md",
+          "sha256": "8dde5589ee083fb4999106d116f01c8fdaf3116a8a9813fdedeb80329de49046",
+          "bytes": 32577,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/subagent-driven-development/implementer-prompt.md",
+          "sha256": "81dd9d5a3fb0b09b96b5829f03b9796842f3199ef7591d1ba1c2db2a515f64d0",
+          "bytes": 6335,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/re-review-prompt.md",
+          "sha256": "0828a5e9cbb12ba49f14621dd8c3953c48c0fc383e75bb5494f055ed0d6d824f",
+          "bytes": 4761,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/scripts/review-package",
+          "sha256": "f9275175b2276b1d5fdb1bae0bedaadd2a950659b7c6f311ea37ff85e1861b1f",
+          "bytes": 2029,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/scripts/sdd-workspace",
+          "sha256": "4fd9770e7a49b6bde488c0e92bac1b3bd01fcbdaf8f06b6c4efbe3a1abd99f86",
+          "bytes": 3684,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/scripts/task-brief",
+          "sha256": "cc563538e09abf719b34ddf4b2fa7a65cf3b301729039dbfa923cb060f729146",
+          "bytes": 1322,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/subagent-driven-development/task-reviewer-prompt.md",
+          "sha256": "bfed55c8f19d0ff6ed57b0fe09127c92890e9311c6c73917129598826bf9ebe8",
+          "bytes": 9031,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/CREATION-LOG.md",
+          "sha256": "c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789",
+          "bytes": 4257,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/SKILL.md",
+          "sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+          "bytes": 9530,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/systematic-debugging/condition-based-waiting-example.ts",
+          "sha256": "40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e",
+          "bytes": 5054,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/condition-based-waiting.md",
+          "sha256": "e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26",
+          "bytes": 3516,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/defense-in-depth.md",
+          "sha256": "1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7",
+          "bytes": 3650,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/find-polluter.sh",
+          "sha256": "dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c",
+          "bytes": 1986,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/root-cause-tracing.md",
+          "sha256": "75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8",
+          "bytes": 5321,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/test-academic.md",
+          "sha256": "fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486",
+          "bytes": 653,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/test-pressure-1.md",
+          "sha256": "0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a",
+          "bytes": 1900,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/test-pressure-2.md",
+          "sha256": "b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016",
+          "bytes": 2283,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/systematic-debugging/test-pressure-3.md",
+          "sha256": "96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708",
+          "bytes": 2692,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/test-driven-development/SKILL.md",
+          "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+          "bytes": 9578,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/test-driven-development/writing-good-tests.md",
+          "sha256": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1",
+          "bytes": 8268,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-git-worktrees/SKILL.md",
+          "sha256": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd",
+          "bytes": 6813,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/using-superpowers/SKILL.md",
+          "sha256": "82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba",
+          "bytes": 3192,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/using-superpowers/references/antigravity-tools.md",
+          "sha256": "4880f6de3da4e32f9659ebe7a72b9e0ebfff04e028c2ed96173f86d0387a04c0",
+          "bytes": 1495,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/claude-code-tools.md",
+          "sha256": "21479a3fee27448cab8748a3b5687e53bb257883bda9c070426f9a1ab5cebf1b",
+          "bytes": 1469,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/codex-tools.md",
+          "sha256": "1a38ad9b188c393052f58d95657a1c35ea6aafc8b5a27f198f3922912f70bbe7",
+          "bytes": 4762,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/gemini-tools.md",
+          "sha256": "62b9157bcb0ee3c6784e3d0da0798ddfa5872f9e0c34bea48f3079dabea71965",
+          "bytes": 4598,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/hermes-tools.md",
+          "sha256": "e2185c976a3c87503910e05e2aea58cc89bc8e569bb624b93df9958ac47a9190",
+          "bytes": 1964,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/muse-tools.md",
+          "sha256": "5a1da5c575fe18456ca71cd47ebfd8a38c745f8d82a67fe64d5b83080000eeb3",
+          "bytes": 1908,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/using-superpowers/references/pi-tools.md",
+          "sha256": "703dbc83d23ecab9c6f388460c38abc482e9dee2fe6772a8c7a255152ad3a4d5",
+          "bytes": 1242,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/verification-before-completion/SKILL.md",
+          "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+          "bytes": 3646,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/writing-plans/SKILL.md",
+          "sha256": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+          "bytes": 10335,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/writing-skills/SKILL.md",
+          "sha256": "bbdfe742f853562e643a3d40d64476359d47881e39cef80a189283fa26d11ab9",
+          "bytes": 26623,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": true
+        },
+        {
+          "path": "skills/writing-skills/anthropic-best-practices.md",
+          "sha256": "217629b356c09c9bd11017c9788e8fc654ca1b32c92d4a51cd490e16dd65e59a",
+          "bytes": 46197,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/writing-skills/examples/CLAUDE_MD_TESTING.md",
+          "sha256": "0b379a3415e185d3c434b3ad283d8aa132f3022c2a4f210f168865b5986bcef0",
+          "bytes": 5423,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/writing-skills/graphviz-conventions.dot",
+          "sha256": "e2890a593c91370e384b42f2f67b1a6232c9e69dddea7891a0c1c46d7b20b694",
+          "bytes": 5970,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/writing-skills/persuasion-principles.md",
+          "sha256": "a51bc9bf75189ea73a27b3fb504a2fdfdb966fb1f7f1cdf03203230a216ccc03",
+          "bytes": 5901,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/writing-skills/render-graphs.js",
+          "sha256": "c7f412cc629461c4d10287e668731874c0497707023e3e3f74a5355eb2cee196",
+          "bytes": 4968,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "skills/writing-skills/testing-skills-with-subagents.md",
+          "sha256": "c711346852c911b24a84aa161e0cff06a4cd7f4e2fa9e9c0a266cead5afcbade",
+          "bytes": 12558,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/antigravity/run-tests.sh",
+          "sha256": "76355b01132d4f27cc5545c15926eb0c3614d38db2b5d6988a2d818918d9eaf1",
+          "bytes": 319,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/antigravity/test-antigravity-tools.sh",
+          "sha256": "c38a501650f5ba63337514044083636998824749adb4c564431253f3cc66254c",
+          "bytes": 1975,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/antigravity/test-logo.sh",
+          "sha256": "d7d133df78b917bf00b24c93be19f7b21e185dbcb6d475542993eb3d5c0f3cc3",
+          "bytes": 1603,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/antigravity/test-plugin-manifest.sh",
+          "sha256": "627d97c59d806a6d495e54dff5dd57447eba21d8a3293251b472898f28268c12",
+          "bytes": 4804,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/auth.test.js",
+          "sha256": "8efa43628b582973dcc543c0768e91066cf9834292e2e724657c6801b63df062",
+          "bytes": 12084,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/branding.test.js",
+          "sha256": "b116f645b46130a3a58867493863a1398cf5426375d695203c858c95eb5e8d02",
+          "bytes": 12213,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/browser-launcher.test.js",
+          "sha256": "ffb9ccecf27968b9359049ff96b50725669b1f86863f88b583b9aa0c3aa37c94",
+          "bytes": 1768,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/helper.test.js",
+          "sha256": "9917fc944e8c5594430ba2600035ff5fd8212119b9cae2d62c75f5725de94061",
+          "bytes": 8240,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/lifecycle.test.js",
+          "sha256": "686e19a12c6ba9b3003f4dedf840161b05f5c42dfb87c49a6b9c8abc596f1156",
+          "bytes": 23089,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/package-lock.json",
+          "sha256": "80f45a9d8857e27d9363d47789284a26d13fb47388fa8596ef0db7207e6d7c10",
+          "bytes": 861,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/package.json",
+          "sha256": "d785483894bfedbccf9731fd7ed52f959973f62dc9c42a8a7407fc7779d220c8",
+          "bytes": 374,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/server.test.js",
+          "sha256": "87e23a66d4ef57c9621ed6a479383cefa530133ec9c12d71b2dc44e11fc554e9",
+          "bytes": 24805,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/start-server.test.sh",
+          "sha256": "fb0c928e206fbd6a0fe77e750198d71ae0c331e361b13e9a8b8742cdb22302b5",
+          "bytes": 3099,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/stop-server.test.sh",
+          "sha256": "35e150e95f0e97d50470f2c0a30bc7c9c8c5cb7721c53dcff887b430067490db",
+          "bytes": 6346,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/windows-lifecycle.test.sh",
+          "sha256": "7dc8e09edfe0a4cc34550fdb0e5ae5117758991d490756971be51c88e4f5908d",
+          "bytes": 12043,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/brainstorm-server/ws-protocol.test.js",
+          "sha256": "abd0a10eaffe4e30a9918c79c7692775db36c8a3e132e04d52ec06d6cddaa132",
+          "bytes": 15002,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/README.md",
+          "sha256": "df8cc7a1709b5fd881f41f6e7afc180f1b686c14b97624c27e4957a174c09911",
+          "bytes": 4724,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/analyze-token-usage.py",
+          "sha256": "b3b124b975086e66540dca1328d7b6b75416450b0c93fc246f0d7d148fc2394c",
+          "bytes": 6733,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/run-skill-tests.sh",
+          "sha256": "a7bffa447f489be5a9507114027ddcdb94409eba3156df88c9338307710502a4",
+          "bytes": 5334,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-executing-plans-scripts.sh",
+          "sha256": "4bb8ac69cd96add9d524c5d9d04726853f4e82810aefcb87fd8965d9a55cbc76",
+          "bytes": 6093,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-helpers.sh",
+          "sha256": "b06a890c9d371195d8f256b1227607dd32ad28831658be1033756cc8dbcd86a7",
+          "bytes": 5438,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-sdd-workspace.sh",
+          "sha256": "dd258732aebae183b0019d480422df661468b7f3664025d3960e0bc5fcb6385d",
+          "bytes": 16039,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-subagent-driven-development-integration.sh",
+          "sha256": "0794d17e3cc5d8a64c07a6c181538e1142819b86382d171f677510cfe6a3f722",
+          "bytes": 10779,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-subagent-driven-development.sh",
+          "sha256": "37e9a1fbb20f9f6ca2e7eb62f16b4b04c90da2874ec48ec3d2cc5c73ed99155d",
+          "bytes": 5511,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-worktree-native-preference.sh",
+          "sha256": "1c0a94fb097ad33186bb7ea2b0321b11d8ba92ed8c6ef61464a2246eec33acf6",
+          "bytes": 6680,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/claude-code/test-worktree-path-policy.sh",
+          "sha256": "3498f973a9cf288f2959b7a02fc3acea09ee11650b46d689aef81b394f8ab85c",
+          "bytes": 2546,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/codex-plugin-sync/test-sync-to-codex-plugin.sh",
+          "sha256": "df2dd25436dd61f79912bbd36b76e5921c6cbdef3f12941d4a102d35babbec13",
+          "bytes": 24818,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/codex/test-marketplace-manifest.sh",
+          "sha256": "9c5afb24318bd959606f5063f444042e08e6fc2c6ff8c4988760476021e4ec90",
+          "bytes": 2889,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/codex/test-package-codex-plugin.sh",
+          "sha256": "bbf76d50eac33b60d73318946bc1418a6e6c6d52cdd918f39c7b18b8eaa0b0f4",
+          "bytes": 9650,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/devin/test-devin-plugin.sh",
+          "sha256": "e156be13b2e902449ef8bd1836b9dc60a7fc5f2f670896f4faf621d9a1f3a6e4",
+          "bytes": 2610,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/diagnosing-superpowers/test-skill-structure.sh",
+          "sha256": "35baf007e9a744621c6d374200cfac3b597a5b969bbf824178975257f239854b",
+          "bytes": 5449,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/action-oriented.txt",
+          "sha256": "4ee13db41ce891b5b328f8ad5284e516253f87dc65307df0e60a2713a47442d1",
+          "bytes": 173,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/after-planning-flow.txt",
+          "sha256": "7da11dd7918b083c43087cd21e241d3b397d5488ba1e06bebed74488c4827d22",
+          "bytes": 551,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/claude-suggested-it.txt",
+          "sha256": "cb46492d9f905ebf6098aa6d0884f046a1b863b39036e5ec9a3244991b758d6f",
+          "bytes": 498,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt",
+          "sha256": "64f33d0b328471c800541e268996a91e360d625bfe151b476b65bb64f0f1cd8d",
+          "bytes": 366,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt",
+          "sha256": "601301c1da6e138427c5c1b18acf34b3931bdd08397c3aec7bc94bec30d5c606",
+          "bytes": 119,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/please-use-brainstorming.txt",
+          "sha256": "de9508ffad9e29ee8ddda26ed9403b4a650e1081df39800edb6b56a6a3a859dd",
+          "bytes": 73,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/skip-formalities.txt",
+          "sha256": "b4c1fc115fc67d9919a29db6d8ceaa57a41933bde343168bd0858a62cfe11c51",
+          "bytes": 171,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt",
+          "sha256": "c2499520cb588008437148facc965800e4a302baa1cc4d726f5b02bfcfc5f3e1",
+          "bytes": 36,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/prompts/use-systematic-debugging.txt",
+          "sha256": "4aa7a8da6f68bb22d2b1fb66aeb26c1bed6fdf86d33d2d6f7a9752334856a990",
+          "bytes": 52,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/run-all.sh",
+          "sha256": "b657ef562b6ce3d02b3422eb5ab8571be5545525249088034ab36c27343b95cc",
+          "bytes": 1977,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/run-extended-multiturn-test.sh",
+          "sha256": "1004578e3ef68d6fda8646c9257d27dd4ca30c4c1bdc986a50fbcb929ea0934d",
+          "bytes": 3407,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/run-haiku-test.sh",
+          "sha256": "27b92722271fd25dfcad9b04e8c45b81e2a51a51005c3bcf13dd9d5a70567d01",
+          "bytes": 4042,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/run-multiturn-test.sh",
+          "sha256": "dc22f0b1ed0d367811ecf046c942430d15e87f4b8b2b4cc8260d60e00bee6ecb",
+          "bytes": 4564,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/explicit-skill-requests/run-test.sh",
+          "sha256": "841f1d014f231c84f441cc6b91f388cc3e9e788012e6d36f5e78406c1f4c9b49",
+          "bytes": 4327,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hermes/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hermes/conftest.py",
+          "sha256": "6cf5e434b124d912e1b53b4e6c1287f72c9af8d60aa01e8b49722c98e8a41dc8",
+          "bytes": 1036,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hermes/test_bootstrap.py",
+          "sha256": "a4aaeb394779f3d22106866bfe67723301a5cf317dfad7a1386994eddd7a3031",
+          "bytes": 3341,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hermes/test_plugin.py",
+          "sha256": "95c48697239d0fe31d60168419fd145c2efad0f210024b307910ab856be46790",
+          "bytes": 6923,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hooks/test-run-hook-cmd-windows.sh",
+          "sha256": "1630ca0accde617b06cac968d821f5420ec124672a2d7b79eb2bc81c39b94154",
+          "bytes": 8452,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/hooks/test-session-start.sh",
+          "sha256": "036c13ac48192e459c6ad327614161670f8b142fcf70e4e670d05c43775a54ad",
+          "bytes": 10082,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/kimi/run-tests.sh",
+          "sha256": "fb53a9ce91ae119146764ef2d55c63a5d20b86198e2ee08759fbae8194177ff0",
+          "bytes": 127,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/kimi/test-plugin-manifest.sh",
+          "sha256": "d7ca4db2e67c8611d3d1fe1fbf28fe41a33b187155563f1a553212df04250aaa",
+          "bytes": 2301,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/run-tests.sh",
+          "sha256": "b2f2067cfefa61aec22da47686dcc7b60e4de16bca439d1f3e4631d71ad78054",
+          "bytes": 4592,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/setup.sh",
+          "sha256": "0e8600fa5e56d7613f41d19732601397d2c18087a71da2801cc53443756a6348",
+          "bytes": 2864,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-bootstrap-caching.mjs",
+          "sha256": "7966d45d3bfa281679c917c03704824ae9752f2e624173b598baaea961bebafa",
+          "bytes": 9837,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-bootstrap-caching.sh",
+          "sha256": "b13d826fdae77feaf922f4009f544d0ad51ce722258dee997b252f76af70330a",
+          "bytes": 1060,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-plugin-loading.sh",
+          "sha256": "41389f92e160766cfb27bfd15849e3ef546427444f88d241506915044209bed0",
+          "bytes": 2589,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-priority.sh",
+          "sha256": "123a82b72f22a5a0d1be2c6cfb898bf4d8d772ee4c7ba2f4540562a1b62a0902",
+          "bytes": 6994,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-session-bootstrap.mjs",
+          "sha256": "843f69300ee5f93f5ec9a8cedf7467427cc254f91a6d21e4b4ddc15f849c3aa1",
+          "bytes": 9235,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-session-bootstrap.sh",
+          "sha256": "8dd9605232ac6030f052ab0102fcea6109dfe6a44e74a2bbe15fd6eb450fe7db",
+          "bytes": 181,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-skill-registration.mjs",
+          "sha256": "779ba75046c2860096e232b5efa298c2073b459234e7279d87510e10fdeacd79",
+          "bytes": 9176,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-skill-registration.sh",
+          "sha256": "0d01ec62a39b3d996ca8c3160a93e7d5f0bc3591941a8ee6d48f65dd61eddd28",
+          "bytes": 899,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/opencode/test-tools.sh",
+          "sha256": "ae8bfae51fd2d25b9659177ec257c0551bc521d7f9e7c60c34110497b501e182",
+          "bytes": 3383,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/pi/test-pi-extension.mjs",
+          "sha256": "0f84e8fe4190575e907a109e3b2540a21832ddac4f1bdb76f1074489f4f605c6",
+          "bytes": 5828,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/shell-lint/test-lint-shell.sh",
+          "sha256": "e777907226ed8614fe1cbc06afd538e223e4081c368757b26a5f77dfb4355b40",
+          "bytes": 4719,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/systematic-debugging/test-find-polluter.sh",
+          "sha256": "7c5ae1adb7c6e292b73eccba6ba442501c442aefe8c883a94c9fdd809d592cea",
+          "bytes": 2609,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/version-bump/test-bump-version.sh",
+          "sha256": "9979d56389d953449cd1bdb93017e1f9abbab5f5522e80e9b91dcd6a00baf820",
+          "bytes": 2864,
+          "git_mode": "100644",
+          "link_target": null,
+          "skill": false
+        },
+        {
+          "path": "tests/writing-skills/test-render-graphs.sh",
+          "sha256": "e758c2e751fcfa73ceaeac7114251d48cd7ece167ac535dd765c3f9d95a6a9a9",
+          "bytes": 2660,
+          "git_mode": "100755",
+          "link_target": null,
+          "skill": false
+        }
+      ]
+    }
+  ]
+}

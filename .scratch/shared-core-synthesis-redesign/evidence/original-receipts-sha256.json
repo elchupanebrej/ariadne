@@ -1,0 +1,46 @@
+{
+  "captured_at": "2026-10-21T12:48:26.085099+00:00",
+  "scope": "Checksums captured at design review for future comparisons. Original scratch files are untracked; this is not a claim of independent Git baseline validation. No design-session tool wrote under the original defect directory.",
+  "files": [
+    {
+      "path": ".scratch/skill-synthesis-defect/diagnosis.md",
+      "sha256": "dee121b35bdbc58a5681aad7001bcf6c1f99b81d6693a9202067f48000df97f8"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/diagnostics/reproduce.mjs",
+      "sha256": "ae02a3bf132e29e9001050137120d05a1c455749567454770ccd2189ce306e85"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/contract-digests.json",
+      "sha256": "6943ddd556ec1d0c809f2d4562d8bdc498b35aab2abec2d58262a0cb2476db79"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/diagnostic-integrity.json",
+      "sha256": "eab8c2a475bc40393027a93b98af2cb36637c74c8a8ea8efbfbd1e2e43355c71"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/inventory.json",
+      "sha256": "b3cb4648ad9277bb0e978138deffb6292c3d6cf38da3f366becfd3e561dbbbff"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/prior-frame-report.txt",
+      "sha256": "382629140185a3c0184d3c1c7ce80e2f62a6db1d563f6bb5537ab07a5ba1dc5c"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/probes.json",
+      "sha256": "915a91807254adb6d62214fa01e5d8881050db1bdca5f16327a596573cf1922f"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/evidence/source-locations.json",
+      "sha256": "2363df2d80af318e994030a8bb111cd66847d282d5b4b6449d2ab1d967ac57bc"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/module-gaps.md",
+      "sha256": "9782e3170495803276bb2ce63dc8f83d7b07be104275d39eaeb02ae25473cfd9"
+    },
+    {
+      "path": ".scratch/skill-synthesis-defect/next-session-prompt.md",
+      "sha256": "47bab9c2725963b1cd4fa495384bbe47a64ee53be9b6796cf6eb1fb2210c713d"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "captured_at": "2026-10-21T12:16:56.574691+00:00",
+  "head": "dfcf3a755afc5ad37ecf65ad9fe60c09c52be108",
+  "frameworks": [
+    {
+      "framework": "mattpocock-skills",
+      "revision": "49dd158d1076134a641b33efb035946536778336",
+      "ir_path": ".harness-lab/ir/fmk:mattpocock-skills/49dd158d1076134a641b33efb035946536778336/canonical.json",
+      "sha256": "c7fc9c4da7bebdd467cee55eb45fc2c7e4f0275610e23c06f3af5e1eea2d864b",
+      "counts": {
+        "skills": 1,
+        "component_definitions": 431,
+        "component_instances": 0,
+        "relationships": 21869,
+        "workflow_definitions": 0
+      },
+      "skill_slugs": [
+        "root"
+      ],
+      "snapshot": {
+        "manifest_path": ".harness-lab/snapshots/fmk:mattpocock-skills/49dd158d1076134a641b33efb035946536778336/snapshot-manifest.json",
+        "sha256": "16d4976ffbc63370285761147e4266687f69fa178630a686eff665dc014e0bb4",
+        "sealed": true,
+        "file_count": 190,
+        "skill_file_count": 38
+      }
+    },
+    {
+      "framework": "obra-superpowers",
+      "revision": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "ir_path": ".harness-lab/ir/fmk:obra-superpowers/bb92a77741419a4ab5f06e711a283343f1ada0c3/canonical.json",
+      "sha256": "711695c41c4ba7559be4293ecd4041d9533434f8a08f11561eee2be2636cc7b7",
+      "counts": {
+        "skills": 1,
+        "component_definitions": 420,
+        "component_instances": 0,
+        "relationships": 34929,
+        "workflow_definitions": 0
+      },
+      "skill_slugs": [
+        "root"
+      ],
+      "snapshot": {
+        "manifest_path": ".harness-lab/snapshots/fmk:obra-superpowers/bb92a77741419a4ab5f06e711a283343f1ada0c3/snapshot-manifest.json",
+        "sha256": "1b8d2c542d07b483f3cd4156ff4957fd8fe883b828f89c43e92d592f9737ea46",
+        "sealed": true,
+        "file_count": 238,
+        "skill_file_count": 15
+      }
+    }
+  ],
+  "central_physical_provenance_mismatches": [
+    {
+      "skill": "ask-matt",
+      "component_id": "cmp:mattpocock-skills:ask-matt:Policies:ask-matt",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "code-review",
+      "component_id": "cmp:mattpocock-skills:code-review:Policies:code-review",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "codebase-design",
+      "component_id": "cmp:mattpocock-skills:codebase-design:Policies:codebase-design",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "diagnosing-bugs",
+      "component_id": "cmp:mattpocock-skills:diagnosing-bugs:Policies:diagnosing-bugs",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "domain-modeling",
+      "component_id": "cmp:mattpocock-skills:domain-modeling:Policies:domain-modeling",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "grill-with-docs",
+      "component_id": "cmp:mattpocock-skills:grill-with-docs:Policies:grill-with-docs",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "implement-spec",
+      "component_id": "cmp:mattpocock-skills:implement-spec:Policies:implement-spec",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "implement-spec",
+      "component_id": "cmp:superpowers:subagent-driven-development:Policies:subagent-driven-development",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "implement",
+      "component_id": "cmp:mattpocock-skills:implement:Policies:implement",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "improve-codebase-architecture",
+      "component_id": "cmp:mattpocock-skills:improve-codebase-architecture:Policies:improve-codebase-architecture",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "pr",
+      "component_id": "cmp:mattpocock-skills:pr:Policies:pr",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "prototype",
+      "component_id": "cmp:mattpocock-skills:prototype:Policies:prototype",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "research",
+      "component_id": "cmp:mattpocock-skills:research:Policies:research",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "retro",
+      "component_id": "cmp:mattpocock-skills:retro:Policies:retro",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "setup-matt-pocock-skills",
+      "component_id": "cmp:mattpocock-skills:setup-matt-pocock-skills:Policies:setup-matt-pocock-skills",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "tdd",
+      "component_id": "cmp:mattpocock-skills:tdd:Policies:tdd",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "to-spec",
+      "component_id": "cmp:mattpocock-skills:to-spec:Policies:to-spec",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "to-tickets",
+      "component_id": "cmp:mattpocock-skills:to-tickets:Policies:to-tickets",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "triage",
+      "component_id": "cmp:mattpocock-skills:triage:Policies:triage",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "wayfinder",
+      "component_id": "cmp:mattpocock-skills:wayfinder:Policies:wayfinder",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "wizard",
+      "component_id": "cmp:mattpocock-skills:wizard:Policies:wizard",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "chief-of-staff",
+      "component_id": "cmp:mattpocock-skills:chief-of-staff:Policies:chief-of-staff",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "claude-handoff",
+      "component_id": "cmp:mattpocock-skills:claude-handoff:Policies:claude-handoff",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "loop-me",
+      "component_id": "cmp:mattpocock-skills:loop-me:Policies:loop-me",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "setup-ts-deep-modules",
+      "component_id": "cmp:mattpocock-skills:setup-ts-deep-modules:Policies:setup-ts-deep-modules",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "writing-beats",
+      "component_id": "cmp:mattpocock-skills:writing-beats:Policies:writing-beats",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "writing-fragments",
+      "component_id": "cmp:mattpocock-skills:writing-fragments:Policies:writing-fragments",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "writing-shape",
+      "component_id": "cmp:mattpocock-skills:writing-shape:Policies:writing-shape",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "git-guardrails-claude-code",
+      "component_id": "cmp:mattpocock-skills:git-guardrails-claude-code:Policies:git-guardrails-claude-code",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "migrate-to-shoehorn",
+      "component_id": "cmp:mattpocock-skills:migrate-to-shoehorn:Policies:migrate-to-shoehorn",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "scaffold-exercises",
+      "component_id": "cmp:mattpocock-skills:scaffold-exercises:Policies:scaffold-exercises",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "setup-pre-commit",
+      "component_id": "cmp:mattpocock-skills:setup-pre-commit:Policies:setup-pre-commit",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "grill-me",
+      "component_id": "cmp:mattpocock-skills:grill-me:Policies:grill-me",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "grilling",
+      "component_id": "cmp:mattpocock-skills:grilling:Policies:grilling",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "handoff",
+      "component_id": "cmp:mattpocock-skills:handoff:Policies:handoff",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "teach",
+      "component_id": "cmp:mattpocock-skills:teach:Policies:teach",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "to-questionnaire",
+      "component_id": "cmp:mattpocock-skills:to-questionnaire:Policies:to-questionnaire",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "wait-what",
+      "component_id": "cmp:mattpocock-skills:wait-what:Policies:wait-what",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    },
+    {
+      "skill": "writing-for-agents",
+      "component_id": "cmp:mattpocock-skills:writing-for-agents:Policies:writing-for-agents",
+      "physical_framework": "fmk:mattpocock-skills",
+      "central_framework": "fmk:obra-superpowers"
+    }
+  ],
+  "historical_hybrid": {
+    "manifest": ".harness-lab/reconstructions/mattpocock-superpowers-hybrid-1-0-0-219753f938a6-portable-skills/reconstruction-manifest.json",
+    "generated_at": "2026-10-17T19:17:25.772Z",
+    "declared_total_bytes": 2847602,
+    "declared_file_count": 54,
+    "skill_files": [
+      {
+        "path": ".agent/skills/hybrid/SKILL.md",
+        "byte_length": 2797131,
+        "currently_exists": false
+      }
+    ],
+    "currently_existing_declared_files": 0
+  },
+  "saved_semantic_artifacts": [],
+  "graphify": {
+    "built_at_commit": "6996fc32f9b8428bc2da24d525e1bbbd93ae676d",
+    "node_count": 98932,
+    "edge_count": 106841,
+    "navigation_source_nodes": 0,
+    "query": "assimilate digest substrate chimera moirai reconstruct roundtrip semantic core basis",
+    "use": "Navigation aid only; current source inspected directly."
+  }
+}

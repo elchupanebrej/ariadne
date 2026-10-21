@@ -1,0 +1,197 @@
+{
+  "captured_at": "2026-10-21T12:33:48.423Z",
+  "head": "dfcf3a755afc5ad37ecf65ad9fe60c09c52be108",
+  "runtime": {
+    "node": "v26.3.1",
+    "platform": "linux",
+    "cwd": "/mnt/c/Users/bulky/Projects/ariadne"
+  },
+  "scope": "Focused public module probes and current checkout observations; not a full host behavioral evaluation.",
+  "source_digests": {
+    "src/evolution-lab/cli/assimilate.ts": "0cea6f881fae4592480e003037da3f23460b548d88326cdbc0fb8f20aa2464e1",
+    "src/evolution-lab/substrate/engine.ts": "72d9d8742c49d2b5c3e40c66d0386298589dfe2c187fcde245f9267fe269b6a9",
+    "src/evolution-lab/substrate/diff-engine.ts": "eb8dad5bd7f559185ddd721e5710c3bfada6fb16c8a882d7e5fc6ce5ddc313fd",
+    "src/evolution-lab/substrate/diff-schema.ts": "2f0195d22c6e153ef811c1887afb1bf580a88bd4c8529919b60fcc7673c531a0",
+    "src/evolution-lab/talos/barrier.ts": "9c35d30f07977c913113e5a4ddbc7cf5a67f0d9f5ecdf53389021a86e376d537",
+    "src/evolution-lab/reconstruction/moirai-engine.ts": "35426356da56c164e6462947e2b9d391f47d812330b76492b84d5c3cfb0b1270",
+    "src/evolution-lab/reconstruction/moirai-schema.ts": "337f5f5835ca42f11e616412ed956004f4f7639e7c3931c45c84051a6f7cabb4",
+    "src/evolution-lab/synthesis/chimera.ts": "5aea5e173e13895fc60613f7fe98d3634058d3b9956c709c01c193c1de43671f",
+    "src/evolution-lab/navigation/candidate-catalog.ts": "414f83c3c7adb0494ed97a50f2903895035271bf35172c83ea3ae5fc89806501",
+    "src/evolution-lab/navigation/projection.ts": "6ebf9c0087761ce3d418eb6df3777cdb0a3bacf1b8c5940c01dc7096e2ae07bd",
+    "tests/evolution-lab/end-to-end-assimilation.test.ts": "ae126c38f506050d20920ce59dc3197055fbc8546112ab4cf28834d71a3cb4ff"
+  },
+  "observations": [
+    {
+      "id": "P01",
+      "claim": "Low lexical overlap can become NOVEL without external adjudication.",
+      "defect_detected": true,
+      "novel_ids": [
+        "incoming-paraphrase"
+      ],
+      "exposed_pair_count": 0,
+      "limitation": "Does not establish the semantic relation of the fixture statements."
+    },
+    {
+      "id": "P02",
+      "claim": "Default topK truncates the declared same-dimension comparison scope.",
+      "defect_detected": true,
+      "possible_pair_count": 8,
+      "exposed_pair_count": 5
+    },
+    {
+      "id": "P03",
+      "claim": "A partial nonempty submission is accepted as an application result.",
+      "defect_detected": true,
+      "requested_count": 8,
+      "submitted_count": 1,
+      "remaining_count": 7,
+      "limitation": "The CLI resumption code, inspected separately, advances immediately after this return."
+    },
+    {
+      "id": "P04",
+      "claim": "Duplicate incompatible verdicts for one pair are accepted together.",
+      "defect_detected": true,
+      "equivalence_class_count": 1,
+      "quarantine_count": 1
+    },
+    {
+      "id": "P05",
+      "claim": "Submission source identity is not checked against the request framework.",
+      "defect_detected": true,
+      "request_framework": "incoming",
+      "submitted_framework": "unrelated-source"
+    },
+    {
+      "id": "P06",
+      "claim": "IDENTICAL can promote a lower declared rank and leave its exemplar unresolved in components.",
+      "defect_detected": true,
+      "canonical_exemplar_id": "incoming-1",
+      "incoming_rank": "ASSERTED",
+      "incumbent_rank": "MEASURED",
+      "unresolved_member_ids": [
+        "incoming-1"
+      ]
+    },
+    {
+      "id": "P07",
+      "claim": "Rerendering a modal body without modeBlocks erases its existing execution mode instructions.",
+      "defect_detected": true,
+      "call_site": "cli/assimilate.ts applyJudgmentsToStagedSkills"
+    },
+    {
+      "id": "P08",
+      "claim": "Talos can pass without runners despite a throwing test, missing dependency, and unresolved phase skill references.",
+      "defect_detected": true,
+      "all_gates_passed": true,
+      "gates": [
+        {
+          "gate_name": "SCHEMA_AND_AST_GATE",
+          "passed": true,
+          "violations": []
+        },
+        {
+          "gate_name": "KAHN_DAG_CHAINABILITY_GATE",
+          "passed": true,
+          "violations": []
+        },
+        {
+          "gate_name": "B7_AUTONOMOUS_TESTS_GATE",
+          "passed": true,
+          "violations": []
+        },
+        {
+          "gate_name": "ARCHITECTURE_ORACLE_AND_BENCHMARK_GATE",
+          "passed": true,
+          "violations": []
+        }
+      ],
+      "reported_thread_rung": 9,
+      "missing_phase_skill_ids": [
+        "ariadne-frame",
+        "ariadne-diagnose",
+        "ariadne-explore",
+        "codebase-design",
+        "tdd",
+        "code-review",
+        "ariadne-validate"
+      ],
+      "flags": {
+        "executeTests": true,
+        "runNpmArchTest": true
+      }
+    },
+    {
+      "id": "P09",
+      "claim": "The catalog trusts the preceding attestation and admits its unexecuted skill.",
+      "defect_detected": true,
+      "approved_ids": [
+        "probe"
+      ],
+      "limitation": "The complete navigation compiler separately rejects missing dependency and phase references."
+    },
+    {
+      "id": "P10",
+      "claim": "Counterevidence: supplied failing runners are invoked and block the barrier.",
+      "defect_detected": false,
+      "all_gates_passed": false,
+      "testRunnerCalls": 1,
+      "archRunnerCalls": 1
+    },
+    {
+      "id": "P11",
+      "claim": "Capability boundary: reweaveMasterThread cannot introduce a phase absent from the incumbent manifest.",
+      "category": "capability-boundary",
+      "reason": "PHASE_NOT_FOUND",
+      "reweaved": false
+    },
+    {
+      "id": "P12",
+      "category": "checkout-observation",
+      "claim": "Current canonical index, mirror, and thread disagree.",
+      "defect_detected": true,
+      "stats": {
+        "total_skills": 38,
+        "total_components": 53,
+        "total_deduplicated_components": 0,
+        "total_equivalence_classes": 0
+      },
+      "physical_skill_count": 53,
+      "unindexed_skill_slugs": [
+        "brainstorming",
+        "diagnosing-superpowers",
+        "dispatching-parallel-agents",
+        "executing-plans",
+        "finishing-a-development-branch",
+        "receiving-code-review",
+        "requesting-code-review",
+        "subagent-driven-development",
+        "systematic-debugging",
+        "test-driven-development",
+        "using-git-worktrees",
+        "using-superpowers",
+        "verification-before-completion",
+        "writing-plans",
+        "writing-skills"
+      ],
+      "shared_skill_slugs": [],
+      "current_thread_schema_valid": false,
+      "thread_errors": [
+        {
+          "path": [
+            "schema_revision"
+          ],
+          "message": "Invalid input: expected \"2.0.0\""
+        },
+        {
+          "path": [
+            "entry_phase_id"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        }
+      ],
+      "navigation_outputs_exist": false,
+      "navigator_exists": false
+    }
+  ],
+  "detected_count": 10
+}

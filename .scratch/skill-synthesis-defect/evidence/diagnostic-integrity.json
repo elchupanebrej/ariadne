@@ -1,0 +1,40 @@
+{
+  "checked_at": "2026-10-21T12:30:45.406190+00:00",
+  "broken_local_links": [],
+  "defect_entries": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18",
+    "D19",
+    "D20",
+    "D21",
+    "D22",
+    "D23",
+    "D24",
+    "D25"
+  ],
+  "stale_source_files": [],
+  "source_files_checked": 39,
+  "probe_scenarios": 12,
+  "defect_signals": 10,
+  "documents": {
+    ".scratch/skill-synthesis-defect/diagnosis.md": "dee121b35bdbc58a5681aad7001bcf6c1f99b81d6693a9202067f48000df97f8",
+    ".scratch/skill-synthesis-defect/module-gaps.md": "9782e3170495803276bb2ce63dc8f83d7b07be104275d39eaeb02ae25473cfd9",
+    ".scratch/skill-synthesis-defect/next-session-prompt.md": "47bab9c2725963b1cd4fa495384bbe47a64ee53be9b6796cf6eb1fb2210c713d"
+  }
+}
