@@ -9,6 +9,73 @@ export {
 } from "./audit.js";
 export { REFERENCE_FRAMEWORKS } from "./registry/reference-frameworks.js";
 export {
+  startComposition,
+  getCompositionStatus,
+  rebaseComposition,
+  prepareStage,
+  showWorkRequest,
+  submitStage,
+  continueComposition,
+  sealGeneration,
+  describeCompletion,
+  submitTrialReceipts,
+  freezeTrialPlan,
+  deriveTrialRequests,
+  validateExecutionReceipt,
+  validateQualitativeReceipt,
+  aggregateTrialResults,
+  createStoreArtifactResolver,
+  computeHostConfigDigest,
+  prepareSemanticFidelityRequest,
+  validateSemanticFidelitySubmission,
+  evaluateDifferentialFidelity,
+  buildFidelityVerificationReport,
+  probeInstructionMutation,
+  compileWorkflowProposal,
+  validateWorkflowProposal,
+  evaluateBypassCondition,
+  compileWorkflowCandidateArtifact,
+  prepareWorkflowProposalRequest,
+  validateCandidateSetOptions,
+} from "./composition/coordinator.js";
+export { FileAnalysisArtifactStore } from "./composition/store.js";
+export { WorkSubmissionSchema } from "./composition/types.js";
+export type {
+  AnalysisArtifactStore,
+  ComposeRequest,
+  CompletionReport,
+  ExecutionReceipt,
+  FidelityVerificationReport,
+  InvalidationPlan,
+  QualitativeReceipt,
+  RunStatus,
+  SkillSemanticFidelityVerdict,
+  SourceInventory,
+  SourceRealizationArtifactSet,
+  SourceRevision,
+  StageId,
+  SubmitResult,
+  TrialPlan,
+  TrialPlanInput,
+  TrustPolicy,
+  WorkRequest,
+  WorkRequestSet,
+  WorkSubmission,
+  WorkflowProposal,
+  WorkflowProposalInput,
+  WorkflowValidationResult,
+} from "./composition/types.js";
+export type {
+  GenerationSealRequest,
+  GenerationSealRequestWithBytes,
+  GenerationSealResult,
+} from "./composition/generation.js";
+export {
+  GenerationSealError,
+  GenerationSealRequestSchema,
+  computeGenerationTrustPolicyDigest,
+} from "./composition/generation.js";
+export {
   UNIVERSAL_QUALITY_DIMENSIONS,
   freezeUniversalWorkflowSelectionPolicy,
   selectAndPersistWorkflowForRun,
