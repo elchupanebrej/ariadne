@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runEvolutionLabCli } from "../../src/evolution-lab/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
+import { submitAtomization } from "../../src/evolution-lab/composition/atomization.js";
 import {
   continueComposition,
   getCompositionStatus,
@@ -14,6 +15,7 @@ import {
 } from "../../src/evolution-lab/composition/coordinator.js";
 import type {
   ComposeRequest,
+  RunStatus,
   SkillEvidenceChunk,
   SkillAtomizationVerdict,
   WorkSubmission,
@@ -33,6 +35,132 @@ const PINNED_SUPERPOWERS = {
 };
 
 describe("S01 Revision-Bound External Atomization", () => {
+  it("converges one-shot and reverse-order resumed batches on the same complete accepted root", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-atomization-convergence-"));
+    try {
+      const source = {
+        framework_id: "fmk:fixture",
+        framework_slug: "fixture",
+        commit_sha: "c".repeat(40),
+        tree_hash: "tree-fixture",
+        snapshot_digest: "snapshot-fixture",
+        manifest_digest: "manifest-fixture",
+        archive_digest: "archive-fixture",
+        discovery_config_version: "v1",
+        repository_locator: "fixture://source",
+      };
+      const skillIds = ["skill:fixture:alpha", "skill:fixture:beta"];
+      const skills = skillIds.map((skillId) => ({
+        skill_id: skillId,
+        name: skillId,
+        primary_path: `${skillId.split(":").at(-1)}/SKILL.md`,
+        sha256: "a".repeat(64),
+        byte_size: 1,
+      }));
+      const request = {
+        request_id: "request:s01:convergence",
+        run_id: "run:atomization-convergence",
+        run_revision: "rev-001",
+        stage: "S01" as const,
+        kind: "atomization",
+        scope: skillIds,
+        pending_keys: skillIds,
+        expected_schema: "SourceIRSetProposal",
+        hard_constraints: [],
+        created_at: "2026-10-21T00:00:00.000Z",
+      };
+      const makeStatus = (): RunStatus => ({
+        run_id: request.run_id,
+        run_revision: request.run_revision,
+        stage: "S00",
+        status: "in_progress",
+        run_complete: false,
+        approval_state: "unapproved",
+        activation_state: "inactive",
+        base_generation: "empty",
+        sources: [source],
+        inventories: {
+          [source.framework_id]: {
+            framework_id: source.framework_id,
+            commit_sha: source.commit_sha,
+            total_files: skills.length,
+            skills_count: skills.length,
+            files: [],
+            skills,
+            commands: [],
+            exclusions: [],
+            snapshot_inventory_root: "inventory-fixture",
+          },
+        },
+        pending_obligations: [],
+        next_request: structuredClone(request),
+        stage_roots: {},
+        created_at: request.created_at,
+        updated_at: request.created_at,
+      });
+      const verdicts = Object.fromEntries(skillIds.map((skillId) => {
+        const path = skills.find((skill) => skill.skill_id === skillId)!.primary_path;
+        const span = {
+          source_ref: `src:${skillId}`,
+          path,
+          file_hash: "b".repeat(64),
+          byte_range: [0, 1] as [number, number],
+          role: "body",
+        };
+        return [skillId, {
+          skill_id: skillId,
+          atoms: [{
+            ref: `atom:${skillId}`,
+            dimension: "Operations" as const,
+            normative_statement: `Operation for ${skillId}`,
+            spans: [span],
+            origin: "source" as const,
+          }],
+          obligations: [{
+            ref: `ob:${skillId}`,
+            skill_membership: skillId,
+            normative_statement: `Requirement for ${skillId}`,
+            spans: [span],
+          }],
+          relationships: [],
+        }];
+      }));
+
+      const oneShotStore = new FileAnalysisArtifactStore(join(tempDir, "one-shot"));
+      const resumedStore = new FileAnalysisArtifactStore(join(tempDir, "resumed"));
+      const oneShotStatus = makeStatus();
+      const resumedStatus = makeStatus();
+      await submitAtomization(oneShotStatus, {
+        request_id: request.request_id,
+        run_id: request.run_id,
+        kind: "atomization",
+        submitter_id: "judge:fixture",
+        verdicts,
+        rationale: "same accepted inputs",
+        evidence_refs: [],
+      }, oneShotStore);
+
+      for (const skillId of [...skillIds].reverse()) {
+        await submitAtomization(resumedStatus, {
+          request_id: request.request_id,
+          run_id: request.run_id,
+          kind: "atomization",
+          submitter_id: "judge:fixture",
+          verdicts: { [skillId]: verdicts[skillId] },
+          rationale: "same accepted inputs in resumed batches",
+          evidence_refs: [],
+        }, resumedStore);
+      }
+
+      expect(resumedStatus.stage_roots.S01).toBe(oneShotStatus.stage_roots.S01);
+      expect(await resumedStore.getJson(resumedStatus.stage_roots.S01!)).toEqual(
+        await oneShotStore.getJson(oneShotStatus.stage_roots.S01!),
+      );
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("prepares S01 atomization work request with full source spans and paginates evidence", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-atom-"));
     try {
