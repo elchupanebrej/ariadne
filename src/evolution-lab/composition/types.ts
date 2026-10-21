@@ -253,9 +253,98 @@ export interface AcceptedSharedCore {
   created_at: string;
 }
 
+export type PredicateNode =
+  | { kind: "constant"; value: boolean }
+  | { kind: "field_exists"; field: string }
+  | { kind: "equals"; field: string; value: unknown }
+  | { kind: "in"; field: string; values: unknown[] }
+  | { kind: "and"; children: PredicateNode[] }
+  | { kind: "or"; children: PredicateNode[] }
+  | { kind: "not"; child: PredicateNode };
+
+export type BundleDependencyKind = "setup" | "policy" | "subskill" | "verification";
+
+export interface BundleDependency {
+  target_bundle_ref: string;
+  kind: BundleDependencyKind;
+  required: boolean;
+  invocation_site?: string;
+}
+
+export interface BundleDefinition {
+  bundle_ref: string;
+  single_responsibility_claim: string;
+  entry_operation: string;
+  atom_instance_refs: string[];
+  typed_contracts: {
+    inputs: Record<string, string>;
+    outputs: Record<string, string>;
+  };
+  capability_metadata: {
+    task_type: string;
+    description: string;
+    supported_tools?: string[];
+  };
+  runtime_requirements?: {
+    target_profiles?: string[];
+    required_bins?: string[];
+  };
+  dependencies: BundleDependency[];
+  asset_refs: string[];
+  failure_behavior?: string;
+  evaluation_claims?: string[];
+}
+
+export interface ModeDefinition {
+  mode_ref: string;
+  mode_name: string;
+  typed_parameters: Record<string, string>;
+  predicate: PredicateNode;
+  body: string;
+  is_default?: boolean;
+  forbidden_combinations?: string[];
+  source_bindings?: string[];
+}
+
+export interface SourceRealizationRecipe {
+  source_skill_id: string;
+  ordered_bundle_instances: Array<{
+    bundle_ref: string;
+    mode_bindings?: Record<string, unknown>;
+    parameters?: Record<string, unknown>;
+  }>;
+  mode_bindings: Record<string, unknown>;
+  delta_refs: string[];
+  context_mappings: Record<string, string>;
+  aliases?: string[];
+  target_profile: "portable" | "native";
+  covered_obligations: string[];
+}
+
+export interface CompositionPlan {
+  plan_ref: string;
+  core_ref: string;
+  bundle_specs: Record<string, BundleDefinition>;
+  modes: Record<string, ModeDefinition>;
+  source_realizations: Record<string, SourceRealizationRecipe>;
+  practice_dispositions: Record<string, {
+    action: "compose" | "preserve" | "exclude";
+    rationale: string;
+  }>;
+  capability_contracts: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AcceptedComposition {
+  composition_ref: string;
+  plan_root: Digest;
+  plan: CompositionPlan;
+  created_at: string;
+}
+
 export interface WorkRequestSet {
   request: WorkRequest;
-  evidence_chunks: Record<string, SkillEvidenceChunk | BasisAuditEvidenceChunk | RelationCell>;
+  evidence_chunks: Record<string, unknown>;
 }
 
 export interface SourceRevision {

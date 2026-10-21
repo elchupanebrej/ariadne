@@ -19,6 +19,11 @@ import {
   submitRelations,
 } from "./relations.js";
 import { submitSharedCore } from "./shared-core.js";
+import {
+  prepareCompositionPlanRequest,
+  showCompositionPlanRequest,
+  submitCompositionPlan,
+} from "./composition-plan.js";
 import type {
   AnalysisArtifactStore,
   CompletionReport,
@@ -163,6 +168,9 @@ export async function prepareStage(
   if (stage === "S03") {
     return prepareRelationScopeRequest(status, store, options);
   }
+  if (stage === "S04") {
+    return prepareCompositionPlanRequest(status, store);
+  }
   throw new Error(`Stage preparation for '${stage}' is not yet supported`);
 }
 
@@ -176,6 +184,9 @@ export async function showWorkRequest(
   for (const rId of runIds) {
     const status = await store.loadRunStatus(rId);
     if (status && status.next_request?.request_id === requestId) {
+      if (status.next_request.stage === "S04" || status.next_request.kind === "composition") {
+        return showCompositionPlanRequest(requestId, store, page, pageSize);
+      }
       if (status.next_request.stage === "S03" || status.next_request.kind === "relations") {
         return showRelationScopeRequest(requestId, store, page, pageSize);
       }
@@ -194,6 +205,9 @@ export async function submitStage(
   store: AnalysisArtifactStore,
 ): Promise<SubmitResult> {
   const status = typeof runRef === "string" ? await getCompositionStatus(runRef, store) : runRef;
+  if (submission.kind === "composition") {
+    return submitCompositionPlan(status, submission, store);
+  }
   if (submission.kind === "shared-core") {
     return submitSharedCore(status, submission, store);
   }
