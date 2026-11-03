@@ -9,10 +9,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./evolution-lab": {
-      "types": "./dist/evolution-lab/index.d.ts",
-      "import": "./dist/evolution-lab/index.js"
     }
   },
   "bin": {

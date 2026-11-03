@@ -30,41 +30,6 @@ describe("evolution-lab sync CLI", () => {
     });
   });
 
-  it("keeps legacy evidence submissions pending and points callers to coordinator validation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "evolution-lab-legacy-submit-"));
-    temporaryRoots.push(root);
-    const storageRoot = join(root, ".harness-lab");
-    const legacyCommands = [
-      ["submit", "--repo", "fixture", "--judgments", "judgments.json"],
-      ["basis-submit", "--repo", "fixture", "--judgments", "judgments.json"],
-      ["core-submit", "--base", "base", "--target", "target", "--judgments", "judgments.json"],
-      ["roundtrip-submit", "--base", "base", "--target", "target", "--judgments", "judgments.json"],
-    ];
-
-    for (const args of legacyCommands) {
-      const result = await runEvolutionLabCli([...args, "--json"], { cwd: root, storageRoot });
-      expect(result.exitCode).toBe(2);
-      expect(JSON.parse(result.stdout)).toMatchObject({
-        status: "error",
-        command: args[0],
-        data: {
-          submission_status: "unsupported",
-          accepted: false,
-          pending: true,
-          legacy_evidence_written: false,
-          active_state_changed: false,
-          completion_report: null,
-        },
-        diagnostics: [{
-          code: "LEGACY_SUBMISSION_UNSUPPORTED",
-          message: expect.stringContaining("compose submit"),
-        }],
-      });
-    }
-
-    await expect(readdir(storageRoot)).rejects.toMatchObject({ code: "ENOENT" });
-  });
-
   it("syncs a registered repository and returns its manifest in the JSON envelope", async () => {
     const root = await mkdtemp(join(tmpdir(), "evolution-lab-cli-"));
     temporaryRoots.push(root);

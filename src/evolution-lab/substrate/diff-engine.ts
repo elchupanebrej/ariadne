@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import {
   type AdjudicationRequest,
@@ -19,6 +20,7 @@ import {
   type SubstrateSkillRecord,
   MetisSubstrateIndexSchema,
 } from "./schema.js";
+import { MetisSubstrateEngine, type MetisSubstrateOptions } from "./engine.js";
 import type { ComponentDefinition } from "../metamodel/schema.js";
 
 /**
@@ -504,4 +506,33 @@ export function applyJudgmentSubmission(
     quarantinedAtoms,
     promotedExemplars,
   };
+}
+
+export interface ResumeAssimilationOptions extends MetisSubstrateOptions {
+  requestPath: string;
+  submissionPath: string;
+}
+
+/**
+ * Resumes assimilation from JSON request and submission files and persists the updated index.
+ */
+export async function resumeAssimilation(
+  options: ResumeAssimilationOptions,
+): Promise<ApplyJudgmentResult> {
+  const requestContent = await readFile(options.requestPath, "utf8");
+  const request = AdjudicationRequestSchema.parse(JSON.parse(requestContent));
+
+  const submissionContent = await readFile(options.submissionPath, "utf8");
+  const submission = JudgmentSubmissionSchema.parse(JSON.parse(submissionContent));
+
+  const engine = new MetisSubstrateEngine({
+    storageRoot: options.storageRoot,
+    cwd: options.cwd,
+  });
+
+  const index = await engine.loadIndex();
+  const result = applyJudgmentSubmission(submission, request, index);
+  await engine.saveIndex(result.updatedIndex);
+
+  return result;
 }

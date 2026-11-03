@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
-import { invalidateResultClosure, recordResultDependencies } from "./invalidation.js";
 import {
   BASIS_DIMENSIONS,
   RELATIONSHIP_KINDS,
@@ -108,7 +107,7 @@ export async function prepareAtomizationRequest(
   runStatus: RunStatus,
   store: AnalysisArtifactStore,
   options: { storageRoot?: string } = {},
-): Promise<WorkRequestSet<SkillEvidenceChunk>> {
+): Promise<WorkRequestSet> {
   const storageRoot = options.storageRoot || ".harness-lab";
   const evidenceChunks: Record<string, SkillEvidenceChunk> = {};
   const allSkillIds: string[] = [];
@@ -177,7 +176,7 @@ export async function prepareAtomizationRequest(
     created_at: now,
   };
 
-  const workRequestSet: WorkRequestSet<SkillEvidenceChunk> = {
+  const workRequestSet: WorkRequestSet = {
     request,
     evidence_chunks: evidenceChunks,
   };
@@ -221,7 +220,7 @@ export async function showAtomizationRequest(
   }
 
   const setDigest = targetRunStatus.stage_roots.S01_request;
-  const set = setDigest ? await store.getJson<WorkRequestSet<SkillEvidenceChunk>>(setDigest) : null;
+  const set = setDigest ? await store.getJson<WorkRequestSet>(setDigest) : null;
   const allChunks = set ? Object.values(set.evidence_chunks) : [];
 
   const totalItems = allChunks.length;
@@ -271,7 +270,6 @@ export async function submitAtomization(
     atoms: {},
     obligations: {},
     supersessions: [],
-    verdict_refs: {},
   };
 
   const existingIRDigest = runStatus.stage_roots.S01_accumulated;
@@ -279,8 +277,6 @@ export async function submitAtomization(
     const loaded = await store.getJson<SourceIRSet>(existingIRDigest);
     if (loaded) sourceIRSet = loaded;
   }
-  sourceIRSet.verdict_refs ??= {};
-  sourceIRSet.supersessions ??= [];
 
   const supersedesSet = new Set(submission.supersedes || []);
   const incomingKeys = Object.keys(submission.verdicts);
@@ -300,12 +296,6 @@ export async function submitAtomization(
     if (sourceIRSet.skills[skillId] && !supersedesSet.has(skillId)) {
       throw new AtomizationError(
         `Verdict for '${skillId}' already exists without explicit supersession`,
-        "VERDICT_CONFLICT",
-      );
-    }
-    if (supersedesSet.has(skillId) && !sourceIRSet.skills[skillId]) {
-      throw new AtomizationError(
-        `Cannot supersede '${skillId}' because the run has no accepted verdict for it`,
         "VERDICT_CONFLICT",
       );
     }
@@ -351,68 +341,18 @@ export async function submitAtomization(
       }
     }
 
-    const priorVerdictRef = sourceIRSet.verdict_refs[skillId];
-    // If superseding, invalidate every current aggregate that consumed the old immutable verdict.
-    if (supersedesSet.has(skillId)) {
-      const priorVerdict = sourceIRSet.skills[skillId];
-      const changedRef = priorVerdictRef || `atomization:${skillId}`;
-      const invalidation = invalidateResultClosure(
-        runStatus,
-        [changedRef, `atomization:${skillId}`],
-        runStatus.run_revision,
-      );
-      invalidatedRefs.push(...invalidation.invalidated_results.map((entry) => entry.result_ref));
-      if (priorVerdict) {
-        const priorAtomRefs = new Set(priorVerdict.atoms.map((atom) => atom.ref));
-        const priorObligationRefs = new Set(priorVerdict.obligations.map((obligation) => obligation.ref));
-        for (const [otherSkillId, otherVerdict] of Object.entries(sourceIRSet.skills)) {
-          if (otherSkillId === skillId) continue;
-          otherVerdict.atoms.forEach((atom) => priorAtomRefs.delete(atom.ref));
-          otherVerdict.obligations.forEach((obligation) => priorObligationRefs.delete(obligation.ref));
-        }
-        priorAtomRefs.forEach((ref) => delete sourceIRSet.atoms[ref]);
-        priorObligationRefs.forEach((ref) => delete sourceIRSet.obligations[ref]);
-      }
-      invalidatedRefs.push(`verdict:${skillId}`);
-    }
-
-    const sourceEntry = Object.entries(runStatus.inventories).find(([, inventory]) =>
-      inventory.skills.some((skill) => skill.skill_id === skillId),
-    );
-    const sourceRevision = sourceEntry
-      ? runStatus.sources.find((source) => source.framework_id === sourceEntry[0])
-      : undefined;
-    const sourceInputRef = sourceRevision
-      ? `source:${sourceRevision.framework_id}:${sourceRevision.commit_sha}:${sourceRevision.snapshot_digest}`
-      : `source-skill:${skillId}`;
-    const spanInputRefs = [...verdict.atoms.flatMap((atom) => atom.spans), ...verdict.obligations.flatMap((obligation) => obligation.spans)]
-      .flatMap((span) => [
-        `source-span:${sourceInputRef}:${skillId}:${span.path}:${span.file_hash}:${span.byte_range[0]}:${span.byte_range[1]}`,
-        `source-context:${sourceInputRef}:${skillId}:${span.path}:${span.file_hash}`,
-      ]);
-    const verdictDigest = await store.putJson({
-      skill_id: skillId,
-      request_id: pendingRequest.request_id,
-      source_input_ref: sourceInputRef,
-      ...(supersedesSet.has(skillId) ? { supersedes: priorVerdictRef || `verdict:${skillId}:prior` } : {}),
-      verdict,
-    }, "ariadne.source.skill_verdict");
-    recordResultDependencies(runStatus, verdictDigest, [
-      sourceInputRef,
-      `atomization:${skillId}`,
-      ...spanInputRefs,
-    ]);
+    // If superseding, record lineage
     if (supersedesSet.has(skillId)) {
       sourceIRSet.supersessions?.push({
-        prior_ref: priorVerdictRef || `verdict:${skillId}:prior`,
-        new_ref: verdictDigest,
+        prior_ref: `verdict:${skillId}:prior`,
+        new_ref: `verdict:${skillId}:${submissionDigest.slice(0, 12)}`,
         reason: submission.rationale || "superseded_by_submission",
       });
+      invalidatedRefs.push(`verdict:${skillId}`);
     }
 
     // Store verdict in accumulated set
     sourceIRSet.skills[skillId] = verdict;
-    sourceIRSet.verdict_refs[skillId] = verdictDigest;
     for (const atom of verdict.atoms) {
       sourceIRSet.atoms[atom.ref] = atom;
     }
@@ -423,13 +363,15 @@ export async function submitAtomization(
     resolvedKeys.add(skillId);
   }
 
+  // If superseding in S01, invalidate downstream S02 audit roots
+  if (supersedesSet.size > 0) {
+    delete runStatus.stage_roots.S02;
+    delete runStatus.stage_roots.S02_accumulated;
+  }
+
   // Save accumulated IR in CAS
   const accumulatedDigest = await store.putJson(sourceIRSet, "ariadne.ir.source_set");
   runStatus.stage_roots.S01_accumulated = accumulatedDigest;
-  recordResultDependencies(runStatus, accumulatedDigest, [
-    "root:S01_request",
-    ...Object.entries(sourceIRSet.verdict_refs).flatMap(([skillId, verdictRef]) => [verdictRef, `atomization:${skillId}`]),
-  ]);
 
   // Determine remaining pending keys
   const allResolvedKeys = new Set(Object.keys(sourceIRSet.skills));
@@ -445,14 +387,10 @@ export async function submitAtomization(
 
   const nextRequests: WorkRequest[] = [];
 
-  // Check if S01 is completely resolved (all source skills accounted for).
+  // Check if S01 is completely resolved (all 53 skills accounted for)
   if (remainingPendingKeys.length === 0) {
     const s01StageRoot = await store.putJson(sourceIRSet, "ariadne.stage.S01");
     runStatus.stage_roots.S01 = s01StageRoot;
-    recordResultDependencies(runStatus, s01StageRoot, [
-      "root:S01_accumulated",
-      ...Object.entries(sourceIRSet.verdict_refs).flatMap(([skillId, verdictRef]) => [verdictRef, `atomization:${skillId}`]),
-    ]);
     runStatus.stage = "S01";
     runStatus.status = "advanced";
 

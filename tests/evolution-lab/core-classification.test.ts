@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
+  runEvolutionLabCli,
   syncFrameworkSnapshot,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
-import { runLegacyEvidenceAdapter } from "./helpers/legacy-evidence-cli.js";
 
 const temporaryRoots: string[] = [];
 
@@ -28,7 +28,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
     await syncPrepareAndDecompose(fixture.base, fixture.storageRoot, fixture.registry, "base");
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
-    const prepared = await runLegacyEvidenceAdapter(
+    const prepared = await runEvolutionLabCli(
       [
         "core-prepare",
         "--base", fixture.base.framework.slug,
@@ -110,7 +110,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
 
     await writeFile(join(fixture.root, "core-judgments-submission.json"), `${JSON.stringify(submission, null, 2)}\n`);
 
-    const submitted = await runLegacyEvidenceAdapter(
+    const submitted = await runEvolutionLabCli(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -150,7 +150,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
       },
     });
 
-    const continued = await runLegacyEvidenceAdapter(
+    const continued = await runEvolutionLabCli(
       [
         "core-continue",
         "--base", fixture.base.framework.slug,
@@ -216,7 +216,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
 
     await writeFile(join(fixture.root, "uncertain.json"), `${JSON.stringify(uncertainSubmission, null, 2)}\n`);
 
-    const submitted = await runLegacyEvidenceAdapter(
+    const submitted = await runEvolutionLabCli(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -245,7 +245,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
       },
     });
 
-    const continued = await runLegacyEvidenceAdapter(
+    const continued = await runEvolutionLabCli(
       [
         "core-continue",
         "--base", fixture.base.framework.slug,
@@ -293,7 +293,7 @@ describe("classify Semantic Core and Source Extensions (ticket 30)", () => {
 
     await writeFile(join(fixture.root, "mismatched.json"), `${JSON.stringify(mismatchedSubmission, null, 2)}\n`);
 
-    const result = await runLegacyEvidenceAdapter(
+    const result = await runEvolutionLabCli(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -441,11 +441,11 @@ async function syncPrepareAndDecompose(
   prefix: "base" | "target",
 ): Promise<void> {
   await syncFrameworkSnapshot(f.framework, { storageRoot });
-  await runLegacyEvidenceAdapter(
+  await runEvolutionLabCli(
     ["discover", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
-  await runLegacyEvidenceAdapter(
+  await runEvolutionLabCli(
     ["prepare", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
@@ -515,7 +515,7 @@ async function syncPrepareAndDecompose(
   const judgmentsFile = join(storageRoot, `submission-${prefix}.json`);
   await writeFile(judgmentsFile, `${JSON.stringify(decomposition, null, 2)}\n`);
 
-  const submitResult = await runLegacyEvidenceAdapter(
+  const submitResult = await runEvolutionLabCli(
     [
       "submit",
       "--repo", f.framework.slug,

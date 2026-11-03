@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 describe("analyze command handler", () => {
-  it("analyzes the persisted source tar offline and labels the result as a proposal", async () => {
+  it("analyzes the persisted source tar offline and writes canonical.json under the IR store", async () => {
     const root = await mkdtemp(join(tmpdir(), "uah-analyze-cli-"));
     roots.push(root);
     const repository = join(root, "upstream");
@@ -57,32 +57,24 @@ describe("analyze command handler", () => {
     const result = await runAnalyzeCommand(["--repo", framework.framework_id, "--deterministic-only"], { cwd: root, storageRoot, registry });
 
     expect(result.exitCode).toBe(0);
-    const envelope = JSON.parse(result.stdout) as { status: string; data: { proposal_path: string; artifact_role: string; pending_obligations: string[]; component_count: number } };
+    const envelope = JSON.parse(result.stdout) as { status: string; data: { ir_path: string; component_count: number } };
     expect(envelope.status).toBe("success");
-    expect(envelope.data.artifact_role).toBe("structural-proposal");
-    expect(envelope.data.pending_obligations.length).toBeGreaterThan(0);
     expect(envelope.data.component_count).toBeGreaterThan(0);
-    const ir = JSON.parse(await readFile(envelope.data.proposal_path, "utf8")) as { metamodel_version: string; component_definitions: unknown[] };
+    const ir = JSON.parse(await readFile(envelope.data.ir_path, "utf8")) as { metamodel_version: string; component_definitions: unknown[] };
     expect(ir.metamodel_version).toBe("1.0.0");
     expect(ir.component_definitions.length).toBeGreaterThan(0);
   });
 
-  it("returns prepare/submit guidance for the retired callback flag without calling a provider", async () => {
+  it("returns invalid-arguments when the repository is missing or an unsupported LLM mode is requested", async () => {
     const result = await runAnalyzeCommand([], { cwd: tmpdir(), storageRoot: join(tmpdir(), "uah-no-store"), registry: new FrameworkRegistry({ registry_version: "1.0.0", updated_at: "2026-10-13T00:00:00.000Z", frameworks: [] }) });
     expect(result.exitCode).toBe(2);
     expect(JSON.parse(result.stdout).diagnostics[0].code).toBe("INVALID_ARGUMENTS");
-    let providerCalls = 0;
-    const llm = await runAnalyzeCommand(["--repo", "fmk:missing", "--enable-llm"], {
-      registry: new FrameworkRegistry({ registry_version: "1.0.0", updated_at: "2026-10-13T00:00:00.000Z", frameworks: [] }),
-      tier2Classifier: { async classify() { providerCalls += 1; return []; } },
-    });
+    const llm = await runAnalyzeCommand(["--repo", "fmk:missing", "--enable-llm"], { registry: new FrameworkRegistry({ registry_version: "1.0.0", updated_at: "2026-10-13T00:00:00.000Z", frameworks: [] }) });
     expect(llm.exitCode).toBe(2);
-    expect(JSON.parse(llm.stdout).diagnostics[0].message).toContain("prepare");
-    expect(JSON.parse(llm.stdout).diagnostics[0].message).toContain("submit");
-    expect(providerCalls).toBe(0);
+    expect(JSON.parse(llm.stdout).diagnostics[0].message).toContain("configure a tier2Classifier");
   });
 
-  it("never invokes an injected classifier when the legacy callback flag is supplied", async () => {
+  it("runs an injected Tier 2 classifier and persists classified remainder provenance", async () => {
     const root = await mkdtemp(join(tmpdir(), "uah-analyze-tier2-"));
     roots.push(root);
     const repository = join(root, "upstream");
@@ -103,23 +95,40 @@ describe("analyze command handler", () => {
     };
     const registry = new FrameworkRegistry({ registry_version: "1.0.0", updated_at: "2026-10-13T00:00:00.000Z", frameworks: [framework] });
     await syncFrameworkSnapshot(framework, { storageRoot, cwd: root, commitSha: commitSha.trim() });
-    let providerCalls = 0;
+    const classified: string[] = [];
+    let structuredTokenCount = 0;
 
     const result = await runAnalyzeCommand(["--repo", framework.framework_id, "--enable-llm"], {
       cwd: root,
       storageRoot,
       registry,
       tier2Classifier: {
-        async classify() {
-          providerCalls += 1;
-          return [];
+        async classify({ remainder_slices, structured_ast_tokens }) {
+          classified.push(...remainder_slices.map((slice) => slice.raw_content));
+          structuredTokenCount = structured_ast_tokens.length;
+          return remainder_slices.map((slice) => ({
+            remainder_id: slice.id,
+            dimension: "Traits" as const,
+            name: "review-context",
+            description: "Preserve reviewer context.",
+            normative_statement: "Preserve reviewer context.",
+            attributes: { heuristics: ["retain reviewer context"] },
+            confidence: 0.91,
+            rationale: "The note describes a recurring reviewer preference.",
+          }));
         },
       },
     });
 
-    expect(result.exitCode).toBe(2);
-    expect(providerCalls).toBe(0);
-    expect(JSON.parse(result.stdout).diagnostics[0].message).toMatch(/prepare.*submit/i);
+    expect(result.exitCode).toBe(0);
+    expect(classified.join("\n")).toContain("retain reviewer context");
+    expect(structuredTokenCount).toBeGreaterThan(0);
+    const envelope = JSON.parse(result.stdout) as { data: { ir_path: string } };
+    const ir = JSON.parse(await readFile(envelope.data.ir_path, "utf8")) as { component_definitions: Array<{ dimension: string; provenance: { extraction_method: string; confidence: number; rationale: string } }> };
+    expect(ir.component_definitions).toContainEqual(expect.objectContaining({
+      dimension: "Traits",
+      provenance: expect.objectContaining({ extraction_method: "llm-structured", confidence: 0.91, rationale: expect.stringContaining("reviewer preference") }),
+    }));
   });
 });
 

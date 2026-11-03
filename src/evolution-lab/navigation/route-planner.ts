@@ -37,7 +37,7 @@ export type RouteSkill = z.infer<typeof RouteSkillSchema>;
 
 export const RouteTransitionOutcomeSchema = z.object({
   phase_id: z.string().min(1),
-  condition: z.enum(["ON_SUCCESS", "ON_FALSIFICATION", "ON_INVARIANT_BREACH", "ON_CHECKPOINT_RECOVERY"]),
+  condition: z.enum(["ON_SUCCESS", "ON_FALSIFICATION", "ON_INVARIANT_BREACH"]),
 });
 
 export const RouteTaskSchema = z.object({

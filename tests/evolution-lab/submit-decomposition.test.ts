@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
+  runEvolutionLabCli,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
-import { runLegacyEvidenceAdapter } from "./helpers/legacy-evidence-cli.js";
 
 const temporaryRoots: string[] = [];
 
@@ -28,7 +28,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
 
     // First chunk only: accepted but the decomposition is not complete.
     await writeJudgments(fixture, buildSubmission(fixture, [operationComponentFor(chunks[0]!, "skills/check/SKILL.md", fixture)], []));
-    const first = await runLegacyEvidenceAdapter(
+    const first = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -46,7 +46,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
       missing_chunk_ids: [chunks[1]],
     });
 
-    const midStatus = await runLegacyEvidenceAdapter(
+    const midStatus = await runEvolutionLabCli(
       ["continue", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -74,7 +74,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
       verdict: "confident",
     };
     await writeJudgments(fixture, buildSubmission(fixture, [policy], [relationship]), "judgments-b.json");
-    const second = await runLegacyEvidenceAdapter(
+    const second = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-b.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -86,7 +86,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
       missing_chunk_ids: [],
     });
 
-    const done = await runLegacyEvidenceAdapter(
+    const done = await runEvolutionLabCli(
       ["continue", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -206,7 +206,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
       const payload = buildSubmission(fixture, [componentFor(chunks[0]!, "skills/check/SKILL.md")], []);
       kase.mutate(payload);
       await writeJudgments(fixture, payload, "bad.json");
-      const result = await runLegacyEvidenceAdapter(
+      const result = await runEvolutionLabCli(
         ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "bad.json", "--json"],
         { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
       );
@@ -226,7 +226,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
     uncertain.verdict = "uncertain";
     uncertain.uncertainty = 0.7;
     await writeJudgments(fixture, buildSubmission(fixture, [uncertain], []));
-      const submitted = await runLegacyEvidenceAdapter(
+    const submitted = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -236,13 +236,13 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
     const negative = policyComponentFor(chunks[1]!, "skills/guard/SKILL.md", fixture);
     negative.verdict = "negative";
     await writeJudgments(fixture, buildSubmission(fixture, [negative], []), "judgments-b.json");
-      const second = await runLegacyEvidenceAdapter(
+    const second = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-b.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(second.exitCode).toBe(0);
 
-      const status = await runLegacyEvidenceAdapter(
+    const status = await runEvolutionLabCli(
       ["continue", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -265,7 +265,7 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
       { signal: "lexical-overlap", suggested_dimension: "Operations", score: 0.91 },
     ];
     await writeJudgments(fixture, buildSubmission(fixture, [judged], []));
-      const result = await runLegacyEvidenceAdapter(
+    const result = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -282,14 +282,14 @@ describe("submit LLM-judged canonical decomposition (ticket 28)", () => {
     await writeRegistry(fixture.storageRoot, fixture.registry);
     await writeJudgments(fixture, buildSubmission(fixture, [], []));
 
-      const missing = await runLegacyEvidenceAdapter(
+    const missing = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "judgments-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(missing.exitCode).toBe(2);
     expect(parseEnvelope(missing.stdout).diagnostics[0]?.message).toContain("prepare");
 
-      const modelFlag = await runLegacyEvidenceAdapter(
+    const modelFlag = await runEvolutionLabCli(
       ["submit", "--repo", fixture.framework.slug, "--judgments", "judgments-a.json", "--enable-llm", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -496,12 +496,12 @@ async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): 
 }
 
 async function syncAndPrepare(fixture: Fixture): Promise<void> {
-  const sync = await runLegacyEvidenceAdapter(
+  const sync = await runEvolutionLabCli(
     ["sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha],
     { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
   );
   expect(sync.exitCode).toBe(0);
-  const prepare = await runLegacyEvidenceAdapter(
+  const prepare = await runEvolutionLabCli(
     ["prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
     { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
   );

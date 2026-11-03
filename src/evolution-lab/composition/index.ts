@@ -1,7 +1,6 @@
 export * from "./types.js";
 export * from "./canonical-serialization.js";
 export * from "./store.js";
-export * from "./invalidation.js";
 export * from "./inventory.js";
 export * from "./atomization.js";
 export * from "./basis-audit.js";
@@ -13,8 +12,4 @@ export * from "./source-realizations.js";
 export * from "./command-closures.js";
 export * from "./trial-receipts.js";
 export * from "./fidelity-verification.js";
-export * from "./workflow-proposals.js";
-export * from "./workflow-selection.js";
-export * from "./generation.js";
-export * from "./activation-authority.js";
 export * from "./coordinator.js";

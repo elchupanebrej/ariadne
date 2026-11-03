@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
+  runEvolutionLabCli,
   type FrameworkSourceConfig,
 } from "../../src/evolution-lab/index.js";
-import { runLegacyEvidenceAdapter } from "./helpers/legacy-evidence-cli.js";
 
 const temporaryRoots: string[] = [];
 
@@ -25,7 +25,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
     await syncPrepareAndDecompose(fixture);
     const chunks = await readChunkIds(fixture);
 
-    const prepared = await runLegacyEvidenceAdapter(
+    const prepared = await runEvolutionLabCli(
       ["basis-prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -69,7 +69,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       uncertainty: 0.1,
       verdict: "confident",
     }));
-    const submitted = await runLegacyEvidenceAdapter(
+    const submitted = await runEvolutionLabCli(
       ["basis-submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "basis-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -85,7 +85,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       successful: true,
     });
 
-    const status = await runLegacyEvidenceAdapter(
+    const status = await runEvolutionLabCli(
       ["basis-continue", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -170,7 +170,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       });
       kase.mutate(payload);
       await writeJudgments(fixture, payload, "basis-bad.json");
-      const result = await runLegacyEvidenceAdapter(
+      const result = await runEvolutionLabCli(
         ["basis-submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "basis-bad.json", "--json"],
         { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
       );
@@ -208,7 +208,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       uncertainty: 0.1,
       verdict: "confident",
     }));
-    const redundant = await runLegacyEvidenceAdapter(
+    const redundant = await runEvolutionLabCli(
       ["basis-submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "basis-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -222,13 +222,13 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       uncertainty: 0.6,
       verdict: "uncertain",
     }), "basis-b.json");
-    const uncertain = await runLegacyEvidenceAdapter(
+    const uncertain = await runEvolutionLabCli(
       ["basis-submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "basis-b.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(uncertain.exitCode).toBe(0);
 
-    const status = await runLegacyEvidenceAdapter(
+    const status = await runEvolutionLabCli(
       ["basis-continue", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -250,7 +250,7 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
       assessments: [],
     });
 
-    const missing = await runLegacyEvidenceAdapter(
+    const missing = await runEvolutionLabCli(
       ["basis-prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -259,20 +259,20 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
 
     await syncAndPrepareOnly(fixture);
 
-    const noDecomposition = await runLegacyEvidenceAdapter(
+    const noDecomposition = await runEvolutionLabCli(
       ["basis-prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(noDecomposition.exitCode).toBe(2);
     expect(parseEnvelope(noDecomposition.stdout).diagnostics[0]?.message).toContain("submit");
 
-    const submitMissing = await runLegacyEvidenceAdapter(
+    const submitMissing = await runEvolutionLabCli(
       ["basis-submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "basis-a.json", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(submitMissing.exitCode).toBe(2);
 
-      const modelFlag = await runLegacyEvidenceAdapter(
+    const modelFlag = await runEvolutionLabCli(
       ["basis-submit", "--repo", fixture.framework.slug, "--judgments", "basis-a.json", "--enable-llm", "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -407,12 +407,12 @@ async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): 
 }
 
 async function syncAndPrepareOnly(fixture: Fixture): Promise<void> {
-  const sync = await runLegacyEvidenceAdapter(
+  const sync = await runEvolutionLabCli(
     ["sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha],
     { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
   );
   expect(sync.exitCode).toBe(0);
-  const prepare = await runLegacyEvidenceAdapter(
+  const prepare = await runEvolutionLabCli(
     ["prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
     { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
   );
@@ -462,7 +462,7 @@ async function syncPrepareAndDecompose(fixture: Fixture): Promise<void> {
     relationships: [],
   };
   await writeFile(join(fixture.root, "decomposition.json"), `${JSON.stringify(payload, null, 2)}\n`);
-  const submitted = await runLegacyEvidenceAdapter(
+  const submitted = await runEvolutionLabCli(
     ["submit", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--judgments", "decomposition.json", "--json"],
     { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
   );

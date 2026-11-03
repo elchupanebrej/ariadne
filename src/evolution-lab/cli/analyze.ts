@@ -8,7 +8,7 @@ import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, DEFAULT_HARN
 import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
-import { analyzeSnapshotArchive, type Tier2Classifier } from "../extraction/decomposition.js";
+import { analyzeSnapshotArchive, enrichCanonicalIRWithTier2, type Tier2Classifier } from "../extraction/decomposition.js";
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 
 export interface AnalyzeCommandOptions {
@@ -51,8 +51,8 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
   const startedAt = Date.now();
   try {
     const parsed = parseArguments(argv);
-    if (parsed.enableLlm) {
-      throw new AnalyzeCommandError("--enable-llm no longer invokes an embedded classifier. Use prepare to create an evidence request and submit to record an external judgment.", 2);
+    if (parsed.enableLlm && !options.tier2Classifier) {
+      throw new AnalyzeCommandError("--enable-llm requires a tier2Classifier; configure a tier2Classifier through the Evolution Lab API", 2);
     }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot
@@ -79,38 +79,26 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
       throw error;
     }
     const result = await analyzeSnapshotArchive({ framework, commitSha, sourceTarPath, manifest });
-    // The deterministic extractor supplies structural facts and hints only. Its
-    // v1 IR is persisted as a proposal so no consumer can mistake it for an
-    // accepted semantic result or use it to write the active substrate.
-    const proposal = CanonicalIRDocumentSchema.parse(result.document);
-    const proposalPath = join(storageRoot, "proposals", "analysis", framework.framework_id, commitSha, "structural-ir.json");
-    await persistCanonicalIR(proposalPath, proposal);
+    const canonical = parsed.enableLlm
+      ? await enrichCanonicalIRWithTier2(result.document, options.tier2Classifier!, result.structured_ast_tokens)
+      : CanonicalIRDocumentSchema.parse(result.document);
+    const irPath = join(storageRoot, "ir", framework.framework_id, commitSha, "canonical.json");
+    await persistCanonicalIR(irPath, canonical);
     return envelopeResult(0, {
       status: "success", command: "analyze", metamodel_version: METAMODEL_VERSION, basis_version: BASIS_VERSION, analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
         framework_id: framework.framework_id,
         commit_sha: commitSha,
-        proposal_path: proposalPath,
-        artifact_role: "structural-proposal",
-        pending_obligations: result.discovery.units.map((unit) => ({
-          id: `ob:s01:${unit.unit_id}`,
-          stage: "S01",
-          scope_key: unit.unit_id,
-          requirement_ids: ["R02"],
-          required_method: "external-judgment",
-          reason: "Structural extraction does not establish semantic atomization or source-obligation coverage.",
-        })),
+        ir_path: irPath,
         unit_count: result.discovery.units.length,
-        component_count: proposal.component_definitions.length,
-        relationship_count: proposal.relationships.length,
-        total_source_bytes: proposal.remainder.metrics.total_source_bytes,
-        normalized_bytes: proposal.remainder.metrics.normalized_bytes,
-        unnormalized_bytes: proposal.remainder.metrics.unnormalized_bytes,
-        unnormalized_remainder_ratio: proposal.remainder.metrics.unnormalized_remainder_ratio,
-        byte_conservation_status: proposal.remainder.metrics.normalized_bytes + proposal.remainder.metrics.unnormalized_bytes === proposal.remainder.metrics.total_source_bytes
-          ? "verified"
-          : "failed",
+        component_count: canonical.component_definitions.length,
+        relationship_count: canonical.relationships.length,
+        total_source_bytes: canonical.remainder.metrics.total_source_bytes,
+        normalized_bytes: canonical.remainder.metrics.normalized_bytes,
+        unnormalized_bytes: canonical.remainder.metrics.unnormalized_bytes,
+        unnormalized_remainder_ratio: canonical.remainder.metrics.unnormalized_remainder_ratio,
+        byte_conservation_verified: canonical.remainder.metrics.normalized_bytes + canonical.remainder.metrics.unnormalized_bytes === canonical.remainder.metrics.total_source_bytes,
       },
       diagnostics: [],
     });
@@ -162,7 +150,7 @@ function parseArguments(args: readonly string[]): AnalyzeArguments {
     throw new AnalyzeCommandError(`Unknown analyze argument '${argument}'`, 2);
   }
   if (!repo) throw new AnalyzeCommandError("analyze requires --repo <id>", 2);
-  if (deterministicOnly && enableLlm) throw new AnalyzeCommandError("--enable-llm is retired. Use prepare and submit to request an external semantic judgment.", 2);
+  if (deterministicOnly && enableLlm) throw new AnalyzeCommandError("--deterministic-only cannot be combined with --enable-llm", 2);
   return { repo, commitSha, deterministicOnly, enableLlm };
 }
 

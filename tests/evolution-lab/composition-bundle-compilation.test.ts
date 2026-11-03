@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -22,8 +22,7 @@ import type {
   RunStatus,
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
-import { canonicalSerialize, computeCanonicalDigest } from "../../src/evolution-lab/composition/canonical-serialization.js";
-import { seedSyntheticCompositionSnapshots } from "./helpers/synthetic-composition-snapshots.js";
+import { canonicalSerialize } from "../../src/evolution-lab/composition/canonical-serialization.js";
 
 const PINNED_MATT_POCOCK = {
   framework_id: "fmk:mattpocock-skills",
@@ -32,31 +31,15 @@ const PINNED_MATT_POCOCK = {
 };
 
 const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:superpowers",
+  framework_id: "fmk:obra-superpowers",
   framework_slug: "superpowers",
   commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
   registered_aliases: ["superpowers"],
 };
 
-const VALID_ASSETS = {
-  "scripts/verify.sh": { content: "#!/bin/bash\nexit 0\n", git_mode: "100755" as const, kind: "script" as const },
-  "refs/schema.json": { content: '{"type":"object"}', git_mode: "100644" as const, kind: "reference" as const },
-  "templates/workflow.md": { content: "# Workflow Template", git_mode: "100644" as const, kind: "template" as const },
-};
-
 async function setupCompletedS04(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(tempDir, "synthetic-source-snapshots");
-  await seedSyntheticCompositionSnapshots(storageRoot, [
-    {
-      ...PINNED_MATT_POCOCK,
-      skill_names: fixtureSkillNames(["ask-matt", "wayfinder"], 38, "matt"),
-    },
-    {
-      ...PINNED_SUPERPOWERS,
-      skill_names: fixtureSkillNames(["executing-plans"], 15, "superpowers"),
-    },
-  ]);
+  const storageRoot = join(process.cwd(), ".harness-lab");
 
   const request: ComposeRequest = {
     base_generation: "empty",
@@ -204,7 +187,7 @@ async function setupCompletedS04(tempDir: string) {
       bundle_ref: "bundle:extended:workflow",
       single_responsibility_claim: "Higher order workflow orchestration across composed bundles",
       entry_operation: "orchestrateWorkflow",
-      atom_instance_refs: ["atom:skill:superpowers:executing-plans:core"],
+      atom_instance_refs: ["atom:skill:obra-superpowers:executing-plans:core"],
       typed_contracts: {
         inputs: { plan: "object" },
         outputs: { success: "boolean" },
@@ -289,41 +272,23 @@ async function setupCompletedS04(tempDir: string) {
   return { store, status: postS04, s01IR, bundleSpecs, modes };
 }
 
-function fixtureSkillNames(required: string[], count: number, prefix: string): string[] {
-  return [
-    ...required,
-    ...Array.from({ length: count - required.length }, (_, index) => `${prefix}-fixture-${index + 1}`),
-  ];
-}
-
 describe("S05 Compile Reproducible Shared Bundles", () => {
   it("compiles physical bundles deterministically storing common operational bodies once per bundle closure", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-compile-bundles-"));
     try {
       const { store, status } = await setupCompletedS04(tempDir);
 
-      const { artifactSet, updatedStatus } = await compileSharedBundles(status, store, { assets: VALID_ASSETS });
+      const { artifactSet, updatedStatus } = await compileSharedBundles(status, store, {
+        assets: {
+          "scripts/verify.sh": { content: "#!/bin/bash\nexit 0\n", git_mode: "100755", kind: "script" },
+          "refs/schema.json": { content: '{"type":"object"}', git_mode: "100644", kind: "reference" },
+          "templates/workflow.md": { content: "# Workflow Template", git_mode: "100644", kind: "template" },
+        },
+      });
 
       expect(artifactSet.stage).toBe("S05");
       expect(artifactSet.stage_input_root).toBe(status.stage_roots.S04);
       expect(updatedStatus.stage_roots.S05_bundles).toBeDefined();
-      const s04Dependencies = updatedStatus.result_dependencies?.[status.stage_roots.S04!];
-      expect(s04Dependencies).toContain(
-        `mode:mode:standard:${computeCanonicalDigest(
-          (await store.getJson<{ plan: CompositionPlan }>(status.stage_roots.S04!))!.plan.modes["mode:standard"],
-          "ariadne.composition.mode",
-        )}`,
-      );
-      const bundleDependencies = updatedStatus.result_dependencies?.[updatedStatus.stage_roots.S05_bundles!];
-      expect(bundleDependencies).toContain("compiler:shared-bundles:1.0.0");
-      expect(bundleDependencies).toContain("mode:mode:standard:" + computeCanonicalDigest(
-        (await store.getJson<{ plan: CompositionPlan }>(status.stage_roots.S04!))!.plan.modes["mode:standard"],
-        "ariadne.composition.mode",
-      ));
-      const scriptAsset = artifactSet.bundles["bundle:core:contracts"].localized_assets.find(
-        (asset) => asset.asset_ref === "scripts/verify.sh",
-      )!;
-      expect(bundleDependencies).toContain(`asset:scripts/verify.sh:${scriptAsset.content_digest}:100755`);
 
       const coreBundle = artifactSet.bundles["bundle:core:contracts"];
       expect(coreBundle).toBeDefined();
@@ -339,36 +304,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       expect(coreBundle.content_hash).toMatch(/^[a-f0-9]{64}$/);
       expect(coreBundle.byte_length).toBeGreaterThan(0);
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it("rejects missing accepted canonical bodies, missing declared assets, and undeclared asset inputs", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-bundle-closure-required-"));
-    try {
-      const { store, status, s01IR } = await setupCompletedS04(tempDir);
-      const atomRef = "atom:skill:mattpocock-skills:ask-matt:core";
-      const sourceIRWithoutBody = structuredClone(s01IR);
-      delete sourceIRWithoutBody.atoms[atomRef].canonical_body;
-      const sourceIRRoot = await store.putJson(sourceIRWithoutBody, "fixture.source-ir-without-body");
-      const noBodyStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S01: sourceIRRoot },
-      };
-
-      await expect(compileSharedBundles(noBodyStatus, store, { assets: VALID_ASSETS })).rejects.toMatchObject({
-        code: "MISSING_CANONICAL_BODY",
-      });
-      await expect(compileSharedBundles(status, store)).rejects.toMatchObject({
-        code: "MISSING_ASSET_CONTENT",
-      });
-      await expect(compileSharedBundles(status, store, {
-        assets: { ...VALID_ASSETS, "docs/unlisted.md": { content: "unlisted" } },
-      })).rejects.toMatchObject({
-        code: "UNDECLARED_ASSET",
-      });
-    } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -378,7 +314,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const { store, status, bundleSpecs, modes } = await setupCompletedS04(tempDir);
 
       // 1. Valid dependency closure check
-      const { artifactSet } = await compileSharedBundles(status, store, { assets: VALID_ASSETS });
+      const { artifactSet } = await compileSharedBundles(status, store);
       const extBundle = artifactSet.bundles["bundle:extended:workflow"];
       expect(extBundle.dependencies).toHaveLength(1);
       expect(extBundle.dependencies[0].target_bundle_ref).toBe("bundle:core:contracts");
@@ -443,7 +379,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         /Cycle detected in bundle dependencies involving 'bundle:(core:contracts|extended:workflow)'/,
       );
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -453,7 +389,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const { store, status, bundleSpecs, modes } = await setupCompletedS04(tempDir);
 
       // Initial compilation with 2 modes
-      const { artifactSet: setInitial } = await compileSharedBundles(status, store, { assets: VALID_ASSETS });
+      const { artifactSet: setInitial } = await compileSharedBundles(status, store);
       const bundleInitial = setInitial.bundles["bundle:core:contracts"];
 
       expect(bundleInitial.rendered_modes["mode:strict"].rendered_body).toContain("SENTINEL_STRICT_ALPHA");
@@ -491,7 +427,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         stage_roots: { ...status.stage_roots, S04: planDigest },
       };
 
-      const { artifactSet: setWith3Modes } = await compileSharedBundles(updatedStatus, store, { assets: VALID_ASSETS });
+      const { artifactSet: setWith3Modes } = await compileSharedBundles(updatedStatus, store);
       const bundleWith3 = setWith3Modes.bundles["bundle:core:contracts"];
 
       // Assert adding a 3rd mode preserved the first two behaviors and sentinels identically
@@ -502,7 +438,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       expect(bundleWith3.rendered_modes["mode:streaming"].rendered_body).toContain("SENTINEL_STREAMING_GAMMA");
       expect(bundleWith3.rendered_modes["mode:streaming"].mode_name).toBe("streaming");
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -514,7 +450,6 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       // 1. Valid localization
       const { artifactSet } = await compileSharedBundles(status, store, {
         assets: {
-          ...VALID_ASSETS,
           "scripts/verify.sh": { content: "#!/usr/bin/env bash\necho 1", git_mode: "100755", kind: "script" },
           "refs/schema.json": { content: '{"contract": true}', git_mode: "100644", kind: "reference" },
         },
@@ -577,11 +512,11 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         stage_roots: { ...status.stage_roots, S04: planPkgDigest },
       };
 
-      await expect(compileSharedBundles(unsafePkgStatus, store, { assets: VALID_ASSETS })).rejects.toThrow(
+      await expect(compileSharedBundles(unsafePkgStatus, store)).rejects.toThrow(
         /Unsafe package dependency '..\/..\/bin\/malicious' contains path traversal or link escapes/,
       );
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -590,8 +525,8 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
     try {
       const { store, status } = await setupCompletedS04(tempDir);
 
-      const result1 = await compileSharedBundles(status, store, { assets: VALID_ASSETS });
-      const result2 = await compileSharedBundles(status, store, { assets: VALID_ASSETS });
+      const result1 = await compileSharedBundles(status, store);
+      const result2 = await compileSharedBundles(status, store);
 
       // Output artifacts are completely deterministic
       expect(result1.artifactSet.artifact_set_ref).toBe(result2.artifactSet.artifact_set_ref);
@@ -619,7 +554,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         expect(chk.passed).toBe(true);
       }
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -627,12 +562,10 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-bundle-cli-"));
     try {
       const { status } = await setupCompletedS04(tempDir);
-      const assetsFile = join(tempDir, "assets.json");
-      await writeFile(assetsFile, JSON.stringify(VALID_ASSETS));
 
       // 1. Run compose compile via CLI
       const compileRes = await runComposeCommand(
-        ["compile", "--run", status.run_id, "--out", tempDir, "--assets", assetsFile, "--json"],
+        ["compile", "--run", status.run_id, "--out", tempDir, "--json"],
         { cwd: tempDir },
       );
       expect(compileRes.exitCode).toBe(0);
@@ -650,7 +583,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       expect(parsedContinue.status).toBe("success");
       expect(parsedContinue.data.stage_roots.S05_bundles).toBeDefined();
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 });

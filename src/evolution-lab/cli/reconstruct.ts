@@ -10,7 +10,6 @@ import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_V
 import { NativeReconstructor, PortableSkillsReconstructor, ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
 import { verifyStructuralFidelity } from "../reconstruction/structural-oracle.js";
 import { DifferentialBehavioralOracle, type DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
-import { assertProposalOutputDirectory } from "./proposal-output.js";
 
 export interface ReconstructCommandOptions {
   cwd?: string;
@@ -62,13 +61,7 @@ export async function runReconstructCommand(
       ? isAbsolute(options.storageRoot) ? options.storageRoot : resolve(cwd, options.storageRoot)
       : resolve(cwd, DEFAULT_HARNESS_LAB_DIR);
     const irPath = isAbsolute(parsed.irPath) ? parsed.irPath : resolve(cwd, parsed.irPath);
-    const requestedOutputPath = isAbsolute(parsed.outputPath) ? parsed.outputPath : resolve(cwd, parsed.outputPath);
-    let outputPath: string;
-    try {
-      outputPath = assertProposalOutputDirectory({ outputPath: requestedOutputPath, cwd, storageRoot });
-    } catch (error) {
-      throw new ReconstructCommandError(error instanceof Error ? error.message : String(error), 2);
-    }
+    const outputPath = isAbsolute(parsed.outputPath) ? parsed.outputPath : resolve(cwd, parsed.outputPath);
     const document = CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(irPath, "utf8")) as unknown);
 
     let reconstructed: ReconstructionPackage;
@@ -90,12 +83,6 @@ export async function runReconstructCommand(
     const metadataPath = join(storageRoot, "reconstructions", reconstructionId);
     await writeReconstruction(outputPath, metadataPath, reconstructed, structuralReport, behavioralReport);
     const data = {
-      artifact_role: "legacy-reconstruction-proposal",
-      accepted_executable_realization: false,
-      semantic_realization_status: "not-established",
-      archive_conservation_status: parsed.targetFormat === "native" ? "verified" : "not-applicable",
-      behavioral_status: behavioralReport?.verdict.toLowerCase() ?? "not-run",
-      pending_acceptance_stages: ["S04", "S05", "S06", "S11"],
       framework_id: reconstructed.framework_id,
       commit_sha: reconstructed.commit_sha,
       target_format: reconstructed.target_format,

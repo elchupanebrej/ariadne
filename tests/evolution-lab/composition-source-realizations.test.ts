@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -22,7 +22,6 @@ import type {
   RunStatus,
 } from "../../src/evolution-lab/composition/types.js";
 import { canonicalSerialize } from "../../src/evolution-lab/composition/canonical-serialization.js";
-import { seedSyntheticCompositionSnapshots } from "./helpers/synthetic-composition-snapshots.js";
 
 const PINNED_MATT_POCOCK = {
   framework_id: "fmk:mattpocock-skills",
@@ -31,7 +30,7 @@ const PINNED_MATT_POCOCK = {
 };
 
 const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:superpowers",
+  framework_id: "fmk:obra-superpowers",
   framework_slug: "superpowers",
   commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
   registered_aliases: ["superpowers"],
@@ -39,17 +38,7 @@ const PINNED_SUPERPOWERS = {
 
 async function setupCompletedS04WithBundles(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(tempDir, "synthetic-source-snapshots");
-  await seedSyntheticCompositionSnapshots(storageRoot, [
-    {
-      ...PINNED_MATT_POCOCK,
-      skill_names: fixtureSkillNames(["ask-matt", "wayfinder"], 38, "matt"),
-    },
-    {
-      ...PINNED_SUPERPOWERS,
-      skill_names: fixtureSkillNames(["executing-plans"], 15, "superpowers"),
-    },
-  ]);
+  const storageRoot = join(process.cwd(), ".harness-lab");
 
   const request: ComposeRequest = {
     base_generation: "empty",
@@ -256,13 +245,6 @@ async function setupCompletedS04WithBundles(tempDir: string) {
   return { store, status: postBundlesStatus, bundleArtifactSet, s01IR, plan: { bundle_specs: bundleSpecs, modes, source_realizations: sourceRealizations } };
 }
 
-function fixtureSkillNames(required: string[], count: number, prefix: string): string[] {
-  return [
-    ...required,
-    ...Array.from({ length: count - required.length }, (_, index) => `${prefix}-fixture-${index + 1}`),
-  ];
-}
-
 describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
   it("compiles each source skill's portable facade and index membership from accepted recipes", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-realizations-"));
@@ -298,7 +280,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(updatedStatus.next_request?.stage).toBe("S06");
       expect(updatedStatus.next_request?.kind).toBe("fidelity");
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -320,21 +302,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(trace.resolved_instructions.length).toBeGreaterThan(0);
       expect(trace.resolved_instructions[0]).toContain("Canonical operational instruction body");
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it("fails closed when the requested active mode is absent from the accepted bundle", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-loader-unresolved-mode-"));
-    try {
-      const { store, status, bundleArtifactSet } = await setupCompletedS04WithBundles(tempDir);
-      const { artifactSet: realizationSet } = await compilePortableSourceRealizations(status, store);
-      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationSet, store);
-
-      await expect(loader.loadSkill("skill:mattpocock-skills:ask-matt", { active_mode: "missing-mode" }))
-        .rejects.toMatchObject({ code: "ACTIVE_MODE_NOT_FOUND" });
-    } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -367,7 +335,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(real1.covered_obligations).toEqual(["ob:skill:mattpocock-skills:ask-matt:req_01"]);
       expect(real2.covered_obligations).toEqual(["ob:skill:superpowers:executing-plans:req_01"]);
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -392,7 +360,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
         /Missing common bundle 'bundle:core:contracts' for skill 'skill:superpowers:executing-plans'/,
       );
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -436,7 +404,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
         /Recipe for skill 'skill:mattpocock-skills:ask-matt' references non-existent bundle 'bundle:phantom:nonexistent'/,
       );
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -451,7 +419,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(res1.artifactSet.artifact_set_ref).toBe(res2.artifactSet.artifact_set_ref);
       expect(canonicalSerialize(res1.artifactSet)).toBe(canonicalSerialize(res2.artifactSet));
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -473,26 +441,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(wayfinder.skill_name).toBe("wayfinder");
       expect(askMatt.facade_relative_path).not.toBe(wayfinder.facade_relative_path);
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it("rejects reusing old semantic verdicts under a newly pinned source revision", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-realization-rebind-"));
-    try {
-      const { store, status } = await setupCompletedS04WithBundles(tempDir);
-      const reboundStatus = {
-        ...status,
-        sources: status.sources.map((source, index) => index === 0
-          ? { ...source, commit_sha: "a".repeat(40), snapshot_digest: "b".repeat(64) }
-          : source),
-      };
-
-      await expect(compilePortableSourceRealizations(reboundStatus, store)).rejects.toMatchObject({
-        code: "SOURCE_REVISION_MISMATCH",
-      });
-    } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 
@@ -521,7 +470,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(parsedContinue.status).toBe("success");
       expect(parsedContinue.data.stage_roots.S05_realizations).toBeDefined();
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      // clean up
     }
   });
 });

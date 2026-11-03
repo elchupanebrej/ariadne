@@ -150,7 +150,7 @@ describe("evolution-lab command integration", () => {
     const reconstructedPath = join(fixture.root, "reconstructed");
     const reconstruct = await invokeLab(fixture, ["reconstruct", "--ir", irPath, "--target-format", "portable-skills", "--out", reconstructedPath]);
     expect(reconstruct.exitCode).toBe(0);
-    expect(await readFile(join(reconstructedPath, ".agents", "skills", "check", "SKILL.md"), "utf8")).toContain("name:");
+    expect(await readFile(join(reconstructedPath, ".agent", "skills", "check", "SKILL.md"), "utf8")).toContain("name:");
 
     const visualizedPath = join(fixture.root, "visualized");
     const visualize = await invokeLab(fixture, ["visualize", "--ir", irPath, "--mode", "html", "--out", visualizedPath]);

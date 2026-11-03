@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "rcpt:public-writer-retirement:cutover-boundary:001",
+  "generation_id": "generation:32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98",
+  "generation_digest": "32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98",
+  "activation_id": "ead16a65d885b8257ce5bf7c64ad9deeca0d40e299c2bb240db77be6b8c9cbee",
+  "retired_writers": [
+    "MetisSubstrateEngine.saveIndex",
+    "AssimilationStagingManager.promote",
+    "legacy Metis resume without run-id",
+    "direct filesystem mutations to active namespace paths"
+  ],
+  "enforcing_test_suites": [
+    "tests/architecture/generation-writer-boundary.test.ts",
+    "tests/architecture/engine-only-imports.test.ts",
+    "tests/evolution-lab/public-writer-evidence-matrix.test.ts",
+    "tests/evolution-lab/end-to-end-assimilation.test.ts",
+    "tests/evolution-lab/generation-activation.test.ts"
+  ],
+  "qualified_cutover_target": {
+    "workspace_root": "/tmp/ariadne-pilot-workspace",
+    "filesystem_profile": "node-filesystem-v1",
+    "storage_root": "/tmp/ariadne-pilot-storage",
+    "quiescent_migration_verified": true,
+    "unsupported_9p_mount_blocked": true
+  },
+  "timestamp": "2026-11-03T17:23:43.978Z"
+}

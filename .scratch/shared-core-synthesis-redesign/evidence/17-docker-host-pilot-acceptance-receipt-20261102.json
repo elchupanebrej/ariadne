@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "rcpt:docker:host-pilot:live-candidate:001",
+  "ticket": "#17",
+  "criterion": "AC6",
+  "package_tarball_sha256": "b7b3d8324819da0e20b0aee36a34472a62549a8492672f933d91e0f44128a239",
+  "candidate_manifest_sha256": "e0f078c7437af03a3f14e41086d20fc8c4b16f97156f893ea324b28cd680ff81",
+  "candidate_artifact_set_root": "3a07a9408790c74591441bde2c2b95fa3ff1b7a1e1af6c3959a12d4f2d0b0243",
+  "docker_image": "node:22-alpine",
+  "task_capability": "master-phase:phase:delivery-complete",
+  "steps_executed": 5,
+  "continuation_status": "complete",
+  "host_inspection_summary": "The host loaded the shared body, wrote a task output, and inspected its exact bytes.",
+  "timestamp": "2026-11-02T16:36:22.737Z"
+}

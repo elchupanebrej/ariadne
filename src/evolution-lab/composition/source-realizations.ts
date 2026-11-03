@@ -1,8 +1,7 @@
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
-import { recordResultDependencies } from "./invalidation.js";
+import type { AnalysisArtifactStore } from "./store.js";
 import type {
   AcceptedComposition,
-  AnalysisArtifactStore,
   BundleArtifactSet,
   CompiledSourceRealization,
   CompositionPlan,
@@ -22,43 +21,6 @@ export class SourceRealizationError extends Error {
 }
 
 export const REALIZATION_GENERATOR_VERSION = "1.0.0" as const;
-
-function resolveRenderedMode(
-  bundleRef: string,
-  renderedModes: BundleArtifactSet["bundles"][string]["rendered_modes"],
-  requestedMode: unknown,
-): string | undefined {
-  const entries = Object.entries(renderedModes ?? {});
-  if (requestedMode !== undefined && requestedMode !== null && typeof requestedMode !== "string") {
-    throw new SourceRealizationError(
-      `Active mode for bundle '${bundleRef}' must be a string`,
-      "INVALID_ACTIVE_MODE",
-    );
-  }
-
-  if (typeof requestedMode === "string") {
-    const matches = entries.filter(([modeRef, mode]) => modeRef === requestedMode || mode.mode_name === requestedMode);
-    if (matches.length !== 1) {
-      throw new SourceRealizationError(
-        matches.length === 0
-          ? `Active mode '${requestedMode}' does not resolve in bundle '${bundleRef}'`
-          : `Active mode '${requestedMode}' is ambiguous in bundle '${bundleRef}'`,
-        matches.length === 0 ? "ACTIVE_MODE_NOT_FOUND" : "AMBIGUOUS_ACTIVE_MODE",
-      );
-    }
-    return matches[0][1].rendered_body;
-  }
-
-  if (entries.length === 0) return undefined;
-  const defaults = entries.filter(([, mode]) => mode.is_default === true);
-  if (defaults.length !== 1) {
-    throw new SourceRealizationError(
-      `Bundle '${bundleRef}' requires one explicit active mode or exactly one default mode`,
-      "ACTIVE_MODE_NOT_RESOLVED",
-    );
-  }
-  return defaults[0][1].rendered_body;
-}
 
 export class CandidateSkillLoader {
   constructor(
@@ -108,8 +70,19 @@ export class CandidateSkillLoader {
       }
 
       // Mode binding resolution
-      const requestedMode = context.active_mode ?? real.mode_bindings?.active_mode ?? real.mode_bindings?.mode;
-      const renderedModeBody = resolveRenderedMode(bundle.bundle_ref, bundle.rendered_modes, requestedMode);
+      let renderedModeBody: string | undefined;
+      const activeMode =
+        (context.active_mode as string) ||
+        (real.mode_bindings?.active_mode as string) ||
+        (real.mode_bindings?.mode as string) ||
+        "standard";
+
+      if (bundle.rendered_modes?.[activeMode]) {
+        renderedModeBody = bundle.rendered_modes[activeMode].rendered_body;
+      } else if (bundle.rendered_modes) {
+        const firstMode = Object.values(bundle.rendered_modes)[0];
+        if (firstMode) renderedModeBody = firstMode.rendered_body;
+      }
 
       if (renderedModeBody) {
         resolvedInstructions.push(renderedModeBody);
@@ -192,35 +165,6 @@ export async function compilePortableSourceRealizations(
   const sourceIRSet = s01Root ? ((await store.getJson(s01Root)) as SourceIRSet | null) : null;
   if (!sourceIRSet) {
     throw new SourceRealizationError("Unable to load SourceIRSet from CAS", "PLAN_NOT_FOUND");
-  }
-
-  const inventorySkillIds = Object.values(runStatus.inventories)
-    .flatMap((inventory) => inventory.skills.map((skill) => skill.skill_id))
-    .sort();
-  const acceptedSkillIds = Object.keys(sourceIRSet.skills).sort();
-  if (canonicalSerialize(inventorySkillIds) !== canonicalSerialize(acceptedSkillIds)) {
-    throw new SourceRealizationError(
-      "Accepted SourceIRSet membership does not match the pinned source inventory; reconcile additions or deletions before compilation",
-      "SOURCE_MEMBERSHIP_MISMATCH",
-    );
-  }
-
-  for (const skillId of acceptedSkillIds) {
-    const inventory = Object.values(runStatus.inventories).find((candidate) =>
-      candidate.skills.some((skill) => skill.skill_id === skillId),
-    );
-    const source = inventory && runStatus.sources.find((candidate) => candidate.framework_id === inventory.framework_id);
-    const verdictRef = sourceIRSet.verdict_refs?.[skillId];
-    const acceptedVerdict = verdictRef
-      ? await store.getJson<{ skill_id?: string; source_input_ref?: string }>(verdictRef)
-      : null;
-    const expectedSourceRef = source && `source:${source.framework_id}:${source.commit_sha}:${source.snapshot_digest}`;
-    if (!expectedSourceRef || acceptedVerdict?.skill_id !== skillId || acceptedVerdict.source_input_ref !== expectedSourceRef) {
-      throw new SourceRealizationError(
-        `Accepted atomization for '${skillId}' is not bound to the pinned source revision`,
-        "SOURCE_REVISION_MISMATCH",
-      );
-    }
   }
 
   const compiledRealizations: Record<string, CompiledSourceRealization> = {};
@@ -415,20 +359,6 @@ export async function compilePortableSourceRealizations(
     next_request: s06Request,
     updated_at: now,
   };
-
-  recordResultDependencies(updatedStatus, realizationSetDigest, [
-    "root:S04",
-    "root:S05_bundles",
-    "root:S01",
-    `compiler:source-realizations:${REALIZATION_GENERATOR_VERSION}`,
-    ...runStatus.sources.map((source) =>
-      `source:${source.framework_id}:${source.commit_sha}:${source.snapshot_digest}`,
-    ),
-    ...Object.entries(plan.source_realizations).flatMap(([skillId, recipe]) => [
-      `profile:${recipe.target_profile}`,
-      `realization-recipe:${skillId}:${computeCanonicalDigest(recipe, "ariadne.source.realization.recipe")}`,
-    ]),
-  ]);
 
   await store.saveRunStatus(updatedStatus);
 

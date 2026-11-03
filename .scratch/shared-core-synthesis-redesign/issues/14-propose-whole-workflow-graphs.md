@@ -1,6 +1,6 @@
 # 14: Propose and validate whole universal workflows
 
-Status: resolved
+Status: ready-for-agent
 Blocked by: 13-verify-source-realization-fidelity
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#3-stage-transitions)
@@ -12,13 +12,13 @@ Prepare/submit complete workflow graphs with practice accounting, arbitrary phas
 
 ## Acceptance criteria
 
-- [x] Prepare/submit complete external workflow candidate graphs from accepted capabilities, source constraints and fidelity results, starting without a pre-authored expected Thread.
-- [x] Support whole topology changes: add an absent phase, split/merge/remove/reorder phases, replace practices, and introduce explicit branches, bypasses, recovery and terminal conditions.
-- [x] Account for every source practice as retained/shared/combined/conditional/replaced/excluded with domain-specific rationale and source contribution references.
-- [x] Require at least two materially different candidates where a real composition choice exists, or an explicit reviewed no-alternative rationale; a copied template is only a proposal input.
-- [x] Validate immutable bundle/mode references, reachable domain coverage, mandatory gates, branch-local context, typed guards/defaults and bounded recovery independently from dependency DAG checks.
-- [x] Unknown predicates cannot create a bypass, outputs of unrelated branches cannot supply context, and unsafe/unsupported quarantined practices cannot enter the canonical path.
-- [x] Compile exact deterministic candidate artifacts before evaluation; changing a source/capability input creates a new candidate identity rather than mutating the trial subject.
+- [ ] Prepare/submit complete external workflow candidate graphs from accepted capabilities, source constraints and fidelity results, starting without a pre-authored expected Thread.
+- [ ] Support whole topology changes: add an absent phase, split/merge/remove/reorder phases, replace practices, and introduce explicit branches, bypasses, recovery and terminal conditions.
+- [ ] Account for every source practice as retained/shared/combined/conditional/replaced/excluded with domain-specific rationale and source contribution references.
+- [ ] Require at least two materially different candidates where a real composition choice exists, or an explicit reviewed no-alternative rationale; a copied template is only a proposal input.
+- [ ] Validate immutable bundle/mode references, reachable domain coverage, mandatory gates, branch-local context, typed guards/defaults and bounded recovery independently from dependency DAG checks.
+- [ ] Unknown predicates cannot create a bypass, outputs of unrelated branches cannot supply context, and unsafe/unsupported quarantined practices cannot enter the canonical path.
+- [ ] Compile exact deterministic candidate artifacts before evaluation; changing a source/capability input creates a new candidate identity rather than mutating the trial subject.
 
 ## Verification
 

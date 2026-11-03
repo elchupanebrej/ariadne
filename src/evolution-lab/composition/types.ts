@@ -78,7 +78,6 @@ export interface ComponentDefinitionV2 {
   ref: string;
   dimension: BasisDimension;
   normative_statement: string;
-  canonical_body?: string;
   applicability?: string;
   constraints?: string[];
   spans: SourceSpan[];
@@ -120,11 +119,7 @@ export interface SourceIRSet {
   skills: Record<string, SkillAtomizationVerdict>;
   atoms: Record<string, ComponentDefinitionV2>;
   obligations: Record<string, SourceObligation>;
-  /** Source-vector identity this active aggregate was materialized against. */
-  source_vector_digest?: Digest;
   supersessions?: Array<{ prior_ref: string; new_ref: string; reason: string }>;
-  /** Immutable accepted verdict CAS refs keyed by their source skill membership. */
-  verdict_refs?: Record<string, Digest>;
 }
 
 export type AtomicityJudgment = "accepted" | "uncertain" | "negative" | "split_required";
@@ -195,8 +190,6 @@ export interface RelationCell {
 
 export interface RelationScope {
   atom_set_root: Digest;
-  /** Generation whose accepted members form the comparison baseline for this complete scope. */
-  base_generation?: string | "empty";
   sorted_atom_refs: string[];
   total_atoms: number;
   total_cells: number;
@@ -226,8 +219,6 @@ export interface RelationBlockVerdict {
 
 export interface AccumulatedRelations {
   atom_set_root: Digest;
-  /** Source-vector identity this accepted pair-set aggregate was materialized against. */
-  source_vector_digest?: Digest;
   cell_verdicts: Record<string, RelationCellVerdict>;
   block_verdicts: Record<string, RelationBlockVerdict>;
   supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
@@ -255,7 +246,6 @@ export interface AcceptedSharedCore {
   core_ref: string;
   atom_set_root: Digest;
   scope_digest: Digest;
-  base_generation?: string | "empty";
   classes: Record<string, SharedClassResult>;
   atom_dispositions: Record<string, AtomDisposition>;
   quarantined_atoms: string[];
@@ -520,9 +510,9 @@ export interface NativeProjectionResult {
   content_hash: Digest;
 }
 
-export interface WorkRequestSet<TChunk = unknown> {
+export interface WorkRequestSet {
   request: WorkRequest;
-  evidence_chunks: Record<string, TChunk>;
+  evidence_chunks: Record<string, unknown>;
 }
 
 export interface SourceRevision {
@@ -629,31 +619,20 @@ export interface WorkRequest {
   pending_keys: string[];
   expected_schema: string;
   hard_constraints: string[];
-  /** Pinned generation used to prepare this work, when the stage depends on a base. */
-  base_generation?: string | "empty";
   created_at: string;
 }
 
-export interface InvalidatedResult {
-  result_ref: Digest;
-  root_keys: string[];
-  invalidated_by: string[];
-  invalidated_at_revision: string;
+export interface WorkSubmission {
+  request_id: string;
+  run_id: string;
+  kind: string;
+  submitter_id: string;
+  verdicts: Record<string, unknown>;
+  rationale: string;
+  uncertainty?: string;
+  evidence_refs: string[];
+  supersedes?: string[];
 }
-
-export const WorkSubmissionSchema = z.object({
-  request_id: z.string().min(1),
-  run_id: z.string().min(1),
-  kind: z.string().min(1),
-  submitter_id: z.string().min(1),
-  verdicts: z.record(z.string(), z.unknown()),
-  rationale: z.string().min(1),
-  uncertainty: z.string().optional(),
-  evidence_refs: z.array(z.string().min(1)),
-  supersedes: z.array(z.string().min(1)).optional(),
-}).passthrough();
-
-export type WorkSubmission = z.infer<typeof WorkSubmissionSchema>;
 
 export interface SubmitResult {
   accepted_submission_ref: string;
@@ -691,25 +670,8 @@ export interface RunStatus {
   pending_obligations: PendingObligation[];
   next_request?: WorkRequest;
   stage_roots: Record<string, string>;
-  /** Immutable result digest -> exact immutable input refs used to produce it. */
-  result_dependencies?: Record<string, string[]>;
-  /** Append-only invalidation history. CAS artifacts referenced here remain available. */
-  invalidated_results?: InvalidatedResult[];
-  /** Accepted submission digests retained for idempotency and audit. */
-  accepted_submissions?: string[];
   created_at: string;
   updated_at: string;
-}
-
-export interface InvalidationPlan {
-  run_id: string;
-  previous_base_generation: string | "empty";
-  base_generation: string;
-  invalidated_results: InvalidatedResult[];
-  preserved_root_keys: string[];
-  reopened_obligations: PendingObligation[];
-  prepared_request?: WorkRequest;
-  status: RunStatus;
 }
 
 export interface AnalysisArtifactStore {
@@ -753,21 +715,5 @@ export type {
   SourceFidelityStrataResult,
   FidelityVerificationReport,
 } from "./fidelity-verification.js";
-
-export type {
-  TransitionCondition,
-  PracticeDisposition,
-  SourcePracticeAccounting,
-  WorkflowPhaseDefinition,
-  WorkflowTransitionRule,
-  WorkflowBypassRule,
-  WorkflowRecoveryRule,
-  WorkflowEditPlan,
-  WorkflowProposalInput,
-  WorkflowProposal,
-  CompiledWorkflowCandidateArtifact,
-  WorkflowValidationResult,
-} from "./workflow-proposals.js";
-
 
 

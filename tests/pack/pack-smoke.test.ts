@@ -4,7 +4,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  bundleTarballRequiredFiles,
   bundleTarballAllowedPatterns,
   externalTarballDisallowedEntries,
 } from "../../src/skills/skill-bundle.js";
@@ -28,29 +27,6 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     expect(script).toContain("assertEvolutionLabCliSmoke(consumerNpm, \"npm\")");
     expect(script).toContain("assertEvolutionLabCliSmoke(consumerPnpm, \"pnpm\")");
     expect(script).toContain("assertEvolutionLabCliSmoke(consumerYarn, \"yarn\")");
-    expect(script).toContain('filter((path) => path.endsWith("/example/check.mjs"))');
-  });
-
-  it("runs only canonical skill checkers declared as required package files", () => {
-    const requiredCheckers = bundleTarballRequiredFiles()
-      .filter((path) => path.endsWith("/example/check.mjs"));
-
-    expect(requiredCheckers).toEqual([
-      "package/.agents/skills/ariadne/example/check.mjs",
-      "package/.agents/skills/ariadne-prime/example/check.mjs",
-    ]);
-  });
-
-  it("packages the compose migration reference used by the installed skill", () => {
-    const script = readFileSync(packSmokeScript, "utf8");
-    expect(script).toContain('"package/.agents/skills/evolution-lab/SKILL.md"');
-    expect(script).toContain('"package/.agents/skills/evolution-lab/references/judgment-templates.md"');
-    expect(script).toContain("nav version");
-    expect(script).toContain("compose migrate");
-    expect(script).toContain("tests/fixtures/installed-navigation-pilot/outputs.json");
-    expect(script).toContain("const navigationPilotRoot = cwd;");
-    expect(script).toContain("INVALID_RESULT_OCCURRENCE");
-    expect(script).toContain('terminal?.status !== "complete"');
   });
 
   it("enforces zero-leakage pattern rules against disallowed files", () => {
@@ -100,7 +76,6 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       /^package\/dist\//,
       /^package\/bin\/evolution-lab$/,
       /^package\/docs\/evolution-lab-cli\.md$/,
-      /^package\/\.agents\/skills\/evolution-lab\/(?:SKILL\.md|references\/judgment-templates\.md)$/,
       ...bundleTarballAllowedPatterns(),
     ];
 
@@ -113,8 +88,6 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       "package/dist/cli/index.js",
       "package/bin/evolution-lab",
       "package/docs/evolution-lab-cli.md",
-      "package/.agents/skills/evolution-lab/SKILL.md",
-      "package/.agents/skills/evolution-lab/references/judgment-templates.md",
       "package/.agents/skills/ariadne/SKILL.md",
       "package/.agents/skills/ariadne/example/check.mjs",
       "package/.agents/skills/ariadne-prime/SKILL.md",

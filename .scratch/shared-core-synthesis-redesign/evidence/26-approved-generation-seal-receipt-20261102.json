@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "rcpt:generation:seal:001",
+  "generation_id": "generation:32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98",
+  "generation_digest": "32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98",
+  "run_id": "run-8300ca00c452ba04",
+  "candidate_manifest_digest": "e0f078c7437af03a3f14e41086d20fc8c4b16f97156f893ea324b28cd680ff81",
+  "candidate_artifact_root": "3a07a9408790c74591441bde2c2b95fa3ff1b7a1e1af6c3959a12d4f2d0b0243",
+  "host_pilot_digest": "ab0c06c174534a9442417bf9d9586d5c3d7d968bc2f4fcaa4c84a506c772a625",
+  "approval_policy_ref": "06dd2330b2487e087b6e38caf58787bbf1469e9af802de3748e1e48aab0758e7",
+  "candidate_gate_report_ref": "34c3472d090d52bd5740a8381d33187a53c3cfae86e3365950ce4ab2d3eb3ac9",
+  "completion_report_ref": "aa482e2356a717fabe9f2ee98aa15850b4e081309ba666cf46a93aa6b6bcb876",
+  "output_files_count": 1781,
+  "trusted_hosts": [
+    "host:docker-clean-container",
+    "host:live-evaluator",
+    "host:source-fidelity-evaluator"
+  ],
+  "source_revision_vector": [
+    {
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "tree_hash": "3ce485319972aae46dec0c2ac34cf4a7f28f7414",
+      "snapshot_digest": "ed0beda12396ae65209f9b58befcf38da445175776b7ea6a04ef377216d60f58",
+      "manifest_digest": "25c9b8ce6178531aaed6b1743d969cca534842df1f0fa0e460cc210a675a9060",
+      "archive_digest": "0cab18dc9ea629c70f1cc02feb68957a885fe7d904ee4904f91f697f04079c56",
+      "discovery_config_version": "1.0.0",
+      "repository_locator": "https://github.com/mattpocock/skills.git",
+      "registered_aliases": []
+    },
+    {
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "tree_hash": "4ac675daa3415bc836f707c7e60237ac7b66c7d5",
+      "snapshot_digest": "59b00e4e23c9aee8f45e1774362d69505c8a4d11ff5eb4c053ea71574f6c5f8c",
+      "manifest_digest": "213f957d1abe1d4b01776a30c8cdb805521a23634d77d15ac98d11bd0e4a69d5",
+      "archive_digest": "acb9befd5a5f42f1143470e9849ff352da80f90d62f4fd8016bc6bba28e5822e",
+      "discovery_config_version": "1.0.0",
+      "repository_locator": "https://github.com/obra/superpowers.git",
+      "registered_aliases": []
+    }
+  ],
+  "timestamp": "2026-11-02T23:13:26.249Z"
+}

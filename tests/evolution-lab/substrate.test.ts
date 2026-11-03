@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   MetisSubstrateEngine,
   computeComponentContentHash,
+  MetisSubstrateIndexSchema,
 } from "../../src/evolution-lab/substrate/index.js";
 import { analyzeSnapshotFiles } from "../../src/evolution-lab/extraction/decomposition.js";
 import { runCli } from "../../src/cli/index.js";
@@ -78,7 +79,7 @@ describe("Metis Substrate Engine", () => {
     expect(status.skills).toEqual([]);
   });
 
-  it("persists a digest proposal without writing the active index or physical skill mirror", async () => {
+  it("digests CanonicalIRDocument into index and synchronizes physical skill mirror with verification suite", async () => {
     const files = new Map([
       [
         "skills/tdd/SKILL.md",
@@ -117,22 +118,47 @@ describe("Metis Substrate Engine", () => {
     const result = await engine.digestDocument(document);
 
     expect(result.framework_id).toBe("fmk:source-alpha");
-    expect([...result.skills_proposed].sort()).toEqual(["review", "tdd"]);
-    expect(result.artifact_role).toBe("digest-proposal");
-    expect(result.proposal_digest).toMatch(/^[a-f0-9]{64}$/);
-    expect(result.pending_obligations.length).toBeGreaterThan(0);
-    expect(await readFile(result.proposal_path, "utf8")).toContain('"component_definitions"');
+    expect([...result.skills_digested].sort()).toEqual(["review", "tdd"]);
+    expect(result.components_ingested).toBeGreaterThan(0);
 
-    // A proposal remains isolated from the active substrate.
+    // Verify index file
     const indexPath = join(tempDir, "substrate", "index.json");
-    expect(existsSync(indexPath)).toBe(false);
-    expect(existsSync(join(tempDir, "substrate", "skills"))).toBe(false);
+    expect(existsSync(indexPath)).toBe(true);
+    const indexContent = JSON.parse(await readFile(indexPath, "utf8"));
+    const validatedIndex = MetisSubstrateIndexSchema.parse(indexContent);
+
+    expect(validatedIndex.skills.tdd).toBeDefined();
+    expect(validatedIndex.skills.tdd.name).toBe("tdd");
+    expect(validatedIndex.skills.review).toBeDefined();
+    expect(validatedIndex.skills.review.name).toBe("review");
+
+    // Verify physical skill mirror
+    const tddSkillFile = join(tempDir, "substrate", "skills", "tdd", "SKILL.md");
+    expect(existsSync(tddSkillFile)).toBe(true);
+    const tddContent = await readFile(tddSkillFile, "utf8");
+    expect(tddContent).toContain("name: \"tdd\"");
+    expect(tddContent).toContain("version: \"1.0.0\"");
+    expect(tddContent).toContain("compatibility:");
+
+    // Verify autonomous verification suite
+    const tddTestFile = join(tempDir, "substrate", "skills", "tdd", "tests", "verify.test.ts");
+    expect(existsSync(tddTestFile)).toBe(true);
+    const testContent = await readFile(tddTestFile, "utf8");
+    expect(testContent).toContain("describe(\"Skill Verification: tdd (tdd)\"");
+    expect(testContent).toContain("it(\"conforms to portable skills specification with valid frontmatter\"");
+
+    const tddVerifySh = join(tempDir, "substrate", "skills", "tdd", "verify.sh");
+    expect(existsSync(tddVerifySh)).toBe(true);
+
+    // Verify status reflecting physical mirror
     const status = await engine.status();
-    expect(status.stats.total_skills).toBe(0);
-    expect(status.skills).toEqual([]);
+    expect(status.stats.total_skills).toBe(2);
+    expect(status.skills.find((s) => s.slug === "tdd")?.has_physical_mirror).toBe(true);
+    expect(status.skills.find((s) => s.slug === "tdd")?.has_verification_suite).toBe(true);
+    expect(status.skills.find((s) => s.slug === "review")?.has_physical_mirror).toBe(true);
   });
 
-  it("keeps cross-source digest proposals separate until accepted composition", async () => {
+  it("deduplicates identical components across different framework digestions", async () => {
     const filesA = new Map([
       [
         "skills/tdd/SKILL.md",
@@ -156,7 +182,9 @@ describe("Metis Substrate Engine", () => {
 
     const engine = new MetisSubstrateEngine({ storageRoot: tempDir });
     const resultA = await engine.digestDocument(docA);
-    expect(resultA.components_proposed).toBeGreaterThan(0);
+    const initialComponentsCount = resultA.components_ingested;
+    expect(initialComponentsCount).toBeGreaterThan(0);
+    expect(resultA.components_deduplicated).toBe(0);
 
     // Digest identical components under framework B
     const { document: docB } = analyzeSnapshotFiles({
@@ -167,12 +195,18 @@ describe("Metis Substrate Engine", () => {
     });
 
     const resultB = await engine.digestDocument(docB);
-    expect(resultB.components_proposed).toBe(resultA.components_proposed);
-    expect(resultB.proposal_digest).not.toBe(resultA.proposal_digest);
+    expect(resultB.components_deduplicated).toBe(initialComponentsCount);
+    expect(resultB.components_ingested).toBe(0);
 
     const status = await engine.status();
-    expect(status.stats.total_components).toBe(0);
-    expect((await engine.loadIndex()).components).toEqual({});
+    expect(status.stats.total_components).toBe(initialComponentsCount);
+    expect(status.stats.total_deduplicated_components).toBe(initialComponentsCount);
+
+    const index = await engine.loadIndex();
+    const firstCmpKey = Object.keys(index.components)[0]!;
+    const firstCmp = index.components[firstCmpKey]!;
+    expect(firstCmp.source_frameworks).toContain("fmk:source-alpha");
+    expect(firstCmp.source_frameworks).toContain("fmk:source-beta");
   });
 
   it("digests a local filesystem directory containing multiple skills", async () => {
@@ -195,12 +229,13 @@ describe("Metis Substrate Engine", () => {
     const engine = new MetisSubstrateEngine({ storageRoot });
     const result = await engine.digestSource(sourceDir, { frameworkName: "custom-suite" });
 
-    expect(result.skills_proposed).toContain("diagnose");
-    expect(result.skills_proposed).toContain("refactor");
+    expect(result.skills_digested).toContain("diagnose");
+    expect(result.skills_digested).toContain("refactor");
 
     const status = await engine.status();
-    expect(status.stats.total_skills).toBe(0);
-    expect(existsSync(join(storageRoot, "substrate", "skills"))).toBe(false);
+    expect(status.stats.total_skills).toBe(2);
+    expect(existsSync(join(storageRoot, "substrate", "skills", "diagnose", "SKILL.md"))).toBe(true);
+    expect(existsSync(join(storageRoot, "substrate", "skills", "refactor", "SKILL.md"))).toBe(true);
   });
 });
 
@@ -269,8 +304,7 @@ describe("Ariadne CLI metis and digest commands", () => {
       },
     );
     expect(codeDigest).toBe(0);
-    expect(stdoutDigest.read()).toContain("Metis Digest Proposal Prepared");
-    expect(stdoutDigest.read()).toContain("Active substrate: unchanged");
+    expect(stdoutDigest.read()).toContain("Metis Digestion Complete");
     expect(stdoutDigest.read()).toContain("explore");
 
     // ariadne digest alias in JSON format
@@ -287,9 +321,8 @@ describe("Ariadne CLI metis and digest commands", () => {
     expect(codeAlias).toBe(0);
     const jsonParsed = JSON.parse(stdoutAlias.read());
     expect(jsonParsed.status).toBe("success");
-    expect(jsonParsed.data.artifact_role).toBe("digest-proposal");
-    expect(jsonParsed.data.skills_proposed).toContain("explore");
-    expect(jsonParsed.data.pending_obligations.length).toBeGreaterThan(0);
+    expect(jsonParsed.data.skills_digested).toContain("explore");
+    expect(jsonParsed.data.components_deduplicated).toBeGreaterThan(0);
   });
 
   it("rejects unknown metis subcommands and missing source arguments", async () => {

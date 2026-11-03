@@ -8,7 +8,6 @@ import { NormalizedRelativePathSchema } from "../ingestion/manifest.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
 import { ANALYZER_VERSION, BASIS_VERSION, BasisDimensionSchema, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 import { ReconstructionPackageSchema, type ReconstructionPackage } from "../reconstruction/reconstructors.js";
-import { assertProposalOutputDirectory } from "./proposal-output.js";
 import { synthesizeHybridHarness, UnresolvedSynthesisConflictError } from "../synthesis/engine.js";
 import {
   HybridCanonicalIRDocumentSchema,
@@ -63,13 +62,7 @@ export async function runSynthesizeCommand(
       ? isAbsolute(options.storageRoot) ? options.storageRoot : resolve(cwd, options.storageRoot)
       : resolve(cwd, DEFAULT_HARNESS_LAB_DIR);
     const recipePath = isAbsolute(parsed.recipePath) ? parsed.recipePath : resolve(cwd, parsed.recipePath);
-    const requestedOutputPath = isAbsolute(parsed.outputPath) ? parsed.outputPath : resolve(cwd, parsed.outputPath);
-    let outputPath: string;
-    try {
-      outputPath = assertProposalOutputDirectory({ outputPath: requestedOutputPath, cwd, storageRoot });
-    } catch (error) {
-      throw new SynthesizeCommandError(error instanceof Error ? error.message : String(error), 2);
-    }
+    const outputPath = isAbsolute(parsed.outputPath) ? parsed.outputPath : resolve(cwd, parsed.outputPath);
     const recipeInput = parseRecipeDocument(await readFile(recipePath, "utf8"));
     const { recipe, sourceDocuments } = await loadRecipeAndSources(recipeInput, storageRoot, options.registry);
 
@@ -78,11 +71,6 @@ export async function runSynthesizeCommand(
     const reconstruction = ReconstructionPackageSchema.parse(result.reconstruction);
     await writeSynthesisPackage(outputPath, canonicalDocument, reconstruction, recipe);
     return envelopeResult(0, {
-      artifact_role: "synthesis-proposal",
-      proposal_only: true,
-      selection_authority: "legacy-recipe-heuristic",
-      accepted_result_root: null,
-      pending_acceptance_stages: ["S04", "S06", "S07", "S08", "S09", "S10", "S11", "S12"],
       framework_id: canonicalDocument.framework.id,
       commit_sha: canonicalDocument.framework_version.commit_sha,
       target_format: reconstruction.target_format,
@@ -481,37 +469,26 @@ function slugify(value: string): string {
 }
 
 async function resolveAnalyzedCommit(storageRoot: string, frameworkId: string, commitReference: string): Promise<string> {
-  const proposalRoot = join(storageRoot, "proposals", "analysis", frameworkId);
-  const legacyIrRoot = join(storageRoot, "ir", frameworkId);
-  const roots = [proposalRoot, legacyIrRoot];
-  const candidates = new Set<string>();
-  for (const root of roots) {
-    try {
-      const entries = await readdir(root, { withFileTypes: true });
-      for (const entry of entries) {
-        if (!entry.isDirectory() || !/^[a-f0-9]{40}$/.test(entry.name)) continue;
-        const proposalFile = join(proposalRoot, entry.name, "structural-ir.json");
-        const legacyFile = join(legacyIrRoot, entry.name, "canonical.json");
-        if (await fileExists(root === proposalRoot ? proposalFile : legacyFile)) candidates.add(entry.name);
-      }
-    } catch (error) {
-      if (!isMissingFile(error)) throw error;
-    }
+  const irRoot = join(storageRoot, "ir", frameworkId);
+  let entries;
+  try {
+    entries = await readdir(irRoot, { withFileTypes: true });
+  } catch (error) {
+    if (isMissingFile(error)) throw new SynthesizeCommandError(`No analyzed IR snapshots exist for '${frameworkId}'`, 2);
+    throw error;
   }
-  const matches = [...candidates].filter((commit) => commit.startsWith(commitReference));
+  const matches = entries
+    .filter((entry) => entry.isDirectory() && /^[a-f0-9]{40}$/.test(entry.name) && entry.name.startsWith(commitReference))
+    .map((entry) => entry.name);
   if (matches.length !== 1) {
     const reason = matches.length === 0 ? "does not match an analyzed commit" : "is ambiguous across analyzed commits";
-    throw new SynthesizeCommandError(matches.length === 0 && candidates.size === 0
-      ? `No analysis proposals exist for '${frameworkId}'`
-      : `Commit '${commitReference}' ${reason} for '${frameworkId}'`, 2);
+    throw new SynthesizeCommandError(`Commit '${commitReference}' ${reason} for '${frameworkId}'`, 2);
   }
   return matches[0]!;
 }
 
 async function readSourceIR(storageRoot: string, frameworkId: string, commitSha: string): Promise<SynthesisSourceIR> {
-  const proposalPath = join(storageRoot, "proposals", "analysis", frameworkId, commitSha, "structural-ir.json");
-  const legacyPath = join(storageRoot, "ir", frameworkId, commitSha, "canonical.json");
-  const sourcePath = await fileExists(proposalPath) ? proposalPath : legacyPath;
+  const sourcePath = join(storageRoot, "ir", frameworkId, commitSha, "canonical.json");
   return CanonicalIRDocumentSchema.parse(JSON.parse(await readFile(sourcePath, "utf8")) as unknown);
 }
 
@@ -568,11 +545,6 @@ async function writeSynthesisPackage(
     })),
   });
   await writeJsonArtifact(outputRoot, "synthesis-manifest.json", {
-    artifact_role: "synthesis-proposal",
-    proposal_only: true,
-    selection_authority: "legacy-recipe-heuristic",
-    accepted_result_root: null,
-    pending_acceptance_stages: ["S04", "S06", "S07", "S08", "S09", "S10", "S11", "S12"],
     recipe_id: recipe.recipe_id,
     target_format: reconstruction.target_format,
     framework_id: reconstruction.framework_id,
@@ -613,16 +585,6 @@ async function writeJsonArtifact(outputRoot: string, path: string, value: unknow
 
 function isMissingFile(error: unknown): error is NodeJS.ErrnoException {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
-}
-
-async function fileExists(path: string): Promise<boolean> {
-  try {
-    await readFile(path);
-    return true;
-  } catch (error) {
-    if (isMissingFile(error)) return false;
-    throw error;
-  }
 }
 
 function envelopeResult(exitCode: number, data: unknown, diagnostics: JsonEnvelope["diagnostics"], startedAt: number): SynthesizeCommandResult {

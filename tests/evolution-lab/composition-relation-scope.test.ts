@@ -56,7 +56,6 @@ async function setupCompletedS02(tempDir: string) {
           normative_statement: skillId.includes("ask")
             ? `Inquiry question response mechanism`
             : `Contract specification and operational requirements for ${skillId}`,
-          source_witnesses: [skillId],
           spans: [chunk.frontmatter_span],
           origin: "source",
         },
@@ -162,10 +161,6 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       expect(firstCell.atom_b).toBeDefined();
       expect(firstCell.diagnostic_hints).toBeDefined();
       expect(typeof firstCell.diagnostic_hints.lexical_overlap).toBe("number");
-
-      expect(Object.values(s03Set.evidence_chunks).some((cell) =>
-        typeof cell === "object" && cell !== null && "cross_framework" in cell && cell.cross_framework === true,
-      )).toBe(true);
 
       // Verify that even zero lexical overlap pairs exist and are NOT excluded
       const zeroOverlapCell = Object.values(s03Set.evidence_chunks).find(

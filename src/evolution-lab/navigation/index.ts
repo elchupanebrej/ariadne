@@ -70,77 +70,7 @@ export {
   NavigationReconciliationError,
   getUnmanagedNavigationSkillSlugs,
   planNavigationPromotion,
+  applyFileSetAtomically,
   type NavigationFileWrite,
   type NavigationPromotionPlan,
 } from "./reconciliation.js";
-
-export {
-  BundleDefinitionSchema,
-  CompiledNavigationBundleSchema,
-  BoundBundleGateEvidenceSchema,
-  AcceptedBundleCatalogEntrySchema,
-  RejectedBundleCatalogEntrySchema,
-  AcceptedBundleCatalogSchema,
-  buildAcceptedBundleCatalog,
-  type AcceptedBundleCatalogInput,
-  type AcceptedBundleCatalogEntry,
-  type AcceptedBundleCatalog,
-} from "./accepted-bundle-catalog.js";
-
-export {
-  AcceptedNavigationTaskSchema,
-  planAcceptedNavigationRoute,
-  type AcceptedNavigationTask,
-  type AcceptedRouteStep,
-  type AcceptedTaskRoute,
-  type AcceptedNavigationRouteDecision,
-} from "./accepted-route-planner.js";
-
-export { recommendFromAcceptedBundleCatalog } from "./accepted-recommendation.js";
-
-export {
-  NAVIGATION_SCHEMA_VERSION,
-  NAVIGATION_CLI_FEATURES,
-  ApprovedNavigationGenerationManifestSchema,
-  NavigationAuthorizationReceiptSchema,
-  NavigationStepResultSchema,
-  NavigationHostCursorSchema,
-  NavigationNextRequestSchema,
-  NavigationLoadBindingsSchema,
-  NavigationNextDecisionSchema,
-  NavigationLoadResultSchema,
-  NavigationInvocationError,
-  createFilesystemGenerationResolver,
-  navigationGenerationManifestDigests,
-  resolveNavigationPin,
-  planNavigationForTask,
-  decideNavigationNext,
-  loadNavigationBundle,
-  type ApprovedNavigationGenerationManifest,
-  type NavigationAuthorizationReceipt,
-  type NavigationStepResult,
-  type NavigationHostCursor,
-  type NavigationNextRequest,
-  type NavigationGenerationResolver,
-  type NavigationPin,
-  type NavigationRouteDecision,
-  type NavigationNextDecision,
-  type NavigationLoadBindings,
-  type NavigationLoadResult,
-} from "./host-invocation.js";
-
-export {
-  ACCEPTED_NAVIGATION_PROJECTION_VERSION,
-  ACCEPTED_NAVIGATION_PATHS,
-  AcceptedNavigationProjectionInputSchema,
-  AcceptedNavigationProjectionFileSchema,
-  AcceptedNavigationOwnershipManifestSchema,
-  acceptedNavigationArtifactSetRoot,
-  AcceptedNavigationProjectionError,
-  compileAcceptedNavigationProjection,
-  detectAcceptedNavigationDrift,
-  type AcceptedNavigationProjectionInput,
-  type AcceptedNavigationProjectionFile,
-  type AcceptedNavigationOwnershipManifest,
-  type AcceptedNavigationProjection,
-} from "./accepted-projection.js";

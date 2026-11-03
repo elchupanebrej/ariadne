@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runEvolutionLabCli } from "../../src/evolution-lab/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/evolution-lab/composition/store.js";
@@ -18,25 +18,33 @@ import type {
   WorkSubmission,
 } from "../../src/evolution-lab/composition/types.js";
 import { BasisAuditError } from "../../src/evolution-lab/composition/basis-audit.js";
-import {
-  createSyntheticCompositionSources,
-  makeSyntheticCompositionRootWritable,
-} from "./helpers/synthetic-composition-sources.js";
+
+const PINNED_MATT_POCOCK = {
+  framework_id: "fmk:mattpocock-skills",
+  framework_slug: "mattpocock-skills",
+  commit_sha: "49dd158d1076134a641b33efb035946536778336",
+};
+
+const PINNED_SUPERPOWERS = {
+  framework_id: "fmk:obra-superpowers",
+  framework_slug: "superpowers",
+  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  registered_aliases: ["superpowers"],
+};
 
 async function setupCompletedS01(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(tempDir, "synthetic-storage");
-  const sources = await createSyntheticCompositionSources(storageRoot);
   const request: ComposeRequest = {
-    sources,
+    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
     base_generation: "empty",
     out_dir: tempDir,
   };
 
+  const storageRoot = resolve(process.cwd(), ".harness-lab");
   const status = await startComposition(request, store, { storageRoot });
   const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
-  // Complete every generated synthetic skill in S01.
+  // Complete all 53 skills in S01
   const verdicts: Record<string, SkillAtomizationVerdict> = {};
   for (const skillId of workSet.request.scope) {
     const chunk = workSet.evidence_chunks[skillId] as any;
@@ -70,8 +78,8 @@ async function setupCompletedS01(tempDir: string) {
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts,
-    rationale: "Valid complete atomization across all generated synthetic skills",
-    evidence_refs: ["ev:s01:all-synthetic-skills"],
+    rationale: "Valid complete atomization across all 53 skills",
+    evidence_refs: [`ev:s01:all_53`],
   };
 
   const submitRes = await submitStage(status, s01Submission, store);
@@ -92,7 +100,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
 
       expect(basisSet.request.stage).toBe("S02");
       expect(basisSet.request.kind).toBe("basis-audit");
-      expect(basisSet.request.scope.length).toBeGreaterThan(20);
+      expect(basisSet.request.scope.length).toBeGreaterThan(100); // 53 atoms + 53 obligations + non-skill units
 
       // Verify pagination
       const page1 = await showWorkRequest(basisSet.request.request_id, store, 1, 20);
@@ -100,7 +108,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(page1.page_size).toBe(20);
       expect(page1.items).toHaveLength(20);
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -158,7 +165,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         /must describe concrete loss or specific breakage/,
       );
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -219,7 +225,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         /Normative obligation .* cannot be discharged by remainder/,
       );
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -260,7 +265,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(repairOb).toBeDefined();
       expect(repairOb?.required_method).toBe("semantic-repair");
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -271,7 +275,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const { store, status, storageRoot } = await setupCompletedS01(tempDir);
       const basisSet = await prepareStage(status, "S02", store, { storageRoot });
 
-      // Build complete valid verdicts for every synthetic atom and obligation.
+      // Build complete valid verdicts for all 53 atoms and 53 obligations
       const verdicts: Record<string, any> = {};
 
       const s01Root = status.stage_roots.S01!;
@@ -309,7 +313,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
 
       const submitRes = await submitStage(status, validSubmission, store);
       expect(submitRes.stage_status).toBe("advanced");
-      expect(submitRes.resolved_keys.length).toBe(Object.keys(verdicts).length);
+      expect(submitRes.resolved_keys.length).toBe(106);
 
       const updated = await getCompositionStatus(status.run_id, store);
       expect(updated.stage).toBe("S02");
@@ -320,8 +324,8 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const acceptedBasis = (await store.getJson(updated.stage_roots.S02!)) as any;
       expect(acceptedBasis.within_source_independence_verified).toBe(true);
       expect(acceptedBasis.whole_source_coverage_verified).toBe(true);
-      expect(acceptedBasis.total_atoms).toBe(Object.keys(s01IR.atoms).length);
-      expect(acceptedBasis.total_obligations).toBe(Object.keys(s01IR.obligations).length);
+      expect(acceptedBasis.total_atoms).toBe(53);
+      expect(acceptedBasis.total_obligations).toBe(53);
 
       // Verify S03 next request prepared
       expect(updated.next_request?.stage).toBe("S03");
@@ -333,7 +337,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(replayRes.accepted_submission_ref).toBe(submitRes.accepted_submission_ref);
 
       // Invalidation test: modifying S01 invalidates S02
-      const s01Reprep = await prepareStage(updated, "S01", store, { storageRoot });
+      const s01Reprep = await prepareStage(updated, "S01", store);
       const sampleSkillId = Object.keys(s01IR.skills)[0];
       const targetSkill = s01IR.skills[sampleSkillId];
 
@@ -367,7 +371,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const afterSupersede = await getCompositionStatus(status.run_id, store);
       expect(afterSupersede.stage_roots.S02).toBeUndefined(); // S02 invalidated!
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -446,32 +449,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         tempDir,
         "--json",
       ]);
-      expect(invalidSubmitRes.exitCode).toBe(1);
-
-      const malformedEnvelopePath = join(tempDir, "malformed-envelope.json");
-      await writeFile(malformedEnvelopePath, JSON.stringify({
-        request_id: reqId,
-        run_id: status.run_id,
-        kind: "basis-audit",
-        submitter_id: "agent:cli-test",
-        verdicts: {},
-        rationale: "missing common evidence_refs field",
-      }));
-      const beforeMalformedSubmit = await getCompositionStatus(status.run_id, store);
-      const malformedSubmitRes = await runEvolutionLabCli([
-        "compose",
-        "submit",
-        "--run",
-        status.run_id,
-        "--submission",
-        malformedEnvelopePath,
-        "--out",
-        tempDir,
-        "--json",
-      ]);
-      expect(malformedSubmitRes.exitCode).toBe(1);
-      expect(JSON.parse(malformedSubmitRes.stdout).diagnostics[0].message).toContain("Invalid work submission: evidence_refs");
-      expect(await getCompositionStatus(status.run_id, store)).toEqual(beforeMalformedSubmit);
+      expect(invalidSubmitRes.exitCode).toBe(2);
 
       // 4. CLI continue
       const contRes = await runEvolutionLabCli([
@@ -487,7 +465,6 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const contJson = JSON.parse(contRes.stdout);
       expect(contJson.data.run_id).toBe(status.run_id);
     } finally {
-      await makeSyntheticCompositionRootWritable(tempDir);
       await rm(tempDir, { recursive: true, force: true });
     }
   });

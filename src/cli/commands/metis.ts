@@ -1,15 +1,11 @@
 import { isAbsolute, join, resolve } from "node:path";
-import { readFile } from "node:fs/promises";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
-import { FileAnalysisArtifactStore } from "../../evolution-lab/composition/store.js";
-import { describeCompletion, getCompositionStatus, submitStage } from "../../evolution-lab/composition/coordinator.js";
-import { WorkSubmissionSchema } from "../../evolution-lab/composition/types.js";
+import { MetisSubstrateEngine, resumeAssimilation } from "../../evolution-lab/substrate/index.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
   ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]
-  ariadne metis resume-assimilation --run <run_id> --submission <path> [--format json|human] [--storage <path>]
+  ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]
 `;
 
 export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
@@ -133,15 +129,13 @@ async function runMetisDigest(args: readonly string[], io: CliIO): Promise<numbe
   }
 
   const lines = [
-    "Metis Digest Proposal Prepared",
+    "Metis Digestion Complete",
     `Source:    ${source}`,
     `Framework: ${result.framework_id}`,
-    `Proposed Skills (${result.skills_proposed.length}):`,
-    ...result.skills_proposed.map((slug) => `  - ${slug}`),
-    `Proposed Components: ${result.components_proposed}`,
-    `Proposal: ${result.proposal_path}`,
-    `Pending external judgments: ${result.pending_obligations.length}`,
-    "Active substrate: unchanged",
+    `Digested Skills (${result.skills_digested.length}):`,
+    ...result.skills_digested.map((slug) => `  - ${slug} (${result.physical_skills_dir}/${slug})`),
+    `Components: ${result.components_ingested} ingested, ${result.components_deduplicated} deduplicated`,
+    "Autonomous Verification: Generated (B7 Verification)",
   ];
 
   io.stdout.write(`${lines.join("\n")}\n`);
@@ -150,7 +144,7 @@ async function runMetisDigest(args: readonly string[], io: CliIO): Promise<numbe
 
 async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): Promise<number> {
   const usage =
-    "Usage: ariadne metis resume-assimilation --run <run_id> --submission <path> [--format json|human] [--storage <path>]";
+    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]";
   if (hasHelp(args)) {
     io.stdout.write(`${usage}\n`);
     return 0;
@@ -162,7 +156,6 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     [
       { name: "storage", takesValue: true },
       { name: "submission", takesValue: true },
-      { name: "run", takesValue: true },
       { name: "request", takesValue: true },
       { name: "session-id", takesValue: true },
       { name: "json" },
@@ -174,32 +167,36 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
   const storageRoot = parsed.values.get("storage");
   const submissionArg = parsed.values.get("submission");
   const requestArg = parsed.values.get("request");
-  const runId = parsed.values.get("run") ?? parsed.values.get("session-id");
+  const sessionId = parsed.values.get("session-id");
 
   if (!submissionArg) {
     throw syntaxError(`Missing required --submission argument. ${usage}`);
   }
+
+  let requestPath: string;
   if (requestArg) {
-    throw syntaxError("Legacy adjudication request files are not accepted here. Submit a request-bound WorkSubmission through evolution-lab compose submit.");
+    requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
+  } else if (sessionId) {
+    const baseStorage = storageRoot
+      ? isAbsolute(storageRoot)
+        ? storageRoot
+        : resolve(io.cwd, storageRoot)
+      : resolve(io.cwd, ".harness-lab");
+    requestPath = resolve(baseStorage, "staging", sessionId, "adjudication-request.json");
+  } else {
+    throw syntaxError(`Must provide either --request <path> or --session-id <id>. ${usage}`);
   }
-  if (!runId) throw syntaxError(`Missing --run <run_id>. ${usage}`);
 
   const submissionPath = isAbsolute(submissionArg)
     ? submissionArg
     : resolve(io.cwd, submissionArg);
-  const baseStorage = storageRoot
-    ? isAbsolute(storageRoot)
-      ? storageRoot
-      : resolve(io.cwd, storageRoot)
-    : resolve(io.cwd, ".harness-lab");
-  const store = new FileAnalysisArtifactStore(join(baseStorage, "composition"));
-  const submission = WorkSubmissionSchema.parse(JSON.parse(await readFile(submissionPath, "utf8")));
-  const submitResult = await submitStage(runId, submission, store);
-  const [status, completion] = await Promise.all([
-    getCompositionStatus(runId, store),
-    describeCompletion(runId, store),
-  ]);
-  const result = { submit_result: submitResult, completion_report: completion, stage: status.stage };
+
+  const result = await resumeAssimilation({
+    requestPath,
+    submissionPath,
+    storageRoot,
+    cwd: io.cwd,
+  });
 
   if (isJson) {
     io.stdout.write(
@@ -209,12 +206,17 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
   }
 
   const lines = [
-    "Composition Submission Accepted",
-    `Stage: ${status.stage}`,
-    `Resolved work items: ${submitResult.resolved_keys.length}`,
-    `Pending work items: ${submitResult.pending_keys.length}`,
-    `Run complete: ${completion.run_complete}`,
-    `Activation: ${completion.activation_state}`,
+    "Metis Assimilation Resumption Complete",
+    `Updated Components:         ${result.updatedIndex.stats.total_components}`,
+    `Total Equivalence Classes:  ${result.updatedIndex.stats.total_equivalence_classes}`,
+    `Promoted Canonical Exemplars (${result.promotedExemplars.length}):`,
+    ...(result.promotedExemplars.length > 0
+      ? result.promotedExemplars.map((id) => `  - ${id}`)
+      : ["  (none)"]),
+    `Quarantined Vendor Atoms (${result.quarantinedAtoms.length}):`,
+    ...(result.quarantinedAtoms.length > 0
+      ? result.quarantinedAtoms.map((key) => `  - ${key}`)
+      : ["  (none)"]),
   ];
 
   io.stdout.write(`${lines.join("\n")}\n`);
