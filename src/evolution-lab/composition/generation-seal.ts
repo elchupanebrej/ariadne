@@ -397,18 +397,44 @@ function digestStrings(value: unknown): string[] {
 const REQUIRED_CAS_FIELDS = new Set(["command_trace_ref", "checker_output_ref", "protocol_evidence_ref", "evaluation_inputs_ref", "accepted_submission_ref", "plan_request_ref", "source_fidelity_ref", "candidate_set_ref", "plan_set_ref", "receipt_set_ref", "selection_ref", "request_ref", "approval_policy_ref"]);
 const REQUIRED_CAS_COLLECTIONS = new Set(["output_artifact_hashes", "trial_artifact_refs", "verdict_refs", "accepted_roots", "dependency_roots", "evidence_refs"]);
 const REQUIRED_CAS_MAPS = new Set(["input_roots", "accepted_roots", "dependency_roots", "result_dependencies", "artifact_refs"]);
-function typedCasRefs(value: unknown, key = ""): string[] {
-  if (typeof value === "string") {
-    return isDigest(value) && key !== "receipt_ref" && /(?:^|_)(?:ref|refs)$/.test(key)
-      ? [value]
-      : [];
+function walkValues(value: unknown, visit: (value: unknown) => void): void {
+  const stack: unknown[] = [value];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    visit(current);
+    if (Array.isArray(current)) {
+      for (let index = current.length - 1; index >= 0; index -= 1) stack.push(current[index]);
+    } else if (current && typeof current === "object") {
+      const values = Object.values(current);
+      for (let index = values.length - 1; index >= 0; index -= 1) stack.push(values[index]);
+    }
   }
-  if (Array.isArray(value)) return value.flatMap((item) => typedCasRefs(item, key));
-  if (value && typeof value === "object") {
-    if (REQUIRED_CAS_MAPS.has(key)) return Object.values(value).flatMap((item) => typedCasRefs(item, "ref"));
-    return Object.entries(value).flatMap(([name, item]) => typedCasRefs(item, name));
+}
+
+export function typedCasRefs(value: unknown, key = ""): string[] {
+  const result: string[] = [];
+  const stack: Array<{ value: unknown; key: string }> = [{ value, key }];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    if (typeof current.value === "string") {
+      if (isDigest(current.value) && current.key !== "receipt_ref" && /(?:^|_)(?:ref|refs)$/.test(current.key)) result.push(current.value);
+      continue;
+    }
+    if (Array.isArray(current.value)) {
+      for (let index = current.value.length - 1; index >= 0; index -= 1) stack.push({ value: current.value[index], key: current.key });
+      continue;
+    }
+    if (current.value && typeof current.value === "object") {
+      const entries = REQUIRED_CAS_MAPS.has(current.key)
+        ? Object.values(current.value).map((item) => ["ref", item] as const)
+        : Object.entries(current.value);
+      for (let index = entries.length - 1; index >= 0; index -= 1) {
+        const [name, item] = entries[index]!;
+        stack.push({ value: item, key: name });
+      }
+    }
   }
-  return [];
+  return result;
 }
 
 function expectedNavigationDependencies(
@@ -676,11 +702,34 @@ function failWithEvidence(code: string, message: string, evidenceRefs: string[])
   throw Object.assign(new Error(`${code}: ${message}`), { code, evidence_refs: evidenceRefs });
 }
 
-function mandatoryCasRefs(value: unknown, key = ""): string[] {
-  if (typeof value === "string") return REQUIRED_CAS_FIELDS.has(key) && isDigest(value) ? [value] : [];
-  if (Array.isArray(value)) return value.flatMap((item) => REQUIRED_CAS_COLLECTIONS.has(key) && typeof item === "string" && isDigest(item) ? [item] : mandatoryCasRefs(item, key));
-  if (value && typeof value === "object") return Object.entries(value).flatMap(([name, item]) => REQUIRED_CAS_COLLECTIONS.has(key) && typeof item === "string" && isDigest(item) ? [item] : mandatoryCasRefs(item, name));
-  return [];
+export function mandatoryCasRefs(value: unknown, key = ""): string[] {
+  const result: string[] = [];
+  const stack: Array<{ value: unknown; key: string }> = [{ value, key }];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    if (typeof current.value === "string") {
+      if (REQUIRED_CAS_FIELDS.has(current.key) && isDigest(current.value)) result.push(current.value);
+      continue;
+    }
+    if (Array.isArray(current.value)) {
+      const nested: Array<{ value: unknown; key: string }> = [];
+      for (const item of current.value) {
+        if (REQUIRED_CAS_COLLECTIONS.has(current.key) && typeof item === "string" && isDigest(item)) result.push(item);
+        else nested.push({ value: item, key: current.key });
+      }
+      for (let index = nested.length - 1; index >= 0; index -= 1) stack.push(nested[index]!);
+      continue;
+    }
+    if (current.value && typeof current.value === "object") {
+      const nested: Array<{ value: unknown; key: string }> = [];
+      for (const [name, item] of Object.entries(current.value)) {
+        if (REQUIRED_CAS_COLLECTIONS.has(current.key) && typeof item === "string" && isDigest(item)) result.push(item);
+        else nested.push({ value: item, key: name });
+      }
+      for (let index = nested.length - 1; index >= 0; index -= 1) stack.push(nested[index]!);
+    }
+  }
+  return result;
 }
 
 function normalizedFailedStageEvidence(status: RunStatus): Record<string, string[]> {
@@ -1031,13 +1080,13 @@ function addGenerationIndexes(
 async function validateComparisonEvidence(cas: Map<string, Buffer>, status: RunStatus, trustedHosts: string[], store: AnalysisArtifactStore): Promise<void> {
   const comparisons: z.infer<typeof ComparisonResultSchema>[] = [];
 const plans = new Map<string, z.infer<typeof TrialPlanSchema> | z.infer<typeof WorkflowTrialPlanSchema>>();
-  const visit = (value: unknown, found: z.infer<typeof ComparisonResultSchema>[]): void => {
-    if (value && typeof value === "object" && !Array.isArray(value) && (value as Record<string, unknown>).schema_version === "2.0.0" && typeof (value as Record<string, unknown>).comparison_id === "string") {
-      const comparison = ComparisonResultSchema.safeParse(value);
-      if (comparison.success) found.push(comparison.data);
-    }
-    if (Array.isArray(value)) value.forEach((item) => visit(item, found));
-    else if (value && typeof value === "object") Object.values(value).forEach((item) => visit(item, found));
+  const collectComparisons = (value: unknown, found: z.infer<typeof ComparisonResultSchema>[]): void => {
+    walkValues(value, (current) => {
+      if (current && typeof current === "object" && !Array.isArray(current) && (current as Record<string, unknown>).schema_version === "2.0.0" && typeof (current as Record<string, unknown>).comparison_id === "string") {
+        const comparison = ComparisonResultSchema.safeParse(current);
+        if (comparison.success) found.push(comparison.data);
+      }
+    });
   };
   const currentCandidateRevisions = new Set<string>([
     ...["S05", "S05_bundles", "S05_realizations", "S07", "S07_candidates", "S09", "S09_selection", "S09_thread", "S10"]
@@ -1046,39 +1095,41 @@ const plans = new Map<string, z.infer<typeof TrialPlanSchema> | z.infer<typeof W
     ...status.sources.flatMap((source) => [source.snapshot_digest, source.manifest_digest, source.archive_digest]),
   ]);
   const collectCandidateRevisions = (value: unknown): void => {
-    if (Array.isArray(value)) value.forEach(collectCandidateRevisions);
-    else if (value && typeof value === "object") {
-      const record = value as Record<string, unknown>;
+    walkValues(value, (current) => {
+      if (!current || typeof current !== "object" || Array.isArray(current)) return;
+      const record = current as Record<string, unknown>;
       if (isDigest(record.candidate_digest)) currentCandidateRevisions.add(record.candidate_digest);
       if (isDigest(record.revision) && typeof record.kind === "string" && typeof record.id === "string") currentCandidateRevisions.add(record.revision);
-      Object.values(record).forEach(collectCandidateRevisions);
-    }
+    });
   };
   for (const key of ["S07", "S09", "S09_selection", "S09_thread"]) {
     const bytes = status.stage_roots[key] && cas.get(status.stage_roots[key]!);
     if (bytes) collectCandidateRevisions(JSON.parse(bytes.toString("utf8")));
   }
+  const collectPlans = (value: unknown): void => {
+    walkValues(value, (item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item) || (item as Record<string, unknown>).schema_version !== "2.0.0" || typeof (item as Record<string, unknown>).plan_id !== "string") return;
+      const workflowPlan = WorkflowTrialPlanSchema.safeParse(item);
+      let parsed: z.infer<typeof TrialPlanSchema> | z.infer<typeof WorkflowTrialPlanSchema>;
+      if (workflowPlan.success) {
+        parsed = workflowPlan.data;
+      } else {
+        const base = TrialPlanSchema.passthrough().safeParse(item);
+        if (!base.success) return;
+        const narrowed = TrialPlanSchema.safeParse(Object.fromEntries(Object.entries(base.data).filter(([key]) => Object.hasOwn(TrialPlanSchema.shape, key))));
+        if (!narrowed.success) fail("INVALID_COMPARISON_PLAN", String((item as Record<string, unknown>).plan_id));
+        parsed = narrowed.data;
+      }
+      const existing = plans.get(parsed.plan_digest);
+      if (existing && !equal(existing, parsed)) fail("CONFLICTING_COMPARISON_PLAN", parsed.plan_digest);
+      plans.set(parsed.plan_digest, parsed);
+    });
+  };
   for (const bytes of cas.values()) {
     try {
       const value: unknown = JSON.parse(bytes.toString("utf8"));
-      visit(value, comparisons);
-      const findPlans = (item: unknown): void => {
-        if (item && typeof item === "object" && !Array.isArray(item) && (item as Record<string, unknown>).schema_version === "2.0.0" && typeof (item as Record<string, unknown>).plan_id === "string") {
-          const workflowPlan = WorkflowTrialPlanSchema.safeParse(item);
-          const plan = workflowPlan.success ? workflowPlan : TrialPlanSchema.passthrough().safeParse(item);
-          if (plan.success) {
-            const parsed = workflowPlan.success
-              ? workflowPlan.data
-              : TrialPlanSchema.parse(Object.fromEntries(Object.entries(plan.data).filter(([key]) => Object.hasOwn(TrialPlanSchema.shape, key))));
-            const existing = plans.get(parsed.plan_digest);
-            if (existing && !equal(existing, parsed)) fail("CONFLICTING_COMPARISON_PLAN", parsed.plan_digest);
-            plans.set(parsed.plan_digest, parsed);
-          }
-        }
-        if (Array.isArray(item)) item.forEach(findPlans);
-        else if (item && typeof item === "object") Object.values(item).forEach(findPlans);
-      };
-      findPlans(value);
+      collectComparisons(value, comparisons);
+      collectPlans(value);
     } catch (error) { if (!(error instanceof SyntaxError)) throw error; }
   }
   const stageTracks = new Map<string, Set<string>>();
@@ -1086,7 +1137,7 @@ const plans = new Map<string, z.infer<typeof TrialPlanSchema> | z.infer<typeof W
     const bytes = root && cas.get(root);
     if (!bytes) fail("MISSING_REQUIRED_COMPARISON", String(root));
     const found: z.infer<typeof ComparisonResultSchema>[] = [];
-    visit(JSON.parse(bytes.toString("utf8")), found);
+    collectComparisons(JSON.parse(bytes.toString("utf8")), found);
     stageTracks.set(root!, new Set(found.map((comparison) => comparison.track)));
   }
   if (!stageTracks.get(status.stage_roots.S06!)?.has("source-fidelity") || !stageTracks.get(status.stage_roots.S08!)?.has("universal-quality")) fail("MISSING_REQUIRED_COMPARISON", "Current S06 source-fidelity and S08 universal-quality comparisons are required");
