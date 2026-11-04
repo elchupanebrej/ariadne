@@ -1,6 +1,6 @@
 # Process-local immutable generation cache across activation phases
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 ## Context
@@ -28,7 +28,7 @@ re-verification inside the same process after planning already verified it.
   key.
 - Add a targeted test proving repeated activation-phase resolution does not re-run
   the deep resolver (observable behavior: one resolve per root+id, and a second
-  workspace root with the same id resolves independently).
+  generation root with the same id resolves independently).
 
 ## Acceptance
 

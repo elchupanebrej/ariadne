@@ -3262,7 +3262,7 @@ async function activatePreparedIntent(
     return completeIntent(intent, pointerNow, intent.sync_calls ?? { files: 0, directories: 0 }, hooks);
   }
   await verifyCurrentBase(plan);
-  const resolved = await resolveApprovedGeneration(plan.generation_id, plan.source_generation_root);
+  const resolved = (await expectedMaterialization(plan.source_generation_root, plan.generation_id)).resolved;
   await assertGenerationNotRevoked(plan, storage, resolved.approval);
   let intent = await prepareIntent(plan);
   await hooks?.afterIntentPersisted?.();
@@ -3797,7 +3797,7 @@ export async function recoverActivation(
       }
     }
     await verifyCurrentBase(plan);
-    const source = await resolveApprovedGeneration(plan.generation_id, plan.source_generation_root);
+    const source = (await expectedMaterialization(plan.source_generation_root, plan.generation_id)).resolved;
     await assertGenerationNotRevoked(plan, storage, source.approval);
     const syncCalls = await materializeGeneration(plan, source);
     intent = await recordIntentProgress(intent, sumSyncCalls(intent.sync_calls ?? { files: 0, directories: 0 }, syncCalls), false);
