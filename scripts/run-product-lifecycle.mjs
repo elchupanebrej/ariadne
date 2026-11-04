@@ -13,11 +13,15 @@ import { fileURLToPath } from "node:url";
 
 import { buildContextBundle } from "./extract-product-context.mjs";
 import { synthesizeProductGraph } from "./synthesize-product-graph.mjs";
+import { assertDistFresh } from "./lib/build-freshness.mjs";
+
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 let buildViz;
 try {
   ({ buildViz } = await import("../src/cli/commands/viz.js"));
 } catch {
+  assertDistFresh({ repoRoot, label: "product lifecycle runner" });
   ({ buildViz } = await import("../dist/cli/commands/viz.js"));
 }
 

@@ -10,10 +10,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, dirname, basename, extname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertDistFresh } from "./lib/build-freshness.mjs";
 let EpistemicGraph;
 try {
   ({ EpistemicGraph } = await import("../src/graph/epistemic-graph.js"));
 } catch {
+  assertDistFresh({ repoRoot: fileURLToPath(new URL("..", import.meta.url)), label: "product graph synthesizer" });
   ({ EpistemicGraph } = await import("../dist/graph/epistemic-graph.js"));
 }
 

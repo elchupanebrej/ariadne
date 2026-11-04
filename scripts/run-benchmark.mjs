@@ -19,6 +19,7 @@
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFileSync } from "node:fs";
+import { assertDistFresh } from "./lib/build-freshness.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
@@ -85,6 +86,7 @@ async function main() {
   } catch (importErr) {
     // Fallback: try compiled dist if tsx isn't available
     try {
+      assertDistFresh({ repoRoot, label: "benchmark runner" });
       const distPath = resolve(repoRoot, "dist/tests/benchmarks/runner.js");
       const mod = await import(distPath);
       runBenchmark = mod.runBenchmark;

@@ -1,6 +1,6 @@
 # Distribution build-freshness guard for autonomous runners
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 ## Context

@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import { runEvolutionLabCli } from "../dist/evolution-lab/cli/index.js";
+import { fileURLToPath } from "node:url";
+import { assertDistFresh } from "../scripts/lib/build-freshness.mjs";
+
+assertDistFresh({ repoRoot: fileURLToPath(new URL("..", import.meta.url)), label: "evolution-lab CLI" });
+
+const { runEvolutionLabCli } = await import("../dist/evolution-lab/cli/index.js");
 
 const result = await runEvolutionLabCli(process.argv.slice(2));
 if (result.stdout) process.stdout.write(result.stdout);
