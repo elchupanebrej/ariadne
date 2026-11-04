@@ -18,7 +18,7 @@ Single-context layout (`CONTEXT.md` + `docs/adr/`). See `docs/agents/domain.md`.
 
 ### Git on the /mnt/c working tree
 
-Porcelain (`status`, un-cached `diff`, `commit`, `update-index --refresh`) hangs on 9p mounts — use the plumbing recipe. See `docs/agents/git-plumbing.md`.
+Porcelain and any working-tree comparison hangs on 9p mounts. Never run `git status`, un-cached `git diff`, `git commit`, `git update-index --refresh`, `git stash`, `git clean -n`, `git add -A/./-u`, or `git ls-files --modified/--deleted` (`-m`/`-d`). Use index/tree metadata instead: `git diff --cached --name-status`, `git diff-tree --no-commit-id --name-status -r <commit>`, `git ls-files -s`, `git ls-tree -r <tree>`, `git cat-file -p <ref>`. See `docs/agents/git-plumbing.md`.
 
 ### Verification
 
@@ -31,4 +31,4 @@ Working test invocations:
 
 Known environmental flakes on this checkout:
 1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.
-2. Git porcelain hangs on 9p mounts: never run porcelain commands (`status`, un-cached `diff`, `commit`, `update-index --refresh`), always use git plumbing (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`). See `docs/agents/git-plumbing.md`.
+2. Git porcelain and working-tree comparisons hang on 9p mounts: never run `status`, un-cached `diff`, `commit`, `update-index --refresh`, `stash`, `clean -n`, `add -A/./-u`, or `ls-files --modified/--deleted`. Always use git plumbing (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`, `git diff-tree`, `git ls-tree`). See `docs/agents/git-plumbing.md`.

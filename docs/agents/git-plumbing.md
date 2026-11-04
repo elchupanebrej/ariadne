@@ -13,9 +13,17 @@ is the supported path — do not burn timeouts retrying porcelain.
 
 ## Never run these here (they hang)
 
-`git status` (even `--porcelain`, with pathspec, or `-uno`), `git diff`
-(un-cached, even `--stat -- <paths>`), `git commit` (even `--no-gpg-sign`),
-`git update-index --refresh`.
+Any operation that compares the index against the working tree:
+
+- `git status` (even `--porcelain`, with pathspec, or `-uno`)
+- `git diff` (un-cached, even `--stat -- <paths>`)
+- `git ls-files --modified` / `git ls-files -m` (stat every tracked file)
+- `git ls-files --deleted` / `git ls-files -d`
+- `git clean -n` / `git clean -nd` (clean listings stat the working tree)
+- `git stash` (it refreshes the index before stashing)
+- `git commit` (even `--no-gpg-sign`)
+- `git update-index --refresh`
+- `git add -A`, `git add .`, `git add -u` (they scan the whole tree)
 
 A killed `git commit` prints nothing and leaves a stale `.git/index.lock`
 that blocks even plumbing. Recover: confirm no git process is running
@@ -23,8 +31,14 @@ that blocks even plumbing. Recover: confirm no git process is running
 
 ## Supported substitute (all fast)
 
-- Stage: `git add <explicit paths>` (never `git add -A` / `.` — that scans)
-- Review staged: `git diff --cached --stat`, `git diff --cached --name-only`
+- Stage explicitly: `git add <explicit paths>` (never a whole-tree pathspec)
+- Review staged: `git diff --cached --stat`, `git diff --cached --name-only`,
+  `git diff --cached --name-status`
+- Review a commit without touching the working tree:
+  `git diff-tree --no-commit-id --name-status -r <commit>` or
+  `git show --name-status --format= <commit>`
+- Index metadata without statting: `git ls-files -s`
+- Tree metadata without statting: `git ls-tree -r <tree>`, `git cat-file -p <ref>`
 - History/identity: `git log`, `git rev-parse`, `git ls-files`,
   `git ls-files --others --exclude-standard -- <pathspec>`,
   `git check-ignore <path>`

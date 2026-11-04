@@ -1,6 +1,6 @@
 # Git plumbing-only protocol boundaries
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 ## Context
