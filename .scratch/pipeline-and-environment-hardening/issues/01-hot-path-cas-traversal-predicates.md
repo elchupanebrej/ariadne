@@ -1,6 +1,6 @@
 # Hot-path CAS and relation traversal predicates
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 ## Context

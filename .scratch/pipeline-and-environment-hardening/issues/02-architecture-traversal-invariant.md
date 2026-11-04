@@ -1,6 +1,6 @@
 # Architecture invariant: no throwing schema parsers in recursive traversals
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01-hot-path-cas-traversal-predicates
 
 ## Context
