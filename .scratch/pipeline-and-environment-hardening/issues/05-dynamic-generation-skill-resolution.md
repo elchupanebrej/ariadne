@@ -1,6 +1,6 @@
 # Dynamic generation-manifest skill resolution for verification runners
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 ## Context

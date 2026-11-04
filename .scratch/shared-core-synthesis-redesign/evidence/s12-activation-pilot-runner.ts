@@ -11,6 +11,7 @@ import {
   qualifyActivationFilesystem,
   qualifyTrustedGenerationStorageRoot,
 } from "../../../dist/evolution-lab/composition/generation-activation.js";
+import { resolveMaterializedSkill, resolveNavigatorSkill } from "../../../scripts/lib/generation-skills.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -39,6 +40,10 @@ async function main() {
   console.log(`Copying sealed generation from ${sealedSourceDir} to ${storageGenerationDir}...`);
   await cp(sealedSourceDir, storageGenerationDir, { recursive: true });
   console.log("Sealed generation copied to trusted storage.");
+
+  const navigatorSkill = resolveNavigatorSkill(generationsDir, generationId);
+  const testingSkill = resolveMaterializedSkill(generationsDir, generationId, { taskType: "testing" });
+  const debuggingSkill = resolveMaterializedSkill(generationsDir, generationId, { capabilityId: "master-phase:phase:root-cause-diagnosis" });
 
   const workspaceRoot = resolve("/tmp/ariadne-pilot-workspace");
   await execFileAsync("chmod", ["-R", "u+w", workspaceRoot]).catch(() => {});
@@ -143,17 +148,17 @@ async function main() {
   }
 
   // Verify content resolution through aliases
-  const navSkill = await readFile(join(skillsAlias, "ariadne-navigator/SKILL.md"), "utf8");
-  if (!navSkill.includes("ariadne-navigator")) throw new Error("Navigator skill not found through alias");
+  const navSkill = await readFile(join(skillsAlias, navigatorSkill.slug, "SKILL.md"), "utf8");
+  if (!navSkill.trim()) throw new Error("Navigator skill not found through alias");
   console.log(`  Verified navigator SKILL.md through alias (length: ${navSkill.length})`);
 
-  const testingSkill = await readFile(join(skillsAlias, "testing/SKILL.md"), "utf8");
-  if (!testingSkill.includes("testing")) throw new Error("testing skill not found through alias");
-  console.log(`  Verified testing SKILL.md through alias (length: ${testingSkill.length})`);
+  const testingSkillContent = await readFile(join(skillsAlias, testingSkill.slug, "SKILL.md"), "utf8");
+  if (!testingSkillContent.trim()) throw new Error("testing skill not found through alias");
+  console.log(`  Verified testing SKILL.md through alias (length: ${testingSkillContent.length})`);
 
-  const debuggingSkill = await readFile(join(skillsAlias, "debugging/SKILL.md"), "utf8");
-  if (!debuggingSkill.includes("debugging")) throw new Error("debugging skill not found through alias");
-  console.log(`  Verified debugging SKILL.md through alias (length: ${debuggingSkill.length})`);
+  const debuggingSkillContent = await readFile(join(skillsAlias, debuggingSkill.slug, "SKILL.md"), "utf8");
+  if (!debuggingSkillContent.trim()) throw new Error("debugging skill not found through alias");
+  console.log(`  Verified debugging SKILL.md through alias (length: ${debuggingSkillContent.length})`);
 
   const navManifest = await readFile(join(navAlias, "generation-manifest.json"), "utf8");
   if (!navManifest.includes("overlay:ariadne-cross-framework")) throw new Error("Navigation manifest missing through alias");
@@ -189,9 +194,9 @@ async function main() {
     migrated_aliases: plan.namespace_manifest.aliases,
     passthrough_backup_count: plan.namespace_manifest.passthrough_backup_refs.length,
     verified_resolutions: [
-      ".agents/skills/ariadne-navigator/SKILL.md",
-      ".agents/skills/testing/SKILL.md",
-      ".agents/skills/debugging/SKILL.md",
+      `.agents/skills/${navigatorSkill.slug}/SKILL.md`,
+      `.agents/skills/${testingSkill.slug}/SKILL.md`,
+      `.agents/skills/${debuggingSkill.slug}/SKILL.md`,
       ".harness-lab/navigation/generation-manifest.json",
       ".harness-lab/substrate/provenance.json",
       ".ariadne-activation/active-view/generation/generation-index-v2.json",
