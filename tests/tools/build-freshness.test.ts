@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, utimesSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { assertDistFresh } from "../../scripts/lib/build-freshness.mjs";
+import { assertDistFresh } from "../../bin/lib/build-freshness.mjs";
 
 const roots: string[] = [];
 

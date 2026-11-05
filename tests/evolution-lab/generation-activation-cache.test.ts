@@ -1,6 +1,6 @@
 import { chmod, cp, lstat, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { NAVIGATION_PROJECTION_PATHS } from "../../src/evolution-lab/navigation/accepted-thread-projection.js";
 import { openCandidateManifest } from "../../src/evolution-lab/navigation/host-runtime.js";
@@ -9,6 +9,7 @@ import { canonicalSerialize } from "../../src/evolution-lab/composition/canonica
 import { createTrustedEvidenceRevocationRegistry } from "../../src/evolution-lab/composition/trial-receipts.js";
 import { TRUSTED_EVIDENCE_REVOCATION_REGISTRY_FILE } from "../../src/evolution-lab/composition/types.js";
 import {
+  activateGeneration,
   clearExpectedMaterializationCache,
   planActivation,
   qualifyActivationFilesystem,
@@ -113,24 +114,24 @@ describe("process-local generation cache", () => {
     await rm(root, { recursive: true, force: true });
   }, 360_000);
 
-  it("resolves once per generation root and id across activation phases", async () => {
+  it("resolves once per generation root and id across plan and activation", async () => {
     clearExpectedMaterializationCache();
     resolveCalls.length = 0;
     const workspaceRoot = join(root, "workspace-a");
     await mkdir(workspaceRoot, { recursive: true });
     const filesystem = await qualifyActivationFilesystem(workspaceRoot);
-    const input = {
+    const plan = await planActivation({
       generation_id: generation.generation_id,
       generation_root: generation.generation_root,
       workspace_root: workspaceRoot,
       expected_active: null,
       filesystem,
       storage,
-    };
-    await planActivation(input);
-    expect(resolveCalls).toHaveLength(1);
-    await planActivation(input);
-    expect(resolveCalls).toHaveLength(1);
+    });
+    const sourceRoot = `${resolve(generation.generation_root)}:${generation.generation_id}`;
+    expect(resolveCalls.filter((call) => call === sourceRoot)).toHaveLength(1);
+    await activateGeneration(plan, filesystem, storage);
+    expect(resolveCalls.filter((call) => call === sourceRoot)).toHaveLength(1);
   }, 360_000);
 
   it("keys the cache by generation root as well as generation id", async () => {

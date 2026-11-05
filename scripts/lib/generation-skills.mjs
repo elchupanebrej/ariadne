@@ -40,11 +40,9 @@ export function materializedSkillPaths(generationRoot, generationId) {
 export function resolveMaterializedSkill(generationRoot, generationId, selector = {}) {
   const { skills } = readGenerationMetadata(generationRoot, generationId);
   const matches = skills.filter((skill) => {
-    if (selector.slug !== undefined && skill.slug !== selector.slug) return false;
-    if (selector.bundleRef !== undefined && skill.bundle_ref !== selector.bundleRef) return false;
     if (selector.capabilityId !== undefined && !skill.task_capabilities.includes(selector.capabilityId)) return false;
     if (selector.taskType !== undefined && skill.task_type !== selector.taskType) return false;
-    return selector.slug !== undefined || selector.bundleRef !== undefined || selector.capabilityId !== undefined || selector.taskType !== undefined;
+    return selector.capabilityId !== undefined || selector.taskType !== undefined;
   });
   if (matches.length === 0) {
     const available = skills.map((skill) => `${skill.slug} (${skill.bundle_ref})`).join(", ");

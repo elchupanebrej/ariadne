@@ -1481,18 +1481,17 @@ async function expectedMaterialization(
   let pending = expectedMaterializationCache.get(cacheKey);
   if (!pending) {
     pending = (async () => {
-      let resolved: Awaited<ReturnType<typeof resolveApprovedGeneration>>;
       try {
-        resolved = await resolveApprovedGeneration(generationId, generationRoot);
+        const resolved = await resolveApprovedGeneration(generationId, generationRoot);
+        const approvalBytes = (await readRegularBytes(join(resolved.root, "approval.json"))).bytes;
+        const entries = materializationEntries(resolved.approval, approvalBytes);
+        return { resolved, entries, digest: computeMaterializationDigest(entries) };
       } catch (error) {
         expectedMaterializationCache.delete(cacheKey);
         const code = codeOf(error);
         if (code === "ENOENT") fail("APPROVED_GENERATION_UNAVAILABLE", `Approved generation '${generationId}' is unavailable`);
         throw error;
       }
-      const approvalBytes = (await readRegularBytes(join(resolved.root, "approval.json"))).bytes;
-      const entries = materializationEntries(resolved.approval, approvalBytes);
-      return { resolved, entries, digest: computeMaterializationDigest(entries) };
     })();
     expectedMaterializationCache.set(cacheKey, pending);
   }

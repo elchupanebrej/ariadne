@@ -1,5 +1,7 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { assertDistFresh } from "../../../bin/lib/build-freshness.mjs";
 import { FileAnalysisArtifactStore } from "../../../dist/evolution-lab/composition/store.js";
 import { describeCompletion } from "../../../dist/evolution-lab/composition/coordinator.js";
 import { openCandidateManifest } from "../../../dist/evolution-lab/navigation/host-runtime.js";
@@ -16,6 +18,7 @@ import {
 } from "../../../dist/evolution-lab/composition/generation-seal.js";
 
 async function main() {
+  assertDistFresh({ repoRoot: fileURLToPath(new URL("../../..", import.meta.url)), label: "s11 seal runner" });
   const storeRoot = "/tmp/ariadne-s01-setup-proposal-97y4oscw/analysis-copy";
   const store = new FileAnalysisArtifactStore(storeRoot);
   const runId = "run-8300ca00c452ba04";

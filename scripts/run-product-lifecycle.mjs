@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import { buildContextBundle } from "./extract-product-context.mjs";
 import { synthesizeProductGraph } from "./synthesize-product-graph.mjs";
-import { assertDistFresh } from "./lib/build-freshness.mjs";
+import { assertDistFresh } from "../bin/lib/build-freshness.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 

@@ -18,6 +18,6 @@ export function materializedSkillPaths(generationRoot: string, generationId: str
 export function resolveMaterializedSkill(
   generationRoot: string,
   generationId: string,
-  selector?: { slug?: string; bundleRef?: string; capabilityId?: string; taskType?: string },
+  selector?: { capabilityId?: string; taskType?: string },
 ): MaterializedSkill;
 export function resolveNavigatorSkill(generationRoot: string, generationId: string): { slug: string; path: string };

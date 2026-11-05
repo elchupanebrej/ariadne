@@ -380,17 +380,9 @@ async function storeValueFromGeneration(root: string, ref: string): Promise<unkn
 }
 function digestStrings(value: unknown): string[] {
   const result: string[] = [];
-  const stack: unknown[] = [value];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    if (typeof current === "string") {
-      if (isDigest(current)) result.push(current);
-    } else if (Array.isArray(current)) {
-      for (let index = current.length - 1; index >= 0; index -= 1) stack.push(current[index]);
-    } else if (current && typeof current === "object") {
-      for (const item of Object.values(current)) stack.push(item);
-    }
-  }
+  walkValues(value, (current) => {
+    if (typeof current === "string" && isDigest(current)) result.push(current);
+  });
   return result;
 }
 
@@ -1116,9 +1108,7 @@ const plans = new Map<string, z.infer<typeof TrialPlanSchema> | z.infer<typeof W
       } else {
         const base = TrialPlanSchema.passthrough().safeParse(item);
         if (!base.success) return;
-        const narrowed = TrialPlanSchema.safeParse(Object.fromEntries(Object.entries(base.data).filter(([key]) => Object.hasOwn(TrialPlanSchema.shape, key))));
-        if (!narrowed.success) fail("INVALID_COMPARISON_PLAN", String((item as Record<string, unknown>).plan_id));
-        parsed = narrowed.data;
+        parsed = TrialPlanSchema.parse(Object.fromEntries(Object.entries(base.data).filter(([key]) => Object.hasOwn(TrialPlanSchema.shape, key))));
       }
       const existing = plans.get(parsed.plan_digest);
       if (existing && !equal(existing, parsed)) fail("CONFLICTING_COMPARISON_PLAN", parsed.plan_digest);

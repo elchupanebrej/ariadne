@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { cp, lstat, mkdir, readFile, readlink, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { assertDistFresh } from "../../../bin/lib/build-freshness.mjs";
 import { FileAnalysisArtifactStore } from "../../../dist/evolution-lab/composition/store.js";
 import { createTrustedEvidenceRevocationRegistry } from "../../../dist/evolution-lab/composition/trial-receipts.js";
 import {
@@ -16,13 +18,14 @@ import { resolveMaterializedSkill, resolveNavigatorSkill } from "../../../script
 const execFileAsync = promisify(execFile);
 
 async function main() {
+  assertDistFresh({ repoRoot: fileURLToPath(new URL("../../..", import.meta.url)), label: "s12 activation pilot runner" });
   const generationId = "generation:32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98";
   const generationDigest = "32caf9ebe8b2ab1c6ae16c32fd81def8e65afbc4988c0b90f1ef3753cfea3b98";
 
-  const storeRoot = "/tmp/ariadne-s01-setup-proposal-97y4oscw/analysis-copy";
+  const storeRoot = process.env.ARIADNE_PILOT_STORE_ROOT ?? "/tmp/ariadne-s01-setup-proposal-97y4oscw/analysis-copy";
   const store = new FileAnalysisArtifactStore(storeRoot);
 
-  const storageRoot = resolve("/tmp/ariadne-pilot-storage");
+  const storageRoot = resolve(process.env.ARIADNE_PILOT_STORAGE_ROOT ?? "/tmp/ariadne-pilot-storage");
   const generationsDir = join(storageRoot, "generations");
   await rm(storageRoot, { recursive: true, force: true });
   await mkdir(generationsDir, { recursive: true, mode: 0o755 });
@@ -35,7 +38,7 @@ async function main() {
     "utf8"
   );
 
-  const sealedSourceDir = resolve(`/tmp/ariadne-generations/${generationDigest}`);
+  const sealedSourceDir = resolve(process.env.ARIADNE_PILOT_GENERATIONS_ROOT ?? "/tmp/ariadne-generations", generationDigest);
   const storageGenerationDir = join(generationsDir, generationDigest);
   console.log(`Copying sealed generation from ${sealedSourceDir} to ${storageGenerationDir}...`);
   await cp(sealedSourceDir, storageGenerationDir, { recursive: true });
@@ -45,7 +48,7 @@ async function main() {
   const testingSkill = resolveMaterializedSkill(generationsDir, generationId, { taskType: "testing" });
   const debuggingSkill = resolveMaterializedSkill(generationsDir, generationId, { capabilityId: "master-phase:phase:root-cause-diagnosis" });
 
-  const workspaceRoot = resolve("/tmp/ariadne-pilot-workspace");
+  const workspaceRoot = resolve(process.env.ARIADNE_PILOT_WORKSPACE_ROOT ?? "/tmp/ariadne-pilot-workspace");
   await execFileAsync("chmod", ["-R", "u+w", workspaceRoot]).catch(() => {});
   await rm(workspaceRoot, { recursive: true, force: true });
   await mkdir(workspaceRoot, { recursive: true, mode: 0o755 });
@@ -205,7 +208,8 @@ async function main() {
     timestamp: new Date().toISOString(),
   };
 
-  const receiptPath22 = "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/shared-core-synthesis-redesign/evidence/22-discovery-namespace-activation-acceptance-receipt-20261102.json";
+  const evidenceRoot = process.env.ARIADNE_PILOT_EVIDENCE_ROOT ?? "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/shared-core-synthesis-redesign/evidence";
+  const receiptPath22 = join(evidenceRoot, "22-discovery-namespace-activation-acceptance-receipt-20261102.json");
   await writeFile(receiptPath22, JSON.stringify(acceptanceReceipt22, null, 2) + "\n", "utf8");
   console.log(`Saved Ticket #22 acceptance receipt to ${receiptPath22}`);
 
@@ -239,7 +243,7 @@ async function main() {
     timestamp: new Date().toISOString(),
   };
 
-  const receiptPath24 = "/home/elchupanebrej/winhome/Projects/ariadne/.scratch/shared-core-synthesis-redesign/evidence/24-public-writer-retirement-acceptance-receipt-20261102.json";
+  const receiptPath24 = join(evidenceRoot, "24-public-writer-retirement-acceptance-receipt-20261102.json");
   await writeFile(receiptPath24, JSON.stringify(acceptanceReceipt24, null, 2) + "\n", "utf8");
   console.log(`Saved Ticket #24 acceptance receipt to ${receiptPath24}`);
 }
