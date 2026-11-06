@@ -26,32 +26,38 @@ export class SourceCommandError extends Error {
 export class CommandClosureRegistry {
   private readonly closuresByCommand = new Map<string, SourceCommandClosure>();
   private readonly closuresByAlias = new Map<string, SourceCommandClosure>();
+  private readonly closuresBySkill = new Map<string, SourceCommandClosure>();
+  private readonly ambiguousNames = new Set<string>();
 
   registerCommand(closure: SourceCommandClosure): void {
     const existingCmd = this.closuresByCommand.get(closure.command_name);
     if (existingCmd && existingCmd.target_skill_id !== closure.target_skill_id) {
-      throw new SourceCommandError(
-        `Ambiguous command name '${closure.command_name}' registered for both '${existingCmd.target_skill_id}' and '${closure.target_skill_id}'`,
-        "AMBIGUOUS_ALIAS",
-      );
+      this.ambiguousNames.add(closure.command_name);
+    } else {
+      this.closuresByCommand.set(closure.command_name, closure);
     }
-    this.closuresByCommand.set(closure.command_name, closure);
+    this.closuresBySkill.set(closure.target_skill_id, closure);
 
     const allAliasesToCheck = Array.from(new Set([closure.command_name, ...closure.aliases]));
 
     for (const alias of allAliasesToCheck) {
       const existing = this.closuresByAlias.get(alias);
       if (existing && existing.target_skill_id !== closure.target_skill_id) {
-        throw new SourceCommandError(
-          `Ambiguous alias '${alias}' registered for both '${existing.target_skill_id}' and '${closure.target_skill_id}'`,
-          "AMBIGUOUS_ALIAS",
-        );
+        this.ambiguousNames.add(alias);
+      } else {
+        this.closuresByAlias.set(alias, closure);
       }
-      this.closuresByAlias.set(alias, closure);
     }
   }
 
   resolveCommand(commandOrAlias: string): SourceCommandClosure {
+    if (this.ambiguousNames.has(commandOrAlias)) {
+      throw new SourceCommandError(
+        `Command or alias '${commandOrAlias}' is ambiguous in registry`,
+        "AMBIGUOUS_ALIAS",
+      );
+    }
+
     const byCmd = this.closuresByCommand.get(commandOrAlias);
     if (byCmd) return byCmd;
 
@@ -65,7 +71,7 @@ export class CommandClosureRegistry {
   }
 
   listCommands(): SourceCommandClosure[] {
-    return Array.from(this.closuresByCommand.values());
+    return Array.from(this.closuresBySkill.values());
   }
 }
 
@@ -75,6 +81,10 @@ export function buildCommandClosures(
   realizationSet: SourceRealizationArtifactSet,
 ): CommandClosureRegistry {
   const registry = new CommandClosureRegistry();
+  const commandNameCounts = new Map<string, number>();
+  for (const real of Object.values(realizationSet.realizations)) {
+    commandNameCounts.set(real.skill_name, (commandNameCounts.get(real.skill_name) ?? 0) + 1);
+  }
 
   for (const [skillId, real] of Object.entries(realizationSet.realizations)) {
     const primaryBundleRef = real.bundle_refs[0];
@@ -96,12 +106,17 @@ export function buildCommandClosures(
       }
     }
 
-    // Command names include full skill ID and short skill name
-    const cmdName = real.skill_name;
+    // Keep short names when unique. Collisions use the same framework-qualified
+    // form already present in the alias set, while every original alias remains
+    // registered and ambiguous aliases fail at lookup time.
+    const cmdName = commandNameCounts.get(real.skill_name)! > 1
+      ? `${real.framework_slug}:${real.skill_name}`
+      : real.skill_name;
     const allAliases = Array.from(
       new Set([
         skillId,
         `${real.framework_slug}:${real.skill_name}`,
+        real.skill_name,
         ...(real.aliases || []),
       ]),
     );
@@ -247,7 +262,7 @@ export async function restoreSourceArchive(
     commit_sha: source.commit_sha,
     kind: "archival_conservation",
     files_restored: filesRestored,
-    totalBytes,
+    total_bytes: totalBytes,
   };
 }
 

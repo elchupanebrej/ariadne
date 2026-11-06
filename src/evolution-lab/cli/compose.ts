@@ -1,11 +1,37 @@
-import { readFile } from "node:fs/promises";
-import { isAbsolute, resolve } from "node:path";
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { ZodError, z } from "zod";
 import { FileAnalysisArtifactStore } from "../composition/store.js";
+import {
+  CandidateGenerationGateReportSchema,
+  CurrentLifecycleCompletionEvidenceSchema,
+  HostPilotSubmissionSchema,
+  sealGeneration,
+  type SealGenerationInput,
+} from "../composition/generation-seal.js";
+import {
+ActivationGitPolicySchema,
+  GenerationActivationError,
+  GenerationIdSchema,
+  activateGeneration,
+  planActivation,
+  qualifyActivationFilesystem,
+  qualifyTrustedGenerationStorageRoot,
+  recoverActivation,
+  rollbackGeneration,
+  type ActivationPlan,
+  type ActivationReceipt,
+} from "../composition/generation-activation.js";
+import { parseCompileAssetManifest } from "../composition/bundle-compilation.js";
+import { importLegacyState, inventoryLegacyState } from "../composition/legacy-migration.js";
+import { assessLegacyMigration } from "../composition/legacy-migration-assessment.js";
 import {
   compilePortableSourceRealizations,
   compileSharedBundles,
   continueComposition,
+  describeCompletion,
   getCompositionStatus,
+  rebaseComposition,
   prepareStage,
   showWorkRequest,
   startComposition,
@@ -15,20 +41,90 @@ import {
   submitTrialReceipts,
   aggregateTrialResults,
   buildFidelityVerificationReport,
+  compileWorkflowProposal,
+  validateWorkflowProposal,
+  compileWorkflowCandidateArtifact,
+  replayAcceptedComposition,
 } from "../composition/coordinator.js";
+import { WorkSubmissionSchema } from "../composition/types.js";
 import type {
   ComposeRequest,
-  StageId,
-  WorkSubmission,
   TrialPlan,
   TrialPlanInput,
   ExecutionReceipt,
   QualitativeReceipt,
   SourceRealizationArtifactSet,
   SkillSemanticFidelityVerdict,
+  WorkflowProposalInput,
+  CompletionReport,
+  RunStatus,
 } from "../composition/types.js";
 import type { BehavioralFidelityReport } from "../reconstruction/behavioral-oracle.js";
 import { DEFAULT_HARNESS_LAB_DIR } from "../ingestion/storage.js";
+
+const ComposeRequestInputSchema = z.object({
+  request_id: z.string().min(1).optional(),
+  sources: z.array(z.object({
+    framework_id: z.string().min(1),
+    framework_slug: z.string().min(1).optional(),
+    repository_locator: z.string().min(1).optional(),
+    commit_sha: z.string().min(1),
+    discovery_adapter: z.string().min(1).optional(),
+    registered_aliases: z.array(z.string().min(1)).optional(),
+  }).passthrough()).min(1),
+  base_generation: z.string().optional(),
+  hard_invariants: z.array(z.string()).optional(),
+  task_domain_policy: z.string().optional(),
+  host_policy: z.string().refine((value) => value.trim().length > 0, "Must not be empty").optional(),
+  discovery_policy: z.record(z.string(), z.unknown()).optional(),
+  evaluation_policy: z.record(z.string(), z.unknown()).optional(),
+  out_dir: z.string().min(1),
+  compiler_version: z.string().optional(),
+  policy_version: z.string().optional(),
+}).passthrough();
+const StageIdInputSchema = z.enum(["S01", "S02", "S03", "S04", "S07", "S08", "S09"]);
+const SealGenerationInputSchema = z.strictObject({
+  run_id: z.string().min(1),
+  candidate_manifest: z.string().min(1),
+  snapshot_root: z.string().min(1),
+  generation_root: z.string().min(1),
+  host_pilot: HostPilotSubmissionSchema,
+  candidate_gate_report: CandidateGenerationGateReportSchema.optional(),
+  completion_evidence: CurrentLifecycleCompletionEvidenceSchema,
+  passthrough_skill_slugs: z.array(z.string().min(1)),
+});
+const LifecycleDigestSchema = z.string().regex(/^[a-f0-9]{64}$/);
+const ExpectedActiveSchema = z.union([z.literal("none"), GenerationIdSchema]);
+
+type LifecycleOptionMap = Record<string, string>;
+
+function parseLifecycleOptions(
+  args: readonly string[],
+  command: string,
+  allowedOptions: readonly string[],
+): LifecycleOptionMap {
+  const result: LifecycleOptionMap = {};
+  for (let index = 0; index < args.length; index += 1) {
+    const option = args[index]!;
+    if (!allowedOptions.includes(option)) {
+      throw Object.assign(new Error(`Unknown ${command} argument '${option}'`), { code: "INVALID_ARGUMENTS" });
+    }
+    if (result[option] !== undefined) {
+      throw Object.assign(new Error(`${option} may only be supplied once`), { code: "INVALID_ARGUMENTS" });
+    }
+    const value = args[index + 1];
+    if (!value || value.startsWith("--")) {
+      throw Object.assign(new Error(`${option} requires a value`), { code: "INVALID_ARGUMENTS" });
+    }
+    result[option] = value;
+    index += 1;
+  }
+  return result;
+}
+
+function resolveCliPath(path: string, cwd: string): string {
+  return isAbsolute(path) ? resolve(path) : resolve(cwd, path);
+}
 
 export interface ComposeCommandOptions {
   cwd?: string;
@@ -39,6 +135,42 @@ export interface ComposeCommandResult {
   exitCode: number;
   stdout: string;
   stderr: string;
+}
+
+async function loadAssetsManifest(path: string | undefined, cwd: string) {
+  if (!path) return undefined;
+  const absPath = isAbsolute(path) ? path : resolve(cwd, path);
+  return parseCompileAssetManifest(JSON.parse(await readFile(absPath, "utf8")));
+}
+
+function pathsOverlap(left: string, right: string): boolean {
+  const isWithin = (parent: string, candidate: string) => {
+    const rel = relative(parent, candidate);
+    return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+  };
+  return isWithin(left, right) || isWithin(right, left);
+}
+
+async function canonicalizePathWithMissingSuffix(path: string): Promise<string> {
+  let cursor = resolve(path);
+  const missingSuffix: string[] = [];
+
+  while (true) {
+    try {
+      const existingAncestor = await realpath(cursor);
+      return resolve(existingAncestor, ...missingSuffix.reverse());
+    } catch (error: unknown) {
+      if (!isMissingPathError(error)) throw error;
+      const parent = dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSuffix.push(basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
+function isMissingPathError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }
 
 export async function runComposeCommand(
@@ -64,15 +196,319 @@ export async function runComposeCommand(
     }, null, 2) + "\n";
   }
 
+  async function withCompletionReport<T extends object>(
+    data: T,
+    status: RunStatus,
+    store: FileAnalysisArtifactStore,
+  ): Promise<T & { completion_report: CompletionReport }> {
+    return {
+      ...data,
+      completion_report: await describeCompletion(status, store),
+    };
+  }
+
+  async function lifecycleEnvironment(parsed: LifecycleOptionMap) {
+    const trustedRoot = resolveCliPath(parsed["--storage-root"] ?? storageRoot, cwd);
+    const analysisRoot = resolveCliPath(parsed["--out"] ?? join(trustedRoot, "composition"), cwd);
+    const artifactStore = new FileAnalysisArtifactStore(analysisRoot);
+    const trustedStorage = await qualifyTrustedGenerationStorageRoot(trustedRoot, artifactStore);
+    return { trustedRoot, analysisRoot, artifactStore, trustedStorage };
+  }
+
+  function emitLifecycleSuccess(data: unknown, message: string): ComposeCommandResult {
+    return isJson
+      ? { exitCode: 0, stdout: emitJson("success", data), stderr: "" }
+      : { exitCode: 0, stdout: `${message}\n`, stderr: "" };
+  }
+
   if (!subcommand || subcommand === "--help" || subcommand === "-h") {
     const help = `Usage:
+  evolution-lab compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
   evolution-lab compose start --request <file> --out <analysis-root> [--json]
   evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
+  evolution-lab compose rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>] [--json]
+  evolution-lab compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>] [--json]
+  evolution-lab compose show --request <request-id> [--out <analysis-root>] [--json]
+  evolution-lab compose submit --run <id> --submission <file> [--out <analysis-root>] [--json]
+  evolution-lab compose compile --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  evolution-lab compose continue --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  evolution-lab compose replay --request <file> --receipts <dir> --out <isolated-root> [--json]
+  evolution-lab compose migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  evolution-lab compose migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  evolution-lab compose migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
 
   try {
+    if (subcommand === "seal") {
+      const parsed = parseLifecycleOptions(filteredArgs.slice(1), "seal", ["--input", "--out", "--storage-root"]);
+      const inputPath = parsed["--input"];
+      if (!inputPath) throw Object.assign(new Error("Missing required argument --input <seal-input.json>"), { code: "INVALID_ARGUMENTS" });
+      const absInputPath = resolveCliPath(inputPath, cwd);
+      let sealInputValue: unknown;
+      try {
+        sealInputValue = JSON.parse(await readFile(absInputPath, "utf8")) as unknown;
+      } catch (error: unknown) {
+        if (isMissingPathError(error)) {
+          throw Object.assign(new Error(`Seal input file was not found: ${absInputPath}`), { code: "SEAL_INPUT_NOT_FOUND" });
+        }
+        throw error;
+      }
+      const parsedSealInput = SealGenerationInputSchema.parse(sealInputValue);
+      const environment = await lifecycleEnvironment(parsed);
+      const generationRoot = resolveCliPath(parsedSealInput.generation_root, cwd);
+      if (dirname(generationRoot) !== environment.trustedRoot) {
+        throw Object.assign(new Error(`generation_root must be a direct child of trusted storage root '${environment.trustedRoot}' so sealing and activation use the same revocation registry`), { code: "INVALID_GENERATION_ROOT" });
+      }
+      const generationRootInfo = await lstat(generationRoot).catch((error: unknown) => {
+        if (isMissingPathError(error)) return null;
+        throw error;
+      });
+      if (generationRootInfo && (generationRootInfo.isSymbolicLink() || !generationRootInfo.isDirectory())) {
+        throw Object.assign(new Error(`generation_root must be a regular directory or a not-yet-created directory: ${generationRoot}`), { code: "INVALID_GENERATION_ROOT" });
+      }
+      if (generationRootInfo && await realpath(generationRoot) !== generationRoot) {
+        throw Object.assign(new Error(`generation_root must use its canonical path: ${generationRoot}`), { code: "INVALID_GENERATION_ROOT" });
+      }
+      const sealInput: SealGenerationInput = {
+        ...parsedSealInput,
+        candidate_manifest: resolveCliPath(parsedSealInput.candidate_manifest, cwd),
+        snapshot_root: resolveCliPath(parsedSealInput.snapshot_root, cwd),
+        generation_root: generationRoot,
+      };
+      const approvedGeneration = await sealGeneration(sealInput, environment.artifactStore);
+      return emitLifecycleSuccess(approvedGeneration,
+        `Approved generation sealed: ${approvedGeneration.generation_id}\nDigest: ${approvedGeneration.generation_digest}\n`);
+    }
+
+    if (subcommand === "activate") {
+      const parsed = parseLifecycleOptions(filteredArgs.slice(1), "activate", [
+        "--generation", "--generation-root", "--workspace-root", "--expected-active", "--git-policy", "--out", "--storage-root",
+      ]);
+      const generationIdValue = parsed["--generation"];
+      const generationRootValue = parsed["--generation-root"];
+      const workspaceRootValue = parsed["--workspace-root"];
+      const expectedActiveValue = parsed["--expected-active"];
+      if (!generationIdValue) throw Object.assign(new Error("Missing required argument --generation <generation:id>"), { code: "INVALID_ARGUMENTS" });
+      if (!generationRootValue) throw Object.assign(new Error("Missing required argument --generation-root <path>"), { code: "INVALID_ARGUMENTS" });
+      if (!workspaceRootValue) throw Object.assign(new Error("Missing required argument --workspace-root <isolated-root>"), { code: "INVALID_ARGUMENTS" });
+      if (!expectedActiveValue) throw Object.assign(new Error("Missing required argument --expected-active <generation:id|none>"), { code: "INVALID_ARGUMENTS" });
+      const generationId = GenerationIdSchema.parse(generationIdValue);
+      const expectedActive = ExpectedActiveSchema.parse(expectedActiveValue);
+      const gitPolicy = ActivationGitPolicySchema.parse(parsed["--git-policy"] ?? "not-required");
+      const generationRoot = resolveCliPath(generationRootValue, cwd);
+      const workspaceRoot = resolveCliPath(workspaceRootValue, cwd);
+      const environment = await lifecycleEnvironment(parsed);
+      const filesystem = await qualifyActivationFilesystem(workspaceRoot);
+      let plan: ActivationPlan;
+      try {
+        plan = await planActivation({
+          generation_id: generationId,
+          generation_root: generationRoot,
+          workspace_root: workspaceRoot,
+          expected_active: expectedActive === "none" ? null : expectedActive,
+          filesystem,
+          storage: environment.trustedStorage,
+          git_policy: gitPolicy,
+        });
+      } catch (error: unknown) {
+        const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+        if (isMissingPathError(error) || code === "MISSING_GENERATION_FILE" || code === "APPROVED_GENERATION_UNAVAILABLE") {
+          throw Object.assign(new Error(`Approved generation '${generationId}' was not found or is incomplete under '${generationRoot}'. Seal a complete candidate first; no active view was changed.`), { code: "APPROVED_GENERATION_NOT_FOUND" });
+        }
+        throw error;
+      }
+      let receipt: ActivationReceipt;
+      try {
+        receipt = await activateGeneration(plan, filesystem, environment.trustedStorage);
+      } catch (error: unknown) {
+        if (error instanceof GenerationActivationError && error.committed && error.activation_id) {
+          const recoveryCommand = `evolution-lab compose recover --activation ${error.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} --out ${JSON.stringify(environment.analysisRoot)} --storage-root ${JSON.stringify(environment.trustedRoot)}`;
+          Object.assign(error, { recovery_command: recoveryCommand });
+        }
+        throw error;
+      }
+      return emitLifecycleSuccess(receipt,
+        `Generation activated: ${receipt.active_generation_id}\nActivation: ${receipt.activation_id}\n`);
+    }
+
+    if (subcommand === "recover") {
+      const parsed = parseLifecycleOptions(filteredArgs.slice(1), "recover", ["--activation", "--workspace-root", "--out", "--storage-root"]);
+      const activationIdValue = parsed["--activation"];
+      const workspaceRootValue = parsed["--workspace-root"];
+      if (!activationIdValue) throw Object.assign(new Error("Missing required argument --activation <64-hex-id>"), { code: "INVALID_ARGUMENTS" });
+      if (!workspaceRootValue) throw Object.assign(new Error("Missing required argument --workspace-root <isolated-root>"), { code: "INVALID_ARGUMENTS" });
+      const activationId = LifecycleDigestSchema.parse(activationIdValue);
+      const workspaceRoot = resolveCliPath(workspaceRootValue, cwd);
+      const environment = await lifecycleEnvironment(parsed);
+      const filesystem = await qualifyActivationFilesystem(workspaceRoot);
+      let receipt: ActivationReceipt;
+      try {
+        receipt = await recoverActivation({ workspace_root: workspaceRoot, activation_id: activationId }, filesystem, environment.trustedStorage);
+      } catch (error: unknown) {
+        if (isMissingPathError(error)) {
+          throw Object.assign(new Error(`Activation intent '${activationId}' was not found in '${workspaceRoot}'. Check the activation ID and workspace; the command did not create a new activation.`), { code: "ACTIVATION_INTENT_NOT_FOUND" });
+        }
+        throw error;
+      }
+      return emitLifecycleSuccess(receipt,
+        `Activation recovered: ${receipt.active_generation_id}\nActivation: ${receipt.activation_id}\n`);
+    }
+
+    if (subcommand === "rollback") {
+      const parsed = parseLifecycleOptions(filteredArgs.slice(1), "rollback", [
+        "--target-generation", "--workspace-root", "--expected-active", "--git-policy", "--out", "--storage-root",
+      ]);
+      const targetGenerationIdValue = parsed["--target-generation"];
+      const workspaceRootValue = parsed["--workspace-root"];
+      const expectedActiveValue = parsed["--expected-active"];
+      if (!targetGenerationIdValue) throw Object.assign(new Error("Missing required argument --target-generation <generation:id>"), { code: "INVALID_ARGUMENTS" });
+      if (!workspaceRootValue) throw Object.assign(new Error("Missing required argument --workspace-root <isolated-root>"), { code: "INVALID_ARGUMENTS" });
+      if (!expectedActiveValue) throw Object.assign(new Error("Missing required argument --expected-active <generation:id>"), { code: "INVALID_ARGUMENTS" });
+      const targetGenerationId = GenerationIdSchema.parse(targetGenerationIdValue);
+      const expectedActive = GenerationIdSchema.parse(expectedActiveValue);
+      const gitPolicy = ActivationGitPolicySchema.parse(parsed["--git-policy"] ?? "not-required");
+      const workspaceRoot = resolveCliPath(workspaceRootValue, cwd);
+      const environment = await lifecycleEnvironment(parsed);
+      const filesystem = await qualifyActivationFilesystem(workspaceRoot);
+      let receipt: ActivationReceipt;
+      try {
+        receipt = await rollbackGeneration({
+          target_generation_id: targetGenerationId,
+          workspace_root: workspaceRoot,
+          expected_active: expectedActive,
+          filesystem,
+          storage: environment.trustedStorage,
+          git_policy: gitPolicy,
+        });
+      } catch (error: unknown) {
+        const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+        if (isMissingPathError(error) || code === "MISSING_MATERIALIZED_GENERATION") {
+          throw Object.assign(new Error(`Rollback target '${targetGenerationId}' is not a retained approved generation. Activate and retain it before rollback; the active view was not changed.`), { code: "ROLLBACK_TARGET_NOT_RETAINED" });
+        }
+        throw error;
+      }
+      return emitLifecycleSuccess(receipt,
+        `Generation rolled back to: ${receipt.active_generation_id}\nActivation: ${receipt.activation_id}\n`);
+    }
+
+    if (subcommand === "replay") {
+      let requestPath: string | undefined;
+      let receiptsDir: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--request" && i + 1 < filteredArgs.length) {
+          requestPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--receipts" && i + 1 < filteredArgs.length) {
+          receiptsDir = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!requestPath) throw new Error("Missing required argument --request <file>");
+      if (!receiptsDir) throw new Error("Missing required argument --receipts <dir>");
+      if (!outDir) throw new Error("Missing required argument --out <isolated-root>");
+
+      const absRequestPath = isAbsolute(requestPath) ? requestPath : resolve(cwd, requestPath);
+      const absReceiptsDir = isAbsolute(receiptsDir) ? receiptsDir : resolve(cwd, receiptsDir);
+      const absOutDir = isAbsolute(outDir) ? outDir : resolve(cwd, outDir);
+      const [canonicalRequestPath, canonicalReceiptsDir, canonicalOutDir] = await Promise.all([
+        canonicalizePathWithMissingSuffix(absRequestPath),
+        canonicalizePathWithMissingSuffix(absReceiptsDir),
+        canonicalizePathWithMissingSuffix(absOutDir),
+      ]);
+      if (pathsOverlap(canonicalOutDir, canonicalReceiptsDir) || pathsOverlap(canonicalOutDir, canonicalRequestPath)) {
+        throw Object.assign(new Error("Replay output must be isolated from the request file and receipts store"), { code: "NON_ISOLATED_REPLAY_OUTPUT" });
+      }
+      try {
+        await lstat(absOutDir);
+        throw Object.assign(new Error(`Replay output already exists: ${absOutDir}`), { code: "REPLAY_OUTPUT_EXISTS" });
+      } catch (error: unknown) {
+        if (!isMissingPathError(error)) throw error;
+      }
+
+      const request = ComposeRequestInputSchema.parse(JSON.parse(await readFile(absRequestPath, "utf8")) as unknown);
+      const receiptsStore = new FileAnalysisArtifactStore(absReceiptsDir);
+      const replayManifest = await replayAcceptedComposition(request, receiptsStore);
+
+      // Do not create the output tree until every request, receipt, and CAS dependency has validated.
+      await mkdir(dirname(absOutDir), { recursive: true });
+      const canonicalOutParent = await realpath(dirname(absOutDir));
+      const finalCanonicalOutDir = resolve(canonicalOutParent, basename(absOutDir));
+      if (pathsOverlap(finalCanonicalOutDir, canonicalReceiptsDir) || pathsOverlap(finalCanonicalOutDir, canonicalRequestPath)) {
+        throw Object.assign(new Error("Replay output must be isolated from the request file and receipts store"), { code: "NON_ISOLATED_REPLAY_OUTPUT" });
+      }
+      await mkdir(absOutDir, { recursive: false });
+      const manifestPath = resolve(absOutDir, "replay-manifest.json");
+      await writeFile(manifestPath, `${JSON.stringify(replayManifest, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+
+      const result = { ...replayManifest, output: { manifest_path: manifestPath } };
+      if (isJson) {
+        return { exitCode: 0, stdout: emitJson("success", result), stderr: "" };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Accepted closure replayed: ${replayManifest.run.run_id} (${replayManifest.run.run_revision})\nSemantic and host evidence reused; no new model or host run performed.\nManifest: ${manifestPath}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "migrate") {
+      const operation = filteredArgs[1];
+      if (operation !== "inventory" && operation !== "import" && operation !== "assess") {
+        throw new Error("Usage: compose migrate inventory|import --legacy-root <path> --out <isolated-root>, or migrate assess --run <id> --out <isolated-root> [--review <json>]");
+      }
+      let legacyRoot: string | undefined;
+      let outDir: string | undefined;
+      let shadowRun: string | undefined;
+      let reviewPath: string | undefined;
+      let sourceScopePath: string | undefined;
+      for (let i = 2; i < filteredArgs.length; i += 1) {
+        if (filteredArgs[i] === "--legacy-root" && i + 1 < filteredArgs.length) {
+          legacyRoot = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          shadowRun = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--review" && i + 1 < filteredArgs.length) {
+          reviewPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--sources" && i + 1 < filteredArgs.length) {
+          sourceScopePath = filteredArgs[++i];
+        } else {
+          throw new Error(`Unknown or incomplete migration argument '${filteredArgs[i]}'`);
+        }
+      }
+      if (!outDir) throw new Error("Missing required argument --out <isolated-root>");
+      const absOutDir = isAbsolute(outDir) ? outDir : resolve(cwd, outDir);
+      if (operation === "assess") {
+        if (!shadowRun) throw new Error("Missing required argument --run <shadow-run-id>");
+        if (legacyRoot || sourceScopePath) throw new Error("Migration assessment reads the preserved inventory; --legacy-root and --sources are not accepted");
+        const submission: unknown = reviewPath ? JSON.parse(await readFile(resolve(cwd, reviewPath), "utf8")) : undefined;
+        const result = await assessLegacyMigration({ out: absOutDir, run_id: shadowRun, ...(submission === undefined ? {} : { submission }) });
+        return { exitCode: 0, stdout: isJson ? emitJson("success", result) : `Migration ${result.migration_id}: ${result.state}\nPending review keys: ${result.pending_review_keys.length}\n${result.blocking_reasons.join("\n")}\n`, stderr: "" };
+      }
+      if (!legacyRoot) throw new Error("Missing required argument --legacy-root <path>");
+      if (shadowRun || reviewPath) throw new Error("--run and --review apply only to migrate assess");
+      const absLegacyRoot = isAbsolute(legacyRoot) ? legacyRoot : resolve(cwd, legacyRoot);
+      const sourceScope: unknown = sourceScopePath ? JSON.parse(await readFile(resolve(cwd, sourceScopePath), "utf8")) : undefined;
+      const migrationInput = { legacy_root: absLegacyRoot, out: absOutDir, ...(sourceScope === undefined ? {} : { source_scope: sourceScope }) };
+      const result = operation === "inventory"
+        ? await inventoryLegacyState(migrationInput)
+        : await importLegacyState(migrationInput);
+      if (isJson) return { exitCode: 0, stdout: emitJson("success", result), stderr: "" };
+      return {
+        exitCode: 0,
+        stdout: `Legacy state ${operation === "inventory" ? "inventoried" : "imported as a shadow proposal"}: ${result.migration_id}\nState: ${result.state}\nBackup: ${absOutDir}/legacy-backup\nPending repairs/judgments/evidence: ${result.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
     if (subcommand === "start") {
       let requestPath: string | undefined;
       let outDir: string | undefined;
@@ -96,16 +532,17 @@ export async function runComposeCommand(
       const absOutDir = isAbsolute(outDir) ? outDir : resolve(cwd, outDir);
 
       const requestContent = await readFile(absRequestPath, "utf8");
-      const request = JSON.parse(requestContent) as ComposeRequest;
+      const request = ComposeRequestInputSchema.parse(JSON.parse(requestContent) as unknown);
       request.out_dir = absOutDir;
 
       const store = new FileAnalysisArtifactStore(absOutDir);
       const runStatus = await startComposition(request, store, { storageRoot });
+      const statusWithCompletion = await withCompletionReport(runStatus, runStatus, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", runStatus),
+          stdout: emitJson("success", statusWithCompletion),
           stderr: "",
         };
       }
@@ -136,11 +573,12 @@ export async function runComposeCommand(
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
       const runStatus = await getCompositionStatus(runId, store);
+      const statusWithCompletion = await withCompletionReport(runStatus, runStatus, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", runStatus),
+          stdout: emitJson("success", statusWithCompletion),
           stderr: "",
         };
       }
@@ -148,6 +586,57 @@ export async function runComposeCommand(
       return {
         exitCode: 0,
         stdout: `Run: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nComplete: ${runStatus.run_complete}\nApproval: ${runStatus.approval_state}\nActivation: ${runStatus.activation_state}\nPending: ${runStatus.pending_obligations.length}\n`,
+        stderr: "",
+      };
+    }
+
+    if (subcommand === "rebase") {
+      let runId: string | undefined;
+      let baseGeneration: string | undefined;
+      let expectedRevision: string | undefined;
+      let requestPath: string | undefined;
+      let outDir: string | undefined;
+
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
+          runId = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--base" && i + 1 < filteredArgs.length) {
+          baseGeneration = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--expected-revision" && i + 1 < filteredArgs.length) {
+          expectedRevision = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--request" && i + 1 < filteredArgs.length) {
+          requestPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
+          outDir = filteredArgs[++i];
+        }
+      }
+
+      if (!runId) throw new Error("Missing required argument --run <id>");
+      if (baseGeneration === undefined) throw new Error("Missing required argument --base <generation>");
+      if (!expectedRevision) throw new Error("Missing required argument --expected-revision <revision>");
+
+      const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
+      const store = new FileAnalysisArtifactStore(absOutDir);
+      let request: ComposeRequest | undefined;
+      if (requestPath) {
+        const absRequest = isAbsolute(requestPath) ? requestPath : resolve(cwd, requestPath);
+        request = ComposeRequestInputSchema.parse(JSON.parse(await readFile(absRequest, "utf8")) as unknown);
+        request.out_dir = absOutDir;
+      }
+      const runStatus = await rebaseComposition(runId, {
+        expected_run_revision: expectedRevision,
+        base_generation: baseGeneration,
+        request,
+        storageRoot,
+      }, store);
+      const statusWithCompletion = await withCompletionReport(runStatus, runStatus, store);
+
+      if (isJson) {
+        return { exitCode: 0, stdout: emitJson("success", statusWithCompletion), stderr: "" };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Rebased run: ${runStatus.run_id}\nFrom: ${runStatus.rebase?.from_run_id ?? runId}\nRevision: ${runStatus.run_revision}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\n`,
         stderr: "",
       };
     }
@@ -172,12 +661,14 @@ export async function runComposeCommand(
 
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
-      const workSet = await prepareStage(runId, stage as StageId, store, { storageRoot });
+      const workSet = await prepareStage(runId, StageIdInputSchema.parse(stage), store, { storageRoot });
+      const status = await getCompositionStatus(runId, store);
+      const workSetWithCompletion = await withCompletionReport(workSet, status, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", workSet),
+          stdout: emitJson("success", workSetWithCompletion),
           stderr: "",
         };
       }
@@ -210,11 +701,13 @@ export async function runComposeCommand(
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
       const pageResult = await showWorkRequest(requestId, store, page);
+      const status = await getCompositionStatus(pageResult.request.run_id, store);
+      const pageResultWithCompletion = await withCompletionReport(pageResult, status, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", pageResult),
+          stdout: emitJson("success", pageResultWithCompletion),
           stderr: "",
         };
       }
@@ -248,15 +741,17 @@ export async function runComposeCommand(
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
 
       const subContent = await readFile(absSubmission, "utf8");
-      const submission = JSON.parse(subContent) as WorkSubmission;
+      const submission = WorkSubmissionSchema.parse(JSON.parse(subContent) as unknown);
 
       const store = new FileAnalysisArtifactStore(absOutDir);
       const submitResult = await submitStage(runId, submission, store);
+      const status = await getCompositionStatus(runId, store);
+      const submitResultWithCompletion = await withCompletionReport(submitResult, status, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", submitResult),
+          stdout: emitJson("success", submitResultWithCompletion),
           stderr: "",
         };
       }
@@ -271,12 +766,17 @@ export async function runComposeCommand(
     if (subcommand === "continue") {
       let runId: string | undefined;
       let outDir: string | undefined;
+      let assetsManifestPath: string | undefined;
 
       for (let i = 1; i < filteredArgs.length; i++) {
         if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
           runId = filteredArgs[++i];
         } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
           outDir = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--assets-manifest" && i + 1 < filteredArgs.length) {
+          assetsManifestPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--assets-manifest") {
+          throw new Error("Missing required argument --assets-manifest <json>");
         }
       }
 
@@ -284,12 +784,19 @@ export async function runComposeCommand(
 
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
-      const runStatus = await continueComposition(runId, store);
+      let status = await getCompositionStatus(runId, store);
+      const assets = await loadAssetsManifest(assetsManifestPath, cwd);
+      if (status.stage_roots.S04 && (!status.stage_roots.S05_bundles || assetsManifestPath)) {
+        const bundleRes = await compileSharedBundles(status, store, { assets });
+        status = bundleRes.updatedStatus;
+      }
+      const runStatus = await continueComposition(status, store);
+      const statusWithCompletion = await withCompletionReport(runStatus, runStatus, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", runStatus),
+          stdout: emitJson("success", statusWithCompletion),
           stderr: "",
         };
       }
@@ -304,12 +811,17 @@ export async function runComposeCommand(
     if (subcommand === "compile") {
       let runId: string | undefined;
       let outDir: string | undefined;
+      let assetsManifestPath: string | undefined;
 
       for (let i = 1; i < filteredArgs.length; i++) {
         if (filteredArgs[i] === "--run" && i + 1 < filteredArgs.length) {
           runId = filteredArgs[++i];
         } else if (filteredArgs[i] === "--out" && i + 1 < filteredArgs.length) {
           outDir = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--assets-manifest" && i + 1 < filteredArgs.length) {
+          assetsManifestPath = filteredArgs[++i];
+        } else if (filteredArgs[i] === "--assets-manifest") {
+          throw new Error("Missing required argument --assets-manifest <json>");
         }
       }
 
@@ -319,9 +831,10 @@ export async function runComposeCommand(
       const store = new FileAnalysisArtifactStore(absOutDir);
       let runStatus = await getCompositionStatus(runId, store);
       let bundleSet: any;
+      const assets = await loadAssetsManifest(assetsManifestPath, cwd);
 
-      if (!runStatus.stage_roots.S05_bundles) {
-        const bundleRes = await compileSharedBundles(runStatus, store);
+      if (!runStatus.stage_roots.S05_bundles || assetsManifestPath) {
+        const bundleRes = await compileSharedBundles(runStatus, store, { assets });
         bundleSet = bundleRes.artifactSet;
         runStatus = bundleRes.updatedStatus;
       } else {
@@ -336,11 +849,12 @@ export async function runComposeCommand(
         realizations: realRes.artifactSet,
         status: runStatus,
       };
+      const resultWithCompletion = await withCompletionReport(result, runStatus, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", result),
+          stdout: emitJson("success", resultWithCompletion),
           stderr: "",
         };
       }
@@ -419,13 +933,18 @@ export async function runComposeCommand(
 
       const absOutDir = outDir ? (isAbsolute(outDir) ? outDir : resolve(cwd, outDir)) : resolve(cwd, ".harness-lab", "composition");
       const store = new FileAnalysisArtifactStore(absOutDir);
-
-      const submitRes = await submitTrialReceipts(runId, plan, execs, store, { qualitative: qual });
+      const runStatus = await getCompositionStatus(runId, store);
+      const submitRes = await submitTrialReceipts(runId, plan, execs, store, {
+        expected_run_revision: runStatus.run_revision,
+        qualitative: qual,
+      });
+      const updatedStatus = await getCompositionStatus(runId, store);
+      const submitResWithCompletion = await withCompletionReport(submitRes, updatedStatus, store);
 
       if (isJson) {
         return {
           exitCode: 0,
-          stdout: emitJson("success", submitRes),
+          stdout: emitJson("success", submitResWithCompletion),
           stderr: "",
         };
       }
@@ -534,10 +1053,94 @@ export async function runComposeCommand(
       };
     }
 
+    if (subcommand === "workflow-proposal") {
+      let propFile: string | undefined;
+      for (let i = 1; i < filteredArgs.length; i++) {
+        if (filteredArgs[i] === "--proposal" && i + 1 < filteredArgs.length) {
+          propFile = filteredArgs[++i];
+        }
+      }
+      if (!propFile) throw new Error("Missing required argument --proposal <file>");
+
+      const absProp = isAbsolute(propFile) ? propFile : resolve(cwd, propFile);
+      const raw = await readFile(absProp, "utf8");
+      const input = JSON.parse(raw) as WorkflowProposalInput;
+
+      const compiledProposal = compileWorkflowProposal(input);
+      const validation = validateWorkflowProposal(compiledProposal);
+      const candidateArtifact = compileWorkflowCandidateArtifact(compiledProposal);
+
+      const result = {
+        artifact_role: "workflow_proposal",
+        accepted: false,
+        run_complete: false,
+        proposal_status: "awaiting_coordinator_submission",
+        pending_obligations: [
+          "Submit this candidate as a current S07 WorkSubmission through the composition coordinator.",
+          "Host-execution receipts and comparative evaluation are required before workflow selection or activation.",
+        ],
+        proposal: compiledProposal,
+        validation,
+        candidate_artifact: candidateArtifact,
+      };
+
+      if (!validation.valid) {
+        if (isJson) {
+          return {
+            exitCode: 2,
+            stdout: emitJson("error", result, validation.errors.map((e) => ({ code: "INVALID_PROPOSAL", message: e }))),
+            stderr: validation.errors.join("\n") + "\n",
+          };
+        }
+        return {
+          exitCode: 2,
+          stdout: "",
+          stderr: `Invalid workflow proposal:\n${validation.errors.join("\n")}\n`,
+        };
+      }
+
+      if (isJson) {
+        return {
+          exitCode: 0,
+          stdout: emitJson("success", result),
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: `Workflow Candidate: ${candidateArtifact.candidate_id} (${candidateArtifact.candidate_digest})\nPhases: ${candidateArtifact.total_phases}\nTerminals: ${candidateArtifact.terminal_states.join(", ")}\n`,
+        stderr: "",
+      };
+    }
+
     throw new Error(`Unknown compose subcommand '${subcommand}'`);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    const code = (err as any)?.code || "COMPOSE_ERROR";
+    let message = err instanceof Error ? err.message : String(err);
+    const errorCode = typeof err === "object" && err !== null && "code" in err ? err.code : undefined;
+    const code = typeof errorCode === "string" ? errorCode : err instanceof ZodError ? "INVALID_ARGUMENTS" : err instanceof SyntaxError ? "INVALID_JSON_INPUT" : "COMPOSE_ERROR";
+    if (err instanceof ZodError) {
+      message = err.issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`).join("; ");
+    } else if (err instanceof SyntaxError) {
+      message = `Input file contains invalid JSON: ${err.message}`;
+    }
+    let errorData: unknown = null;
+    if (err instanceof GenerationActivationError) {
+      errorData = {
+        committed: err.committed,
+        activation_id: err.activation_id ?? null,
+        active_generation_id: err.active_generation_id ?? null,
+        intent_path: err.intent_path ?? null,
+      };
+      if (err.committed && err.activation_id && err.intent_path) {
+        const workspaceRoot = dirname(dirname(dirname(err.intent_path)));
+        const recoveryCommandValue = "recovery_command" in err ? err.recovery_command : undefined;
+        const recoveryCommand = typeof recoveryCommandValue === "string"
+          ? recoveryCommandValue
+          : `evolution-lab compose recover --activation ${err.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} [--out <analysis-root>] [--storage-root <trusted-root>]`;
+        message += ` Recovery is required for the committed active view; run: ${recoveryCommand}`;
+        errorData = { ...(errorData as Record<string, unknown>), recovery_command: recoveryCommand };
+      }
+    }
     let exitCode = 2;
     if (
       code === "UNCOVERED_OBLIGATION" ||
@@ -551,12 +1154,24 @@ export async function runComposeCommand(
       exitCode = 3;
     } else if (code === "VERDICT_CONFLICT" || code === "RUN_CHANGED" || code === "STALE_REVISION") {
       exitCode = 4;
+    } else if (
+      code === "UNSUPPORTED_ACTIVATION_PROFILE" ||
+      code === "UNSUPPORTED_ACTIVATION_FILESYSTEM" ||
+      code === "ACTIVATION_COMMITTED_AUDIT_PENDING"
+    ) {
+      exitCode = 5;
+    } else if (
+      code === "ACTIVATION_BASE_CHANGED" ||
+      code === "ROLLBACK_TARGET_ALREADY_ACTIVE" ||
+      code === "ROLLBACK_TARGET_NOT_RETAINED"
+    ) {
+      exitCode = 4;
     }
 
     if (isJson) {
       return {
         exitCode,
-        stdout: emitJson("error", null, [{ code: "COMPOSE_ERROR", message }]),
+        stdout: emitJson("error", errorData, [{ code, message }]),
         stderr: message + "\n",
       };
     }

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { canonicalSerialize, computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
+import { withRecoverableFileLock } from "./file-lock.js";
 import type { AnalysisArtifactStore, Digest, RunStatus } from "./types.js";
 
 export class FileAnalysisArtifactStore implements AnalysisArtifactStore {
@@ -93,5 +94,16 @@ export class FileAnalysisArtifactStore implements AnalysisArtifactStore {
       }
       throw err;
     }
+  }
+
+  async withRunLock<T>(runId: string, operation: () => Promise<T>): Promise<T> {
+    await mkdir(this.runsDir, { recursive: true });
+    const lockPath = join(this.runsDir, `${runId}.lock`);
+    return withRecoverableFileLock(lockPath, operation, {
+      conflict_code: "RUN_CHANGED",
+      conflict_message: `Composition run '${runId}' is being changed by another operation`,
+      invalid_owner_code: "INVALID_RUN_LOCK",
+      recovery_unavailable_code: "RUN_LOCK_RECOVERY_UNAVAILABLE",
+    });
   }
 }

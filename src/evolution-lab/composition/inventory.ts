@@ -19,6 +19,14 @@ export class InventoryError extends Error {
   }
 }
 
+export function isAtomizationSourceUnit(file: InventoryFileRecord): boolean {
+  return file.kind === "command" || file.kind === "rule" || file.kind === "support_asset" || file.kind === "config";
+}
+
+export function sourceUnitRef(frameworkId: string, path: string): string {
+  return `source_unit:${frameworkId}:${path}`;
+}
+
 interface ManifestEntry {
   path: string;
   byte_size: number;

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
-import { ZodError } from "zod";
+import { ZodError, z } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import {
   createDefaultFrameworkRegistry,
@@ -11,18 +11,14 @@ import { SnapshotSyncError, syncFrameworkSnapshot } from "../ingestion/snapshot-
 import { runAnalyzeCommand } from "./analyze.js";
 import type { Tier2Classifier } from "../extraction/decomposition.js";
 import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
-import type { DownstreamImpactBenchmarkRunner } from "../daemon/engine.js";
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
 import { runPrepareCommand } from "./prepare.js";
-import { runSubmitCommand } from "./submit.js";
-import { runContinueCommand } from "./continue.js";
-import { runBasisContinueCommand, runBasisPrepareCommand, runBasisSubmitCommand } from "./basis-audit.js";
-import { runCoreContinueCommand, runCorePrepareCommand, runCoreSubmitCommand } from "./core-classification.js";
+import { runBasisPrepareCommand } from "./basis-audit.js";
+import { runCorePrepareCommand } from "./core-classification.js";
+import { runRoundtripPrepareCommand } from "./roundtrip-judgment.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
-import { runRoundtripContinueCommand, runRoundtripPrepareCommand, runRoundtripSubmitCommand } from "./roundtrip-judgment.js";
-import { runReplayCommand } from "./replay.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
 import { runSynthesizeCommand } from "./synthesize.js";
@@ -30,27 +26,22 @@ import { runValidateCommand } from "./validate.js";
 import { runVisualizeCommand } from "./visualize.js";
 import { runAssimilateCommand } from "./assimilate.js";
 import { runComposeCommand } from "./compose.js";
+import { runNavCommand } from "./nav.js";
+import { NavigationHostError } from "../navigation/host-runtime.js";
 
 export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 
 Usage:
   evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
   evolution-lab discover    --repo <id> [--commit <sha>]
-  evolution-lab prepare     --repo <id> [--commit <sha>]
-  evolution-lab submit      --repo <id> [--commit <sha>] --judgments <path>
-  evolution-lab continue    --repo <id> [--commit <sha>]
-  evolution-lab basis-prepare --repo <id> [--commit <sha>]
-  evolution-lab basis-submit  --repo <id> [--commit <sha>] --judgments <path>
-  evolution-lab basis-continue --repo <id> [--commit <sha>]
-  evolution-lab core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
-  evolution-lab core-submit  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
-  evolution-lab core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  evolution-lab prepare     --repo <id> [--commit <sha>]  Legacy work request proposal only
+  evolution-lab submit|continue  Legacy semantic writers are disabled; use compose.
+  evolution-lab basis/core/roundtrip prepare  Legacy work request proposal only
+  evolution-lab basis/core/roundtrip submit|continue  Legacy semantic writers are disabled; use compose.
   evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
-  evolution-lab roundtrip-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--reconstruction-dir <dir>]
-  evolution-lab roundtrip-submit  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
-  evolution-lab roundtrip-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
-  evolution-lab replay      --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments-dir <dir> [--out <dir>]
-  evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]
+  evolution-lab replay      Legacy replay is disabled; use compose replay for accepted coordinator closures.
+  evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only]
+    Legacy --enable-llm is rejected; submit semantic work via compose prepare/submit.
   evolution-lab validate    --ir <path> [--strict]
   evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
   evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
@@ -59,7 +50,8 @@ Usage:
   evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
   evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
-  evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]
+  evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+  evolution-lab nav         (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
 
 Options:
   -h, --help  Show command help
@@ -69,21 +61,21 @@ Options:
 const COMMAND_HELP: Readonly<Record<string, string>> = {
   sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
   discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
-  prepare: "Usage: evolution-lab prepare --repo <id> [--commit <sha>]",
-  submit: "Usage: evolution-lab submit --repo <id> [--commit <sha>] --judgments <path>",
-  continue: "Usage: evolution-lab continue --repo <id> [--commit <sha>]",
-  "basis-prepare": "Usage: evolution-lab basis-prepare --repo <id> [--commit <sha>]",
-  "basis-submit": "Usage: evolution-lab basis-submit --repo <id> [--commit <sha>] --judgments <path>",
-  "basis-continue": "Usage: evolution-lab basis-continue --repo <id> [--commit <sha>]",
-  "core-prepare": "Usage: evolution-lab core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
-  "core-submit": "Usage: evolution-lab core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
-  "core-continue": "Usage: evolution-lab core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
+  prepare: "Usage: evolution-lab prepare --repo <id> [--commit <sha>] (legacy request proposal only; use compose for accepted work)",
+  submit: "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
+  continue: "Legacy evidence writer disabled. Use compose continue --run <id>.",
+  "basis-prepare": "Usage: evolution-lab basis-prepare --repo <id> [--commit <sha>] (legacy request proposal only; use compose for accepted work)",
+  "basis-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
+  "basis-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
+  "core-prepare": "Usage: evolution-lab core-prepare --base <id> --target <id> (legacy request proposal only; use compose for accepted work)",
+  "core-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
+  "core-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
   "reconstruct-snapshots": "Usage: evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
-  "roundtrip-prepare": "Usage: evolution-lab roundtrip-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--reconstruction-dir <dir>]",
-  "roundtrip-submit": "Usage: evolution-lab roundtrip-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
-  "roundtrip-continue": "Usage: evolution-lab roundtrip-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
-  replay: "Usage: evolution-lab replay --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments-dir <dir> [--out <dir>]",
-  analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only] [--enable-llm]",
+  "roundtrip-prepare": "Usage: evolution-lab roundtrip-prepare --base <id> --target <id> (legacy request proposal only; use compose for accepted work)",
+  "roundtrip-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
+  "roundtrip-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
+  replay: "Legacy evidence-store replay is disabled. Use compose replay --request <file> --receipts <dir> --out <isolated-dir> for an accepted coordinator-closure replay.",
+  analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via evolution-lab compose prepare and evolution-lab compose submit.",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
   reconstruct: "Usage: evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]",
@@ -92,7 +84,13 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
   assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
-  compose: "Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|replay|activate|rollback|migrate) [options]",
+  compose: `Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+Lifecycle commands:
+  evolution-lab compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  evolution-lab compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]`,
+  nav: "Usage: evolution-lab nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]",
 };
 
 export interface EvolutionLabCliOptions {
@@ -102,7 +100,6 @@ export interface EvolutionLabCliOptions {
   tier2Classifier?: Tier2Classifier;
   behavioralRunner?: DifferentialBehavioralRunner;
   benchmarkRunner?: import("../evaluation/engine.js").BenchmarkRunner;
-  downstreamImpactRunner?: DownstreamImpactBenchmarkRunner;
   testRunner?: (
     skillSlug: string,
     testFiles: string[],
@@ -146,9 +143,13 @@ export async function runEvolutionLabCli(
   const command = argv[0] ?? "";
   if (command === "--help" || command === "-h") return helpResult(EVOLUTION_LAB_HELP);
   if (!command) return failureResult("evolution-lab", 2, "INVALID_ARGUMENTS", "Missing subcommand; use --help to list commands", startedAt);
+  if (command === "nav" && (argv[1] === "--help" || argv[1] === "-h")) {
+    const help = await runNavCommand(["--help"], { cwd: options.cwd ?? process.cwd() });
+    return helpResult(help.text ?? "");
+  }
   const commandHelp = COMMAND_HELP[command];
   if (!commandHelp) return failureResult(command, 2, "INVALID_ARGUMENTS", `Unknown command '${command}'`, startedAt);
-  if (argv.slice(1).some((argument) => argument === "--help" || argument === "-h")) return helpResult(`${commandHelp}\n`);
+  if (command !== "nav" && argv.slice(1).some((argument) => argument === "--help" || argument === "-h")) return helpResult(`${commandHelp}\n`);
 
   try {
     const cwd = options.cwd ?? process.cwd();
@@ -172,20 +173,26 @@ export async function runEvolutionLabCli(
       return successResult(command, startedAt, data);
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "prepare") return await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "submit") return await runSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "continue") return await runContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "basis-prepare") return await runBasisPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "basis-submit") return await runBasisSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "basis-continue") return await runBasisContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "core-prepare") return await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "core-submit") return await runCoreSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "core-continue") return await runCoreContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "prepare") return markLegacyPreparationProposal(
+      await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
+      "decomposition",
+    );
+    if (command === "basis-prepare") return markLegacyPreparationProposal(
+      await runBasisPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
+      "basis audit",
+    );
+    if (command === "core-prepare") return markLegacyPreparationProposal(
+      await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
+      "shared-core",
+    );
+    if (command === "roundtrip-prepare") return markLegacyPreparationProposal(
+      await runRoundtripPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
+      "round-trip",
+    );
+    if (["submit", "continue", "basis-submit", "basis-continue", "core-submit", "core-continue", "roundtrip-submit", "roundtrip-continue", "replay"].includes(command)) {
+      return legacySemanticWriterDisabled(command, startedAt);
+    }
     if (command === "reconstruct-snapshots") return await runReconstructSnapshotsCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "roundtrip-prepare") return await runRoundtripPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "roundtrip-submit") return await runRoundtripSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "roundtrip-continue") return await runRoundtripContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "replay") return await runReplayCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
@@ -210,7 +217,13 @@ export async function runEvolutionLabCli(
         storageRoot,
       });
     }
-    return await runDaemonCommand(commandArgs, { cwd, downstreamImpactRunner: options.downstreamImpactRunner });
+    if (command === "nav") {
+      const result = await runNavCommand(commandArgs, { cwd, storageRoot });
+      return result.text === undefined
+        ? successResult(command, startedAt, result.data)
+        : helpResult(result.text);
+    }
+return await runDaemonCommand(commandArgs, { cwd });
   } catch (error) {
     if (error instanceof InvalidArgumentsError) {
       return failureResult(command || "sync", 2, "INVALID_ARGUMENTS", error.message, startedAt);
@@ -219,6 +232,9 @@ export async function runEvolutionLabCli(
       const exitCode = error.kind === "invalid-argument" ? 2 : error.kind === "validation" ? 1 : 3;
       const diagnosticCode = exitCode === 2 ? "INVALID_ARGUMENTS" : exitCode === 1 ? "VALIDATION_FAILURE" : "INTERNAL_ERROR";
       return failureResult(command || "sync", exitCode, diagnosticCode, error.message, startedAt);
+    }
+    if (error instanceof NavigationHostError) {
+      return failureResult(command || "nav", error.exitCode, error.code, error.message, startedAt);
     }
     if (error instanceof ZodError || error instanceof SyntaxError) {
       const message = error instanceof ZodError ? error.issues.map((issue) => issue.message).join("; ") : "Registry JSON is invalid";
@@ -314,6 +330,50 @@ function failureResult(
     diagnostics: [{ code, message: redactSecrets(message) }],
   };
   return { exitCode, stdout: `${JSON.stringify(envelope)}\n`, stderr: "" };
+}
+
+const SuccessfulLegacyPreparationEnvelopeSchema = z.object({
+  status: z.literal("success"),
+  data: z.unknown(),
+}).passthrough();
+const LegacyPreparationDataSchema = z.record(z.string(), z.unknown());
+
+function markLegacyPreparationProposal(
+  result: EvolutionLabCliResult,
+  preparationKind: string,
+): EvolutionLabCliResult {
+  if (result.exitCode !== 0) return result;
+  try {
+    const parsed = SuccessfulLegacyPreparationEnvelopeSchema.parse(JSON.parse(result.stdout) as unknown);
+    const data = LegacyPreparationDataSchema.safeParse(parsed.data);
+    const proposalData = {
+      ...(data.success ? data.data : { proposal_output: parsed.data }),
+      artifact_role: "legacy_external_judgment_request",
+      preparation_kind: preparationKind,
+      accepted: false,
+      run_complete: false,
+      proposal_status: "awaiting_coordinator_submission",
+      pending_obligations: [
+        "This legacy request is not a coordinator acceptance and cannot be submitted as-is. Start or select a compose run, prepare its current stage request, and submit a matching WorkSubmission through `compose submit`.",
+      ],
+    };
+    return {
+      ...result,
+      stdout: `${JSON.stringify({ ...parsed, data: proposalData })}\n`,
+    };
+  } catch {
+    return {
+      ...result,
+      stdout: `${result.stdout.trimEnd()}\nProposal only: this legacy request is not accepted composition work; submit a matching current WorkSubmission through the composition coordinator.\n`,
+    };
+  }
+}
+
+function legacySemanticWriterDisabled(command: string, startedAt: number): EvolutionLabCliResult {
+  const message = command === "replay"
+    ? "Legacy replay of pre-coordinator judgment stores is disabled; those judgments cannot be accepted by this command. For an accepted immutable coordinator closure, use `evolution-lab compose replay --request <file> --receipts <dir> --out <isolated-dir>`. That operation reuses bound receipts and does not create new model or host evidence. No files were changed."
+    : `Legacy '${command}' is disabled because it writes the pre-coordinator semantic representation. Use the compose coordinator: prepare a current stage request, submit its WorkSubmission, then continue the run. No files were changed.`;
+  return failureResult(command, 2, "COMPOSITION_COORDINATOR_REQUIRED", message, startedAt);
 }
 
 function isMissingFile(error: unknown): boolean {

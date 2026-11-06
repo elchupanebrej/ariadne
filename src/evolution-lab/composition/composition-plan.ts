@@ -1,6 +1,8 @@
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { recordResultDependencies, replaceStageRoot } from "./invalidation.js";
 import type {
   AcceptedComposition,
+  CompositionAcceptance,
   AcceptedSharedCore,
   AnalysisArtifactStore,
   BundleDefinition,
@@ -231,6 +233,11 @@ export async function prepareCompositionPlanRequest(
 
   const setDigest = await store.putJson(workSet, "ariadne.work.set");
   runStatus.stage_roots.S04_request = setDigest;
+  recordResultDependencies(runStatus, setDigest, [
+    s03Root,
+    ...(s01Root ? [s01Root] : []),
+    "rubric:composition:v1",
+  ]);
   runStatus.next_request = request;
 
   await store.saveRunStatus(runStatus);
@@ -299,6 +306,11 @@ export async function submitCompositionPlan(
   const acceptedCore = (await store.getJson(s03Root)) as AcceptedSharedCore | null;
   if (!acceptedCore) {
     throw new CompositionPlanError("Unable to load AcceptedSharedCore from CAS", "INVALID_REQUEST");
+  }
+
+  const requestRoot = runStatus.stage_roots.S04_request;
+  if (!requestRoot) {
+    throw new CompositionPlanError("Current S04 request root is unavailable", "INVALID_REQUEST");
   }
 
   const s01Root = runStatus.stage_roots.S01;
@@ -399,6 +411,7 @@ export async function submitCompositionPlan(
   };
 
   const planDigest = await store.putJson(compositionPlan, "ariadne.composition.plan");
+  const submissionRef = await store.putJson(submission, "ariadne.work.submission");
   const acceptedComposition: AcceptedComposition = {
     composition_ref: `comp:${runStatus.run_id}:${Date.now()}`,
     plan_root: planDigest,
@@ -407,7 +420,36 @@ export async function submitCompositionPlan(
   };
 
   const compDigest = await store.putJson(acceptedComposition, "ariadne.composition.accepted");
-  runStatus.stage_roots.S04 = compDigest;
+  const acceptance: CompositionAcceptance = {
+    schema_version: "1.0.0",
+    composition_root: compDigest,
+    plan_root: planDigest,
+    request_ref: requestRoot,
+    submission_ref: submissionRef,
+  };
+  const acceptanceDigest = await store.putJson(acceptance, "ariadne.composition.acceptance");
+  replaceStageRoot(runStatus, "S04", compDigest);
+  runStatus.stage_roots.S04_plan = planDigest;
+  runStatus.stage_roots.S04_submission = submissionRef;
+  replaceStageRoot(runStatus, "S04_acceptance", acceptanceDigest);
+  recordResultDependencies(runStatus, compDigest, [
+    "root:S04_request",
+    "root:S03",
+    "root:S01",
+    "root:S04_plan",
+    "root:S04_submission",
+    "rubric:composition:v1",
+  ]);
+  recordResultDependencies(runStatus, planDigest, [
+    "root:S04_request",
+    "root:S03",
+    "root:S01",
+    "rubric:composition:v1",
+  ]);
+  recordResultDependencies(runStatus, submissionRef, ["root:S04_request"]);
+  recordResultDependencies(runStatus, acceptanceDigest, [
+    "root:S04", "root:S04_plan", "root:S04_request", "root:S04_submission",
+  ]);
   runStatus.stage = "S04";
   runStatus.status = "advanced";
 

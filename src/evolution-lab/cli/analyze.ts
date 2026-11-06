@@ -8,13 +8,14 @@ import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, DEFAULT_HARN
 import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
-import { analyzeSnapshotArchive, enrichCanonicalIRWithTier2, type Tier2Classifier } from "../extraction/decomposition.js";
+import { analyzeSnapshotArchive, type Tier2Classifier } from "../extraction/decomposition.js";
 import { ANALYZER_VERSION, BASIS_VERSION, CanonicalIRDocumentSchema, METAMODEL_VERSION } from "../metamodel/schema.js";
 
 export interface AnalyzeCommandOptions {
   cwd?: string;
   storageRoot?: string;
   registry?: FrameworkRegistry;
+/** Retained for compatibility; analyze never invokes semantic classifier callbacks. */
   tier2Classifier?: Tier2Classifier;
 }
 
@@ -46,13 +47,13 @@ class AnalyzeCommandError extends Error {
   constructor(message: string, readonly exitCode: 1 | 2 | 3 = 3) { super(message); }
 }
 
-/** Handles the deterministic `analyze` command using the previously ingested source tar. */
+/** Creates a deterministic structural proposal from the previously ingested source tar. */
 export async function runAnalyzeCommand(argv: readonly string[], options: AnalyzeCommandOptions = {}): Promise<AnalyzeCommandResult> {
   const startedAt = Date.now();
   try {
     const parsed = parseArguments(argv);
-    if (parsed.enableLlm && !options.tier2Classifier) {
-      throw new AnalyzeCommandError("--enable-llm requires a tier2Classifier; configure a tier2Classifier through the Evolution Lab API", 2);
+ if (parsed.enableLlm) {
+ throw new AnalyzeCommandError("--enable-llm is not supported by analyze. Submit semantic work through `evolution-lab compose prepare` and `compose submit`; analyze cannot select or invoke a semantic classifier.", 2);
     }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot
@@ -79,15 +80,18 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
       throw error;
     }
     const result = await analyzeSnapshotArchive({ framework, commitSha, sourceTarPath, manifest });
-    const canonical = parsed.enableLlm
-      ? await enrichCanonicalIRWithTier2(result.document, options.tier2Classifier!, result.structured_ast_tokens)
-      : CanonicalIRDocumentSchema.parse(result.document);
+const canonical = CanonicalIRDocumentSchema.parse(result.document);
     const irPath = join(storageRoot, "ir", framework.framework_id, commitSha, "canonical.json");
     await persistCanonicalIR(irPath, canonical);
     return envelopeResult(0, {
       status: "success", command: "analyze", metamodel_version: METAMODEL_VERSION, basis_version: BASIS_VERSION, analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+artifact_role: "analysis_proposal",
+accepted: false,
+run_complete: false,
+proposal_status: "structurally_checked",
+pending_obligations: ["External semantic judgments must be submitted through the composition coordinator."],
         framework_id: framework.framework_id,
         commit_sha: commitSha,
         ir_path: irPath,

@@ -1,4 +1,4 @@
-import { cp, mkdir, open, readFile, readdir, rm, writeFile, lstat } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { isAbsolute, join, resolve, dirname, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -6,10 +6,11 @@ import os from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
-  applyFileSetAtomically,
-  planNavigationPromotion,
-  type NavigationFileWrite,
-} from "../navigation/reconciliation.js";
+  activateGeneration,
+  planActivation,
+  type ActivationReceipt,
+  type PlanActivationInput,
+} from "../composition/generation-activation.js";
 import type { NavigationProjection } from "../navigation/projection.js";
 import {
   ALLOWED_STATE_TRANSITIONS,
@@ -26,51 +27,6 @@ export class ActiveSessionConflictError extends Error {
     super(message);
     this.name = "ActiveSessionConflictError";
   }
-}
-
-async function collectCanonicalSnapshotWrites(
-  staged: AssimilationSessionManifest["staged_paths"],
-  targetSubstrate: string,
-): Promise<NavigationFileWrite[]> {
-  const writes: NavigationFileWrite[] = [];
-  const copyTree = async (sourceRoot: string, targetRoot: string): Promise<void> => {
-    if (!existsSync(sourceRoot)) return;
-    const entries = await readdir(sourceRoot, { withFileTypes: true });
-    for (const entry of entries) {
-      const sourcePath = join(sourceRoot, entry.name);
-      const targetPath = join(targetRoot, entry.name);
-      const metadata = await lstat(sourcePath);
-      if (entry.isDirectory()) {
-        await copyTree(sourcePath, targetPath);
-      } else if (entry.isFile()) {
-        writes.push({
-          path: targetPath,
-          content: await readFile(sourcePath),
-          executable: (metadata.mode & 0o111) !== 0,
-        });
-      } else {
-        throw new Error(`Staged substrate path '${sourcePath}' is not a regular file or directory`);
-      }
-    }
-  };
-
-  await copyTree(staged.skills_dir, join(targetSubstrate, "skills"));
-  for (const [sourcePath, destination] of [
-    [staged.thread_manifest, join(targetSubstrate, "thread", "master-thread.json")],
-    [staged.projections_file, join(targetSubstrate, "projections", "commands.json")],
-    [staged.provenance_file, join(targetSubstrate, "provenance.json")],
-    [join(staged.staging_root, "substrate-index.json"), join(targetSubstrate, "index.json")],
-  ] as const) {
-    if (!existsSync(sourcePath)) continue;
-    const metadata = await lstat(sourcePath);
-    if (!metadata.isFile()) throw new Error(`Staged substrate artifact '${sourcePath}' is not a regular file`);
-    writes.push({
-      path: destination,
-      content: await readFile(sourcePath),
-      executable: (metadata.mode & 0o111) !== 0,
-    });
-  }
-  return writes;
 }
 
 export class InvalidStateTransitionError extends Error {
@@ -405,196 +361,29 @@ export class AssimilationStagingManager {
   }
 
   /**
-   * Performs atomic POSIX promotion of staged micro-skills, Ariadne's Thread,
-   * Proteus projections, and Provenance into canonical substrate, followed by Git commit.
+   * Plans and activates only a generation resolved and approved by the generation authority.
+   */
+  async activateApprovedGeneration(input: PlanActivationInput): Promise<ActivationReceipt> {
+    const plan = await planActivation(input);
+    return activateGeneration(plan, input.filesystem, input.storage);
+  }
+
+  /**
+   * @deprecated Legacy staged-substrate promotion is retired. Use activateApprovedGeneration
+   * with a complete generation activation input. This method never mutates active state.
    */
   async promote(
     sessionManifest: AssimilationSessionManifest,
     targetRoot?: string,
     navigationProjection?: NavigationProjection,
   ): Promise<PromotionResult> {
-    const targetSubstrate = targetRoot
-      ? isAbsolute(targetRoot)
-        ? targetRoot
-        : resolve(this.cwd, targetRoot)
-      : this.substrateDir;
-
-    const staged = sessionManifest.staged_paths;
-
-    if (navigationProjection) {
-      return await this.promoteManagedGeneration(sessionManifest, targetSubstrate, navigationProjection);
-    }
-
-    // 1. Promote staged micro-skills
-    const targetSkillsDir = join(targetSubstrate, "skills");
-    await mkdir(targetSkillsDir, { recursive: true });
-
-    if (existsSync(staged.skills_dir)) {
-      const skillEntries = await readdir(staged.skills_dir, { withFileTypes: true });
-      for (const entry of skillEntries) {
-        if (!entry.isDirectory()) continue;
-        const sourceSkillDir = join(staged.skills_dir, entry.name);
-        const destSkillDir = join(targetSkillsDir, entry.name);
-        await cp(sourceSkillDir, destSkillDir, { recursive: true, force: true });
-      }
-    }
-
-    // 2. Promote master-thread.json
-    if (existsSync(staged.thread_manifest)) {
-      const targetThreadDir = join(targetSubstrate, "thread");
-      await mkdir(targetThreadDir, { recursive: true });
-      await cp(staged.thread_manifest, join(targetThreadDir, "master-thread.json"), {
-        force: true,
-      });
-    }
-
-    // 3. Promote commands.json
-    if (existsSync(staged.projections_file)) {
-      const targetProjectionsDir = join(targetSubstrate, "projections");
-      await mkdir(targetProjectionsDir, { recursive: true });
-      await cp(staged.projections_file, join(targetProjectionsDir, "commands.json"), {
-        force: true,
-      });
-    }
-
-    // 4. Promote provenance.json
-    if (existsSync(staged.provenance_file)) {
-      await cp(staged.provenance_file, join(targetSubstrate, "provenance.json"), {
-        force: true,
-      });
-    }
-
-    // 5. Update registry pinned commit if registry.json exists
-    const registryPath = join(this.baseDir, "registry.json");
-    if (existsSync(registryPath)) {
-      try {
-        const raw = await readFile(registryPath, "utf8");
-        const registry = JSON.parse(raw);
-        if (registry && typeof registry === "object") {
-          const sources = registry.frameworks ?? registry.sources;
-          if (sources && sources[sessionManifest.framework_slug]) {
-            sources[sessionManifest.framework_slug].pinned_commit_sha =
-              sessionManifest.source_target.new_commit_sha;
-            await writeFile(registryPath, JSON.stringify(registry, null, 2), "utf8");
-          }
-        }
-      } catch {
-        // Non-blocking if registry has custom format
-      }
-    }
-
-    // 6. Execute Git Plumbing Commit
-    let commitSha = "0000000000000000000000000000000000000000";
-    const commitMsg = `chore(substrate): assimilate ${sessionManifest.framework_slug} at ${sessionManifest.source_target.new_commit_sha}`;
-    const pathsToStage = [targetSubstrate];
-    if (existsSync(registryPath)) {
-      pathsToStage.push(registryPath);
-    }
-
-    if (this.gitPlumbingRunner) {
-      const res = await this.gitPlumbingRunner(pathsToStage, commitMsg, this.cwd);
-      commitSha = res.commitSha;
-    } else if (existsSync(join(this.cwd, ".git"))) {
-      try {
-        const res = await executeGitPlumbingCommit(pathsToStage, commitMsg, this.cwd);
-        commitSha = res.commitSha;
-      } catch {
-        // Fallback for git-less environments
-      }
-    }
-
-    // 7. Session finalization and audit log
-    await this.appendAuditLog({
-      event_type: "PROMOTION_SUCCESS",
-      session_id: sessionManifest.session_id,
-      framework_slug: sessionManifest.framework_slug,
-      old_commit_sha: sessionManifest.source_target.old_commit_sha,
-      new_commit_sha: sessionManifest.source_target.new_commit_sha,
-      commit_sha: commitSha,
-      timestamp: this.now().toISOString(),
-      status: "COMMITTED",
-    });
-
-    // 8. Safely unlink staging directory
-    await rm(staged.staging_root, { recursive: true, force: true });
-
-    return {
-      success: true,
-      state: "COMMITTED",
-      commit_sha: commitSha,
-    };
-  }
-
-  private async promoteManagedGeneration(
-    sessionManifest: AssimilationSessionManifest,
-    targetSubstrate: string,
-    navigationProjection: NavigationProjection,
-  ): Promise<PromotionResult> {
-    const staged = sessionManifest.staged_paths;
-    const navigationStageRoot = join(staged.staging_root, "navigation");
-    const navigationPlan = await planNavigationPromotion({
-      root: this.cwd,
-      substrateRoot: targetSubstrate,
-      projection: navigationProjection,
-      stagedRoot: navigationStageRoot,
-    });
-    const writes = await collectCanonicalSnapshotWrites(staged, targetSubstrate);
-    const registryPath = join(this.baseDir, "registry.json");
-    if (existsSync(registryPath)) {
-      try {
-        const registry = JSON.parse(await readFile(registryPath, "utf8")) as Record<string, any>;
-        const sources = registry.frameworks ?? registry.sources;
-        if (sources && sources[sessionManifest.framework_slug]) {
-          sources[sessionManifest.framework_slug].pinned_commit_sha = sessionManifest.source_target.new_commit_sha;
-          writes.push({ path: registryPath, content: JSON.stringify(registry, null, 2) });
-        }
-      } catch {
-        // Registry metadata is optional when a custom registry format is in use.
-      }
-    }
-
-    const allWrites = [...writes, ...navigationPlan.writes];
-    const gitPaths = [
-      targetSubstrate,
-      ...allWrites.map((write) => write.path),
-      ...navigationPlan.deletes,
-    ];
-    if (existsSync(registryPath)) gitPaths.push(registryPath);
-
-    let commitSha = "0000000000000000000000000000000000000000";
-    const commitMessage = `chore(substrate): assimilate ${sessionManifest.framework_slug} at ${sessionManifest.source_target.new_commit_sha}`;
-    await applyFileSetAtomically(allWrites, navigationPlan.deletes, async () => {
-      if (this.gitPlumbingRunner) {
-        const result = await this.gitPlumbingRunner([...new Set(gitPaths)], commitMessage, this.cwd);
-        commitSha = result.commitSha;
-      } else if (existsSync(join(this.cwd, ".git"))) {
-        const result = await executeGitPlumbingCommit([...new Set(gitPaths)], commitMessage, this.cwd);
-        commitSha = result.commitSha;
-      }
-    });
-
-    await this.appendAuditLog({
-      event_type: "PROMOTION_SUCCESS",
-      session_id: sessionManifest.session_id,
-      framework_slug: sessionManifest.framework_slug,
-      old_commit_sha: sessionManifest.source_target.old_commit_sha,
-      new_commit_sha: sessionManifest.source_target.new_commit_sha,
-      commit_sha: commitSha,
-      timestamp: this.now().toISOString(),
-      status: "COMMITTED",
-    });
-    await rm(staged.staging_root, { recursive: true, force: true }).catch(() => undefined);
-
-    return {
-      success: true,
-      state: "COMMITTED",
-      commit_sha: commitSha,
-      navigation: {
-        idempotent: navigationPlan.idempotent,
-        conflicts: navigationPlan.conflicts,
-        output_paths: navigationPlan.managedOutputPaths,
-      },
-    };
+    void sessionManifest;
+    void targetRoot;
+    void navigationProjection;
+    throw Object.assign(
+      new Error("Legacy substrate promotion is retired; activate a complete approved generation through the generation authority."),
+      { code: "LEGACY_PROMOTION_RETIRED" },
+    );
   }
 
   /**

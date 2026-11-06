@@ -139,7 +139,6 @@ export {
   evaluateDownstreamImpact,
   evaluateDriftAndDownstreamImpact,
   type DownstreamImpactBenchmarkInput,
-  type DownstreamImpactBenchmarkRunner,
   type RunDaemonOptions,
 } from "./daemon/engine.js";
 export {

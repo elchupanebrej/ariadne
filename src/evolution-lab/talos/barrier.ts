@@ -116,7 +116,6 @@ export async function runTalosVerificationBarrier(
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       const slug = entry.name;
-      testedSkills.push(slug);
       const skillFile = join(stagingPaths.skills_dir, slug, "SKILL.md");
 
       gate1Assertions++;

@@ -513,12 +513,19 @@ export interface ResumeAssimilationOptions extends MetisSubstrateOptions {
   submissionPath: string;
 }
 
+export interface ResumeAssimilationProposal extends ApplyJudgmentResult {
+  kind: "ariadne.substrate.assimilation-proposal";
+  status: "proposal_only";
+  accepted: false;
+}
+
 /**
- * Resumes assimilation from JSON request and submission files and persists the updated index.
+ * @deprecated Returns an unaccepted compatibility proposal. The legacy substrate index is
+ * never changed; accepted relations must pass through the composition authority.
  */
 export async function resumeAssimilation(
   options: ResumeAssimilationOptions,
-): Promise<ApplyJudgmentResult> {
+): Promise<ResumeAssimilationProposal> {
   const requestContent = await readFile(options.requestPath, "utf8");
   const request = AdjudicationRequestSchema.parse(JSON.parse(requestContent));
 
@@ -532,7 +539,11 @@ export async function resumeAssimilation(
 
   const index = await engine.loadIndex();
   const result = applyJudgmentSubmission(submission, request, index);
-  await engine.saveIndex(result.updatedIndex);
 
-  return result;
+  return {
+    ...result,
+    kind: "ariadne.substrate.assimilation-proposal",
+    status: "proposal_only",
+    accepted: false,
+  };
 }

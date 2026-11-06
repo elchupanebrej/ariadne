@@ -71,6 +71,15 @@ export async function runSynthesizeCommand(
     const reconstruction = ReconstructionPackageSchema.parse(result.reconstruction);
     await writeSynthesisPackage(outputPath, canonicalDocument, reconstruction, recipe);
     return envelopeResult(0, {
+artifact_role: "synthesis_proposal",
+accepted: false,
+run_complete: false,
+proposal_status: "generated",
+claims: { accepted_shared_core_result: false },
+pending_obligations: [
+"External semantic review and acceptance through the composition coordinator.",
+"Required behavior and source-fidelity receipts for any executable realization.",
+],
       framework_id: canonicalDocument.framework.id,
       commit_sha: canonicalDocument.framework_version.commit_sha,
       target_format: reconstruction.target_format,

@@ -1,8 +1,16 @@
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { z } from "zod";
+import type { BundleNavigationEvidence } from "./navigation-evidence.js";
+import {
+  TrustedEvidenceRevocationRecordSchema,
+  TrustedEvidenceRevocationRegistrySchema,
+} from "./types.js";
 import type {
   AnalysisArtifactStore,
   Digest,
   ObjectRef,
+  TrustedEvidenceRevocationRecord,
+  TrustedEvidenceRevocationRegistry,
 } from "./types.js";
 
 export type TrialTrack = "source-fidelity" | "universal-quality" | "host-pilot";
@@ -174,11 +182,65 @@ export interface QualitativeReceipt {
   item_verdicts: Record<string, QualitativeItemVerdict>;
 }
 
-export interface TrustPolicy {
-  trusted_hosts?: string[];
-  allow_untrusted_self_report?: boolean;
-  allow_surrogate_replay?: boolean;
-  required_evidence_provenance?: EvidenceProvenance[];
+export const TrustPolicySchema = z.strictObject({
+  trusted_hosts: z.array(z.string().min(1)).optional(),
+  allow_untrusted_self_report: z.boolean().optional(),
+  allow_surrogate_replay: z.boolean().optional(),
+  required_evidence_provenance: z.array(z.enum(["live_host_execution", "recorded_surrogate_replay"])).optional(),
+});
+export type TrustPolicy = z.infer<typeof TrustPolicySchema>;
+
+const REVOCATION_RECORD_DOMAIN = "ariadne.trusted-evidence-revocation";
+const REVOCATION_REGISTRY_DOMAIN = "ariadne.trusted-evidence-revocation-registry";
+
+export type TrustedEvidenceRevocationRecordInput = Omit<TrustedEvidenceRevocationRecord, "schema_version" | "revocation_id">;
+
+export function createTrustedEvidenceRevocationRecord(
+  input: TrustedEvidenceRevocationRecordInput,
+): TrustedEvidenceRevocationRecord {
+  const normalized = TrustedEvidenceRevocationRecordSchema.omit({
+    schema_version: true,
+    revocation_id: true,
+  }).parse({
+    run_id: input.run_id,
+    generation_id: input.generation_id,
+    receipt_ref: input.receipt_ref,
+    reason: input.reason,
+    revoked_by: input.revoked_by,
+    revoked_at: input.revoked_at,
+  });
+  return TrustedEvidenceRevocationRecordSchema.parse({
+    ...normalized,
+    schema_version: "1.0.0",
+    revocation_id: computeCanonicalDigest(normalized, REVOCATION_RECORD_DOMAIN),
+  });
+}
+
+export function createTrustedEvidenceRevocationRegistry(
+  revocations: readonly TrustedEvidenceRevocationRecord[],
+): TrustedEvidenceRevocationRegistry {
+  const payload = { schema_version: "1.0.0" as const, revocations: [...revocations] };
+  return TrustedEvidenceRevocationRegistrySchema.parse({
+    ...payload,
+    registry_digest: computeCanonicalDigest(payload, REVOCATION_REGISTRY_DOMAIN),
+  });
+}
+
+export function parseTrustedEvidenceRevocationRegistry(value: unknown): TrustedEvidenceRevocationRegistry {
+  const parsed = TrustedEvidenceRevocationRegistrySchema.safeParse(value);
+  if (!parsed.success) {
+    throw Object.assign(
+      new Error(`INVALID_EVIDENCE_REVOCATION_REGISTRY: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`),
+      { code: "INVALID_EVIDENCE_REVOCATION_REGISTRY" },
+    );
+  }
+  const { registry_digest, ...payload } = parsed.data;
+  if (registry_digest !== computeCanonicalDigest(payload, REVOCATION_REGISTRY_DOMAIN)) {
+    throw Object.assign(new Error("INVALID_EVIDENCE_REVOCATION_REGISTRY: Registry digest does not match its contents"), {
+      code: "INVALID_EVIDENCE_REVOCATION_REGISTRY",
+    });
+  }
+  return parsed.data;
 }
 
 export interface ArtifactResolver {
@@ -233,6 +295,7 @@ export interface TrialCellResult {
 
 export interface ComparisonResult {
   schema_version: "2.0.0";
+  evaluation_inputs_ref?: Digest;
   comparison_id: string;
   plan_digest: string;
   track: TrialTrack;
@@ -277,6 +340,12 @@ export interface ComparisonResult {
     recorded_surrogate_replay_count: number;
   };
   cell_results: TrialCellResult[];
+  bundle_navigation_evidence?: BundleNavigationEvidence[];
+  navigation_plan_scope?: {
+    plan_digest: string;
+    claim_refs: string[];
+    hard_constraints: string[];
+  };
 }
 
 export function freezeTrialPlan(input: TrialPlanInput): TrialPlan {
@@ -388,7 +457,7 @@ export async function validateExecutionReceipt(
   if (receipt.track !== request.track) {
     errors.push(`WRONG_TRACK: Receipt track '${receipt.track}' does not match request track '${request.track}'; source-fidelity and universal-quality tracks cannot be interchanged`);
   }
-  if (receipt.subject_ref.id !== request.subject_ref.id || receipt.subject_ref.revision !== request.subject_ref.revision) {
+  if (receipt.subject_ref.kind !== request.subject_ref.kind || receipt.subject_ref.id !== request.subject_ref.id || receipt.subject_ref.revision !== request.subject_ref.revision) {
     errors.push(`WRONG_SUBJECT: Subject ref ${receipt.subject_ref.id}@${receipt.subject_ref.revision} does not match request subject ref ${request.subject_ref.id}@${request.subject_ref.revision}`);
   }
 
@@ -454,6 +523,12 @@ export async function validateExecutionReceipt(
   }
 
   // 6. Host identity and trust policy
+  if (trustPolicy?.required_evidence_provenance &&
+    !trustPolicy.required_evidence_provenance.includes(receipt.evidence_provenance)) {
+    errors.push(
+      `UNVERIFIED_HOST: Evidence provenance '${receipt.evidence_provenance}' is not allowed by the required provenance policy`,
+    );
+  }
   if (receipt.host_identity) {
     if (receipt.host_identity.trust_boundary === "untrusted_self_report") {
       if (!trustPolicy?.allow_untrusted_self_report) {
@@ -515,8 +590,8 @@ export async function validateQualitativeReceipt(
   if (receipt.track !== request.track) {
     errors.push(`WRONG_TRACK: Qualitative receipt track '${receipt.track}' does not match request track '${request.track}'`);
   }
-  if (receipt.subject_ref.id !== request.subject_ref.id) {
-    errors.push(`WRONG_SUBJECT: Subject ref ${receipt.subject_ref.id} does not match request subject ref ${request.subject_ref.id}`);
+  if (receipt.subject_ref.kind !== request.subject_ref.kind || receipt.subject_ref.id !== request.subject_ref.id || receipt.subject_ref.revision !== request.subject_ref.revision) {
+    errors.push(`WRONG_SUBJECT: Subject ref ${receipt.subject_ref.kind}:${receipt.subject_ref.id}@${receipt.subject_ref.revision} does not match request subject ref ${request.subject_ref.kind}:${request.subject_ref.id}@${request.subject_ref.revision}`);
   }
 
   // 2. Rubric match
@@ -604,6 +679,7 @@ export function aggregateTrialResults(
 
   const rawMetricsByTask: Record<string, Record<string, number[]>> = {};
   const rawMetricsBySubject: Record<string, Record<string, number[]>> = {};
+  const rawMetricsByTaskSubject: Record<string, Record<string, Record<string, number[]>>> = {};
   const rawMetricsGlobal: Record<string, number[]> = {};
   const metricUnits: Record<string, string> = {};
 
@@ -624,6 +700,7 @@ export function aggregateTrialResults(
     if (!strataBySubject[subjectId]) {
       strataBySubject[subjectId] = { total: 0, passed: 0, failed: 0, inconclusive: 0, pending: 0 };
       rawMetricsBySubject[subjectId] = {};
+      rawMetricsByTaskSubject[subjectId] = {};
     }
 
     for (const task of plan.tasks) {
@@ -632,6 +709,7 @@ export function aggregateTrialResults(
         strataByTask[taskId] = { total: 0, passed: 0, failed: 0, inconclusive: 0, pending: 0 };
         rawMetricsByTask[taskId] = {};
       }
+      rawMetricsByTaskSubject[subjectId]![taskId] ??= {};
 
       for (const iteration of plan.iteration_schedule) {
         for (const seed of plan.seed_schedule) {
@@ -700,6 +778,9 @@ export function aggregateTrialResults(
 
             if (!rawMetricsBySubject[subjectId][name]) rawMetricsBySubject[subjectId][name] = [];
             rawMetricsBySubject[subjectId][name].push(metric.value);
+
+            if (!rawMetricsByTaskSubject[subjectId]![taskId]![name]) rawMetricsByTaskSubject[subjectId]![taskId]![name] = [];
+            rawMetricsByTaskSubject[subjectId]![taskId]![name].push(metric.value);
 
             const threshold = plan.metrics_thresholds[name];
             if (threshold) {
@@ -815,10 +896,18 @@ export function aggregateTrialResults(
   const stopping_rule_satisfied = executed_cells >= rule.min_samples;
   const precision_adequate = stopping_rule_satisfied && (
     rule.target_precision === undefined ||
-    Object.values(globalMetrics).every((m) => {
-      const stdErr = m.sample_count > 1 ? m.std_dev / Math.sqrt(m.sample_count) : m.std_dev;
-      return stdErr <= rule.target_precision!;
-    })
+    Object.values(rawMetricsByTaskSubject).every((metricsByTask) =>
+      Object.values(metricsByTask).every((metrics) =>
+        Object.keys(plan.metrics_thresholds).every((metricName) => {
+          const values = metrics[metricName];
+          if (!values || values.length < 2) return false;
+          const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+          const variance = values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1);
+          const standardError = Math.sqrt(variance / values.length);
+          return standardError <= rule.target_precision!;
+        }),
+      ),
+    )
   );
 
   // 5. Determine overall status

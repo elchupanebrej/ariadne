@@ -1,6 +1,33 @@
 import { z } from "zod";
 
 export type Digest = string; // 64-char lowercase hexadecimal SHA-256
+export const TRUSTED_EVIDENCE_REVOCATION_REGISTRY_FILE = "trusted-evidence-revocations.json";
+
+export const TrustedEvidenceRevocationRecordSchema = z.object({
+  schema_version: z.literal("1.0.0"),
+  revocation_id: z.string().regex(/^[a-f0-9]{64}$/),
+  run_id: z.string().min(1),
+  generation_id: z.string().regex(/^generation:[a-f0-9]{64}$/),
+  receipt_ref: z.string().regex(/^[a-f0-9]{64}$/),
+  reason: z.string().trim().min(1),
+  revoked_by: z.string().trim().min(1),
+  revoked_at: z.string().datetime(),
+}).strict();
+export type TrustedEvidenceRevocationRecord = z.infer<typeof TrustedEvidenceRevocationRecordSchema>;
+
+const TrustedEvidenceRevocationRegistryPayloadSchema = z.object({
+  schema_version: z.literal("1.0.0"),
+  revocations: z.array(TrustedEvidenceRevocationRecordSchema),
+}).strict();
+export const TrustedEvidenceRevocationRegistrySchema = TrustedEvidenceRevocationRegistryPayloadSchema.extend({
+  registry_digest: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict().superRefine((registry, context) => {
+  const keys = registry.revocations.map((record) => `${record.run_id}\u0000${record.receipt_ref}`);
+  if (new Set(keys).size !== keys.length) {
+    context.addIssue({ code: "custom", path: ["revocations"], message: "Revocation registry contains duplicate run and receipt refs" });
+  }
+});
+export type TrustedEvidenceRevocationRegistry = z.infer<typeof TrustedEvidenceRevocationRegistrySchema>;
 
 export interface ObjectRef<T = unknown> {
   kind: string;
@@ -78,6 +105,7 @@ export interface ComponentDefinitionV2 {
   ref: string;
   dimension: BasisDimension;
   normative_statement: string;
+  canonical_body?: string;
   applicability?: string;
   constraints?: string[];
   spans: SourceSpan[];
@@ -117,9 +145,15 @@ export interface SkillEvidenceChunk {
 
 export interface SourceIRSet {
   skills: Record<string, SkillAtomizationVerdict>;
+  /** Non-skill inventory units are atomized and accounted for independently from skills. */
+  source_unit_verdicts?: Record<string, SourceUnitAtomizationVerdict>;
   atoms: Record<string, ComponentDefinitionV2>;
   obligations: Record<string, SourceObligation>;
+  /** Source-vector identity this active aggregate was materialized against. */
+  source_vector_digest?: Digest;
   supersessions?: Array<{ prior_ref: string; new_ref: string; reason: string }>;
+  /** Immutable accepted verdict CAS refs keyed by skill ID or source-unit ref. */
+  verdict_refs?: Record<string, Digest>;
 }
 
 export type AtomicityJudgment = "accepted" | "uncertain" | "negative" | "split_required";
@@ -145,10 +179,154 @@ export interface ObligationCoverageVerdict {
   notes?: string;
 }
 
-export interface BasisAuditEvidenceChunk {
-  scope_key: string;
-  kind: "atom" | "obligation" | "source_unit";
-  data: unknown;
+export const SourceUnitAuditEvidenceSchema = z.object({
+  framework_id: z.string().min(1),
+  commit_sha: z.string().regex(/^[0-9a-f]{40}$/),
+  path: z.string().min(1),
+  kind: z.enum(["command", "rule", "support_asset", "config"]),
+  git_mode: z.enum(["100644", "100755", "120000"]),
+  byte_size: z.number().int().nonnegative(),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  content_encoding: z.enum(["utf8", "base64"]),
+  content: z.string(),
+}).strict();
+
+export type SourceUnitAuditEvidence = z.infer<typeof SourceUnitAuditEvidenceSchema>;
+
+const SourceUnitSpanSchema = z.object({
+  source_ref: z.string().min(1),
+  path: z.string().min(1),
+  file_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  byte_range: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]),
+  derived_lines: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
+  role: z.string().optional(),
+}).strict();
+
+const SourceUnitComponentSchema = z.object({
+  ref: z.string().min(1),
+  dimension: z.enum(BASIS_DIMENSIONS),
+  normative_statement: z.string().trim().min(1),
+  canonical_body: z.string().optional(),
+  applicability: z.string().optional(),
+  constraints: z.array(z.string()).optional(),
+  spans: z.array(SourceUnitSpanSchema).min(1),
+  origin: z.enum(["source", "derived"]),
+  source_witnesses: z.array(z.string()).optional(),
+  dependencies: z.array(z.object({
+    kind: z.enum(RELATIONSHIP_KINDS),
+    target: z.string().min(1),
+  }).strict()).optional(),
+}).strict();
+
+const SourceUnitObligationSchema = z.object({
+  ref: z.string().min(1),
+  skill_membership: z.string().min(1),
+  normative_statement: z.string().trim().min(1),
+  applicability: z.string().optional(),
+  spans: z.array(SourceUnitSpanSchema).min(1),
+  strength: z.enum(["mandatory", "recommended", "optional"]).optional(),
+  exceptions: z.array(z.string()).optional(),
+}).strict();
+
+const SourceUnitRelationshipSchema = z.object({
+  kind: z.enum(RELATIONSHIP_KINDS),
+  source: z.string().min(1),
+  target: z.string().min(1),
+}).strict();
+
+const SourceUnitBoundRefSchema = z.object({
+  kind: z.enum(["atom", "obligation"]),
+  ref: z.string().min(1),
+  skill_id: z.string().min(1),
+  spans: z.array(SourceUnitSpanSchema).min(1),
+}).strict();
+
+export const SourceUnitAtomizationVerdictSchema = z.object({
+  source_unit_ref: z.string().min(1),
+  source_unit_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  atoms: z.array(SourceUnitComponentSchema),
+  obligations: z.array(SourceUnitObligationSchema),
+  /** Byte-span witnesses linking this unit to canonical skill-owned refs without duplicating their definitions. */
+  source_bound_refs: z.array(SourceUnitBoundRefSchema).optional(),
+  relationships: z.array(SourceUnitRelationshipSchema),
+  rationale: z.string().trim().min(15),
+  remainder: z.string().optional(),
+  notes: z.string().optional(),
+}).strict();
+
+export type SourceUnitAtomizationVerdict = z.infer<typeof SourceUnitAtomizationVerdictSchema>;
+
+const SourceUnitAuditVerdictBaseSchema = z.object({
+  source_unit_ref: z.string().min(1),
+  source_unit_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  atom_refs: z.array(z.string().min(1)),
+  obligation_refs: z.array(z.string().min(1)),
+  rationale: z.string().trim().min(15),
+  notes: z.string().optional(),
+});
+
+const MappedSourceUnitAuditVerdictSchema = SourceUnitAuditVerdictBaseSchema.extend({
+  disposition: z.literal("mapped_to_obligations"),
+  atom_refs: z.array(z.string().min(1)).min(1),
+  obligation_refs: z.array(z.string().min(1)).min(1),
+}).strict();
+
+const NonNormativeSourceUnitAuditVerdictSchema = SourceUnitAuditVerdictBaseSchema.extend({
+  disposition: z.literal("non_normative"),
+  atom_refs: z.array(z.string().min(1)).length(0),
+  obligation_refs: z.array(z.string().min(1)).length(0),
+}).strict();
+
+const UncoveredSourceUnitAuditVerdictSchema = SourceUnitAuditVerdictBaseSchema.extend({
+  disposition: z.literal("uncovered"),
+}).strict();
+
+const UncertainSourceUnitAuditVerdictSchema = SourceUnitAuditVerdictBaseSchema.extend({
+  disposition: z.literal("uncertain"),
+}).strict();
+
+export const SourceUnitAuditVerdictSchema = z.discriminatedUnion("disposition", [
+  MappedSourceUnitAuditVerdictSchema,
+  NonNormativeSourceUnitAuditVerdictSchema,
+  UncoveredSourceUnitAuditVerdictSchema,
+  UncertainSourceUnitAuditVerdictSchema,
+]);
+
+export type SourceUnitAuditVerdict = z.infer<typeof SourceUnitAuditVerdictSchema>;
+export type AcceptedSourceUnitAuditVerdict = Extract<
+  SourceUnitAuditVerdict,
+  { disposition: "mapped_to_obligations" | "non_normative" }
+>;
+
+export type BasisAuditEvidenceChunk =
+  | {
+      scope_key: string;
+      kind: "atom";
+      data: ComponentDefinitionV2;
+  }
+  | {
+      scope_key: string;
+      kind: "obligation";
+      data: SourceObligation;
+  }
+  | {
+      scope_key: string;
+      kind: "source_unit";
+      data: SourceUnitAuditEvidence;
+  };
+
+export type SourceUnitEvidenceChunk = Extract<BasisAuditEvidenceChunk, { kind: "source_unit" }>;
+export type AtomizationEvidenceChunk = SkillEvidenceChunk | SourceUnitEvidenceChunk;
+
+export interface AccumulatedBasisAudit {
+  source_ir_root: string;
+  request_root: string;
+  atom_audits: Record<string, AtomAuditVerdict>;
+  coverage_audits: Record<string, ObligationCoverageVerdict>;
+  source_unit_audits: Record<string, AcceptedSourceUnitAuditVerdict>;
+  negative_verdicts: Record<string, unknown>;
+  supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
+  verdict_refs: Record<string, string>;
 }
 
 export interface AcceptedBasis {
@@ -156,11 +334,13 @@ export interface AcceptedBasis {
   atom_set_root: Digest;
   atom_audits: Record<string, AtomAuditVerdict>;
   obligation_coverage: Record<string, ObligationCoverageVerdict>;
+  source_unit_audits: Record<string, AcceptedSourceUnitAuditVerdict>;
   within_source_independence_verified: boolean;
   whole_source_coverage_verified: boolean;
   total_atoms: number;
   total_obligations: number;
-  created_at: string;
+  total_source_units: number;
+  created_at?: string;
 }
 
 export type RelationVerdictKind =
@@ -174,6 +354,10 @@ export interface RelationCell {
   cell_key: string;
   atom_a: string;
   atom_b: string;
+  atom_context_digest_a: Digest;
+  atom_context_digest_b: Digest;
+  basis_judgment_digest_a: Digest;
+  basis_judgment_digest_b: Digest;
   framework_a?: string;
   framework_b?: string;
   cross_framework: boolean;
@@ -190,6 +374,12 @@ export interface RelationCell {
 
 export interface RelationScope {
   atom_set_root: Digest;
+  /** Source-vector identity used to materialize the pair contexts. */
+  source_vector_digest?: Digest;
+  source_ir_root: Digest;
+  accepted_basis_root: Digest;
+  /** Generation whose accepted members form the comparison baseline for this complete scope. */
+  base_generation?: string | "empty";
   sorted_atom_refs: string[];
   total_atoms: number;
   total_cells: number;
@@ -217,8 +407,36 @@ export interface RelationBlockVerdict {
   uncertainty?: string;
 }
 
+export interface RelationSemanticReuseWitness {
+  schema: "relation-semantic-reuse-v1";
+  witness_ref: Digest;
+  witness_digest: Digest;
+  prior_result_ref: Digest;
+  prior_scope_digest: Digest;
+  current_scope_digest: Digest;
+  source_vector_digest: Digest;
+  prior_source_ir_root: Digest;
+  prior_accepted_basis_root: Digest;
+  current_source_ir_root: Digest;
+  current_accepted_basis_root: Digest;
+  verdict_refs: Record<string, Digest>;
+  cell_context_digests: Record<string, Digest>;
+}
+
 export interface AccumulatedRelations {
   atom_set_root: Digest;
+  /** Exact S03 scope that defines the current complete relation set. */
+  scope_digest?: Digest;
+  /** Source-vector identity this accepted pair-set aggregate was materialized against. */
+  source_vector_digest?: Digest;
+  /** Immediate immutable predecessor used while extending or refreshing this aggregate. */
+  previous_result_ref?: Digest;
+  /** Prior immutable aggregate whose eligible pair receipts were reused during rebase. */
+  reused_from_result_ref?: Digest;
+  /** Immutable CAS references for the currently active per-cell and per-block verdicts. */
+  verdict_refs?: Record<string, Digest>;
+  /** Exact-context witnesses for semantic verdicts carried into a changed relation scope. */
+  semantic_reuse_witnesses?: RelationSemanticReuseWitness[];
   cell_verdicts: Record<string, RelationCellVerdict>;
   block_verdicts: Record<string, RelationBlockVerdict>;
   supersessions: Array<{ prior_ref: string; new_ref: string; reason: string }>;
@@ -246,6 +464,7 @@ export interface AcceptedSharedCore {
   core_ref: string;
   atom_set_root: Digest;
   scope_digest: Digest;
+  base_generation?: string | "empty";
   classes: Record<string, SharedClassResult>;
   atom_dispositions: Record<string, AtomDisposition>;
   quarantined_atoms: string[];
@@ -298,7 +517,7 @@ export interface BundleDefinition {
 export interface ModeDefinition {
   mode_ref: string;
   mode_name: string;
-  typed_parameters: Record<string, string>;
+  typed_parameters: Record<string, string | number | boolean>;
   predicate: PredicateNode;
   body: string;
   is_default?: boolean;
@@ -328,7 +547,7 @@ export interface CompositionPlan {
   modes: Record<string, ModeDefinition>;
   source_realizations: Record<string, SourceRealizationRecipe>;
   practice_dispositions: Record<string, {
-    action: "compose" | "preserve" | "exclude";
+    action: "compose" | "preserve" | "exclude" | "quarantine";
     rationale: string;
   }>;
   capability_contracts: Record<string, unknown>;
@@ -342,6 +561,15 @@ export interface AcceptedComposition {
   created_at: string;
 }
 
+export const CompositionAcceptanceSchema = z.object({
+  schema_version: z.literal("1.0.0"),
+  composition_root: z.string().regex(/^[a-f0-9]{64}$/),
+  plan_root: z.string().regex(/^[a-f0-9]{64}$/),
+  request_ref: z.string().regex(/^[a-f0-9]{64}$/),
+  submission_ref: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+export type CompositionAcceptance = z.infer<typeof CompositionAcceptanceSchema>;
+
 export interface CompiledAsset {
   asset_ref: string;
   relative_path: string;
@@ -349,7 +577,10 @@ export interface CompiledAsset {
   git_mode: "100644" | "100755";
   asset_kind: "script" | "template" | "reference" | "binary";
   byte_length: number;
+  /** UTF-8 content for text assets. */
   content?: string;
+  /** Canonical base64 encoding of the exact bytes for binary assets. */
+  content_base64?: string;
 }
 
 export interface CompiledBundle {
@@ -364,7 +595,7 @@ export interface CompiledBundle {
   rendered_modes: Record<string, {
     mode_name: string;
     predicate: PredicateNode;
-    typed_parameters: Record<string, string>;
+    typed_parameters: Record<string, string | number | boolean>;
     rendered_body: string;
     is_default?: boolean;
     forbidden_combinations?: string[];
@@ -510,9 +741,9 @@ export interface NativeProjectionResult {
   content_hash: Digest;
 }
 
-export interface WorkRequestSet {
+export interface WorkRequestSet<TChunk = unknown> {
   request: WorkRequest;
-  evidence_chunks: Record<string, unknown>;
+  evidence_chunks: Record<string, TChunk>;
 }
 
 export interface SourceRevision {
@@ -589,11 +820,21 @@ export interface ComposeRequest {
   base_generation?: string | "empty";
   hard_invariants?: string[];
   task_domain_policy?: string;
+  host_policy?: string;
   discovery_policy?: Record<string, unknown>;
   evaluation_policy?: Record<string, unknown>;
   out_dir: string;
   compiler_version?: string;
   policy_version?: string;
+}
+
+export interface CompositionRebaseRecord {
+  from_run_id: string;
+  from_run_revision: string;
+  to_base_generation: string | "empty";
+  invalidated_refs: string[];
+  reused_refs: string[];
+  requires_revision_binding: true;
 }
 
 export interface PendingObligation {
@@ -619,20 +860,46 @@ export interface WorkRequest {
   pending_keys: string[];
   expected_schema: string;
   hard_constraints: string[];
+  /** Pinned generation used to prepare this work, when the stage depends on a base. */
+  base_generation?: string | "empty";
   created_at: string;
 }
 
-export interface WorkSubmission {
+export interface InvalidatedResult {
+  result_ref: Digest;
+  root_keys: string[];
+  invalidated_by: string[];
+  invalidated_at_revision: string;
+}
+
+export const WorkSubmissionSchema = z.object({
+  request_id: z.string().min(1),
+  run_id: z.string().min(1),
+  run_revision: z.string().min(1),
+  kind: z.string().min(1),
+  submitter_id: z.string().min(1),
+  verdicts: z.record(z.string(), z.unknown()),
+  rationale: z.string().min(1),
+  uncertainty: z.string().optional(),
+  evidence_refs: z.array(z.string().min(1)),
+  supersedes: z.array(z.string().min(1)).optional(),
+}).passthrough();
+
+export type WorkSubmission = z.infer<typeof WorkSubmissionSchema>;
+
+export type AtomizationWorkSubmission = {
   request_id: string;
   run_id: string;
-  kind: string;
+  run_revision: string;
+  kind: "atomization";
   submitter_id: string;
-  verdicts: Record<string, unknown>;
+  verdicts: Record<string, SkillAtomizationVerdict | SourceUnitAtomizationVerdict>;
   rationale: string;
   uncertainty?: string;
   evidence_refs: string[];
   supersedes?: string[];
-}
+  [key: string]: unknown;
+};
 
 export interface SubmitResult {
   accepted_submission_ref: string;
@@ -659,6 +926,10 @@ export interface CompletionReport {
 export interface RunStatus {
   run_id: string;
   run_revision: string;
+  compose_request_ref?: Digest;
+  superseded_by?: string;
+  rebase?: CompositionRebaseRecord;
+  accepted_submission_results?: Record<string, SubmitResult>;
   stage: StageId;
   status: "in_progress" | "advanced" | "awaiting_judgment" | "awaiting_execution" | "blocked" | "ready_to_activate" | "active";
   run_complete: boolean;
@@ -670,8 +941,29 @@ export interface RunStatus {
   pending_obligations: PendingObligation[];
   next_request?: WorkRequest;
   stage_roots: Record<string, string>;
+  /** Immutable result digest -> exact immutable input refs used to produce it. */
+  result_dependencies?: Record<string, string[]>;
+  /** Append-only invalidation history. CAS artifacts referenced here remain available. */
+  invalidated_results?: InvalidatedResult[];
+  /** Append-only trusted receipt revocations applied to this run. */
+  trusted_evidence_revocations?: TrustedEvidenceRevocationRecord[];
+  /** Append-only rejected-stage evidence refs retained for replay and diagnosis. */
+  failed_stage_evidence?: Record<string, string[]>;
+  /** Accepted submission digests retained for idempotency and audit. */
+  accepted_submissions?: string[];
   created_at: string;
   updated_at: string;
+}
+
+export interface InvalidationPlan {
+  run_id: string;
+  previous_base_generation: string | "empty";
+  base_generation: string;
+  invalidated_results: InvalidatedResult[];
+  preserved_root_keys: string[];
+  reopened_obligations: PendingObligation[];
+  prepared_request?: WorkRequest;
+  status: RunStatus;
 }
 
 export interface AnalysisArtifactStore {
@@ -682,6 +974,7 @@ export interface AnalysisArtifactStore {
   saveRunStatus(runStatus: RunStatus): Promise<void>;
   loadRunStatus(runId: string): Promise<RunStatus | null>;
   listRuns(): Promise<string[]>;
+  withRunLock?<T>(runId: string, operation: () => Promise<T>): Promise<T>;
 }
 
 export type {
@@ -715,5 +1008,21 @@ export type {
   SourceFidelityStrataResult,
   FidelityVerificationReport,
 } from "./fidelity-verification.js";
+
+export type {
+  TransitionCondition,
+  PracticeDisposition,
+  SourcePracticeAccounting,
+  WorkflowPhaseDefinition,
+  WorkflowTransitionRule,
+  WorkflowBypassRule,
+  WorkflowRecoveryRule,
+  WorkflowEditPlan,
+  WorkflowProposalInput,
+  WorkflowProposal,
+  CompiledWorkflowCandidateArtifact,
+  WorkflowValidationResult,
+} from "./workflow-proposals.js";
+
 
 

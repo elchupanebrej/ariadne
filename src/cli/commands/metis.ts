@@ -1,14 +1,28 @@
-import { isAbsolute, join, resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
+import { readFile } from "node:fs/promises";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { MetisSubstrateEngine, resumeAssimilation } from "../../evolution-lab/substrate/index.js";
+import { JudgmentSubmissionSchema, MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
+import { runAssimilateCommand } from "../../evolution-lab/cli/assimilate.js";
+import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../evolution-lab/composition/coordinator.js";
+import { FileAnalysisArtifactStore } from "../../evolution-lab/composition/store.js";
+import { WorkSubmissionSchema } from "../../evolution-lab/composition/types.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
-  ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]
-  ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]
+  ariadne metis digest <source> [options]  (retired; use the Evolution Lab composition coordinator)
+  ariadne digest <source> [options]  (retired alias; use the Evolution Lab composition coordinator)
+  ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]
+    (coordinator WorkSubmission only; legacy judgments stay proposal-only and return pending guidance)
 `;
 
 export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
+  if (args[0] === "digest") {
+    throw syntaxError(
+      "The legacy 'metis digest' writer is retired because it writes semantic artifacts outside the composition coordinator. Use 'evolution-lab compose start', then prepare and submit current coordinator WorkSubmissions. No files were changed.",
+      "Use the evolution-lab compose coordinator for accepted work.",
+    );
+  }
+
   if (hasHelp(args) || args.length === 0) {
     io.stdout.write(METIS_USAGE);
     return 0;
@@ -19,9 +33,6 @@ export async function runMetis(args: readonly string[], io: CliIO): Promise<numb
 
   if (subcommand === "status") {
     return await runMetisStatus(subArgs, io);
-  }
-  if (subcommand === "digest") {
-    return await runMetisDigest(subArgs, io);
   }
   if (subcommand === "resume-assimilation" || subcommand === "resume") {
     return await runMetisResumeAssimilation(subArgs, io);
@@ -85,66 +96,9 @@ async function runMetisStatus(args: readonly string[], io: CliIO): Promise<numbe
   return 0;
 }
 
-async function runMetisDigest(args: readonly string[], io: CliIO): Promise<number> {
-  const usage =
-    "Usage: ariadne metis digest <source> [--format json|human] [--storage <path>] [--name <name>] [--commit <sha>]";
-  if (hasHelp(args)) {
-    io.stdout.write(`${usage}\n`);
-    return 0;
-  }
-
-  const { format, rest } = parseOutputFormat(args, ["json", "human"], "human", usage);
-  const parsed = parseOptions(
-    rest,
-    [
-      { name: "storage", takesValue: true },
-      { name: "name", takesValue: true },
-      { name: "commit", takesValue: true },
-      { name: "json" },
-    ],
-    usage,
-  );
-
-  if (parsed.positionals.length === 0) {
-    throw syntaxError(`Missing <source> argument. ${usage}`);
-  }
-  if (parsed.positionals.length > 1) {
-    throw syntaxError(`Unexpected positional arguments. ${usage}`);
-  }
-
-  const source = parsed.positionals[0];
-  const isJson = format === "json" || parsed.flags.has("json");
-  const storageRoot = parsed.values.get("storage");
-  const frameworkName = parsed.values.get("name");
-  const commitSha = parsed.values.get("commit");
-
-  const engine = new MetisSubstrateEngine({ storageRoot, cwd: io.cwd });
-  const result = await engine.digestSource(source, { frameworkName, commitSha });
-
-  if (isJson) {
-    io.stdout.write(
-      `${JSON.stringify({ status: "success", command: "metis", subcommand: "digest", data: result }, null, 2)}\n`,
-    );
-    return 0;
-  }
-
-  const lines = [
-    "Metis Digestion Complete",
-    `Source:    ${source}`,
-    `Framework: ${result.framework_id}`,
-    `Digested Skills (${result.skills_digested.length}):`,
-    ...result.skills_digested.map((slug) => `  - ${slug} (${result.physical_skills_dir}/${slug})`),
-    `Components: ${result.components_ingested} ingested, ${result.components_deduplicated} deduplicated`,
-    "Autonomous Verification: Generated (B7 Verification)",
-  ];
-
-  io.stdout.write(`${lines.join("\n")}\n`);
-  return 0;
-}
-
 async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): Promise<number> {
   const usage =
-    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--session-id <id>] [--format json|human] [--storage <path>]";
+    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]";
   if (hasHelp(args)) {
     io.stdout.write(`${usage}\n`);
     return 0;
@@ -157,6 +111,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
       { name: "storage", takesValue: true },
       { name: "submission", takesValue: true },
       { name: "request", takesValue: true },
+      { name: "run-id", takesValue: true },
       { name: "session-id", takesValue: true },
       { name: "json" },
     ],
@@ -167,59 +122,203 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
   const storageRoot = parsed.values.get("storage");
   const submissionArg = parsed.values.get("submission");
   const requestArg = parsed.values.get("request");
+  const runIdArg = parsed.values.get("run-id");
   const sessionId = parsed.values.get("session-id");
+  const resolvedStorageRoot = storageRoot
+    ? isAbsolute(storageRoot)
+      ? storageRoot
+      : resolve(io.cwd, storageRoot)
+    : resolve(io.cwd, ".harness-lab");
 
   if (!submissionArg) {
     throw syntaxError(`Missing required --submission argument. ${usage}`);
   }
 
-  let requestPath: string;
-  if (requestArg) {
-    requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
-  } else if (sessionId) {
-    const baseStorage = storageRoot
-      ? isAbsolute(storageRoot)
-        ? storageRoot
-        : resolve(io.cwd, storageRoot)
-      : resolve(io.cwd, ".harness-lab");
-    requestPath = resolve(baseStorage, "staging", sessionId, "adjudication-request.json");
-  } else {
-    throw syntaxError(`Must provide either --request <path> or --session-id <id>. ${usage}`);
+  if (runIdArg && sessionId && runIdArg !== sessionId) {
+    throw syntaxError("--run-id and legacy --session-id must name the same composition run.");
   }
 
   const submissionPath = isAbsolute(submissionArg)
     ? submissionArg
     : resolve(io.cwd, submissionArg);
+  let rawSubmission: unknown;
+  try {
+    rawSubmission = JSON.parse(await readFile(submissionPath, "utf8")) as unknown;
+  } catch (error) {
+    throw syntaxError(`Could not read coordinator submission '${submissionPath}': ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const parsedSubmission = WorkSubmissionSchema.safeParse(rawSubmission);
+  if (!parsedSubmission.success) {
+    const legacySubmission = JudgmentSubmissionSchema.safeParse(rawSubmission);
+    if (!legacySubmission.success) {
+      throw syntaxError(`Submission must match the coordinator WorkSubmission schema or a valid legacy JudgmentSubmission: ${legacySubmission.error.issues.map((issue) => issue.message).join("; ")}`);
+    }
+    const legacyGuidance = legacyResumeGuidance();
+    const requestedRunId = runIdArg ?? sessionId;
+    if (requestedRunId) {
+      const store = new FileAnalysisArtifactStore(resolve(resolvedStorageRoot, "composition"));
+      const current = await getCompositionStatus(requestedRunId, store);
+      const completionReport = await describeCompletion(current, store);
+      return emitLegacyPending(io, isJson, {
+        run_id: current.run_id,
+        run_revision: current.run_revision,
+        stage_status: current.status,
+        legacy_submission: { artifact_role: "proposal_only", accepted: false, applied: false },
+        next_request: current.next_request,
+        pending_obligations: current.pending_obligations,
+        source_revision_vector: current.sources,
+        source_inventory_root: current.stage_roots.S00,
+        completion_report: completionReport,
+        active_generation_changed: false,
+        active_index_changed: false,
+        active_thread_changed: false,
+        active_provenance_changed: false,
+        semantic_judgment_performed: false,
+        host_execution_performed: false,
+        next_action: current.next_request
+          ? `Prepare or inspect the current request, then submit a matching WorkSubmission with 'evolution-lab compose submit --run ${current.run_id} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`
+          : `Inspect the current run with 'evolution-lab compose status --run ${current.run_id}', prepare its next stage, and submit a matching WorkSubmission with 'evolution-lab compose submit'.`,
+      });
+    }
 
-  const result = await resumeAssimilation({
-    requestPath,
-    submissionPath,
-    storageRoot,
-    cwd: io.cwd,
-  });
+    const frameworkSlug = requestArg
+      ? await readLegacyFrameworkSlug(requestArg, io.cwd)
+      : undefined;
+    if (frameworkSlug) {
+      const analysis = await runAssimilateCommand(
+        ["--repo", frameworkSlug, "--storage-root", resolvedStorageRoot],
+        { cwd: io.cwd },
+      );
+      if (analysis.exitCode === 0) {
+        const analysisData = asRecord(analysis.envelope.data) ?? {};
+        const runId = typeof analysisData.run_id === "string" ? analysisData.run_id : "<run-id>";
+        return emitLegacyPending(io, isJson, {
+          ...analysisData,
+          legacy_submission: { artifact_role: "proposal_only", accepted: false, applied: false },
+          active_generation_changed: false,
+          active_index_changed: false,
+          active_thread_changed: false,
+          active_provenance_changed: false,
+          semantic_judgment_performed: false,
+          host_execution_performed: false,
+          next_action: `Use the prepared S01 request, then submit a matching WorkSubmission with 'evolution-lab compose submit --run ${runId} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`,
+        });
+      }
+    }
+
+    return emitLegacyPending(io, isJson, {
+      run_id: null,
+      run_created: false,
+      legacy_submission: { artifact_role: "proposal_only", accepted: false, applied: false },
+      active_generation_changed: false,
+      active_index_changed: false,
+      active_thread_changed: false,
+      active_provenance_changed: false,
+      semantic_judgment_performed: false,
+      host_execution_performed: false,
+      next_action: legacyGuidance,
+    });
+  }
+  const submission = parsedSubmission.data;
+  const requestedRunId = runIdArg ?? sessionId ?? submission.run_id;
+  if (requestedRunId !== submission.run_id) {
+    throw syntaxError(`Submission run_id '${submission.run_id}' does not match requested run '${requestedRunId}'.`);
+  }
+  if (requestArg) {
+    const requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
+    let suppliedRequest: unknown;
+    try {
+      suppliedRequest = JSON.parse(await readFile(requestPath, "utf8")) as unknown;
+    } catch (error) {
+      throw syntaxError(`Could not read coordinator request '${requestPath}': ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const requestRecord = asRecord(suppliedRequest);
+    const requestData = asRecord(requestRecord?.data) ?? requestRecord;
+    const requestBody = asRecord(requestData?.request) ?? requestData;
+    const suppliedRequestId = requestBody?.request_id;
+    if (typeof suppliedRequestId !== "string") {
+      throw syntaxError("The supplied request file does not contain a coordinator request_id.");
+    }
+    if (suppliedRequestId !== submission.request_id) {
+      throw syntaxError(`Submission request_id '${submission.request_id}' does not match supplied request '${suppliedRequestId}'.`);
+    }
+  }
+
+  const store = new FileAnalysisArtifactStore(resolve(resolvedStorageRoot, "composition"));
+  await getCompositionStatus(requestedRunId, store);
+  const result = await submitStage(requestedRunId, submission, store);
+  const updated = await continueComposition(requestedRunId, store);
+  const completionReport = await describeCompletion(updated, store);
+  const data = {
+    run_id: updated.run_id,
+    run_revision: updated.run_revision,
+    stage_status: updated.status,
+    accepted_submission_ref: result.accepted_submission_ref,
+    resolved_keys: result.resolved_keys,
+    pending_keys: result.pending_keys,
+    conflicts: result.conflicts,
+    next_request: updated.next_request,
+    pending_obligations: updated.pending_obligations,
+    source_revision_vector: updated.sources,
+    source_inventory_root: updated.stage_roots.S00,
+    completion_report: completionReport,
+    active_generation_changed: false,
+  };
 
   if (isJson) {
     io.stdout.write(
-      `${JSON.stringify({ status: "success", command: "metis", subcommand: "resume-assimilation", data: result }, null, 2)}\n`,
+      `${JSON.stringify({ status: "success", command: "metis", subcommand: "resume-assimilation", data }, null, 2)}\n`,
     );
     return 0;
   }
 
   const lines = [
-    "Metis Assimilation Resumption Complete",
-    `Updated Components:         ${result.updatedIndex.stats.total_components}`,
-    `Total Equivalence Classes:  ${result.updatedIndex.stats.total_equivalence_classes}`,
-    `Promoted Canonical Exemplars (${result.promotedExemplars.length}):`,
-    ...(result.promotedExemplars.length > 0
-      ? result.promotedExemplars.map((id) => `  - ${id}`)
-      : ["  (none)"]),
-    `Quarantined Vendor Atoms (${result.quarantinedAtoms.length}):`,
-    ...(result.quarantinedAtoms.length > 0
-      ? result.quarantinedAtoms.map((key) => `  - ${key}`)
-      : ["  (none)"]),
+    "Coordinator Submission Recorded",
+    `Run: ${updated.run_id} (${updated.run_revision})`,
+    `Status: ${updated.status}`,
+    `Run complete: ${completionReport.run_complete}`,
+    `Pending obligations: ${updated.pending_obligations.length}`,
+    "No generation was activated.",
   ];
 
   io.stdout.write(`${lines.join("\n")}\n`);
+  return 0;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
+}
+
+async function readLegacyFrameworkSlug(requestArg: string, cwd: string): Promise<string | undefined> {
+  const requestPath = isAbsolute(requestArg) ? requestArg : resolve(cwd, requestArg);
+  try {
+    const raw = JSON.parse(await readFile(requestPath, "utf8")) as unknown;
+    const root = asRecord(raw);
+    const data = asRecord(root?.data) ?? root;
+    const request = asRecord(data?.request) ?? data;
+    return typeof request?.framework_slug === "string" ? request.framework_slug : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function legacyResumeGuidance(): string {
+  return "Legacy assimilation judgments are proposal-only and were not applied. No active Metis index, Thread, provenance, or generation was changed. Start a coordinator run with 'evolution-lab compose start --request <pinned-compose-request.json> --out <analysis-root>', prepare its current stage with 'evolution-lab compose prepare --run <run-id> --stage S01 --out <analysis-root>', then submit a matching WorkSubmission with 'evolution-lab compose submit --run <run-id> --submission <file> --out <analysis-root>'. If --request identifies a registered framework, this command starts a pending S01 composition run and returns its run ID. The run remains pending until current coordinator work is submitted.";
+}
+
+function emitLegacyPending(io: CliIO, isJson: boolean, data: Record<string, unknown>): number {
+  if (isJson) {
+    io.stdout.write(`${JSON.stringify({ status: "pending_adjudication", command: "metis", subcommand: "resume-assimilation", data }, null, 2)}\n`);
+    return 0;
+  }
+  io.stdout.write([
+    "Legacy judgment was not applied.",
+    `Pending composition run: ${String(data.run_id ?? "unknown")}`,
+    "No active Metis index, Thread, provenance, or generation was changed.",
+    `Next: ${String(data.next_action ?? "Use evolution-lab compose status, prepare, and submit with a current WorkSubmission.")}`,
+  ].join("\n") + "\n");
   return 0;
 }
 

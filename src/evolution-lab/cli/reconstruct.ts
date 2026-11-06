@@ -83,6 +83,15 @@ export async function runReconstructCommand(
     const metadataPath = join(storageRoot, "reconstructions", reconstructionId);
     await writeReconstruction(outputPath, metadataPath, reconstructed, structuralReport, behavioralReport);
     const data = {
+artifact_role: "reconstruction_proposal",
+accepted: false,
+run_complete: false,
+proposal_status: "structurally_checked",
+claims: { accepted_shared_core_executable_realization: false },
+pending_obligations: [
+"Semantic judgments and executable realization must be accepted through the composition coordinator.",
+...(behavioralReport ? ["Injected behavioral results are diagnostic only; host-issued execution receipts are still required."] : []),
+],
       framework_id: reconstructed.framework_id,
       commit_sha: reconstructed.commit_sha,
       target_format: reconstructed.target_format,

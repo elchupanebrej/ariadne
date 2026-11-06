@@ -161,11 +161,11 @@ export const REFERENCE_FRAMEWORKS: readonly FrameworkSourceConfig[] = [
   {
     framework_id: "fmk:obra-superpowers",
     name: "Obra Superpowers",
-    slug: "obra-superpowers",
+    slug: "superpowers",
     description: "Skills and workflow definitions for advanced autonomous agent pair programming.",
     repository_url: "https://github.com/obra/superpowers.git",
     default_ref: "main",
-    pinned_commit_sha: "2222222222222222222222222222222222222222",
+    pinned_commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
     adapter_type: "agent-skills",
     discovery_patterns: ["skills/*/SKILL.md", "skills/**/prompt.txt", "AGENTS.md"],
     exclude_patterns: [".git/**", "node_modules/**", "dist/**"],

@@ -126,6 +126,7 @@ export const AuditLedgerEntrySchema = z.object({
   framework_slug: z.string(),
   old_commit_sha: GitCommitShaSchema.nullable(),
   new_commit_sha: GitCommitShaSchema,
+  analysis_status: z.enum(["not_needed", "pending"]).optional(),
   drift_detected: z.boolean(),
   drift_categories: z.array(DriftCategorySchema),
   severity: DriftAlertSeveritySchema,

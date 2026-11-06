@@ -48,10 +48,12 @@ export const RouteTaskSchema = z.object({
 });
 export type RouteTask = z.infer<typeof RouteTaskSchema>;
 
+type RouteTransitionCondition = TransitionCondition | "ON_CHECKPOINT_RECOVERY";
+
 export interface RouteTransitionStep {
   from_phase_id: string;
   target_phase_id: string;
-  condition: TransitionCondition;
+  condition: RouteTransitionCondition;
   bypassed_phase_ids: string[];
 }
 

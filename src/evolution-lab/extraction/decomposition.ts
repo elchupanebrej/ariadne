@@ -628,6 +628,9 @@ async function readGitArchive(sourceTarPath: string, manifest: SnapshotManifest)
   const excluded = new Set(manifest.excluded_files.map((file) => file.path));
   const files = new Map<string, Buffer>();
   let paxPath: string | undefined;
+  let paxLinkPath: Buffer | undefined;
+  let globalPaxPath: string | undefined;
+  let globalPaxLinkPath: Buffer | undefined;
   let longPath: string | undefined;
   while (true) {
     const header = await reader.readExactly(512);
@@ -635,17 +638,28 @@ async function readGitArchive(sourceTarPath: string, manifest: SnapshotManifest)
     if (header.every((byte) => byte === 0)) break;
     const type = String.fromCharCode(header[156] ?? 0);
     const size = parseTarNumber(header.subarray(124, 136));
-    const path = archiveEntryPath(header, paxPath ?? longPath);
-    paxPath = undefined;
-    longPath = undefined;
     if (type === "x" || type === "g" || type === "L") {
       const metadata = await reader.readExactly(size);
       if (!metadata) throw new Error("Source tar ended inside an extended header");
-      if (type === "x" || type === "g") paxPath = parsePaxPath(metadata) ?? undefined;
+      if (type === "x" || type === "g") {
+        const attributes = parsePaxAttributes(metadata);
+        if (type === "g") {
+          globalPaxPath = attributes.path ?? globalPaxPath;
+          globalPaxLinkPath = attributes.linkpath ?? globalPaxLinkPath;
+        } else {
+          paxPath = attributes.path ?? paxPath;
+          paxLinkPath = attributes.linkpath ?? paxLinkPath;
+        }
+      }
       if (type === "L") longPath = metadata.toString("utf8").replace(/[\0\n]+$/g, "");
       await reader.skip(tarPadding(size));
       continue;
     }
+    const path = archiveEntryPath(header, paxPath ?? longPath ?? globalPaxPath);
+    const linkPath = paxLinkPath ?? globalPaxLinkPath;
+    paxPath = undefined;
+    paxLinkPath = undefined;
+    longPath = undefined;
     if (type === "5") {
       await reader.skip(size + tarPadding(size));
       continue;
@@ -657,7 +671,20 @@ async function readGitArchive(sourceTarPath: string, manifest: SnapshotManifest)
     if (files.has(path)) throw new Error(`Source tar contains duplicate file '${path}'`);
     const record = expected.get(path);
     if (!record && !excluded.has(path)) throw new Error(`Source tar contains unmanifested file '${path}'`);
-    const linkBytes = isLink ? Buffer.from(readTarString(header, 157, 100), "utf8") : undefined;
+    if (record) {
+      const manifestIsSymlink = record.git_mode === "120000";
+      if (manifestIsSymlink !== isLink || (!manifestIsSymlink && !isRegular)) {
+        throw new Error(`Snapshot file type mismatch for '${path}': tar typeflag '${type}' disagrees with manifest git_mode '${record.git_mode}'`);
+      }
+      if (!manifestIsSymlink) {
+        const archiveExecutable = (parseTarNumber(header.subarray(100, 108)) & 0o111) !== 0;
+        const manifestExecutable = record.git_mode === "100755";
+        if (archiveExecutable !== manifestExecutable) {
+          throw new Error(`Snapshot file executable mode mismatch for '${path}': tar mode disagrees with manifest git_mode '${record.git_mode}'`);
+        }
+      }
+    }
+    const linkBytes = isLink ? linkPath ?? readTarBytes(header, 157, 100) : undefined;
     if (record) {
       const content = linkBytes ?? await reader.readExactly(size);
       if (!content) throw new Error(`Source tar ended while reading '${path}'`);
@@ -713,9 +740,12 @@ function archiveEntryPath(header: Buffer, extendedPath?: string): string {
   return prefix ? `${prefix}/${name}` : name;
 }
 function readTarString(header: Buffer, start: number, length: number): string {
+  return readTarBytes(header, start, length).toString("utf8");
+}
+function readTarBytes(header: Buffer, start: number, length: number): Buffer {
   const value = header.subarray(start, start + length);
   const nul = value.indexOf(0);
-  return value.subarray(0, nul < 0 ? value.length : nul).toString("utf8");
+  return value.subarray(0, nul < 0 ? value.length : nul);
 }
 function parseTarNumber(field: Buffer): number {
   if (field[0]! & 0x80) {
@@ -731,19 +761,31 @@ function parseTarNumber(field: Buffer): number {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error("Source tar contains an invalid numeric field");
   return value;
 }
-function parsePaxPath(metadata: Buffer): string | undefined {
+function parsePaxAttributes(metadata: Buffer): { path?: string; linkpath?: Buffer } {
+  let path: string | undefined;
+  let linkpath: Buffer | undefined;
   let offset = 0;
   while (offset < metadata.length) {
     const separator = metadata.indexOf(0x20, offset);
-    if (separator < 0) return undefined;
-    const length = Number.parseInt(metadata.subarray(offset, separator).toString("ascii"), 10);
-    if (!Number.isSafeInteger(length) || length <= 0 || offset + length > metadata.length) return undefined;
-    const field = metadata.subarray(separator + 1, offset + length - 1).toString("utf8");
-    const equals = field.indexOf("=");
-    if (equals >= 0 && field.slice(0, equals) === "path") return field.slice(equals + 1);
-    offset += length;
+    if (separator < 0) throw new Error("Source tar contains a malformed PAX record");
+    const lengthText = metadata.subarray(offset, separator).toString("ascii");
+    if (!/^\d+$/.test(lengthText)) throw new Error("Source tar contains an invalid PAX record length");
+    const length = Number.parseInt(lengthText, 10);
+    const recordEnd = offset + length;
+    if (!Number.isSafeInteger(length) || length <= 0 || recordEnd > metadata.length || recordEnd <= separator + 1 || metadata[recordEnd - 1] !== 0x0a) {
+      throw new Error("Source tar contains an invalid PAX record length");
+    }
+    const field = metadata.subarray(separator + 1, recordEnd - 1);
+    const equals = field.indexOf(0x3d);
+    if (equals >= 0) {
+      const key = field.subarray(0, equals).toString("ascii");
+      const value = field.subarray(equals + 1);
+      if (key === "path") path = value.toString("utf8");
+      if (key === "linkpath") linkpath = Buffer.from(value);
+    }
+    offset = recordEnd;
   }
-  return undefined;
+  return { ...(path === undefined ? {} : { path }), ...(linkpath === undefined ? {} : { linkpath }) };
 }
 function tarPadding(size: number): number { return (512 - (size % 512)) % 512; }
 function validateTarPath(path: string): void {

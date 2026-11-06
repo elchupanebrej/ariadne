@@ -62,7 +62,7 @@ export type NavigationProjectionInput = z.input<typeof NavigationProjectionInput
 
 export const NavigationProjectionFileSchema = z.object({
   path: NormalizedRelativePathSchema,
-  role: z.enum(["master-path", "skill-catalog", "navigator", "accepted-skill", "generation-manifest"]),
+  role: z.enum(["master-path", "skill-catalog", "navigator", "accepted-skill", "candidate-skill", "generation-manifest"]),
   content: z.string(),
   content_hash: z.string().regex(/^[a-f0-9]{64}$/),
   byte_length: z.number().int().nonnegative(),

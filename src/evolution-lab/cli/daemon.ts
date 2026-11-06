@@ -8,7 +8,6 @@ import { runDaemon, type RunDaemonOptions } from "../daemon/engine.js";
 
 export interface DaemonCommandOptions {
   cwd?: string;
-  downstreamImpactRunner?: RunDaemonOptions["downstreamImpactRunner"];
   runner?: (config: DaemonConfig, options: RunDaemonOptions) => Promise<unknown>;
 }
 
@@ -46,6 +45,9 @@ export async function runDaemonCommand(
 ): Promise<DaemonCommandResult> {
   const startedAt = Date.now();
   try {
+    if ("downstreamImpactRunner" in options) {
+      throw new DaemonCommandError("Daemon semantic runner callbacks are retired; source changes are recorded as pending analysis.", 1);
+    }
     const parsed = parseArguments(argv);
     const cwd = options.cwd ?? process.cwd();
     const configPath = isAbsolute(parsed.configPath) ? parsed.configPath : resolve(cwd, parsed.configPath);
@@ -63,7 +65,6 @@ export async function runDaemonCommand(
       cwd,
       once: parsed.once,
       pollIntervalSeconds: parsed.pollIntervalSeconds,
-      downstreamImpactRunner: options.downstreamImpactRunner,
     };
     const data = await runner(config, runOptions);
     const failures = getRunFailures(data);

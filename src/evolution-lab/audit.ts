@@ -41,10 +41,14 @@ import {
   evaluateDownstreamImpact,
   executeIncrementalDecomposition,
   dispatchDriftAlert,
-  type DownstreamImpactBenchmarkRunner,
   type GitRunner,
 } from "./daemon/engine.js";
-import { DaemonConfigSchema, DaemonPollingTargetSchema, WebhookConfigSchema } from "./daemon/schemas.js";
+import {
+  DaemonConfigSchema,
+  DaemonPollingTargetSchema,
+  WebhookConfigSchema,
+  type DownstreamImpactMeasurement,
+} from "./daemon/schemas.js";
 
 export const EVOLUTION_LAB_QUALITY_GATES = [
   { gate_id: "stage1.metamodel", stage: 1, name: "Metamodel" },
@@ -69,8 +73,15 @@ export interface EvolutionLabQualityAuditInput {
   benchmarkRunner?: BenchmarkRunner;
   benchmarkIterations?: number;
   behavioralRunner?: DifferentialBehavioralRunner;
-  daemonImpactRunner?: DownstreamImpactBenchmarkRunner;
+  daemonImpactRunner?: AuditDownstreamImpactRunner;
 }
+
+export type AuditDownstreamImpactRunner = (input: {
+  readonly framework_slug: string;
+  readonly old_upstream: CanonicalIRDocument;
+  readonly updated_upstream: CanonicalIRDocument;
+  readonly hybrid: CanonicalIRDocument;
+}) => DownstreamImpactMeasurement | Promise<DownstreamImpactMeasurement>;
 
 export interface EvolutionLabQualityAuditCheck {
   check_id: string;
@@ -607,7 +618,6 @@ async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Pr
       runGit,
       now,
     });
-    let processChangeCalls = 0;
     const ledgerPath = join(root, "audit-ledger.jsonl");
     const cachedCycle = await executePollCycle({
       target,
@@ -618,10 +628,6 @@ async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Pr
       now,
       cwd: root,
       ledgerPath,
-      processRemoteChange: async () => {
-        processChangeCalls += 1;
-        return null;
-      },
     });
     const ledgerEntries = await readAuditLedgerFile(ledgerPath);
     const payload = JSON.stringify({ audit: true, framework: framework.slug });
@@ -712,7 +718,7 @@ async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Pr
     return [
       check("daemon_lock_lifecycle", lockResult.acquired && lockReleased, "Daemon lock can be acquired and released by its owner", `acquired=${lockResult.acquired}; released=${lockReleased}`, `lock_path=${lockPath}; lock_id=${lockResult.lock?.lock_id ?? "missing"}`),
       check("daemon_remote_head_probe", changedProbe.has_changed && changedProbe.remote_commit_sha === commitSha && changedProbe.short_circuited === false, "Injected remote-head probe detects a changed valid commit", `changed=${changedProbe.has_changed}; sha=${changedProbe.remote_commit_sha}`, `framework=${changedProbe.framework_slug}; branch=${changedProbe.target_branch}; duration_ms=${changedProbe.probe_duration_ms}`),
-      check("daemon_cache_short_circuit", cachedCycle.shortCircuited && cachedCycle.probe.short_circuited && processChangeCalls === 0, "Unchanged indexed commit skips expensive target processing", `short_circuited=${cachedCycle.shortCircuited}; process_calls=${processChangeCalls}`, `indexed_sha=${commitSha}; remote_sha=${cachedCycle.probe.remote_commit_sha}`),
+      check("daemon_cache_short_circuit", cachedCycle.shortCircuited && cachedCycle.probe.short_circuited && cachedCycle.auditEntry.analysis_status === "not_needed", "Unchanged observed commit does not require follow-up analysis", `short_circuited=${cachedCycle.shortCircuited}; analysis_status=${cachedCycle.auditEntry.analysis_status}`, `known_sha=${commitSha}; remote_sha=${cachedCycle.probe.remote_commit_sha}`),
       check("daemon_incremental_ast_cache", incremental.file_diff.unchanged_files.includes(unchangedPath) && parsedChangedPaths.length === 1 && parsedChangedPaths[0] === changedPath && incremental.reused_components_count > 0 && cacheRatioInSpecRange && componentCountParity && incrementalSchemaValid, "Incremental decomposition reparses only modified files, preserves valid component counts, and caches 0.40–0.90 of components", `parsed=${parsedChangedPaths.join(",")}; reused=${incremental.reused_components_count}/${incremental.total_components_count}; cached_ratio=${incremental.cached_component_ratio}; component_parity=${componentCountParity}; schema_valid=${incrementalSchemaValid}`, `modified=${incremental.file_diff.modified_files.join(",")}; unchanged=${incremental.file_diff.unchanged_files.join(",")}; full_recompute_components=${fullRecompute.document.component_definitions.length}`),
       check("daemon_hmac_verification", verifyWebhookHmacSignature(payload, secret, signature) && !verifyWebhookHmacSignature(payload, secret, alteredSignature), "HMAC verifies the exact payload and rejects a modified signature", `valid=${verifyWebhookHmacSignature(payload, secret, signature)}; altered=${verifyWebhookHmacSignature(payload, secret, alteredSignature)}`, `signature_prefix=${signature.slice(0, 16)}`),
       check("daemon_webhook_dispatch_hmac", webhookSucceeded, "Breaking drift dispatches a webhook whose signature authenticates the exact serialized JSON body", `breaking=${webhookEvaluation.is_breaking}; dispatched=${webhookDispatch.dispatches.length}; success=${webhookDispatch.dispatches[0]?.success ?? false}; hmac_valid=${verifyWebhookHmacSignature(postedBody, secret, postedSignature)}`, `status=${webhookDispatch.dispatches[0]?.status_code ?? 0}; signature=${postedSignature.slice(0, 16)}; body_bytes=${Buffer.byteLength(postedBody)}`),

@@ -6,6 +6,7 @@ import {
 import {
   EVIDENTIARY_LADDER_METHODS,
   SkillCatalogSchema,
+  SkillVerificationEvidenceSchema,
   type ApprovedSkillCatalogEntry,
   type EvidentiaryRung,
   type SkillCatalog,
@@ -21,6 +22,7 @@ const ContractRequirementsSchema = z.object({
   required_context_outputs: z.array(ContextPointerTypeSchema).default([]),
   required_dependencies: z.array(z.string().min(1)).default([]),
   required_modes: z.array(z.string().min(1)).default([]),
+  excluded_bundle_refs: z.array(z.string().min(1)).default([]),
   preferred_context_inputs: z.array(ContextPointerTypeSchema).default([]),
   preferred_context_outputs: z.array(ContextPointerTypeSchema).default([]),
   preferred_dependencies: z.array(z.string().min(1)).default([]),
@@ -44,6 +46,8 @@ export const SkillRecommendationTaskSchema = z.object({
   host: z.object({
     runtime_id: z.string().min(1),
     capabilities: z.array(z.string().min(1)),
+    available_bins: z.array(z.string().min(1)).default([]),
+    target_profiles: z.array(z.string().min(1)).default([]),
   }),
   clarifications: z.array(RecommendationClarificationSchema).default([]),
 }).superRefine((task, ctx) => {
@@ -69,6 +73,7 @@ export const SkillRecommendationExclusionReasonSchema = z.enum([
   "gate-attestation-incomplete",
   "skill-not-attested",
   "hard-task-mismatch",
+  "excluded-by-hard-constraint",
   "contract-requirement-unsatisfied",
   "required-host-capability-unavailable",
 ]);
@@ -120,10 +125,54 @@ export const SkillRecommendationResultSchema = z.object({
 });
 export type SkillRecommendationResult = z.infer<typeof SkillRecommendationResultSchema>;
 
+export const AcceptedNavigationRecommendationCandidateSchema = z.object({
+  skill_id: z.string().min(1),
+  task_capabilities: z.array(z.string().min(1)),
+  preferred_host_capabilities: z.array(z.string().min(1)),
+  capability_metadata: z.object({
+    task_type: z.string().min(1),
+    description: z.string().min(1),
+    supported_tools: z.array(z.string().min(1)).optional(),
+  }).strict(),
+  typed_contracts: z.object({
+    inputs: z.record(z.string(), z.string()),
+    outputs: z.record(z.string(), z.string()),
+  }).strict(),
+  runtime_requirements: z.object({
+    target_profiles: z.array(z.string()).optional(),
+    required_bins: z.array(z.string()).optional(),
+  }).strict().optional(),
+  dependencies: z.array(z.object({
+    target_bundle_ref: z.string().min(1),
+    kind: z.enum(["setup", "policy", "subskill", "verification"]),
+    required: z.boolean(),
+    invocation_site: z.string().optional(),
+  }).strict()),
+  modes: z.record(z.string(), z.unknown()),
+  verification_evidence: z.array(SkillVerificationEvidenceSchema),
+}).strict();
+export type AcceptedNavigationRecommendationCandidate = z.infer<typeof AcceptedNavigationRecommendationCandidateSchema>;
+
+interface ParetoCandidate {
+  skill_id: string;
+  manifest: {
+    tools: string[];
+    compatibility: string[];
+    context_in: Array<{ type: ContextPointerType }>;
+    context_out: Array<{ type: ContextPointerType }>;
+    dependencies: Array<{ id: string }>;
+    modes: Array<{ name: string }>;
+  };
+  task_capabilities: string[];
+  preferred_host_capabilities: string[];
+  runtime_requirements: { target_profiles?: string[]; required_bins?: string[] };
+  verification_evidence: Array<{ claim_id: string; rung: EvidentiaryRung; evidence_refs: string[] }>;
+}
+
 type Criteria = SkillRecommendationResult["candidates"][number]["criteria"];
 
 interface EvaluatedCandidate {
-  skill: ApprovedSkillCatalogEntry;
+  skill: ParetoCandidate;
   criteria: Criteria;
   evidenceByClaim: Map<string, { rung: EvidentiaryRung; evidence_refs: string[] }>;
   dominates: string[];
@@ -149,7 +198,7 @@ function difference(left: readonly string[], right: ReadonlySet<string>): string
   return uniqueSorted(left.filter((item) => !right.has(item)));
 }
 
-function manifestModes(skill: ApprovedSkillCatalogEntry): Set<string> {
+function manifestModes(skill: ParetoCandidate): Set<string> {
   return new Set((skill.manifest.modes ?? []).map((mode) => mode.name));
 }
 
@@ -162,7 +211,7 @@ function contractPreferenceIds(task: SkillRecommendationTask): string[] {
   ]);
 }
 
-function contractManifestIds(skill: ApprovedSkillCatalogEntry): Set<string> {
+function contractManifestIds(skill: ParetoCandidate): Set<string> {
   return new Set([
     ...skill.manifest.context_in.map(({ type }) => `input:${type}`),
     ...skill.manifest.context_out.map(({ type }) => `output:${type}`),
@@ -172,7 +221,7 @@ function contractManifestIds(skill: ApprovedSkillCatalogEntry): Set<string> {
 }
 
 function missingRequiredContract(
-  skill: ApprovedSkillCatalogEntry,
+  skill: ParetoCandidate,
   task: SkillRecommendationTask,
 ): string[] {
   const declared = contractManifestIds(skill);
@@ -185,7 +234,7 @@ function missingRequiredContract(
 }
 
 function evaluateEvidence(
-  skill: ApprovedSkillCatalogEntry,
+  skill: ParetoCandidate,
   task: SkillRecommendationTask,
 ): { criteria: Criteria["verification_evidence"]; byClaim: Map<string, { rung: EvidentiaryRung; evidence_refs: string[] }> } {
   const byClaim = new Map(skill.verification_evidence.map((entry) => [entry.claim_id, entry]));
@@ -213,9 +262,18 @@ function evaluateEvidence(
 }
 
 function evaluateCandidate(
-  skill: ApprovedSkillCatalogEntry,
+  skill: ParetoCandidate,
   task: SkillRecommendationTask,
 ): { evaluated?: EvaluatedCandidate; exclusion?: SkillRecommendationResult["excluded"][number] } {
+  if (task.excluded_bundle_refs.includes(skill.skill_id)) {
+    return {
+      exclusion: {
+        skill_id: skill.skill_id,
+        reason: "excluded-by-hard-constraint",
+        missing: [`excluded bundle ref: ${skill.skill_id}`],
+      },
+    };
+  }
   const declaredCapabilities = stringSet(skill.task_capabilities);
   const covered = task.task_capabilities
     .filter(({ id }) => declaredCapabilities.has(id))
@@ -256,6 +314,22 @@ function evaluateCandidate(
         skill_id: skill.skill_id,
         reason: "required-host-capability-unavailable",
         missing: uniqueSorted(missingRuntimeCapabilities),
+      },
+    };
+  }
+  const availableBins = stringSet(task.host.available_bins);
+  const missingBins = skill.runtime_requirements.required_bins?.filter((bin) => !availableBins.has(bin)) ?? [];
+  const availableProfiles = stringSet(task.host.target_profiles.length > 0 ? task.host.target_profiles : [task.host.runtime_id]);
+  const targetProfiles = skill.runtime_requirements.target_profiles ?? [];
+  const missingProfiles = targetProfiles.length > 0 && !targetProfiles.some((profile) => availableProfiles.has(profile))
+    ? [`target_profile:${targetProfiles.join("|")}`]
+    : [];
+  if (missingBins.length > 0 || missingProfiles.length > 0) {
+    return {
+      exclusion: {
+        skill_id: skill.skill_id,
+        reason: "required-host-capability-unavailable",
+        missing: uniqueSorted([...missingBins.map((bin) => `bin:${bin}`), ...missingProfiles]),
       },
     };
   }
@@ -377,7 +451,7 @@ function dominates(
 }
 
 function rankCandidates(
-  catalog: SkillCatalog,
+  catalog: { skills: ParetoCandidate[]; rejected: SkillRecommendationResult["excluded"] },
   task: SkillRecommendationTask,
 ): RankedCandidates {
   const candidates: EvaluatedCandidate[] = [];
@@ -423,30 +497,12 @@ function addTaskCapabilities(
   };
 }
 
-function clarificationCanChangeFrontier(
-  catalog: SkillCatalog,
+function recommendComparableCandidates(
+  candidates: ParetoCandidate[],
+  rejected: SkillRecommendationResult["excluded"],
   task: SkillRecommendationTask,
-): SkillRecommendationTask["clarifications"][number] | undefined {
-  for (const clarification of task.clarifications) {
-    const frontiers = clarification.options.map((option) =>
-      rankCandidates(catalog, addTaskCapabilities(task, option.add_task_capabilities))
-        .frontier
-        .map(({ skill }) => skill.skill_id)
-        .sort((a, b) => a.localeCompare(b))
-        .join("\u0000"),
-    );
-    if (new Set(frontiers).size > 1) return clarification;
-  }
-  return undefined;
-}
-
-/** Recommends only from the gate-approved catalog using independent Pareto criteria. */
-export function recommendSkill(
-  catalogInput: SkillCatalog,
-  taskInput: SkillRecommendationTaskInput,
 ): SkillRecommendationResult {
-  const catalog = SkillCatalogSchema.parse(catalogInput);
-  const task = SkillRecommendationTaskSchema.parse(taskInput);
+  const catalog = { skills: candidates, rejected };
   const ranked = rankCandidates(catalog, task);
   const frontierIds = ranked.frontier.map(({ skill }) => skill.skill_id)
     .sort((a, b) => a.localeCompare(b));
@@ -474,6 +530,92 @@ export function recommendSkill(
       },
     } : {}),
   });
+}
+
+function normalizeLegacyCandidate(skill: ApprovedSkillCatalogEntry): ParetoCandidate {
+  return {
+    skill_id: skill.skill_id,
+    manifest: {
+      tools: skill.manifest.tools,
+      compatibility: skill.manifest.compatibility,
+      context_in: skill.manifest.context_in,
+      context_out: skill.manifest.context_out,
+      dependencies: skill.manifest.dependencies,
+      modes: skill.manifest.modes ?? [],
+    },
+    task_capabilities: skill.task_capabilities,
+    preferred_host_capabilities: skill.preferred_host_capabilities,
+    runtime_requirements: {},
+    verification_evidence: skill.verification_evidence,
+  };
+}
+
+/** Applies the same independent-criteria Pareto shortlist to an eligible S09 catalog. */
+export function recommendAcceptedNavigationCandidates(
+  candidateValues: readonly AcceptedNavigationRecommendationCandidate[],
+  rejectedValues: readonly { bundle_ref: string; status: "pending" | "rejected"; reason: "missing-bundle-scoped-evidence" | "bundle-gate-failed" }[],
+  taskValue: unknown,
+): SkillRecommendationResult {
+  const candidates = candidateValues.map((value) => AcceptedNavigationRecommendationCandidateSchema.parse(value));
+  const skillIds = candidates.map((candidate) => candidate.skill_id);
+  if (new Set(skillIds).size !== skillIds.length) throw new Error("Duplicate eligible candidate skill id");
+  const task = SkillRecommendationTaskSchema.parse(taskValue);
+  const normalized = candidates.map((candidate): ParetoCandidate => ({
+    skill_id: candidate.skill_id,
+    manifest: {
+      tools: candidate.capability_metadata.supported_tools ?? [],
+      compatibility: candidate.runtime_requirements?.target_profiles ?? [],
+      context_in: Object.keys(candidate.typed_contracts.inputs)
+        .filter((type): type is ContextPointerType => ContextPointerTypeSchema.safeParse(type).success)
+        .map((type) => ({ type })),
+      context_out: Object.keys(candidate.typed_contracts.outputs)
+        .filter((type): type is ContextPointerType => ContextPointerTypeSchema.safeParse(type).success)
+        .map((type) => ({ type })),
+      dependencies: candidate.dependencies.map((dependency) => ({ id: dependency.target_bundle_ref })),
+      modes: Object.keys(candidate.modes).map((name) => ({ name })),
+    },
+    task_capabilities: candidate.task_capabilities,
+    preferred_host_capabilities: candidate.preferred_host_capabilities,
+    runtime_requirements: candidate.runtime_requirements ?? {},
+    verification_evidence: candidate.verification_evidence,
+  }));
+  const rejected = rejectedValues.map((entry) => ({
+    skill_id: entry.bundle_ref,
+    reason: entry.status === "rejected" && entry.reason === "bundle-gate-failed" ? "gate-failed" as const : "gate-attestation-incomplete" as const,
+    missing: [],
+  }));
+  return recommendComparableCandidates(normalized, rejected, task);
+}
+
+function clarificationCanChangeFrontier(
+  catalog: { skills: ParetoCandidate[]; rejected: SkillRecommendationResult["excluded"] },
+  task: SkillRecommendationTask,
+): SkillRecommendationTask["clarifications"][number] | undefined {
+  for (const clarification of task.clarifications) {
+    const frontiers = clarification.options.map((option) =>
+      rankCandidates(catalog, addTaskCapabilities(task, option.add_task_capabilities))
+        .frontier
+        .map(({ skill }) => skill.skill_id)
+        .sort((a, b) => a.localeCompare(b))
+        .join("\u0000"),
+    );
+    if (new Set(frontiers).size > 1) return clarification;
+  }
+  return undefined;
+}
+
+/** Recommends only from the gate-approved catalog using independent Pareto criteria. */
+export function recommendSkill(
+  catalogInput: SkillCatalog,
+  taskInput: SkillRecommendationTaskInput,
+): SkillRecommendationResult {
+  const catalog = SkillCatalogSchema.parse(catalogInput);
+  const task = SkillRecommendationTaskSchema.parse(taskInput);
+  return recommendComparableCandidates(
+    catalog.skills.map(normalizeLegacyCandidate),
+    catalog.rejected.map((entry) => ({ skill_id: entry.skill_id, reason: entry.reason, missing: [] })),
+    task,
+  );
 }
 
 export type { ContextPointerType };

@@ -21,10 +21,13 @@ export {
   SkillRecommendationTaskSchema,
   SkillRecommendationExclusionReasonSchema,
   SkillRecommendationResultSchema,
+  AcceptedNavigationRecommendationCandidateSchema,
   recommendSkill,
+  recommendAcceptedNavigationCandidates,
   type SkillRecommendationTask,
   type SkillRecommendationTaskInput,
   type SkillRecommendationResult,
+  type AcceptedNavigationRecommendationCandidate,
 } from "./recommendation.js";
 
 export {
@@ -74,3 +77,75 @@ export {
   type NavigationFileWrite,
   type NavigationPromotionPlan,
 } from "./reconciliation.js";
+
+export {
+  AcceptedNavigationProjectionFileSchema,
+  AcceptedNavigationGenerationManifestSchema,
+  AcceptedThreadMasterPathSchema,
+  BundleScopedGateReceiptSchema,
+  BundleScopedClaimEvidenceSchema,
+  BundleNavigationEvidenceSchema,
+  AcceptedThreadNavigationCatalogSchema,
+  recommendAcceptedThreadNavigation,
+  compileAcceptedThreadNavigationProjection,
+  computeNavigationArtifactSetRoot,
+  type BundleNavigationEvidence,
+  type AcceptedThreadNavigationCatalog,
+  type AcceptedThreadNavigationProjection,
+  type AcceptedNavigationProjectionFile,
+  type AcceptedThreadRoute,
+  type AcceptedThreadRouteDecision,
+} from "./accepted-thread-projection.js";
+
+export {
+  planAcceptedThreadRoute,
+} from "./accepted-thread-routing.js";
+
+export {
+  NAVIGATION_PROTOCOL_VERSION,
+  NAVIGATION_SCHEMA_VERSION,
+  NAVIGATION_CLI_FEATURES,
+  ContextPointerBindingSchema,
+  ContextPointerBindingsSchema,
+  NavigationCapabilityRequirementSchema,
+  NavigationTaskSchema,
+  NavigationEvidenceRefSchema,
+  HostInspectionSchema,
+  StepResultSchema,
+  HostCursorSchema,
+  NavigationRoutePlanSchema,
+  NextStepRequestSchema,
+  NavigationNextDecisionSchema,
+  NavigationRouteDecisionSchema,
+  BundleLoadBindingsSchema,
+  NavigationLoadResponseSchema,
+  NavigationOpenResponseSchema,
+  NavigationCatalogResponseSchema,
+  NavigationShowResponseSchema,
+  NavigationRecommendationResponseSchema,
+  NavigationCandidateCompileResponseSchema,
+  type NavigationTask,
+  type StepResult,
+  type HostCursor,
+  type NavigationRoutePlan,
+  type NextStepRequest,
+  type NavigationNextDecision,
+  type NavigationRouteDecision,
+  type NavigationLoadResponse,
+  type BundleLoadBindings,
+} from "./host-protocol.js";
+
+export {
+  NavigationHostError,
+  openCandidateManifest,
+  navigationTaskDigest,
+  openCandidateResponse,
+  candidateCatalogResponse,
+  candidateShowResponse,
+  candidateRecommendationResponse,
+  candidateRouteResponse,
+  candidateLoadResponse,
+  candidateNextResponse,
+  type OpenedCandidateManifest,
+  type NavigationRoutePlan as CandidateNavigationRoutePlan,
+} from "./host-runtime.js";

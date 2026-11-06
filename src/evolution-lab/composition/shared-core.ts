@@ -1,4 +1,5 @@
 import { computeCanonicalDigest } from "./canonical-serialization.js";
+import { recordResultDependencies } from "./invalidation.js";
 import type {
   AcceptedSharedCore,
   AccumulatedRelations,
@@ -26,6 +27,27 @@ export class SharedCoreError extends Error {
   }
 }
 
+const blockIndexCache = new WeakMap<
+  AccumulatedRelations,
+  Map<string, { relation: RelationVerdictKind; rationale?: string }>
+>();
+
+function getBlockIndex(
+  accumulated: AccumulatedRelations,
+): Map<string, { relation: RelationVerdictKind; rationale?: string }> {
+  let index = blockIndexCache.get(accumulated);
+  if (!index) {
+    index = new Map();
+    for (const b of Object.values(accumulated.block_verdicts || {})) {
+      for (const cellKey of b.cell_keys) {
+        index.set(cellKey, { relation: b.relation, rationale: b.rationale });
+      }
+    }
+    blockIndexCache.set(accumulated, index);
+  }
+  return index;
+}
+
 export function lookupRelation(
   atomA: string,
   atomB: string,
@@ -46,11 +68,15 @@ export function lookupRelation(
     return { relation: v.relation, direction: dir, rationale: v.rationale };
   }
 
-  // Check block verdicts
-  for (const b of Object.values(accumulated.block_verdicts || {})) {
-    if (b.cell_keys.includes(cellKey1) || b.cell_keys.includes(cellKey2)) {
-      return { relation: b.relation, rationale: b.rationale };
-    }
+  // Check block verdicts via indexed Map
+  const blockIndex = getBlockIndex(accumulated);
+  const fromBlock1 = blockIndex.get(cellKey1);
+  if (fromBlock1) {
+    return { relation: fromBlock1.relation, rationale: fromBlock1.rationale };
+  }
+  const fromBlock2 = blockIndex.get(cellKey2);
+  if (fromBlock2) {
+    return { relation: fromBlock2.relation, rationale: fromBlock2.rationale };
   }
 
   return null;
@@ -180,13 +206,15 @@ export async function submitSharedCore(
     if (!classDef.members || !Array.isArray(classDef.members) || classDef.members.length < 2) {
       throw new SharedCoreError(`Shared class '${classKey}' must contain at least 2 member atoms`, "INVALID_CLASS");
     }
-    for (const m of classDef.members) {
+    // Members are atom refs; this list is resolved against the string-keyed source IR below.
+    const memberRefs: string[] = classDef.members;
+    for (const m of memberRefs) {
       if (!sourceIRSet.atoms[m]) {
         throw new SharedCoreError(`Member atom '${m}' in class '${classKey}' does not resolve`, "INVALID_CLASS");
       }
     }
 
-    if (!classDef.exemplar_ref || !classDef.members.includes(classDef.exemplar_ref)) {
+    if (!classDef.exemplar_ref || !memberRefs.includes(classDef.exemplar_ref)) {
       throw new SharedCoreError(
         `Class '${classKey}' exemplar '${classDef.exemplar_ref}' must be an explicit member of the class`,
         "UNRESOLVED_EXEMPLAR",
@@ -229,8 +257,8 @@ export async function submitSharedCore(
       dimension: exemplarAtom.dimension,
       normative_statement: classDef.canonical_definition?.normative_statement || exemplarAtom.normative_statement,
       origin: "derived",
-      source_witnesses: classDef.members.flatMap((m) => sourceIRSet.atoms[m]?.source_witnesses || []),
-      spans: classDef.members.flatMap((m) => sourceIRSet.atoms[m]?.spans || []),
+      source_witnesses: memberRefs.flatMap((m) => sourceIRSet.atoms[m]?.source_witnesses || []),
+      spans: memberRefs.flatMap((m) => sourceIRSet.atoms[m]?.spans || []),
       applicability: classDef.domain || "shared",
     };
 
@@ -286,6 +314,19 @@ export async function submitSharedCore(
 
   const coreDigest = await store.putJson(acceptedCore, "ariadne.core.accepted");
   runStatus.stage_roots.S03 = coreDigest;
+  recordResultDependencies(runStatus, coreDigest, [
+    "root:S03_scope",
+    "root:S03_accumulated",
+    "root:S01",
+    "rubric:shared-core:v1",
+  ]);
+  const resolvedS03ObligationIds = new Set([
+    "ob:s03:complete_scope",
+    ...[...allResolvedCells].map((cellKey) => `ob:s03:cell:${cellKey}`),
+  ]);
+  runStatus.pending_obligations = runStatus.pending_obligations.filter((obligation) =>
+    obligation.stage !== "S03" || !resolvedS03ObligationIds.has(obligation.id),
+  );
   runStatus.stage = "S03";
   runStatus.status = "advanced";
 

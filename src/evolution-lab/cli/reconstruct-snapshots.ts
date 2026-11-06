@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { isAbsolute, join, resolve } from "node:path";
+import { randomUUID } from "node:crypto";
+import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import {
@@ -65,8 +66,9 @@ class ReconstructSnapshotsCommandError extends Error {
 }
 
 /**
- * Reconstructs both source frameworks from the shared Semantic Core, their respective
- * Extensions, and their Preserved Remainder slices with strict deterministic integrity verification.
+ * Produces archive-based candidate reconstructions using legacy decomposition and
+ * shared-core judgments. Integrity checks do not establish coordinator acceptance,
+ * full archive conservation, or executable realization.
  */
 export async function runReconstructSnapshotsCommand(
   argv: readonly string[],
@@ -94,7 +96,7 @@ export async function runReconstructSnapshotsCommand(
     } catch (error) {
       if (isMissingFile(error)) {
         throw new ReconstructSnapshotsCommandError(
-          `Core classification not found at '${coreJudgmentsPath}'; run core-submit first`,
+          `Core classification not found at '${coreJudgmentsPath}'. This archive-candidate command only consumes existing historical classification files; the retired core-submit writer is disabled. Use the composition coordinator for new accepted work.`,
           1,
         );
       }
@@ -180,56 +182,86 @@ export async function runReconstructSnapshotsCommand(
       JSON.parse(await readFile(resolveJudgmentsPath(storageRoot, targetFramework.framework_id, targetCommitSha), "utf8")) as unknown,
     );
 
-    const baseOutputPath = join(outputPath, "base");
-    const targetOutputPath = join(outputPath, "target");
+    const stagingRoot = await createStagingRoot(outputPath);
+    try {
+      const stagedBaseOutputPath = join(stagingRoot, "base");
+      const stagedTargetOutputPath = join(stagingRoot, "target");
 
-    // 4. Reconstruct Base Framework
-    const baseModes = new Map(baseVerified.manifest.files.map((f) => [f.path, f.git_mode]));
-    const baseResult = await reconstructFrameworkFromCoreAndExtensions({
-      framework: baseFramework,
-      commitSha: baseCommitSha,
-      sourceFiles: baseVerified.files,
-      sourceModes: baseModes,
-      snapshotManifest: baseSnapshotManifest,
-      discoveryManifest: baseDiscoveryManifest,
-      evidenceBundle: baseEvidenceBundle,
-      evidenceManifest: baseEvidenceManifest,
-      decompositionJudgments: baseDecompositionJudgments,
-      coreClassification,
-      role: "base",
-      outputPath: baseOutputPath,
-    });
+      // Build both archive candidates in a private sibling tree. The legacy helper
+      // materializes files before it reports all integrity failures, so neither
+      // result may write directly into the caller-visible output path.
+      const baseModes = new Map(baseVerified.manifest.files.map((f) => [f.path, f.git_mode]));
+      const baseResult = await reconstructFrameworkFromCoreAndExtensions({
+        framework: baseFramework,
+        commitSha: baseCommitSha,
+        sourceFiles: baseVerified.files,
+        sourceModes: baseModes,
+        snapshotManifest: baseSnapshotManifest,
+        discoveryManifest: baseDiscoveryManifest,
+        evidenceBundle: baseEvidenceBundle,
+        evidenceManifest: baseEvidenceManifest,
+        decompositionJudgments: baseDecompositionJudgments,
+        coreClassification,
+        role: "base",
+        outputPath: stagedBaseOutputPath,
+      });
 
-    // 5. Reconstruct Target Framework
-    const targetModes = new Map(targetVerified.manifest.files.map((f) => [f.path, f.git_mode]));
-    const targetResult = await reconstructFrameworkFromCoreAndExtensions({
-      framework: targetFramework,
-      commitSha: targetCommitSha,
-      sourceFiles: targetVerified.files,
-      sourceModes: targetModes,
-      snapshotManifest: targetSnapshotManifest,
-      discoveryManifest: targetDiscoveryManifest,
-      evidenceBundle: targetEvidenceBundle,
-      evidenceManifest: targetEvidenceManifest,
-      decompositionJudgments: targetDecompositionJudgments,
-      coreClassification,
-      role: "target",
-      outputPath: targetOutputPath,
-    });
+      const targetModes = new Map(targetVerified.manifest.files.map((f) => [f.path, f.git_mode]));
+      const targetResult = await reconstructFrameworkFromCoreAndExtensions({
+        framework: targetFramework,
+        commitSha: targetCommitSha,
+        sourceFiles: targetVerified.files,
+        sourceModes: targetModes,
+        snapshotManifest: targetSnapshotManifest,
+        discoveryManifest: targetDiscoveryManifest,
+        evidenceBundle: targetEvidenceBundle,
+        evidenceManifest: targetEvidenceManifest,
+        decompositionJudgments: targetDecompositionJudgments,
+        coreClassification,
+        role: "target",
+        outputPath: stagedTargetOutputPath,
+      });
 
-    return envelopeResult(0, {
-      status: "success",
-      command: "reconstruct-snapshots",
-      metamodel_version: METAMODEL_VERSION,
-      basis_version: BASIS_VERSION,
-      analyzer_version: ANALYZER_VERSION,
-      execution_time_ms: Math.max(0, Date.now() - startedAt),
-      data: {
-        base: formatFrameworkResult(baseResult),
-        target: formatFrameworkResult(targetResult),
-      },
-      diagnostics: [],
-    });
+      await publishStagedDirectory(stagingRoot, outputPath);
+
+      const baseOutputPath = join(outputPath, "base");
+      const targetOutputPath = join(outputPath, "target");
+      return envelopeResult(0, {
+        status: "success",
+        command: "reconstruct-snapshots",
+        metamodel_version: METAMODEL_VERSION,
+        basis_version: BASIS_VERSION,
+        analyzer_version: ANALYZER_VERSION,
+        execution_time_ms: Math.max(0, Date.now() - startedAt),
+        data: {
+          artifact_role: "archive_based_candidate_reconstruction",
+          accepted: false,
+          run_complete: false,
+          proposal_status: "archive_inputs_verified",
+          claims: {
+            exact_archive_conservation: false,
+            accepted_shared_core_executable_realization: false,
+          },
+          pending_obligations: [
+            "This reconstruction is not an accepted shared-core executable realization.",
+            "Semantic acceptance and source-fidelity receipts must be recorded through the composition coordinator.",
+          ],
+          base: formatFrameworkResult({
+            ...baseResult,
+            outputPath: baseOutputPath,
+            manifestPath: join(baseOutputPath, "reconstruction-manifest.json"),
+          }),
+          target: formatFrameworkResult({
+            ...targetResult,
+            outputPath: targetOutputPath,
+            manifestPath: join(targetOutputPath, "reconstruction-manifest.json"),
+          }),
+        },
+        diagnostics: [],
+      });
+    } finally {
+      await rm(stagingRoot, { recursive: true, force: true }).catch(() => undefined);
+    }
   } catch (error) {
     return failureResult("reconstruct-snapshots", error, startedAt);
   }
@@ -248,6 +280,52 @@ function formatFrameworkResult(result: ReconstructFrameworkResult) {
     remainder_slice_count: result.remainderSliceCount,
     integrity: result.integrity,
   };
+}
+
+async function createStagingRoot(outputPath: string): Promise<string> {
+  if (outputPath === dirname(outputPath)) {
+    throw new ReconstructSnapshotsCommandError("reconstruct-snapshots cannot use a filesystem root as --out", 2);
+  }
+  const outputParent = dirname(outputPath);
+  await mkdir(outputParent, { recursive: true });
+  const stagingRoot = await mkdtemp(join(outputParent, `.${basename(outputPath)}.staging-`));
+  await chmod(stagingRoot, 0o777 & ~process.umask());
+  return stagingRoot;
+}
+
+async function publishStagedDirectory(stagingRoot: string, outputPath: string): Promise<void> {
+  const existingOutput = await lstat(outputPath).catch((error: unknown) => {
+    if (isMissingFile(error)) return undefined;
+    throw error;
+  });
+
+  if (!existingOutput) {
+    await rename(stagingRoot, outputPath);
+    return;
+  }
+  if (existingOutput.isSymbolicLink() || !existingOutput.isDirectory()) {
+    throw new ReconstructSnapshotsCommandError(
+      `Reconstruction output '${outputPath}' must be a regular directory when it already exists`,
+      2,
+    );
+  }
+
+  await chmod(stagingRoot, existingOutput.mode & 0o777);
+  const backupPath = `${outputPath}.previous-${randomUUID()}`;
+  await rename(outputPath, backupPath);
+  try {
+    await rename(stagingRoot, outputPath);
+  } catch (publishError) {
+    try {
+      await rename(backupPath, outputPath);
+    } catch {
+      throw new ReconstructSnapshotsCommandError(
+        `Could not publish reconstruction output '${outputPath}' or restore its previous contents; previous contents remain at '${backupPath}'`,
+      );
+    }
+    throw publishError;
+  }
+  await rm(backupPath, { recursive: true, force: true }).catch(() => undefined);
 }
 
 function parseArguments(argv: readonly string[]): ReconstructSnapshotsArguments {

@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
-import type { AnalysisArtifactStore } from "./store.js";
+import { recordResultDependencies, replaceStageRoot } from "./invalidation.js";
 import type {
   AcceptedComposition,
   AcceptedSharedCore,
+  AnalysisArtifactStore,
   BundleArtifactSet,
   BundleDefinition,
   BundleDependency,
@@ -26,6 +27,53 @@ export class BundleCompilationError extends Error {
 
 export const COMPILER_VERSION = "1.0.0" as const;
 export const USABILITY_POLICY_VERSION = "1.0.0" as const;
+
+function runError(message: string, code: string): BundleCompilationError {
+  return new BundleCompilationError(message, code);
+}
+
+function nextRunRevision(current: string): string {
+  const parsed = /^rev-(\d+)$/.exec(current);
+  const next = parsed ? Number(parsed[1]) + 1 : 2;
+  return `rev-${String(next).padStart(3, "0")}`;
+}
+
+async function withCurrentRun<T>(
+  snapshot: RunStatus,
+  store: AnalysisArtifactStore,
+  inputRootKeys: string[],
+  operation: (current: RunStatus) => Promise<T>,
+): Promise<T> {
+  if (!store.withRunLock) {
+    throw runError("S05 bundle compilation requires the shared run lock", "RUN_LOCK_UNAVAILABLE");
+  }
+
+  return store.withRunLock(snapshot.run_id, async () => {
+    const current = await store.loadRunStatus(snapshot.run_id);
+    if (!current) throw runError(`Composition run '${snapshot.run_id}' not found`, "RUN_NOT_FOUND");
+    if (current.superseded_by) {
+      throw runError(
+        `Composition run '${snapshot.run_id}' is superseded by '${current.superseded_by}'`,
+        "RUN_SUPERSEDED",
+      );
+    }
+    if (snapshot.run_revision !== current.run_revision || snapshot.base_generation !== current.base_generation) {
+      throw runError(
+        `Run '${snapshot.run_id}' changed from expected revision ${snapshot.run_revision} to ${current.run_revision}`,
+        "RUN_CHANGED",
+      );
+    }
+    for (const rootKey of inputRootKeys) {
+      if (snapshot.stage_roots[rootKey] !== current.stage_roots[rootKey]) {
+        throw runError(
+          `Run '${snapshot.run_id}' input root '${rootKey}' changed; reload before compiling bundles`,
+          "RUN_CHANGED",
+        );
+      }
+    }
+    return operation(current);
+  });
+}
 
 export function checkAndComputeTransitiveDependencies(
   bundleRef: string,
@@ -92,37 +140,41 @@ export function validateAssetPath(assetPath: string): void {
     throw new BundleCompilationError("Asset path must be a non-empty string", "UNSAFE_ASSET_PATH");
   }
 
-  // Reject parent traversal
-  if (assetPath.includes("..") || assetPath.startsWith("/") || assetPath.startsWith("\\")) {
+  const parts = assetPath.split("/");
+  const hasUnsafeSegment = parts.some((part) => part.length === 0 || part === "." || part === "..");
+  if (
+    assetPath.includes("\\") ||
+    assetPath.includes("\0") ||
+    assetPath.startsWith("/") ||
+    /^[a-zA-Z]:/.test(assetPath) ||
+    hasUnsafeSegment
+  ) {
     throw new BundleCompilationError(
-      `Unsafe asset path '${assetPath}' contains parent traversal or link escapes`,
+      "Unsafe asset path '" + assetPath + "' must use canonical relative POSIX segments",
       "UNSAFE_ASSET_PATH",
     );
-  }
-
-  // Normalize check: segments must not contain "." or empty
-  const parts = assetPath.split(/[/\\]/);
-  for (const part of parts) {
-    if (part === ".." || part === ".") {
-      throw new BundleCompilationError(
-        `Unsafe asset path '${assetPath}' contains relative directory traversal`,
-        "UNSAFE_ASSET_PATH",
-      );
-    }
   }
 }
 
 export function validatePackageDependency(pkg: string): void {
-  if (!pkg || typeof pkg !== "string") {
+  if (!pkg || typeof pkg !== "string" || pkg.trim() !== pkg) {
     throw new BundleCompilationError(
       "Package dependency must be a non-empty symbolic reference",
       "UNSAFE_PACKAGE_DEPENDENCY",
     );
   }
-  // Package dependency must be a symbolic ID (e.g. npm:package@version or package@version), not a path traversal
-  if (pkg.includes("..") || pkg.startsWith("/") || pkg.startsWith("./") || pkg.includes("\\")) {
+
+  if (
+    pkg.includes("..") ||
+    pkg.startsWith("/") ||
+    pkg.startsWith("./") ||
+    pkg.includes("\\") ||
+    pkg.startsWith("~") ||
+    /^(?:file:|git\+file:|link:|path:)/i.test(pkg) ||
+    /^[a-zA-Z]:[\\/]/.test(pkg)
+  ) {
     throw new BundleCompilationError(
-      `Unsafe package dependency '${pkg}' contains path traversal or link escapes`,
+      "Package dependency '" + pkg + "' must be a symbolic package reference, not a local path",
       "UNSAFE_PACKAGE_DEPENDENCY",
     );
   }
@@ -156,18 +208,105 @@ export function renderBundleModes(
   return rendered;
 }
 
+type TextAssetKind = "script" | "template" | "reference";
+type AssetGitMode = "100644" | "100755";
+
+export type CompileAssetInput =
+  | { kind: "binary"; bytes: Uint8Array; content?: never; git_mode?: AssetGitMode }
+  | { kind?: TextAssetKind; content: string; bytes?: never; git_mode?: AssetGitMode }
+  | { kind?: TextAssetKind; bytes: Uint8Array; content?: never; git_mode?: AssetGitMode };
+
 export interface CompileSharedBundlesOptions {
-  assets?: Record<string, {
-    content: string;
-    git_mode?: "100644" | "100755";
-    kind?: "script" | "template" | "reference" | "binary";
-  }>;
+  assets?: Record<string, CompileAssetInput>;
+}
+
+export type CompileAssetManifestItem =
+  | { kind: "binary"; git_mode: AssetGitMode; encoding: "base64"; content: string }
+  | { kind: TextAssetKind; git_mode: AssetGitMode; encoding: "utf8" | "base64"; content: string };
+
+export interface CompileAssetManifest {
+  schema_version: "1.0.0";
+  assets: Record<string, CompileAssetManifestItem>;
+}
+
+/** Parse the explicit CLI manifest format into exact compiler asset inputs. */
+export function parseCompileAssetManifest(value: unknown): NonNullable<CompileSharedBundlesOptions["assets"]> {
+  const fail = (message: string): never => {
+    throw runError(`Invalid assets manifest: ${message}`, "INVALID_ASSETS_MANIFEST");
+  };
+  const isRecord = (candidate: unknown): candidate is Record<string, unknown> =>
+    typeof candidate === "object" && candidate !== null && !Array.isArray(candidate);
+
+  if (!isRecord(value) || Object.keys(value).some((key) => !["schema_version", "assets"].includes(key))) {
+    return fail("expected only schema_version and assets");
+  }
+  if (value.schema_version !== "1.0.0") return fail("unsupported schema_version");
+  if (!isRecord(value.assets)) return fail("assets must be an object keyed by asset_ref");
+
+  const parsed: NonNullable<CompileSharedBundlesOptions["assets"]> = {};
+  for (const [assetRef, rawAsset] of Object.entries(value.assets).sort(([a], [b]) => a.localeCompare(b))) {
+    if (!assetRef || !isRecord(rawAsset) || Object.keys(rawAsset).some((key) =>
+      !["kind", "git_mode", "encoding", "content"].includes(key))) {
+      return fail(`asset '${assetRef}' must contain only kind, git_mode, encoding, and content`);
+    }
+    const { kind, git_mode: gitMode, encoding, content } = rawAsset;
+    if (!(kind === "script" || kind === "template" || kind === "reference" || kind === "binary")) {
+      return fail(`asset '${assetRef}' has an unsupported kind`);
+    }
+    if (!(gitMode === "100644" || gitMode === "100755")) {
+      return fail(`asset '${assetRef}' has an unsupported git_mode`);
+    }
+    if (!(encoding === "utf8" || encoding === "base64") || typeof content !== "string") {
+      return fail(`asset '${assetRef}' needs encoding 'utf8' or 'base64' and string content`);
+    }
+    if (kind === "binary" && encoding !== "base64") {
+      return fail(`binary asset '${assetRef}' must use canonical base64 bytes`);
+    }
+
+    if (encoding === "utf8") {
+    if (kind === "binary") return fail("binary asset '" + assetRef + "' must use canonical base64 bytes");
+    parsed[assetRef] = { content, kind, git_mode: gitMode };
+  } else {
+      const bytes = Buffer.from(content, "base64");
+      if (bytes.toString("base64") !== content) {
+        return fail(`asset '${assetRef}' base64 content is not canonical`);
+      }
+      parsed[assetRef] = { bytes, kind, git_mode: gitMode };
+    }
+  }
+  return parsed;
 }
 
 export async function compileSharedBundles(
   runStatus: RunStatus,
   store: AnalysisArtifactStore,
   options: CompileSharedBundlesOptions = {},
+): Promise<{ artifactSet: BundleArtifactSet; updatedStatus: RunStatus }> {
+  return withCurrentRun(runStatus, store, ["S04", "S03", "S01"], async (current) => {
+    const result = await compileSharedBundlesUnlocked(current, store, options);
+    const bundleRoot = result.updatedStatus.stage_roots.S05_bundles;
+    if (!bundleRoot) {
+      throw runError("Bundle compilation did not produce an S05 root", "INVALID_RESULT");
+    }
+    if (current.stage_roots.S05_bundles === bundleRoot) {
+      return { artifactSet: result.artifactSet, updatedStatus: current };
+    }
+    const updatedStatus: RunStatus = {
+      ...result.updatedStatus,
+      stage_roots: { ...current.stage_roots },
+      invalidated_results: [...(current.invalidated_results ?? [])],
+      run_revision: nextRunRevision(current.run_revision),
+    };
+    replaceStageRoot(updatedStatus, "S05_bundles", bundleRoot);
+    await store.saveRunStatus(updatedStatus);
+    return { artifactSet: result.artifactSet, updatedStatus };
+  });
+}
+
+async function compileSharedBundlesUnlocked(
+  runStatus: RunStatus,
+  store: AnalysisArtifactStore,
+  options: CompileSharedBundlesOptions,
 ): Promise<{ artifactSet: BundleArtifactSet; updatedStatus: RunStatus }> {
   const s04Root = runStatus.stage_roots.S04;
   if (!s04Root) {
@@ -192,6 +331,7 @@ export async function compileSharedBundles(
 
   const compiledBundles: Record<string, CompiledBundle> = {};
   const dependencyIdentities: Record<string, string[]> = {};
+  const transitiveBundleIdentities: Record<string, string[]> = {};
   const loadIdentities: Record<string, Digest> = {};
   const outputMemberships: BundleArtifactSet["output_memberships"] = [];
   const structuralChecks: Record<string, StructuralCheckReceipt> = {};
@@ -200,6 +340,101 @@ export async function compileSharedBundles(
   if (bundleEntries.length === 0) {
     throw new BundleCompilationError("No bundle specs found in composition plan", "INVALID_PLAN");
   }
+
+  const referencedAssetRefs = [...new Set(bundleEntries.flatMap(([, definition]) => definition.asset_refs || []))].sort();
+  referencedAssetRefs.forEach(validateAssetPath);
+  const suppliedAssetRefs = Object.keys(options.assets || {}).sort();
+  const missingAssetRefs = referencedAssetRefs.filter((assetRef) =>
+    !Object.prototype.hasOwnProperty.call(options.assets || {}, assetRef));
+  if (missingAssetRefs.length > 0) {
+    throw new BundleCompilationError(
+      `Missing exact asset bytes for S04 asset reference(s): ${missingAssetRefs.join(", ")}`,
+      "ASSET_BYTES_MISSING",
+    );
+  }
+  const unreferencedAssetRefs = suppliedAssetRefs.filter((assetRef) => !referencedAssetRefs.includes(assetRef));
+  if (unreferencedAssetRefs.length > 0) {
+    throw new BundleCompilationError(
+      `Assets manifest contains unreferenced asset reference(s): ${unreferencedAssetRefs.join(", ")}`,
+      "ASSET_NOT_REFERENCED",
+    );
+  }
+
+  const localizedAssetByRef: Record<string, CompiledAsset> = {};
+  for (const assetRef of referencedAssetRefs) {
+    validateAssetPath(assetRef);
+    const provided = options.assets?.[assetRef];
+    if (!provided) {
+      throw new BundleCompilationError(`Missing exact asset bytes for S04 asset reference '${assetRef}'`, "ASSET_BYTES_MISSING");
+    }
+    if (provided.content !== undefined && typeof provided.content !== "string") {
+      throw new BundleCompilationError(`Text content for asset '${assetRef}' must be a string`, "INVALID_ASSET_INPUT");
+    }
+    if (provided.bytes !== undefined && !(provided.bytes instanceof Uint8Array)) {
+      throw new BundleCompilationError(`Bytes for asset '${assetRef}' must be a Uint8Array`, "INVALID_ASSET_INPUT");
+    }
+    if (provided.content !== undefined && provided.bytes !== undefined) {
+      throw new BundleCompilationError(`Asset '${assetRef}' must provide either UTF-8 content or bytes, not both`, "INVALID_ASSET_INPUT");
+    }
+    if (provided.content === undefined && provided.bytes === undefined) {
+      throw new BundleCompilationError(`Missing exact asset bytes for S04 asset reference '${assetRef}'`, "ASSET_BYTES_MISSING");
+    }
+
+    const gitMode = provided.git_mode ?? (assetRef.endsWith(".sh") ? "100755" : "100644");
+    const kind = provided.kind ?? (assetRef.endsWith(".sh") ? "script" : assetRef.endsWith(".json") ? "reference" : "template");
+    if (!(gitMode === "100644" || gitMode === "100755")) {
+      throw new BundleCompilationError(`Asset '${assetRef}' has an unsupported git mode '${gitMode}'`, "INVALID_ASSET_INPUT");
+    }
+    if (!(kind === "script" || kind === "template" || kind === "reference" || kind === "binary")) {
+      throw new BundleCompilationError(`Asset '${assetRef}' has an unsupported kind '${kind}'`, "INVALID_ASSET_INPUT");
+    }
+    if (kind === "binary" && provided.bytes === undefined) {
+      throw new BundleCompilationError(`Binary asset '${assetRef}' must be supplied as exact bytes`, "BINARY_ASSET_BYTES_REQUIRED");
+    }
+
+    const bytes = provided.bytes === undefined
+      ? Buffer.from(provided.content!, "utf8")
+      : Buffer.from(provided.bytes);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    const localized: CompiledAsset = {
+      asset_ref: assetRef,
+      relative_path: `assets/${assetRef}`,
+      content_digest: digest,
+      git_mode: gitMode,
+      asset_kind: kind,
+      byte_length: bytes.byteLength,
+    };
+    if (kind === "binary") {
+      localized.content_base64 = bytes.toString("base64");
+    } else {
+      const content = provided.content ?? bytes.toString("utf8");
+      if (!Buffer.from(content, "utf8").equals(bytes)) {
+        throw new BundleCompilationError(
+          `Text asset '${assetRef}' bytes are not valid round-trippable UTF-8; declare it binary to preserve arbitrary bytes`,
+          "INVALID_ASSET_UTF8",
+        );
+      }
+      localized.content = content;
+    }
+    localizedAssetByRef[assetRef] = localized;
+  }
+
+  const assetManifestEntries = referencedAssetRefs.map((assetRef) => {
+    const asset = localizedAssetByRef[assetRef]!;
+    return {
+      asset_ref: asset.asset_ref,
+      relative_path: asset.relative_path,
+      asset_kind: asset.asset_kind,
+      git_mode: asset.git_mode,
+      byte_length: asset.byte_length,
+      content_digest: asset.content_digest,
+    };
+  });
+  const assetManifestDigest = computeCanonicalDigest(
+    assetManifestEntries,
+    "ariadne.composition.asset_manifest",
+    "1.0.0",
+  );
 
   // 1. Verify acyclicity and compute transitive dependencies for all bundles
   for (const [bRef, bDef] of bundleEntries) {
@@ -217,7 +452,17 @@ export async function compileSharedBundles(
     }
 
     const transitive = checkAndComputeTransitiveDependencies(bRef, plan.bundle_specs);
-    dependencyIdentities[bRef] = transitive;
+    transitiveBundleIdentities[bRef] = transitive;
+    const dependencyClosure = [bRef, ...transitive];
+    const closureAssetRefs = [...new Set(dependencyClosure.flatMap((bundleRef) => plan.bundle_specs[bundleRef]?.asset_refs || []))].sort();
+    dependencyIdentities[bRef] = [
+      ...transitive,
+      ...closureAssetRefs.flatMap((assetRef) => [
+        `asset:${assetRef}`,
+        `asset:${assetRef}:${localizedAssetByRef[assetRef]!.content_digest}`,
+      ]),
+      ...(referencedAssetRefs.length > 0 ? [`asset:manifest:${assetManifestDigest}`] : []),
+    ].sort();
   }
 
   // 2. Compile each physical bundle
@@ -254,29 +499,7 @@ export async function compileSharedBundles(
     const renderedModes = renderBundleModes(plan.modes || {}, bRef);
 
     // Validate and localize assets
-    const localizedAssets: CompiledAsset[] = [];
-    for (const assetRef of bDef.asset_refs || []) {
-      validateAssetPath(assetRef);
-
-      const provided = options.assets?.[assetRef];
-      const content = provided?.content ?? `Asset content for ${assetRef}`;
-      const gitMode = provided?.git_mode ?? (assetRef.endsWith(".sh") ? "100755" : "100644");
-      const kind = provided?.kind ?? (assetRef.endsWith(".sh") ? "script" : assetRef.endsWith(".json") ? "reference" : "template");
-
-      const hasher = createHash("sha256");
-      hasher.update(content, "utf8");
-      const digest = hasher.digest("hex");
-
-      localizedAssets.push({
-        asset_ref: assetRef,
-        relative_path: `assets/${assetRef}`,
-        content_digest: digest,
-        git_mode: gitMode,
-        asset_kind: kind,
-        byte_length: Buffer.byteLength(content, "utf8"),
-        content,
-      });
-    }
+    const localizedAssets = (bDef.asset_refs || []).map((assetRef) => localizedAssetByRef[assetRef]!);
 
     // Symbolic package dependencies
     const packageDeps: string[] = [];
@@ -309,7 +532,7 @@ export async function compileSharedBundles(
       canonical_bodies: canonicalBodies,
       rendered_modes: renderedModes,
       dependencies: bDef.dependencies || [],
-      transitive_dependencies: dependencyIdentities[bRef],
+      transitive_dependencies: transitiveBundleIdentities[bRef],
       localized_assets: localizedAssets,
       package_dependencies: packageDeps,
       usability_policy: usabilityPolicy,
@@ -350,7 +573,7 @@ export async function compileSharedBundles(
       category: "structural",
       target_ref: bRef,
       passed: true,
-      details: `Acyclic dependency closure confirmed with ${dependencyIdentities[bRef].length} transitive bundles`,
+      details: `Acyclic dependency closure confirmed with ${transitiveBundleIdentities[bRef].length} transitive bundles`,
     };
 
     structuralChecks[`struct:${bRef}:assets`] = {
@@ -391,6 +614,7 @@ export async function compileSharedBundles(
   // Update RunStatus
   const updatedStatus: RunStatus = {
     ...runStatus,
+    result_dependencies: { ...(runStatus.result_dependencies ?? {}) },
     stage: "S05",
     status: "advanced",
     stage_roots: {
@@ -399,8 +623,15 @@ export async function compileSharedBundles(
     },
     updated_at: now,
   };
-
-  await store.saveRunStatus(updatedStatus);
+  recordResultDependencies(updatedStatus, bundleSetDigest, [
+    "root:S04",
+    `compiler:shared-bundles:${COMPILER_VERSION}`,
+    ...(referencedAssetRefs.length > 0 ? [`asset:manifest:${assetManifestDigest}`] : []),
+    ...referencedAssetRefs.flatMap((assetRef) => [
+      `asset:${assetRef}`,
+      `asset:${assetRef}:${localizedAssetByRef[assetRef]!.content_digest}`,
+    ]),
+  ]);
 
   return {
     artifactSet,
