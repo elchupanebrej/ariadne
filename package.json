@@ -60,6 +60,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
+    "typecheck:src": "tsc -p tsconfig.src.json",
     "pretest": "npm run build",
     "test": "vitest run --testTimeout 15000",
     "verify": "npm run typecheck && npm test",

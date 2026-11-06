@@ -22,7 +22,7 @@ Porcelain and any working-tree comparison hangs on 9p mounts. Never run `git sta
 
 ### Verification
 
-Any change under `src/` must also run `npm run test:arch` (`tests/architecture/` — cross-cutting ADR invariants such as ADR-0017 engine-only imports, which no feature-area suite pulls in). A targeted run staying green without `test:arch` is not a passing verification — never land on targeted-only green.
+Any change under `src/` must run the verification pair `npm run typecheck:src` (production-only TypeScript check) and `npm run test:arch` (`tests/architecture/` — cross-cutting ADR invariants such as ADR-0017 engine-only imports, which no feature-area suite pulls in). A targeted run staying green without `typecheck:src` and `test:arch` is not a passing verification — never land on targeted-only green.
 
 Working test invocations:
 - Targeted: `npx vitest run <file> --testTimeout 15000` (or `npm test <file>`).
