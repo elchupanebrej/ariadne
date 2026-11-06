@@ -46,6 +46,23 @@ that blocks even plumbing. Recover: confirm no git process is running
   `git write-tree` → `git commit-tree <tree> -p HEAD -m <msg>` →
   `git update-ref HEAD <sha>`
 
+## Safe forms to reach for (all fast)
+
+These are the positive forms; prefer them over hunting for a porcelain command.
+
+- Tree-to-tree diff between two revisions:
+  `git diff <rev-a> <rev-b> -- <paths>` (compares two committed trees, never
+  the working tree). This is how to review a change across commits.
+- Cached diff (index against a revision): `git diff --cached -- <paths>`.
+- Commit metadata: `git diff-tree --no-commit-id --name-status -r <commit>`,
+  `git show --name-status --format= <commit>`.
+- Index listing: `git ls-files -s`.
+- Tree listing: `git ls-tree -r <tree>`.
+- Object inspection: `git cat-file -p <ref>`.
+
+The harness also asks for confirmation on any `git diff`, so the deliberate
+tree-to-tree review above stays available after an explicit confirmation.
+
 ## Rules
 
 - Keep every git invocation under a 30s timeout; on timeout, kill it and

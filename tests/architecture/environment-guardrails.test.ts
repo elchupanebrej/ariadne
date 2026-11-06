@@ -160,6 +160,53 @@ const readRepoFile = (repoPath: string): string | undefined => {
   }
 };
 
+export type BashPermissionAction = "allow" | "ask" | "deny";
+
+export type PermissionConfig = {
+  permission?: {
+    bash?: Readonly<Record<string, BashPermissionAction | undefined>>;
+  };
+};
+
+export type RequiredBashPermission = readonly [pattern: string, action: BashPermissionAction];
+
+export const REQUIRED_BASH_PERMISSIONS: readonly RequiredBashPermission[] = [
+  ["git status*", "deny"],
+  ["git stash*", "deny"],
+  ["git clean -n*", "deny"],
+  ["git clean --dry-run*", "deny"],
+  ["git commit*", "deny"],
+  ["git update-index --refresh*", "deny"],
+  ["git ls-files --modified*", "deny"],
+  ["git ls-files -m*", "deny"],
+  ["git ls-files --deleted*", "deny"],
+  ["git ls-files -d*", "deny"],
+  ["git add -A*", "deny"],
+  ["git add --all*", "deny"],
+  ["git add -u*", "deny"],
+  ["git add .", "deny"],
+  ["git diff*", "ask"],
+];
+
+export function findMissingBashPermissions(
+  config: PermissionConfig,
+  required: readonly RequiredBashPermission[] = REQUIRED_BASH_PERMISSIONS,
+): string[] {
+  const bash = config.permission?.bash ?? {};
+  const violations: string[] = [];
+
+  for (const [pattern, action] of required) {
+    const actual = bash[pattern];
+    if (actual === undefined) {
+      violations.push(`missing bash permission "${pattern}" (expected "${action}")`);
+    } else if (actual !== action) {
+      violations.push(`bash permission "${pattern}" is "${actual}" but must be "${action}"`);
+    }
+  }
+
+  return violations;
+}
+
 describe("packaging boundary invariant", () => {
   it("keeps every import reachable from a shipped bin entry inside the published file list", () => {
     const manifest = JSON.parse(
@@ -236,5 +283,39 @@ describe("packaging boundary invariant", () => {
     });
 
     expect(violations).toEqual([]);
+  });
+});
+
+describe("git safety boundary invariant", () => {
+  it("requires the harness to deny working-tree git operations and confirm git diff", () => {
+    const config = JSON.parse(
+      readFileSync(join(repoRoot, ".opencode/opencode.json"), "utf8"),
+    ) as PermissionConfig;
+
+    const violations = findMissingBashPermissions(config);
+
+    expect(
+      violations,
+      "The agent harness must keep the git safety permissions that prevent 9p hangs",
+    ).toEqual([]);
+  });
+
+  it("detects a missing or downgraded required permission", () => {
+    const violations = findMissingBashPermissions({
+      permission: {
+        bash: {
+          "git status*": "deny",
+          "git diff*": "allow",
+        },
+      },
+    });
+
+    expect(violations).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('missing bash permission "git commit*" (expected "deny")'),
+        expect.stringContaining('bash permission "git diff*" is "allow" but must be "ask"'),
+      ]),
+    );
+    expect(violations).toHaveLength(REQUIRED_BASH_PERMISSIONS.length - 1);
   });
 });

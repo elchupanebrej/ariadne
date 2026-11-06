@@ -2,5 +2,24 @@
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
     ".opencode/plugins/graphify.js"
-  ]
+  ],
+  "permission": {
+    "bash": {
+      "git status*": "deny",
+      "git stash*": "deny",
+      "git clean -n*": "deny",
+      "git clean --dry-run*": "deny",
+      "git commit*": "deny",
+      "git update-index --refresh*": "deny",
+      "git ls-files --modified*": "deny",
+      "git ls-files -m*": "deny",
+      "git ls-files --deleted*": "deny",
+      "git ls-files -d*": "deny",
+      "git add -A*": "deny",
+      "git add --all*": "deny",
+      "git add -u*": "deny",
+      "git add .": "deny",
+      "git diff*": "ask"
+    }
+  }
 }
