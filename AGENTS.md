@@ -27,7 +27,7 @@ Any change under `src/` must run the verification pair `npm run typecheck:src` (
 Working test invocations:
 - Targeted: `npx vitest run <file> --testTimeout 15000` (or `npm test <file>`).
 - Full suite under 9p filesystem load: `npx vitest run --poolOptions.threads.maxThreads=4 --testTimeout 15000` (or `--maxWorkers=4`) to prevent process exhaustion and spawn timeouts.
-- Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run (use `--testTimeout 15000`), while subsequent runs are fast.
+- Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run, while subsequent runs are fast. The `test:arch` script itself owns a 60-second per-test budget; do not pass a per-test timeout.
 
 Known environmental flakes on this checkout:
 1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.

@@ -113,7 +113,7 @@ describe("hot-path traversal invariant", () => {
       violations,
       "Recursive graph/CAS traversals must not call throwing schema .parse on the hot path; use safeParse or a non-throwing predicate",
     ).toEqual([]);
-  }, 60_000);
+  });
 
   it("detects a synthetic throwing parse in a recursive traversal", () => {
     const violations = findThrowingParsesInRecursiveTraversals("synthetic.ts", `
