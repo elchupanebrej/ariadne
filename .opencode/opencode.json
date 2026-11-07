@@ -9,7 +9,9 @@
       "git stash*": "deny",
       "git clean -n*": "deny",
       "git clean --dry-run*": "deny",
-      "git commit*": "deny",
+      "git clean -*n*": "deny",
+      "git commit": "deny",
+      "git commit *": "deny",
       "git update-index --refresh*": "deny",
       "git ls-files --modified*": "deny",
       "git ls-files -m*": "deny",
@@ -19,7 +21,8 @@
       "git add --all*": "deny",
       "git add -u*": "deny",
       "git add .": "deny",
-      "git diff*": "ask"
+      "git diff": "ask",
+      "git diff *": "ask"
     }
   }
 }

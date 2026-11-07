@@ -60,8 +60,9 @@ These are the positive forms; prefer them over hunting for a porcelain command.
 - Tree listing: `git ls-tree -r <tree>`.
 - Object inspection: `git cat-file -p <ref>`.
 
-The harness also asks for confirmation on any `git diff`, so the deliberate
-tree-to-tree review above stays available after an explicit confirmation.
+The harness asks for confirmation on any `git diff` form, including the
+tree-to-tree review above, so that review stays available after an explicit
+confirmation. The plumbing `git diff-tree` command is not gated.
 
 ## Rules
 
