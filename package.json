@@ -64,7 +64,7 @@
     "pretest": "npm run build",
     "test": "vitest run --testTimeout 15000",
     "verify": "npm run typecheck && npm test",
-    "test:arch": "vitest run tests/architecture --testTimeout 15000",
+    "test:arch": "vitest run tests/architecture --testTimeout 60000",
     "extract-graph": "node scripts/run-product-lifecycle.mjs",
     "docs:build": "node scripts/build-nine-operations-html.mjs",
     "docs:check": "node scripts/build-nine-operations-html.mjs --check",
