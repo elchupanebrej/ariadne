@@ -33,6 +33,7 @@ export type PackageManifest = {
 export type PackagingBoundaryInput = {
   manifest: PackageManifest;
   readFile: (repoPath: string) => string | undefined;
+  buildExclude?: readonly string[];
 };
 
 const toPosix = (path: string): string => path.replaceAll("\\", "/");
@@ -54,6 +55,14 @@ const isPublished = (target: string, files: readonly string[]): boolean => {
     return posix.extname(published) === ""
       ? normalized === published || normalized.startsWith(`${published}/`)
       : normalized === published;
+  });
+};
+
+const isBuildExcluded = (path: string, excludes: readonly string[]): boolean => {
+  const normalized = normalizeRepoPath(path);
+  return excludes.some((entry) => {
+    const prefix = normalizeRepoPath(entry).replace(/\/+$/, "");
+    return normalized === prefix || normalized.startsWith(`${prefix}/`);
   });
 };
 
@@ -131,8 +140,11 @@ export function findUnpublishedEntryPointImports(input: PackagingBoundaryInput):
       for (const specifier of relativeSpecifiers(importer.content)) {
         const direct = normalizeRepoPath(posix.join(posix.dirname(importer.path), specifier));
         const resolved = resolveReadable(direct, input.readFile);
+        const resolvedPath = resolved?.path ?? direct;
         const published = importerIsSource
-          ? sourceToDist(resolved?.path ?? direct)
+          ? isBuildExcluded(resolvedPath, input.buildExclude ?? [])
+            ? resolvedPath
+            : sourceToDist(resolvedPath)
           : direct;
 
         if (!isPublished(published, files)) {
@@ -175,7 +187,9 @@ export const REQUIRED_BASH_PERMISSIONS: readonly RequiredBashPermission[] = [
   ["git stash*", "deny"],
   ["git clean -n*", "deny"],
   ["git clean --dry-run*", "deny"],
-  ["git commit*", "deny"],
+  ["git clean -*n*", "deny"],
+  ["git commit", "deny"],
+  ["git commit *", "deny"],
   ["git update-index --refresh*", "deny"],
   ["git ls-files --modified*", "deny"],
   ["git ls-files -m*", "deny"],
@@ -185,7 +199,8 @@ export const REQUIRED_BASH_PERMISSIONS: readonly RequiredBashPermission[] = [
   ["git add --all*", "deny"],
   ["git add -u*", "deny"],
   ["git add .", "deny"],
-  ["git diff*", "ask"],
+  ["git diff", "ask"],
+  ["git diff *", "ask"],
 ];
 
 export function findMissingBashPermissions(
@@ -207,15 +222,45 @@ export function findMissingBashPermissions(
   return violations;
 }
 
+const matchesBashPattern = (pattern: string, command: string): boolean => {
+  const source = [...pattern]
+    .map((char) =>
+      char === "*"
+        ? ".*"
+        : char === "?"
+          ? "."
+          : char.replace(/[.+^${}()|[\]\\]/g, "\\$&"),
+    )
+    .join("");
+  return new RegExp(`^${source}$`).test(command);
+};
+
+export function resolveBashAction(
+  config: PermissionConfig,
+  command: string,
+): BashPermissionAction | undefined {
+  let action: BashPermissionAction | undefined;
+  for (const [pattern, candidate] of Object.entries(config.permission?.bash ?? {})) {
+    if (candidate !== undefined && matchesBashPattern(pattern, command)) {
+      action = candidate;
+    }
+  }
+  return action;
+}
+
 describe("packaging boundary invariant", () => {
   it("keeps every import reachable from a shipped bin entry inside the published file list", () => {
     const manifest = JSON.parse(
       readFileSync(join(repoRoot, "package.json"), "utf8"),
     ) as PackageManifest;
+    const buildConfig = JSON.parse(
+      readFileSync(join(repoRoot, "tsconfig.build.json"), "utf8"),
+    ) as { exclude?: readonly string[] };
 
     const violations = findUnpublishedEntryPointImports({
       manifest,
       readFile: readRepoFile,
+      buildExclude: buildConfig.exclude,
     });
 
     expect(
@@ -284,6 +329,27 @@ describe("packaging boundary invariant", () => {
 
     expect(violations).toEqual([]);
   });
+
+  it("reports an import into a build-excluded source tree as unpublished", () => {
+    const files = new Map<string, string>([
+      [
+        "src/index.ts",
+        'import { helper } from "./helper.js";\nimport { hidden } from "./teach-ariadne/hidden.js";',
+      ],
+      ["src/helper.ts", "export const helper = 1;"],
+      ["src/teach-ariadne/hidden.ts", "export const hidden = 1;"],
+    ]);
+
+    const violations = findUnpublishedEntryPointImports({
+      manifest: { files: ["dist"], bin: { app: "dist/index.js" } },
+      readFile: (repoPath) => files.get(repoPath),
+      buildExclude: ["src/teach-ariadne"],
+    });
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain("./teach-ariadne/hidden.js");
+    expect(violations[0]).toContain("src/teach-ariadne/hidden.ts");
+  });
 });
 
 describe("git safety boundary invariant", () => {
@@ -305,17 +371,31 @@ describe("git safety boundary invariant", () => {
       permission: {
         bash: {
           "git status*": "deny",
-          "git diff*": "allow",
+          "git diff": "allow",
         },
       },
     });
 
     expect(violations).toEqual(
       expect.arrayContaining([
-        expect.stringContaining('missing bash permission "git commit*" (expected "deny")'),
-        expect.stringContaining('bash permission "git diff*" is "allow" but must be "ask"'),
+        expect.stringContaining('missing bash permission "git commit" (expected "deny")'),
+        expect.stringContaining('bash permission "git diff" is "allow" but must be "ask"'),
       ]),
     );
     expect(violations).toHaveLength(REQUIRED_BASH_PERMISSIONS.length - 1);
+  });
+
+  it("does not gate git plumbing commands with the working-tree rules", () => {
+    const config = JSON.parse(
+      readFileSync(join(repoRoot, ".opencode/opencode.json"), "utf8"),
+    ) as PermissionConfig;
+
+    for (const command of [
+      "git commit-tree -p HEAD -m test",
+      "git diff-tree --no-commit-id --name-status -r HEAD",
+    ]) {
+      const action = resolveBashAction(config, command);
+      expect(action === "deny" || action === "ask", `${command} -> ${action}`).toBe(false);
+    }
   });
 });
