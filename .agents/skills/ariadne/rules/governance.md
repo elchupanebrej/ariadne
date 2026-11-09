@@ -204,9 +204,9 @@ The `ariadne` CLI provides system lifecycle, workspace initialization, multi-age
 * `ariadne merge-sync` — Synchronize derived card projections and indexes after branch merge.
 * `ariadne merge-resolve [--auto]` — Inspect and reconcile merge contradictions (`CTR-*`) in the graph.
 
-### Database Migrations & Evolution Lab
+### Database Migrations & Metis Substrate
 * `ariadne migrate [--dry-run] [--rollback <id>]` — Execute graph schema migrations with atomic transactional rollback.
-* `ariadne lab <subcommand>` / `evolution-lab <subcommand>` — Benchmarking and empirical evaluation bridge for agent frameworks.
+* `ariadne metis <action>` — Knowledge substrate management, agent skill digestion, composition, and navigation.
 
 ### Discovery & Help Options
 * `ariadne --help` or `ariadne -h` — Display root command usage and installed binaries.

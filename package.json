@@ -32,7 +32,7 @@
     ".agents/skills/ariadne-user-challenge",
     ".agents/skills/ariadne-narrative",
     ".agents/skills/evolution-lab",
-    "docs/evolution-lab-cli.md",
+    "docs/metis-cli.md",
     "README.md",
     "LICENSE"
   ],

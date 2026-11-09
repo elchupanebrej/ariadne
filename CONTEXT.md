@@ -2,9 +2,17 @@
 
 ## Greek Mythological Taxonomy & Architecture
 
+### The Two-Tier Demarcation Principle
+> **"Mythology is for skills, operational level is for CLI."**
+
+- **Operational Level (CLI)**: All terminal commands are strictly functional, deterministic verbs and nouns under `ariadne metis <action>` (e.g. `compose`, `nav`, `status`, `resume-assimilation`, `sync`, `analyze`, `validate`). No mythological deities appear as CLI subcommands (no `daedalus`, `chimera`, `moirai`, or `talos` subcommands in the terminal).
+- **Mythological Level (Skills & Cognitive Personas)**: The Greek pantheon (Ariadne, Metis, Daedalus, Chimera, Proteus, Talos, Moirai) belongs exclusively to agent skills (`.agents/skills/`), prompt roles, and conceptual domain documentation (`CONTEXT.md`).
+- **Internal Engine Names**: Implementation classes retain mythological names matching their conceptual role (`ChimeraSynthesisEngine`, `ProteusCommandDispatcher`, `MoiraiThreadingEngine`, `TalosVerificationHarness`, `DaedalusContextInferer`).
+
+### Mythological Roles & Personas
 - **🧵 Ariadne (Ариадна)**: The epistemic navigation engine. Tracks decisions, evidence DAGs, and contradiction resolution across the labyrinth of skills and requirements.
-- **🏛️ Metis (Метида — «Желудок»)**: The canonical knowledge reservoir and substrate. Just as Zeus swallowed Metis to absorb her wisdom into his core, Metis digests external skills into an invariant B1–B9 basis, indexed equivalence classes, and physical runnable mirrors.
-- **🔨 Daedalus (Дедал — бывший Evolution Lab)**: The architect and engineer. Decomposes multi-skill repositories into AST components, anchors modules by user intent, and maps structural dependencies.
+- **🏛️ Metis (Метида — «Желудок»)**: The canonical knowledge reservoir, substrate, and CLI subcommand namespace (`ariadne metis`). Just as Zeus swallowed Metis to absorb her wisdom into his core, Metis digests external skills into an invariant B1–B9 basis, indexed equivalence classes, and physical runnable mirrors.
+- **🔨 Daedalus (Дедал)**: The architect and engineer — an architectural analysis persona and cognitive skill, not a CLI binary. Decomposes multi-skill repositories into AST components, anchors modules by user intent, and maps structural dependencies.
 - **🦁 Chimera (Химера — Движок синтеза)**: Synthesizes disparate skills into coherent hybrid modules with Modal Semantic Cores, reconciling conflicting policies into explicit execution modes.
 - **🌊 Proteus (Протей — Реконструктор)**: The polymorphic projector. Compiles canonical IR into discrete micro-skills, state-machine macro-workflows, and platform configuration overlays (portable Agent Skills, Claude Code, Gemini CLI, OpenCode).
 - **🛡️ Talos (Талос — Харнесс и Верификатор)**: The bronze automaton guard. Runs autonomous verification suites (B9 Verification) and architecture test oracles (`npm run test:arch`) to prevent regression.
@@ -50,7 +58,7 @@ The output projection structure consisting of:
 The runtime semantic routing layer that intercepts invocations of commands defined in external frameworks (e.g. `/gsd-fast`, `superpowers:code-review`) and transparently translates them into the corresponding canonical micro-skill or macro-workflow in Metis with appropriate execution modes (`fast-inline`, `standard`, `strict-isolated`), without loading or executing the original third-party monolithic codebase.
 
 ### Proteus Command Projection Table (Таблица проекций команд)
-The canonical registry (`.harness-lab/substrate/projections/commands.json`) defining the mapping between external framework command invocations, flags, and arguments to internal Metis atomic micro-skills, execution modes, and Context Pointer bindings.
+The canonical registry (`.ariadne/metis/substrate/projections/commands.json`) defining the mapping between external framework command invocations, flags, and arguments to internal Metis atomic micro-skills, execution modes, and Context Pointer bindings.
 
 ### Virtual Command Facade (Виртуальный фасад команды)
 A lightweight host-native command manifest (`.claude/commands/<cmd>.md`, `.agents/skills/<cmd>/SKILL.md`) that replaces upstream monolithic vendor scripts, instructing the host agent to bind CLI arguments into typed Context Pointers and delegate execution to the internal Metis micro-skill runtime.
@@ -72,6 +80,8 @@ The iterative learning cycle triggered whenever a new skill source is introduced
 4. **Command Projection Update (Proteus)**: Generate dispatch mappings so legacy source commands route to internal atoms.
 5. **Golden Path Recalibration (Moirai & Ariadne)**: Recompute Ariadne's Thread, replacing weaker or higher-friction transitions with empirically superior approaches from the new source.
 
+When external adjudication is required during the loop, the process pauses in `AWAITING_ADJUDICATION` and is resumed via `npm run assimilate --resume <session-id> --submission <judgment.json>`.
+
 ### Equivalence Class (Класс эквивалентности)
 A content-indexed cluster of semantically identical B1–B9 component atoms originating across diverse frameworks, sharing a single Canonical Exemplar while preserving original AST remainder slices in Content-Addressed Storage (CAS) for lossless round-trip reconstruction.
 
@@ -85,7 +95,7 @@ An isolated storage namespace for contradictory skill atoms that violate core pr
 The normative 5-category classification (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_MODE`, `CONTRADICTION`, `NOVEL`) assigned by an external LLM judge under ADR-0031 to determine whether an incoming skill atom deduplicates an existing component, introduces an execution mode, triggers quarantine, or defines a new micro-skill.
 
 ### Master Thread Manifest (Манифест Нити)
-The canonical, versioned artifact stored at `.harness-lab/substrate/thread/master-thread.json` containing the ordered sequence of engineering phases, typed `ContextPointer` handshake contracts, active micro-skill identifiers, evidentiary rungs, and finite state transition matrix (FSM) governing Ariadne's Thread.
+The canonical, versioned artifact stored at `.ariadne/metis/substrate/thread/master-thread.json` containing the ordered sequence of engineering phases, typed `ContextPointer` handshake contracts, active micro-skill identifiers, evidentiary rungs, and finite state transition matrix (FSM) governing Ariadne's Thread.
 
 ### Master Path
 The framework-neutral derived navigation projection compiled from the gate-approved skill catalog and Master Thread Manifest. It makes declared phases and skill references available to any host; Ariadne's Thread remains the canonical workflow, and the Master Thread Manifest remains its canonical record.
@@ -105,7 +115,7 @@ The empirical pre-qualification harness executing candidate micro-skills or work
 The structured YAML frontmatter schema within physical `SKILL.md` files defining typed input/output context pointer contracts (`context_in`, `context_out`), multi-lifecycle dependencies (`dependencies: [...]`), and canonical aliases, ensuring standalone execution and workflow composability.
 
 ### Hermetic Skill Bundle (Герметичный бандл скилла)
-An autonomous physical skill directory (`.harness-lab/substrate/skills/<slug>/`) where operational scripts (`scripts/`) and reference documents (`references/`) are strictly localized, prohibiting unverified `../` cross-skill parent path traversal.
+An autonomous physical skill directory (`.ariadne/metis/substrate/skills/<slug>/`) where operational scripts (`scripts/`) and reference documents (`references/`) are strictly localized, prohibiting unverified `../` cross-skill parent path traversal.
 
 ### Kahn DAG Invariant Gate (Шлюз ацикличности Кана)
 The topological cycle detection and context type chainability oracle executed by Talos during assimilation and within `npm run test:arch`, guaranteeing that all reconstructed micro-skill graphs form verifiable, acyclic DAGs.
@@ -120,7 +130,7 @@ The non-compensatory verification suite executed by Talos against the staging ar
 The tamper-evident hierarchical provenance model linking upstream Git commits (`registry.json`) down to atomic B1–B9 AST content hashes (`canonical_ast_hash`), dual-linked via central index (`provenance.json`) and physical `SKILL.md` frontmatter, and referenced within `master-thread.json` phase digests.
 
 ### Assimilation Staging Area & Atomic Swap (Staging-область и атомарный своп)
-The isolated transactional directory (`.harness-lab/staging/<session-id>/`) where decomposition, diffing, synthesis, and Talos verification occur, promoted into the canonical Metis Substrate via POSIX rename swap and git plumbing upon 100% verification pass, or cleanly purged on rollback.
+The isolated transactional directory (`.ariadne/metis/staging/<session-id>/`) where decomposition, diffing, synthesis, and Talos verification occur, promoted into the canonical Metis Substrate via POSIX rename swap and git plumbing upon 100% verification pass, or cleanly purged on rollback.
 
 ### Resumption Handshake Protocol (Протокол возобновления судейства)
 The deterministic CLI interface (`npm run assimilate --resume <session-id> --submission <judgment.json>`) allowing external LLM judges under ADR-0031 to submit structured semantic relation verdicts (`IDENTICAL`, `EXTENSION`, `ALTERNATIVE_MODE`, `CONTRADICTION`, `NOVEL`) for pending candidate batches, advancing the state machine from `AWAITING_ADJUDICATION` to `RE_WEAVING`.
