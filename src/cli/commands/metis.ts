@@ -1,12 +1,13 @@
 import { isAbsolute, resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { JudgmentSubmissionSchema, MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
-import { runAssimilateCommand } from "../../evolution-lab/cli/assimilate.js";
-import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../evolution-lab/composition/coordinator.js";
-import { FileAnalysisArtifactStore } from "../../evolution-lab/composition/store.js";
-import { WorkSubmissionSchema } from "../../evolution-lab/composition/types.js";
-import { runEvolutionLabCli } from "../../evolution-lab/cli/index.js";
+import { JudgmentSubmissionSchema, MetisSubstrateEngine } from "../../metis/substrate/index.js";
+import { runAssimilateCommand } from "../../metis/cli/assimilate.js";
+import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../metis/composition/coordinator.js";
+import { FileAnalysisArtifactStore } from "../../metis/composition/store.js";
+import { WorkSubmissionSchema } from "../../metis/composition/types.js";
+import { runEvolutionLabCli } from "../../metis/cli/index.js";
+import { DEFAULT_METIS_STORAGE_DIR } from "../../metis/ingestion/storage.js";
 import { runTalos } from "./talos.js";
 
 const METIS_USAGE = `Usage:
@@ -166,7 +167,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     ? isAbsolute(storageRoot)
       ? storageRoot
       : resolve(io.cwd, storageRoot)
-    : resolve(io.cwd, ".harness-lab");
+    : resolve(io.cwd, DEFAULT_METIS_STORAGE_DIR);
 
   if (!submissionArg) {
     throw syntaxError(`Missing required --submission argument. ${usage}`);
