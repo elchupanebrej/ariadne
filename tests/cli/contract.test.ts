@@ -60,8 +60,9 @@ describe("canonical CLI contract", () => {
       "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
       "ariadne template (init|apply|list) [options]",
       "ariadne migrate [--dry-run] [--rollback <id>]",
-      "ariadne lab <subcommand> [flags]",
-      "evolution-lab <subcommand> [flags]",
+      "ariadne metis (compose|nav|status|resume-assimilation|sync|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]",
+      "ariadne metis digest <source> [options]  (retired; use ariadne metis compose start)",
+      "ariadne digest <source> [options]  (retired alias; use ariadne metis compose start)",
       "ariadne merge-driver <ancestor> <current> <other> <result>",
       "ariadne merge-resolve [--auto]",
       "ariadne merge-setup [--hooks]",
@@ -79,6 +80,8 @@ describe("canonical CLI contract", () => {
       "--mode",
       "--force",
       "--protocol-version",
+      "ariadne lab",
+      "evolution-lab <subcommand>",
     ]) {
       expect(help.stdout).not.toContain(removed);
     }
@@ -87,7 +90,7 @@ describe("canonical CLI contract", () => {
     expect(version).toMatchObject({ code: 0, stdout: "0.2.0\n", stderr: "" });
 
     const packageJson = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8")) as { bin: Record<string, string> };
-    expect(packageJson.bin).toEqual({ ariadne: "dist/cli/index.js", "evolution-lab": "bin/evolution-lab" });
+    expect(packageJson.bin).toEqual({ ariadne: "dist/cli/index.js" });
     const installedBinaryLine = help.stdout.split("\n").find((line) => line.startsWith("Installed binaries:"));
     expect(installedBinaryLine).toBe(`Installed binaries: ${Object.keys(packageJson.bin).join(", ")}`);
     const evolutionLabHelp = await runEvolutionLabCli(["--help"]);
@@ -108,7 +111,7 @@ describe("canonical CLI contract", () => {
       diagnostics: [{ code: "INTERNAL_ERROR" }],
     });
 
-    const bridged = await invoke(cwd, ["lab", "validate", "--ir", directoryPath, "--json"]);
+    const bridged = await invoke(cwd, ["metis", "validate", "--ir", directoryPath, "--json"]);
     expect(bridged.code).toBe(2);
     expect(JSON.parse(bridged.stdout)).toMatchObject({
       status: "error",

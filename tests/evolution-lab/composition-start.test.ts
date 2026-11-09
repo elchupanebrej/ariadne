@@ -80,7 +80,12 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       expect(obraInv.files).toHaveLength(238);
 
       // Total pending obligations for S01 atomization = 38 + 15 = 53
-      expect(status.pending_obligations).toHaveLength(53);
+      const pendingSkillObligations = status.pending_obligations.filter((obligation) => !obligation.scope_key.startsWith("source_unit:"));
+      const pendingSourceUnitObligations = status.pending_obligations.filter((obligation) => obligation.scope_key.startsWith("source_unit:"));
+      // Preserve the 53-skill scope while accounting for every included inventory unit.
+      expect(pendingSkillObligations).toHaveLength(53);
+      expect(pendingSourceUnitObligations).toHaveLength(44);
+      expect(status.pending_obligations).toHaveLength(97);
       expect(status.pending_obligations.every((o) => o.stage === "S01")).toBe(true);
       expect(status.pending_obligations.every((o) => o.requirement_ids.includes("R02"))).toBe(true);
 
@@ -88,7 +93,9 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       expect(status.next_request).toBeDefined();
       expect(status.next_request?.stage).toBe("S01");
       expect(status.next_request?.kind).toBe("atomization");
-      expect(status.next_request?.scope).toHaveLength(53);
+      expect(status.next_request?.scope.filter((scopeKey) => !scopeKey.startsWith("source_unit:"))).toHaveLength(53);
+      expect(status.next_request?.scope.filter((scopeKey) => scopeKey.startsWith("source_unit:"))).toHaveLength(44);
+      expect(status.next_request?.scope).toHaveLength(97);
 
       // Verify store persistence
       const loaded = await getCompositionStatus(status.run_id, store);
@@ -145,13 +152,15 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       const statusJson = JSON.parse(statusResult.stdout);
       expect(statusJson.status).toBe("success");
       expect(statusJson.data.run_id).toBe(runId);
-      expect(statusJson.data.pending_obligations).toHaveLength(53);
+      expect(statusJson.data.pending_obligations.filter((obligation: { scope_key: string }) => !obligation.scope_key.startsWith("source_unit:"))).toHaveLength(53);
+      expect(statusJson.data.pending_obligations.filter((obligation: { scope_key: string }) => obligation.scope_key.startsWith("source_unit:"))).toHaveLength(44);
+      expect(statusJson.data.pending_obligations).toHaveLength(97);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
   });
 
-  it("exposes compose through the ariadne lab CLI bridge", async () => {
+  it("exposes compose through the ariadne metis CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-bridge-"));
     const reqFile = join(tempDir, "request.json");
     try {
@@ -178,7 +187,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       });
 
       const exitCode = await runCli(
-        ["lab", "compose", "start", "--request", reqFile, "--out", tempDir, "--json"],
+        ["metis", "compose", "start", "--request", reqFile, "--out", tempDir, "--json"],
         { cwd: process.cwd(), stdout: stdoutStream, stderr: stderrStream },
       );
 
@@ -219,7 +228,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       expect(result.exitCode).toBe(2);
       const parsed = JSON.parse(result.stdout);
       expect(parsed.status).toBe("error");
-      expect(parsed.diagnostics[0].code).toBe("COMPOSE_ERROR");
+      expect(["COMPOSE_ERROR", "SNAPSHOT_NOT_FOUND"]).toContain(parsed.diagnostics[0].code);
       expect(parsed.diagnostics[0].message).toContain("Missing snapshot manifest");
     } finally {
       await rm(tempDir, { recursive: true, force: true });

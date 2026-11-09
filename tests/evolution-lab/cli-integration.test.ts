@@ -109,7 +109,7 @@ describe("evolution-lab command integration", () => {
     const fixture = await createFixture();
     await writeRegistry(fixture.storageRoot, fixture.registry);
 
-    const bridgedSync = await invokeAriadne(fixture.root, ["lab", "sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"]);
+    const bridgedSync = await invokeAriadne(fixture.root, ["metis", "sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"]);
     expect(bridgedSync.code).toBe(0);
     expect(parseEnvelope(bridgedSync.stdout)).toMatchObject({ status: "success", command: "sync" });
 
@@ -150,7 +150,7 @@ describe("evolution-lab command integration", () => {
     const reconstructedPath = join(fixture.root, "reconstructed");
     const reconstruct = await invokeLab(fixture, ["reconstruct", "--ir", irPath, "--target-format", "portable-skills", "--out", reconstructedPath]);
     expect(reconstruct.exitCode).toBe(0);
-    expect(await readFile(join(reconstructedPath, ".agent", "skills", "check", "SKILL.md"), "utf8")).toContain("name:");
+    expect(await readFile(join(reconstructedPath, ".agents", "skills", "check", "SKILL.md"), "utf8")).toContain("name:");
 
     const visualizedPath = join(fixture.root, "visualized");
     const visualize = await invokeLab(fixture, ["visualize", "--ir", irPath, "--mode", "html", "--out", visualizedPath]);
@@ -242,26 +242,14 @@ describe("evolution-lab command integration", () => {
     expect(envelope.data.errors.some((message: string) => message.includes("zero unnormalized remainder"))).toBe(false);
   });
 
-  it("runs the standalone executable help path after build", async () => {
-    const binaryPath = fileURLToPath(new URL("../../bin/evolution-lab", import.meta.url));
-    const result = spawnSync(binaryPath, ["--help"], { encoding: "utf8" });
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("evolution-lab daemon");
-    expect(result.stderr).toBe("");
-
-    const unknown = spawnSync(binaryPath, ["not-a-command", "--json"], { encoding: "utf8" });
-    expect(unknown.status).toBe(2);
-    expect(parseEnvelope(unknown.stdout).diagnostics[0]?.code).toBe("INVALID_ARGUMENTS");
-  });
-
-  it("bridges lab help and unknown commands through Ariadne with the same contract", async () => {
-    const help = await invokeAriadne(process.cwd(), ["lab", "--help"]);
+  it("dispatches metis help and unknown commands through Ariadne with the same contract", async () => {
+    const help = await invokeAriadne(process.cwd(), ["metis", "--help"]);
     expect(help.code).toBe(0);
-    expect(help.stdout).toContain("evolution-lab discover");
+    expect(help.stdout).toContain("ariadne metis status");
 
-    const unknown = await invokeAriadne(process.cwd(), ["lab", "not-a-command", "--json"]);
+    const unknown = await invokeAriadne(process.cwd(), ["metis", "not-a-command", "--json"]);
     expect(unknown.code).toBe(2);
-    expect(parseEnvelope(unknown.stdout).diagnostics[0]?.message).toContain("Unknown command");
+    expect(unknown.stderr).toContain("Unknown metis subcommand 'not-a-command'");
   });
 });
 

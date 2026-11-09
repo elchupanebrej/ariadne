@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
-import { ZodError, z } from "zod";
+import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import {
   createDefaultFrameworkRegistry,
@@ -14,10 +14,6 @@ import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-
 import { runCompareCommand } from "./compare.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
-import { runPrepareCommand } from "./prepare.js";
-import { runBasisPrepareCommand } from "./basis-audit.js";
-import { runCorePrepareCommand } from "./core-classification.js";
-import { runRoundtripPrepareCommand } from "./roundtrip-judgment.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
@@ -34,12 +30,7 @@ export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
 Usage:
   evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
   evolution-lab discover    --repo <id> [--commit <sha>]
-  evolution-lab prepare     --repo <id> [--commit <sha>]  Legacy work request proposal only
-  evolution-lab submit|continue  Legacy semantic writers are disabled; use compose.
-  evolution-lab basis/core/roundtrip prepare  Legacy work request proposal only
-  evolution-lab basis/core/roundtrip submit|continue  Legacy semantic writers are disabled; use compose.
   evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
-  evolution-lab replay      Legacy replay is disabled; use compose replay for accepted coordinator closures.
   evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only]
     Legacy --enable-llm is rejected; submit semantic work via compose prepare/submit.
   evolution-lab validate    --ir <path> [--strict]
@@ -61,20 +52,7 @@ Options:
 const COMMAND_HELP: Readonly<Record<string, string>> = {
   sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
   discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
-  prepare: "Usage: evolution-lab prepare --repo <id> [--commit <sha>] (legacy request proposal only; use compose for accepted work)",
-  submit: "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
-  continue: "Legacy evidence writer disabled. Use compose continue --run <id>.",
-  "basis-prepare": "Usage: evolution-lab basis-prepare --repo <id> [--commit <sha>] (legacy request proposal only; use compose for accepted work)",
-  "basis-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
-  "basis-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
-  "core-prepare": "Usage: evolution-lab core-prepare --base <id> --target <id> (legacy request proposal only; use compose for accepted work)",
-  "core-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
-  "core-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
   "reconstruct-snapshots": "Usage: evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
-  "roundtrip-prepare": "Usage: evolution-lab roundtrip-prepare --base <id> --target <id> (legacy request proposal only; use compose for accepted work)",
-  "roundtrip-submit": "Legacy evidence writer disabled. Use compose submit --run <id> --submission <file>.",
-  "roundtrip-continue": "Legacy evidence writer disabled. Use compose continue --run <id>.",
-  replay: "Legacy evidence-store replay is disabled. Use compose replay --request <file> --receipts <dir> --out <isolated-dir> for an accepted coordinator-closure replay.",
   analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via evolution-lab compose prepare and evolution-lab compose submit.",
   validate: "Usage: evolution-lab validate --ir <path> [--strict]",
   compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
@@ -173,25 +151,6 @@ export async function runEvolutionLabCli(
       return successResult(command, startedAt, data);
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
-    if (command === "prepare") return markLegacyPreparationProposal(
-      await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
-      "decomposition",
-    );
-    if (command === "basis-prepare") return markLegacyPreparationProposal(
-      await runBasisPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
-      "basis audit",
-    );
-    if (command === "core-prepare") return markLegacyPreparationProposal(
-      await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
-      "shared-core",
-    );
-    if (command === "roundtrip-prepare") return markLegacyPreparationProposal(
-      await runRoundtripPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry }),
-      "round-trip",
-    );
-    if (["submit", "continue", "basis-submit", "basis-continue", "core-submit", "core-continue", "roundtrip-submit", "roundtrip-continue", "replay"].includes(command)) {
-      return legacySemanticWriterDisabled(command, startedAt);
-    }
     if (command === "reconstruct-snapshots") return await runReconstructSnapshotsCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
@@ -330,50 +289,6 @@ function failureResult(
     diagnostics: [{ code, message: redactSecrets(message) }],
   };
   return { exitCode, stdout: `${JSON.stringify(envelope)}\n`, stderr: "" };
-}
-
-const SuccessfulLegacyPreparationEnvelopeSchema = z.object({
-  status: z.literal("success"),
-  data: z.unknown(),
-}).passthrough();
-const LegacyPreparationDataSchema = z.record(z.string(), z.unknown());
-
-function markLegacyPreparationProposal(
-  result: EvolutionLabCliResult,
-  preparationKind: string,
-): EvolutionLabCliResult {
-  if (result.exitCode !== 0) return result;
-  try {
-    const parsed = SuccessfulLegacyPreparationEnvelopeSchema.parse(JSON.parse(result.stdout) as unknown);
-    const data = LegacyPreparationDataSchema.safeParse(parsed.data);
-    const proposalData = {
-      ...(data.success ? data.data : { proposal_output: parsed.data }),
-      artifact_role: "legacy_external_judgment_request",
-      preparation_kind: preparationKind,
-      accepted: false,
-      run_complete: false,
-      proposal_status: "awaiting_coordinator_submission",
-      pending_obligations: [
-        "This legacy request is not a coordinator acceptance and cannot be submitted as-is. Start or select a compose run, prepare its current stage request, and submit a matching WorkSubmission through `compose submit`.",
-      ],
-    };
-    return {
-      ...result,
-      stdout: `${JSON.stringify({ ...parsed, data: proposalData })}\n`,
-    };
-  } catch {
-    return {
-      ...result,
-      stdout: `${result.stdout.trimEnd()}\nProposal only: this legacy request is not accepted composition work; submit a matching current WorkSubmission through the composition coordinator.\n`,
-    };
-  }
-}
-
-function legacySemanticWriterDisabled(command: string, startedAt: number): EvolutionLabCliResult {
-  const message = command === "replay"
-    ? "Legacy replay of pre-coordinator judgment stores is disabled; those judgments cannot be accepted by this command. For an accepted immutable coordinator closure, use `evolution-lab compose replay --request <file> --receipts <dir> --out <isolated-dir>`. That operation reuses bound receipts and does not create new model or host evidence. No files were changed."
-    : `Legacy '${command}' is disabled because it writes the pre-coordinator semantic representation. Use the compose coordinator: prepare a current stage request, submit its WorkSubmission, then continue the run. No files were changed.`;
-  return failureResult(command, 2, "COMPOSITION_COORDINATOR_REQUIRED", message, startedAt);
 }
 
 function isMissingFile(error: unknown): boolean {
