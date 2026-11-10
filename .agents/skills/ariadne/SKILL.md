@@ -1,6 +1,6 @@
 ---
 name: ariadne
-description: Model-invoked reasoning for decision-significant uncertainty, ambiguous requirements, unknown facts, contradictions, candidate mechanisms, evidence, invalidation, and risky transitions. Prepare an epistemic substrate for downstream skills and route to specialized sub-skills. Requires the `ariadne-reasoning` CLI.
+description: "Use when a decision hinges on an unknown, an assumption, a contradiction, or competing designs: record them as queryable claims, evidence, and decision cards, then route to the specialized Ariadne skill. Handles ambiguous requirements, unknown facts, architecture choices, invalidated evidence, and risky migrations. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne
@@ -56,6 +56,10 @@ Route tasks to specialized sub-skills in priority order. Each sub-skill owns its
 9. **`ariadne-validate`**
    * *Trigger:* A candidate mechanism has been implemented and requires empirical proof before locking an architectural decision.
    * *Purpose & Output:* Executes tests matching the required Evidentiary Ladder rung, validates invariant receipts, and locks the decision (`DEC-*`).
+
+10. **`ariadne-thread`**
+    * *Trigger:* Multiple skill groups, agent corpora, or third-party harnesses must be assimilated, composed, and projected into a single canonical Ariadne's Thread (Golden Path).
+    * *Purpose & Output:* Drives deterministic Metis coordinator stages S00–S12 with external semantic judgments, verifies source fidelity and comparative trials, and activates the sealed Thread v3 into the live skill catalog.
 
 ---
 

@@ -2,7 +2,6 @@ node_modules/
 dist/
 .idea/
 .ariadne/backups/
-.ariadne/metis/
 .harness-lab/
 
 # Agent skills: track only repo-owned skills
@@ -21,6 +20,7 @@ dist/
 !.agents/skills/ariadne-validate/
 !.agents/skills/ariadne-narrative/
 !.agents/skills/ariadne-user-challenge/
+!.agents/skills/ariadne-thread/
 !.agents/skills/ariadne-integrate/
 !.agents/skills/parallel-worktree-executor/
 !.agents/skills/product-graph/

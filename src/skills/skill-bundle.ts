@@ -24,6 +24,7 @@ export const SKILL_BUNDLE = [
   "ariadne-validate",
   "ariadne-user-challenge",
   "ariadne-narrative",
+  "ariadne-thread",
 ] as const;
 export type SkillBundleName = (typeof SKILL_BUNDLE)[number];
 
