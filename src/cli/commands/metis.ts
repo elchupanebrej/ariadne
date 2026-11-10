@@ -17,6 +17,8 @@ const METIS_USAGE = `Usage:
   ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]
     (coordinator WorkSubmission only; legacy judgments stay proposal-only and return pending guidance)
   ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]
+  ariadne metis discover --repo <id> [--commit <sha>]
+  ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
   ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]
   ariadne metis validate --ir <path> [--strict]
   ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]
@@ -34,6 +36,8 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
   "compose",
   "nav",
   "sync",
+  "discover",
+  "reconstruct-snapshots",
   "analyze",
   "validate",
   "compare",
