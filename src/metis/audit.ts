@@ -256,7 +256,7 @@ export async function runEvolutionLabQualityAudit(
     && namedFixtureReports.every((fixture) => fixture.missing.length === 0);
   const exitCodePass = cliFixtureExitCode === 0 && validationExitCode === 1 && argumentExitCode === 2 && internalExitCode === 3;
   addGate("stage1.cli-fixtures", [
-    check("public_cli_help", help.exitCode === 0 && cliCommands.every((command) => help.stdout.includes(`evolution-lab ${command}`)), "Public help lists every command", `exit=${help.exitCode}; ${cliCommands.filter((command) => help.stdout.includes(`evolution-lab ${command}`)).length}/${cliCommands.length} listed`, help.stdout.trim()),
+    check("public_cli_help", help.exitCode === 0 && cliCommands.every((command) => help.stdout.includes(`ariadne metis ${command}`)), "Public help lists every command", `exit=${help.exitCode}; ${cliCommands.filter((command) => help.stdout.includes(`ariadne metis ${command}`)).length}/${cliCommands.length} listed`, help.stdout.trim()),
     check("public_cli_execution_envelope", cliFixtureExitCode === 0 && cliEnvelope.status === "success" && cliEnvelope.command === "validate" && cliEnvelope.data?.valid === true, "A real CLI command validates a Canonical IR fixture in the versioned envelope", `exit=${cliFixtureExitCode}; status=${cliEnvelope.status ?? "missing"}; valid=${cliEnvelope.data?.valid ?? "missing"}`, `command=${cliEnvelope.command ?? "missing"}; fixture=fixture-ir.json`),
     check("posix_exit_codes", exitCodePass, "Direct CLI probes return POSIX exit codes 0, 1, 2, and 3 for success, validation, arguments, and internal failure", `success=${cliFixtureExitCode}; validation=${validationExitCode}; arguments=${argumentExitCode}; internal=${internalExitCode}`, "The internal error is injected through the benchmark runner; no external provider is invoked"),
     check("named_synthetic_fixtures_cover_drift_taxonomy", namedFixturePass, "The exact 14 named §6.4 fixtures exercise all 15 drift categories", `${syntheticFixtures.length} fixtures; ${coveredDriftCategories.size}/${DRIFT_CATEGORIES.length} categories; ${namedFixtureReports.filter((fixture) => fixture.missing.length === 0).length}/${namedFixtureReports.length} expected fixture transitions observed`, namedFixtureReports.map((fixture) => `${fixture.fixture_id}:${fixture.missing.length === 0 ? "ok" : `missing ${fixture.missing.join(",")}`}`).join("; ")),
@@ -408,10 +408,10 @@ export async function runEvolutionLabQualityAudit(
   const hybrid = analyzeSnapshotFiles({ framework: hybridFramework, commitSha, files }).document;
   const daemonConfig = DaemonConfigSchema.parse({
     run_mode: "ci_once",
-    base_storage_dir: ".harness-lab",
-    lockfile_path: ".harness-lab/daemon/audit.lock",
-    audit_log_path: ".harness-lab/daemon/audit.jsonl",
-    snapshot_index_path: ".harness-lab/daemon/index.json",
+    base_storage_dir: ".ariadne/metis",
+    lockfile_path: ".ariadne/metis/daemon/audit.lock",
+    audit_log_path: ".ariadne/metis/daemon/audit.jsonl",
+    snapshot_index_path: ".ariadne/metis/daemon/index.json",
     targets: [{
       target_id: `target:${framework.slug}`,
       framework_slug: framework.slug,

@@ -57,17 +57,17 @@ export const ACTIVATION_UNMANAGED_SKILLS_SOURCE_PATH = ".ariadne-activation/unma
 const ACTIVATION_PASSTHROUGH_DIRECTORY = "passthrough";
 const ACTIVATION_NAMESPACE_ALIASES = [
   { alias_path: ".agents/skills", target_path: "namespace/skills", target_kind: "directory-symlink", view_role: "composed-discovery" },
-  { alias_path: ".harness-lab/navigation", target_path: "namespace/navigation", target_kind: "directory-symlink", view_role: "generation-derived" },
-  { alias_path: ".harness-lab/substrate", target_path: "namespace/legacy-substrate-snapshot", target_kind: "directory-symlink", view_role: "legacy-compatibility-snapshot" },
+  { alias_path: ".ariadne/metis/navigation", target_path: "namespace/navigation", target_kind: "directory-symlink", view_role: "generation-derived" },
+  { alias_path: ".ariadne/metis/substrate", target_path: "namespace/legacy-substrate-snapshot", target_kind: "directory-symlink", view_role: "legacy-compatibility-snapshot" },
 ] as const;
 const ACTIVATION_NAMESPACE_ROOTS = [
   ".agents/skills",
-  ".harness-lab/navigation",
-  ".harness-lab/substrate",
+  ".ariadne/metis/navigation",
+  ".ariadne/metis/substrate",
 ] as const;
 const GENERATION_PROJECTION_ROOT = "projection";
 const GENERATED_SKILLS_PREFIX = `${GENERATION_PROJECTION_ROOT}/.agents/skills/`;
-const GENERATED_NAVIGATION_ROOT = `${GENERATION_PROJECTION_ROOT}/.harness-lab/navigation`;
+const GENERATED_NAVIGATION_ROOT = `${GENERATION_PROJECTION_ROOT}/.ariadne/metis/navigation`;
 
 export const TrustedGenerationStorageRootSchema = z.strictObject({
   storage_root: z.string().min(1),
@@ -716,18 +716,18 @@ async function activationGitTreeEntries(
 
   const namespaceRoot = join(plan.target_view_root, "namespace");
   const navigationLink = join(namespaceRoot, "navigation");
-  const navigationSource = join(plan.target_generation_root, GENERATION_PROJECTION_ROOT, ".harness-lab", "navigation");
+  const navigationSource = join(plan.target_generation_root, GENERATION_PROJECTION_ROOT, ".ariadne", "metis", "navigation");
   addActivationGitTreeEntry(entries, await activationGitSymlink(
     workspaceRoot,
     navigationLink,
     relative(dirname(navigationLink), navigationSource).split(sep).join("/"),
   ));
 
-  const substrateRoot = snapshot.roots.find((root) => root.alias_path === ".harness-lab/substrate");
+  const substrateRoot = snapshot.roots.find((root) => root.alias_path === ".ariadne/metis/substrate");
   if (!substrateRoot) fail("INVALID_ACTIVATION_PLAN", "Namespace snapshot omitted the substrate root");
   if (substrateRoot.present) {
     const substrateLink = join(namespaceRoot, "legacy-substrate-snapshot");
-    const substrateSource = join(passthroughRoot(workspaceRoot, snapshot.snapshot_digest), "tree", ".harness-lab", "substrate");
+    const substrateSource = join(passthroughRoot(workspaceRoot, snapshot.snapshot_digest), "tree", ".ariadne", "metis", "substrate");
     addActivationGitTreeEntry(entries, await activationGitSymlink(
       workspaceRoot,
       substrateLink,
@@ -1603,26 +1603,26 @@ async function assertIsolatedWorkspace(
   gitPolicy: ActivationGitPolicy = "not-required",
 ): Promise<void> {
   const entries = await readdir(workspaceRoot, { withFileTypes: true });
-  const allowed = new Set([ACTIVATION_METADATA_DIRECTORY, ".agents", ".harness-lab"]);
+  const allowed = new Set([ACTIVATION_METADATA_DIRECTORY, ".agents", ".ariadne"]);
   if (gitPolicy === "required") allowed.add(".git");
   const unsupported = entries.filter((entry) => !allowed.has(entry.name));
   if (unsupported.length > 0) {
     fail("WORKSPACE_NOT_ISOLATED", `Activation target contains non-Ariadne entries: ${unsupported.map((entry) => entry.name).sort().join(", ")}`);
   }
-  for (const name of [".agents", ".harness-lab"]) {
+  for (const name of [".agents", ".ariadne"]) {
     const path = join(workspaceRoot, name);
     const info = await lstatOrNull(path);
     if (info && (info.isSymbolicLink() || !info.isDirectory())) {
       unsupportedActivationProfile(`Namespace parent '${name}' must be a real directory`);
     }
   }
-  const registryPath = join(workspaceRoot, ".harness-lab", "registry.json");
+  const registryPath = join(workspaceRoot, ".ariadne", "metis", "registry.json");
   const registryInfo = await lstatOrNull(registryPath);
   if (registryInfo && (registryInfo.isSymbolicLink() || !registryInfo.isFile())) {
-    unsupportedActivationProfile("'.harness-lab/registry.json' must remain a regular source-registration input");
+    unsupportedActivationProfile("'.ariadne/metis/registry.json' must remain a regular source-registration input");
   }
-  if (await lstatOrNull(join(workspaceRoot, ".harness-lab", "active"))) {
-    unsupportedActivationProfile("Legacy '.harness-lab/active' state must be reconciled before using the sole '.ariadne-activation/active-view' pointer");
+  if (await lstatOrNull(join(workspaceRoot, ".ariadne", "metis", "active"))) {
+    unsupportedActivationProfile("Legacy '.ariadne/metis/active' state must be reconciled before using the sole '.ariadne-activation/active-view' pointer");
   }
 }
 
@@ -2004,7 +2004,7 @@ async function installWorkspaceNamespaceAliases(
   const snapshot = namespaceSnapshotFromPlan(plan);
   await verifyPassthroughBackup(plan.workspace_root, snapshot);
   await ensureDirectory(join(plan.workspace_root, ".agents"));
-  await ensureDirectory(join(plan.workspace_root, ".harness-lab"));
+  await ensureDirectory(join(plan.workspace_root, ".ariadne", "metis"));
   const stagingRoot = bootstrapStagingRoot(plan);
   await ensureDirectory(stagingRoot);
   let directorySyncs = 0;
@@ -2198,9 +2198,9 @@ async function verifyNamespaceViewAt(
   }
 
   const legacySubstrateRoot = join(namespaceRoot, "legacy-substrate-snapshot");
-  const substrateSnapshot = snapshot.roots.find((root) => root.alias_path === ".harness-lab/substrate")!;
+  const substrateSnapshot = snapshot.roots.find((root) => root.alias_path === ".ariadne/metis/substrate")!;
   if (substrateSnapshot.present) {
-    const targetPath = join(passthroughTree, ".harness-lab", "substrate");
+    const targetPath = join(passthroughTree, ".ariadne", "metis", "substrate");
     const info = await lstat(legacySubstrateRoot);
     if (!info.isSymbolicLink() || await readlink(legacySubstrateRoot) !== relative(namespaceRoot, targetPath) ||
       await realpath(legacySubstrateRoot).catch(() => "") !== targetPath) {
@@ -2214,7 +2214,7 @@ async function verifyNamespaceViewAt(
   }
 
   const navigationRoot = join(namespaceRoot, "navigation");
-  const navigationTarget = join(generationRoot, GENERATION_PROJECTION_ROOT, ".harness-lab", "navigation");
+  const navigationTarget = join(generationRoot, GENERATION_PROJECTION_ROOT, ".ariadne", "metis", "navigation");
   const navigationInfo = await lstat(navigationRoot);
   if (!navigationInfo.isSymbolicLink() || await readlink(navigationRoot) !== relative(namespaceRoot, navigationTarget) ||
     await realpath(navigationRoot).catch(() => "") !== navigationTarget) {
@@ -2757,17 +2757,17 @@ async function materializeActivationView(
     }
     await chmod(skillsRoot, 0o555);
 
-    const substrateSnapshot = snapshot.roots.find((root) => root.alias_path === ".harness-lab/substrate")!;
+    const substrateSnapshot = snapshot.roots.find((root) => root.alias_path === ".ariadne/metis/substrate")!;
     if (substrateSnapshot.present) {
-      const source = join(passthroughTree, ".harness-lab", "substrate");
+      const source = join(passthroughTree, ".ariadne", "metis", "substrate");
       await symlink(relative(namespacePayloadRoot, source), join(namespacePayloadRoot, "legacy-substrate-snapshot"), "dir");
     } else {
       await mkdir(join(namespacePayloadRoot, "legacy-substrate-snapshot"), { mode: 0o555 });
     }
-    const navigationSource = join(generationRoot, GENERATION_PROJECTION_ROOT, ".harness-lab", "navigation");
+    const navigationSource = join(generationRoot, GENERATION_PROJECTION_ROOT, ".ariadne", "metis", "navigation");
     const navigationInfo = await lstatOrNull(navigationSource);
     if (!navigationInfo || navigationInfo.isSymbolicLink() || !navigationInfo.isDirectory()) {
-      unsupportedActivationProfile("Approved generation has no regular '.harness-lab/navigation' projection for the active namespace view");
+      unsupportedActivationProfile("Approved generation has no regular '.ariadne/metis/navigation' projection for the active namespace view");
     }
     await symlink(relative(namespacePayloadRoot, navigationSource), join(namespacePayloadRoot, "navigation"), "dir");
     await syncDirectory(skillsRoot);
@@ -3511,8 +3511,8 @@ export async function refreshActivationNamespace(inputValue: {
     const activeBackupTree = join(passthroughRoot(workspaceRoot, activeSnapshot.snapshot_digest), "tree");
     await materializePassthroughBackup(workspaceRoot, refreshedSnapshot, {
       ".agents/skills": sourceRoot,
-      ".harness-lab/navigation": join(activeBackupTree, ".harness-lab", "navigation"),
-      ".harness-lab/substrate": join(activeBackupTree, ".harness-lab", "substrate"),
+      ".ariadne/metis/navigation": join(activeBackupTree, ".ariadne", "metis", "navigation"),
+      ".ariadne/metis/substrate": join(activeBackupTree, ".ariadne", "metis", "substrate"),
     });
     const verifiedSource = await captureNamespaceRootAt(".agents/skills", sourceRoot);
     if (!equal(verifiedSource.root, skillSource.root) || !equal(verifiedSource.entries, skillSource.entries)) {

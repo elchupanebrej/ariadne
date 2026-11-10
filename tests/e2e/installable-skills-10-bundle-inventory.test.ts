@@ -49,7 +49,7 @@ describe("Feature: Single Skill Bundle inventory (issue 10)", () => {
 
   it("Given the published manifest, When comparing against the inventory, Then package.json files enumerates the CLI, docs, and exact skill bundle", () => {
     const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf-8"));
-    expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), "docs/evolution-lab-cli.md", "README.md", "LICENSE"]);
+    expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), ".agents/skills/evolution-lab", "docs/metis-cli.md", "README.md", "LICENSE"]);
     for (const skill of EXTERNAL_SKILLS) {
       expect(pkg.files).not.toContain(`.agents/skills/${skill}`);
     }

@@ -65,10 +65,14 @@ flowchart TD
 
 ### Phase 1: Snapshot Ingestion & Evidence Preparation
 
-Prepare stable evidence chunks for the framework snapshot:
+Start a composition run and prepare stable evidence chunks for the framework snapshot:
 
 ```sh
-ariadne metis compose prepare --stage S01 --repo <slug-or-id> --commit <40-char-sha> --json
+# 1. Start composition run
+ariadne metis compose start --request <compose-request.json> --json
+
+# 2. Prepare stage evidence
+ariadne metis compose prepare --run <id> --stage S01 --json
 ```
 
 **Artifacts produced:**
@@ -187,11 +191,9 @@ Once all judgments are collected and saved, the entire end-to-end pipeline can b
 
 ```sh
 ariadne metis compose replay \
-  --base <base-slug> \
-  --target <target-slug> \
-  --base-commit <bsha> \
-  --target-commit <tsha> \
-  --judgments <path/to/judgments-bundle-or-dir> \
+  --request <path/to/compose-request.json> \
+  --receipts <path/to/receipts-dir> \
+  --out <isolated-root> \
   --json
 ```
 

@@ -591,6 +591,39 @@ describe("Substrate Diff, Equivalence Partitioning, and ADR-0031 Resumption Hand
       expect(out.data.quarantinedAtoms).toContain("vendor:cowboy-deploy:force-push-policy");
     });
 
+    it("accepts --resume alias for composition run identification", async () => {
+      const stagingDir = join(tempDir, "staging-resume");
+      await mkdir(stagingDir, { recursive: true });
+
+      const requestPath = join(stagingDir, "req.json");
+      const submissionPath = join(stagingDir, "sub.json");
+      await writeFile(requestPath, JSON.stringify({ batch_id: "b1", framework_slug: "test-slug", created_at: "2026-10-19T12:00:00.000Z", candidate_pairs: [] }, null, 2), "utf8");
+      await writeFile(submissionPath, JSON.stringify({ batch_id: "b1", framework_slug: "test-slug", submitted_at: "2026-10-19T12:30:00.000Z", judgments: [] }, null, 2), "utf8");
+
+      const stdout = createMemoryWritable();
+      const stderr = createMemoryWritable();
+
+      await runCli(
+        [
+          "metis",
+          "resume-assimilation",
+          "--resume",
+          "run-123",
+          "--request",
+          requestPath,
+          "--submission",
+          submissionPath,
+          "--storage",
+          tempDir,
+          "--format",
+          "json",
+        ],
+        { stdout: stdout.stream, stderr: stderr.stream, cwd: tempDir },
+      );
+
+      expect(stderr.read()).not.toContain("Unknown option: --resume");
+    });
+
     it("rejects invalid submission files with informative error", async () => {
       const invalidPath = join(tempDir, "invalid.json");
       await writeFile(invalidPath, JSON.stringify({ invalid: "data" }), "utf8");

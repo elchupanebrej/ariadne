@@ -1,7 +1,7 @@
 import { isAbsolute, resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { JudgmentSubmissionSchema, MetisSubstrateEngine } from "../../metis/substrate/index.js";
+import { JudgmentSubmissionSchema, MetisSubstrateEngine, resumeAssimilation } from "../../metis/substrate/index.js";
 import { runAssimilateCommand } from "../../metis/cli/assimilate.js";
 import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../metis/composition/coordinator.js";
 import { FileAnalysisArtifactStore } from "../../metis/composition/store.js";
@@ -141,7 +141,7 @@ async function runMetisStatus(args: readonly string[], io: CliIO): Promise<numbe
 
 async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): Promise<number> {
   const usage =
-    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]";
+    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--resume <id>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]";
   if (hasHelp(args)) {
     io.stdout.write(`${usage}\n`);
     return 0;
@@ -156,6 +156,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
       { name: "request", takesValue: true },
       { name: "run-id", takesValue: true },
       { name: "session-id", takesValue: true },
+      { name: "resume", takesValue: true },
       { name: "json" },
     ],
     usage,
@@ -167,6 +168,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
   const requestArg = parsed.values.get("request");
   const runIdArg = parsed.values.get("run-id");
   const sessionId = parsed.values.get("session-id");
+  const resumeArg = parsed.values.get("resume");
   const resolvedStorageRoot = storageRoot
     ? isAbsolute(storageRoot)
       ? storageRoot
@@ -177,9 +179,11 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     throw syntaxError(`Missing required --submission argument. ${usage}`);
   }
 
-  if (runIdArg && sessionId && runIdArg !== sessionId) {
-    throw syntaxError("--run-id and legacy --session-id must name the same composition run.");
+  const runIds = [runIdArg, sessionId, resumeArg].filter(Boolean) as string[];
+  if (new Set(runIds).size > 1) {
+    throw syntaxError("--run-id, --session-id, and --resume must name the same composition run.");
   }
+  const resolvedRunId = runIds[0];
 
   const submissionPath = isAbsolute(submissionArg)
     ? submissionArg
@@ -196,8 +200,28 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     if (!legacySubmission.success) {
       throw syntaxError(`Submission must match the coordinator WorkSubmission schema or a valid legacy JudgmentSubmission: ${legacySubmission.error.issues.map((issue) => issue.message).join("; ")}`);
     }
+
+    if (requestArg) {
+      const requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
+      try {
+        const result = await resumeAssimilation({
+          requestPath,
+          submissionPath,
+          storageRoot: resolvedStorageRoot,
+          cwd: io.cwd,
+        });
+        if (isJson) {
+          io.stdout.write(
+            `${JSON.stringify({ status: "success", command: "metis", subcommand: "resume-assimilation", data: result }, null, 2)}\n`,
+          );
+          return 0;
+        }
+      } catch {
+        // Fall back to coordinator/legacy guidance
+      }
+    }
     const legacyGuidance = legacyResumeGuidance();
-    const requestedRunId = runIdArg ?? sessionId;
+    const requestedRunId = resolvedRunId;
     if (requestedRunId) {
       const store = new FileAnalysisArtifactStore(resolve(resolvedStorageRoot, "composition"));
       const current = await getCompositionStatus(requestedRunId, store);
@@ -263,7 +287,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     });
   }
   const submission = parsedSubmission.data;
-  const requestedRunId = runIdArg ?? sessionId ?? submission.run_id;
+  const requestedRunId = resolvedRunId ?? submission.run_id;
   if (requestedRunId !== submission.run_id) {
     throw syntaxError(`Submission run_id '${submission.run_id}' does not match requested run '${requestedRunId}'.`);
   }

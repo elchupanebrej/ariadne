@@ -29,9 +29,9 @@ import {
 export const NAVIGATION_PROJECTION_VERSION = "1.0.0" as const;
 
 export const NAVIGATION_PROJECTION_PATHS = {
-  masterPath: ".harness-lab/navigation/master-path.json",
-  skillCatalog: ".harness-lab/navigation/skill-catalog.json",
-  generationManifest: ".harness-lab/navigation/generation-manifest.json",
+  masterPath: ".ariadne/metis/navigation/master-path.json",
+  skillCatalog: ".ariadne/metis/navigation/skill-catalog.json",
+  generationManifest: ".ariadne/metis/navigation/generation-manifest.json",
   navigatorSkill: ".agents/skills/ariadne-navigator/SKILL.md",
 } as const;
 
@@ -459,7 +459,7 @@ function renderUniversalNavigatorSkill(snapshotId: string): string {
     "",
     "# Ariadne Skill Navigator",
     "",
-    "Use only the gate-approved entries in `.harness-lab/navigation/skill-catalog.json` and the declared transitions in `.harness-lab/navigation/master-path.json`.",
+    "Use only the gate-approved entries in `.ariadne/metis/navigation/skill-catalog.json` and the declared transitions in `.ariadne/metis/navigation/master-path.json`.",
     "",
     "## Operations",
     "",

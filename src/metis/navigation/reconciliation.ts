@@ -379,13 +379,13 @@ async function validateManagedNavigationNamespace(
   root: string,
   existing: ExistingGeneration | undefined,
 ): Promise<void> {
-  const navigationRoot = join(root, ".harness-lab", "navigation");
+  const navigationRoot = join(root, ".ariadne", "metis", "navigation");
   const existingManagedFiles = new Set(
-    [...(existing?.expectedOutputs ?? [])].filter((path) => path.startsWith(".harness-lab/navigation/")),
+    [...(existing?.expectedOutputs ?? [])].filter((path) => path.startsWith(".ariadne/metis/navigation/")),
   );
   const actualFiles = await listFiles(navigationRoot);
   const unexpected = actualFiles
-    .map((path) => `.harness-lab/navigation/${path}`)
+    .map((path) => `.ariadne/metis/navigation/${path}`)
     .filter((path) => !existingManagedFiles.has(path));
 
   const managedSkillFiles = new Set(

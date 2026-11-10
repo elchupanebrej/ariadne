@@ -298,34 +298,17 @@ export function findStorageDriftViolations(
   const violations: StorageViolation[] = [];
 
   for (const file of srcFiles) {
-    // 1. Check for any path resolution like resolve(..., ".harness-lab")
-    if (HARNESS_LAB_PATH_RESOLUTION_REGEX.test(file.content)) {
+    if (file.content.includes(".harness-lab")) {
       const lines = file.content.split("\n");
       lines.forEach((line, index) => {
-        if (HARNESS_LAB_PATH_RESOLUTION_REGEX.test(line)) {
+        if (line.includes(".harness-lab")) {
           violations.push({
             file: file.repoPath,
             line: index + 1,
-            issue: `Path resolution resolving to '.harness-lab': ${line.trim()}`,
+            issue: `Active source contains '.harness-lab': ${line.trim()}`,
           });
         }
       });
-    }
-
-    // 2. Active CLI directories (src/cli/ and src/metis/cli/) must have ZERO occurrences of ".harness-lab"
-    if (file.repoPath.startsWith("src/cli/") || file.repoPath.startsWith("src/metis/cli/")) {
-      if (file.content.includes(".harness-lab")) {
-        const lines = file.content.split("\n");
-        lines.forEach((line, index) => {
-          if (line.includes(".harness-lab")) {
-            violations.push({
-              file: file.repoPath,
-              line: index + 1,
-              issue: `Active CLI dispatcher contains '.harness-lab': ${line.trim()}`,
-            });
-          }
-        });
-      }
     }
   }
 
@@ -454,7 +437,7 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
   });
 
   describe("Storage Invariant", () => {
-    it("enforces DEFAULT_METIS_STORAGE_DIR is '.ariadne/metis' and zero .harness-lab path resolutions in active src/", () => {
+    it("enforces DEFAULT_METIS_STORAGE_DIR is '.ariadne/metis' and zero .harness-lab occurrences in active src/", () => {
       const storageModule = readFileSync(
         resolve(repoRoot, "src/metis/ingestion/storage.ts"),
         "utf8",

@@ -213,7 +213,7 @@ export class MetisSubstrateEngine {
       pinned_commit_sha: commitSha,
       adapter_type: "native",
       discovery_patterns: ["**/*"],
-      exclude_patterns: [".git/**", "node_modules/**", "dist/**", ".harness-lab/**", ".ariadne/**"],
+      exclude_patterns: [".git/**", "node_modules/**", "dist/**", ".ariadne/**"],
       max_file_size_bytes: 5_242_880,
       tags: [],
       enabled: true,
@@ -290,7 +290,6 @@ async function collectFilesRecursively(dir: string, baseDir: string): Promise<Ma
         entry.name === ".git" ||
         entry.name === "node_modules" ||
         entry.name === "dist" ||
-        entry.name === ".harness-lab" ||
         entry.name === ".ariadne"
       ) {
         continue;

@@ -25,24 +25,24 @@ import { runComposeCommand } from "./compose.js";
 import { runNavCommand } from "./nav.js";
 import { NavigationHostError } from "../navigation/host-runtime.js";
 
-export const EVOLUTION_LAB_HELP = `Evolution Lab 1.0.0
+export const EVOLUTION_LAB_HELP = `Ariadne Metis 1.0.0
 
 Usage:
-  evolution-lab sync        --repo <id> [--commit <sha>] [--mirror-only]
-  evolution-lab discover    --repo <id> [--commit <sha>]
-  evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
-  evolution-lab analyze     --repo <id> [--commit <sha>] [--deterministic-only]
+  ariadne metis sync        --repo <id> [--commit <sha>] [--mirror-only]
+  ariadne metis discover    --repo <id> [--commit <sha>]
+  ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
+  ariadne metis analyze     --repo <id> [--commit <sha>] [--deterministic-only]
     Legacy --enable-llm is rejected; submit semantic work via compose prepare/submit.
-  evolution-lab validate    --ir <path> [--strict]
-  evolution-lab compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
-  evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
-  evolution-lab visualize   --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
-  evolution-lab synthesize  --recipe <recipe_path> --out <dir>
-  evolution-lab eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
-  evolution-lab daemon      --config <config_path> [--poll-interval <sec>] [--once]
-  evolution-lab assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
-  evolution-lab compose     (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
-  evolution-lab nav         (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
+  ariadne metis validate    --ir <path> [--strict]
+  ariadne metis compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
+  ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
+  ariadne metis visualize   --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
+  ariadne metis synthesize  --recipe <recipe_path> --out <dir>
+  ariadne metis eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
+  ariadne metis daemon      --config <config_path> [--poll-interval <sec>] [--once]
+  ariadne metis assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
+  ariadne metis compose     (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+  ariadne metis nav         (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
 
 Options:
   -h, --help  Show command help
@@ -50,25 +50,25 @@ Options:
 `;
 
 const COMMAND_HELP: Readonly<Record<string, string>> = {
-  sync: "Usage: evolution-lab sync --repo <id> [--commit <sha>] [--mirror-only]",
-  discover: "Usage: evolution-lab discover --repo <id> [--commit <sha>]",
-  "reconstruct-snapshots": "Usage: evolution-lab reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
-  analyze: "Usage: evolution-lab analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via evolution-lab compose prepare and evolution-lab compose submit.",
-  validate: "Usage: evolution-lab validate --ir <path> [--strict]",
-  compare: "Usage: evolution-lab compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
-  reconstruct: "Usage: evolution-lab reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]",
-  visualize: "Usage: evolution-lab visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>",
-  synthesize: "Usage: evolution-lab synthesize --recipe <recipe_path> --out <dir>",
-  eval: "Usage: evolution-lab eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
-  daemon: "Usage: evolution-lab daemon --config <config_path> [--poll-interval <sec>] [--once]",
-  assimilate: "Usage: evolution-lab assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
-  compose: `Usage: evolution-lab compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+  sync: "Usage: ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]",
+  discover: "Usage: ariadne metis discover --repo <id> [--commit <sha>]",
+  "reconstruct-snapshots": "Usage: ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
+  analyze: "Usage: ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via ariadne metis compose prepare and ariadne metis compose submit.",
+  validate: "Usage: ariadne metis validate --ir <path> [--strict]",
+  compare: "Usage: ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
+  reconstruct: "Usage: ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]",
+  visualize: "Usage: ariadne metis visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>",
+  synthesize: "Usage: ariadne metis synthesize --recipe <recipe_path> --out <dir>",
+  eval: "Usage: ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
+  daemon: "Usage: ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]",
+  assimilate: "Usage: ariadne metis assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
+  compose: `Usage: ariadne metis compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
 Lifecycle commands:
-  evolution-lab compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]`,
-  nav: "Usage: evolution-lab nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]",
+  ariadne metis compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]`,
+  nav: "Usage: ariadne metis nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]",
 };
 
 export interface EvolutionLabCliOptions {

@@ -223,22 +223,22 @@ export async function runComposeCommand(
 
   if (!subcommand || subcommand === "--help" || subcommand === "-h") {
     const help = `Usage:
-  evolution-lab compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  evolution-lab compose start --request <file> --out <analysis-root> [--json]
-  evolution-lab compose status --run <id> [--out <analysis-root>] [--json]
-  evolution-lab compose rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>] [--json]
-  evolution-lab compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>] [--json]
-  evolution-lab compose show --request <request-id> [--out <analysis-root>] [--json]
-  evolution-lab compose submit --run <id> --submission <file> [--out <analysis-root>] [--json]
-  evolution-lab compose compile --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
-  evolution-lab compose continue --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
-  evolution-lab compose replay --request <file> --receipts <dir> --out <isolated-root> [--json]
-  evolution-lab compose migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
-  evolution-lab compose migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
-  evolution-lab compose migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
+  ariadne metis compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  ariadne metis compose start --request <file> --out <analysis-root> [--json]
+  ariadne metis compose status --run <id> [--out <analysis-root>] [--json]
+  ariadne metis compose rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>] [--json]
+  ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>] [--json]
+  ariadne metis compose show --request <request-id> [--out <analysis-root>] [--json]
+  ariadne metis compose submit --run <id> --submission <file> [--out <analysis-root>] [--json]
+  ariadne metis compose compile --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  ariadne metis compose continue --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  ariadne metis compose replay --request <file> --receipts <dir> --out <isolated-root> [--json]
+  ariadne metis compose migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  ariadne metis compose migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  ariadne metis compose migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
@@ -327,7 +327,7 @@ export async function runComposeCommand(
         receipt = await activateGeneration(plan, filesystem, environment.trustedStorage);
       } catch (error: unknown) {
         if (error instanceof GenerationActivationError && error.committed && error.activation_id) {
-          const recoveryCommand = `evolution-lab compose recover --activation ${error.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} --out ${JSON.stringify(environment.analysisRoot)} --storage-root ${JSON.stringify(environment.trustedRoot)}`;
+          const recoveryCommand = `ariadne metis compose recover --activation ${error.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} --out ${JSON.stringify(environment.analysisRoot)} --storage-root ${JSON.stringify(environment.trustedRoot)}`;
           Object.assign(error, { recovery_command: recoveryCommand });
         }
         throw error;
@@ -1136,7 +1136,7 @@ export async function runComposeCommand(
         const recoveryCommandValue = "recovery_command" in err ? err.recovery_command : undefined;
         const recoveryCommand = typeof recoveryCommandValue === "string"
           ? recoveryCommandValue
-          : `evolution-lab compose recover --activation ${err.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} [--out <analysis-root>] [--storage-root <trusted-root>]`;
+          : `ariadne metis compose recover --activation ${err.activation_id} --workspace-root ${JSON.stringify(workspaceRoot)} [--out <analysis-root>] [--storage-root <trusted-root>]`;
         message += ` Recovery is required for the committed active view; run: ${recoveryCommand}`;
         errorData = { ...(errorData as Record<string, unknown>), recovery_command: recoveryCommand };
       }

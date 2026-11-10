@@ -893,7 +893,7 @@ export async function executePollCycle(options: ExecutePollCycleOptions): Promis
   if (options.appendLedger) await options.appendLedger(auditEntry);
   else {
     const cwd = options.cwd ?? process.cwd();
-    const path = options.ledgerPath ?? ".harness-lab/daemon/audit-ledger.jsonl";
+    const path = options.ledgerPath ?? ".ariadne/metis/daemon/audit-ledger.jsonl";
     await appendAuditLedgerEntry(isAbsolute(path) ? path : resolve(cwd, path), auditEntry);
   }
   return { shortCircuited: probe.short_circuited, probe, evaluation, dispatches, auditEntry };
