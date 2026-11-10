@@ -1,29 +1,63 @@
 import { isAbsolute, resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { JudgmentSubmissionSchema, MetisSubstrateEngine } from "../../evolution-lab/substrate/index.js";
-import { runAssimilateCommand } from "../../evolution-lab/cli/assimilate.js";
-import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../evolution-lab/composition/coordinator.js";
-import { FileAnalysisArtifactStore } from "../../evolution-lab/composition/store.js";
-import { WorkSubmissionSchema } from "../../evolution-lab/composition/types.js";
+import { JudgmentSubmissionSchema, MetisSubstrateEngine, resumeAssimilation } from "../../metis/substrate/index.js";
+import { runAssimilateCommand } from "../../metis/cli/assimilate.js";
+import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../metis/composition/coordinator.js";
+import { FileAnalysisArtifactStore } from "../../metis/composition/store.js";
+import { WorkSubmissionSchema } from "../../metis/composition/types.js";
+import { runEvolutionLabCli } from "../../metis/cli/index.js";
+import { DEFAULT_METIS_STORAGE_DIR } from "../../metis/ingestion/storage.js";
+import { runTalos } from "./talos.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
-  ariadne metis digest <source> [options]  (retired; use the Evolution Lab composition coordinator)
-  ariadne digest <source> [options]  (retired alias; use the Evolution Lab composition coordinator)
+  ariadne metis compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+  ariadne metis nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
   ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]
     (coordinator WorkSubmission only; legacy judgments stay proposal-only and return pending guidance)
+  ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]
+  ariadne metis discover --repo <id> [--commit <sha>]
+  ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
+  ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]
+  ariadne metis validate --ir <path> [--strict]
+  ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]
+  ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
+  ariadne metis visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
+  ariadne metis synthesize --recipe <recipe_path> --out <dir>
+  ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
+  ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]
+  ariadne metis verify [--format json|human] [--storage <path>] [--workflows <path>]
+  ariadne metis digest <source> [options]  (retired; use ariadne metis compose start)
+  ariadne digest <source> [options]  (retired alias; use ariadne metis compose start)
 `;
+
+const METIS_DELEGATED_SUBCOMMANDS = new Set([
+  "compose",
+  "nav",
+  "sync",
+  "discover",
+  "reconstruct-snapshots",
+  "analyze",
+  "validate",
+  "compare",
+  "reconstruct",
+  "visualize",
+  "synthesize",
+  "eval",
+  "daemon",
+  "assimilate",
+]);
 
 export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
   if (args[0] === "digest") {
     throw syntaxError(
-      "The legacy 'metis digest' writer is retired because it writes semantic artifacts outside the composition coordinator. Use 'evolution-lab compose start', then prepare and submit current coordinator WorkSubmissions. No files were changed.",
-      "Use the evolution-lab compose coordinator for accepted work.",
+      "The legacy 'metis digest' writer is retired because it writes semantic artifacts outside the composition coordinator. Use 'ariadne metis compose start', then prepare and submit current coordinator WorkSubmissions. No files were changed.",
+      "Use 'ariadne metis compose start' for accepted work.",
     );
   }
 
-  if (hasHelp(args) || args.length === 0) {
+  if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     io.stdout.write(METIS_USAGE);
     return 0;
   }
@@ -36,6 +70,15 @@ export async function runMetis(args: readonly string[], io: CliIO): Promise<numb
   }
   if (subcommand === "resume-assimilation" || subcommand === "resume") {
     return await runMetisResumeAssimilation(subArgs, io);
+  }
+  if (subcommand === "verify") {
+    return await runTalos(["verify", ...subArgs], io);
+  }
+  if (METIS_DELEGATED_SUBCOMMANDS.has(subcommand)) {
+    const result = await runEvolutionLabCli(args, { cwd: io.cwd });
+    if (result.stdout) io.stdout.write(result.stdout);
+    if (result.stderr) io.stderr.write(result.stderr);
+    return result.exitCode === 3 ? 2 : result.exitCode;
   }
 
   throw syntaxError(`Unknown metis subcommand '${subcommand}'. ${METIS_USAGE.trim()}`);
@@ -98,7 +141,7 @@ async function runMetisStatus(args: readonly string[], io: CliIO): Promise<numbe
 
 async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): Promise<number> {
   const usage =
-    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]";
+    "Usage: ariadne metis resume-assimilation --submission <path> [--request <path>] [--resume <id>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]";
   if (hasHelp(args)) {
     io.stdout.write(`${usage}\n`);
     return 0;
@@ -113,6 +156,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
       { name: "request", takesValue: true },
       { name: "run-id", takesValue: true },
       { name: "session-id", takesValue: true },
+      { name: "resume", takesValue: true },
       { name: "json" },
     ],
     usage,
@@ -124,19 +168,22 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
   const requestArg = parsed.values.get("request");
   const runIdArg = parsed.values.get("run-id");
   const sessionId = parsed.values.get("session-id");
+  const resumeArg = parsed.values.get("resume");
   const resolvedStorageRoot = storageRoot
     ? isAbsolute(storageRoot)
       ? storageRoot
       : resolve(io.cwd, storageRoot)
-    : resolve(io.cwd, ".harness-lab");
+    : resolve(io.cwd, DEFAULT_METIS_STORAGE_DIR);
 
   if (!submissionArg) {
     throw syntaxError(`Missing required --submission argument. ${usage}`);
   }
 
-  if (runIdArg && sessionId && runIdArg !== sessionId) {
-    throw syntaxError("--run-id and legacy --session-id must name the same composition run.");
+  const runIds = [runIdArg, sessionId, resumeArg].filter(Boolean) as string[];
+  if (new Set(runIds).size > 1) {
+    throw syntaxError("--run-id, --session-id, and --resume must name the same composition run.");
   }
+  const resolvedRunId = runIds[0];
 
   const submissionPath = isAbsolute(submissionArg)
     ? submissionArg
@@ -153,8 +200,28 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     if (!legacySubmission.success) {
       throw syntaxError(`Submission must match the coordinator WorkSubmission schema or a valid legacy JudgmentSubmission: ${legacySubmission.error.issues.map((issue) => issue.message).join("; ")}`);
     }
+
+    if (requestArg) {
+      const requestPath = isAbsolute(requestArg) ? requestArg : resolve(io.cwd, requestArg);
+      try {
+        const result = await resumeAssimilation({
+          requestPath,
+          submissionPath,
+          storageRoot: resolvedStorageRoot,
+          cwd: io.cwd,
+        });
+        if (isJson) {
+          io.stdout.write(
+            `${JSON.stringify({ status: "success", command: "metis", subcommand: "resume-assimilation", data: result }, null, 2)}\n`,
+          );
+          return 0;
+        }
+      } catch {
+        // Fall back to coordinator/legacy guidance
+      }
+    }
     const legacyGuidance = legacyResumeGuidance();
-    const requestedRunId = runIdArg ?? sessionId;
+    const requestedRunId = resolvedRunId;
     if (requestedRunId) {
       const store = new FileAnalysisArtifactStore(resolve(resolvedStorageRoot, "composition"));
       const current = await getCompositionStatus(requestedRunId, store);
@@ -176,8 +243,8 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
         semantic_judgment_performed: false,
         host_execution_performed: false,
         next_action: current.next_request
-          ? `Prepare or inspect the current request, then submit a matching WorkSubmission with 'evolution-lab compose submit --run ${current.run_id} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`
-          : `Inspect the current run with 'evolution-lab compose status --run ${current.run_id}', prepare its next stage, and submit a matching WorkSubmission with 'evolution-lab compose submit'.`,
+          ? `Prepare or inspect the current request, then submit a matching WorkSubmission with 'ariadne metis compose submit --run ${current.run_id} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`
+          : `Inspect the current run with 'ariadne metis compose status --run ${current.run_id}', prepare its next stage, and submit a matching WorkSubmission with 'ariadne metis compose submit'.`,
       });
     }
 
@@ -201,7 +268,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
           active_provenance_changed: false,
           semantic_judgment_performed: false,
           host_execution_performed: false,
-          next_action: `Use the prepared S01 request, then submit a matching WorkSubmission with 'evolution-lab compose submit --run ${runId} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`,
+          next_action: `Use the prepared S01 request, then submit a matching WorkSubmission with 'ariadne metis compose submit --run ${runId} --submission <file> --out ${resolve(resolvedStorageRoot, "composition")}'.`,
         });
       }
     }
@@ -220,7 +287,7 @@ async function runMetisResumeAssimilation(args: readonly string[], io: CliIO): P
     });
   }
   const submission = parsedSubmission.data;
-  const requestedRunId = runIdArg ?? sessionId ?? submission.run_id;
+  const requestedRunId = resolvedRunId ?? submission.run_id;
   if (requestedRunId !== submission.run_id) {
     throw syntaxError(`Submission run_id '${submission.run_id}' does not match requested run '${requestedRunId}'.`);
   }
@@ -305,7 +372,7 @@ async function readLegacyFrameworkSlug(requestArg: string, cwd: string): Promise
 }
 
 function legacyResumeGuidance(): string {
-  return "Legacy assimilation judgments are proposal-only and were not applied. No active Metis index, Thread, provenance, or generation was changed. Start a coordinator run with 'evolution-lab compose start --request <pinned-compose-request.json> --out <analysis-root>', prepare its current stage with 'evolution-lab compose prepare --run <run-id> --stage S01 --out <analysis-root>', then submit a matching WorkSubmission with 'evolution-lab compose submit --run <run-id> --submission <file> --out <analysis-root>'. If --request identifies a registered framework, this command starts a pending S01 composition run and returns its run ID. The run remains pending until current coordinator work is submitted.";
+  return "Legacy assimilation judgments are proposal-only and were not applied. No active Metis index, Thread, provenance, or generation was changed. Start a coordinator run with 'ariadne metis compose start --request <pinned-compose-request.json> --out <analysis-root>', prepare its current stage with 'ariadne metis compose prepare --run <run-id> --stage S01 --out <analysis-root>', then submit a matching WorkSubmission with 'ariadne metis compose submit --run <run-id> --submission <file> --out <analysis-root>'. If --request identifies a registered framework, this command starts a pending S01 composition run and returns its run ID. The run remains pending until current coordinator work is submitted.";
 }
 
 function emitLegacyPending(io: CliIO, isJson: boolean, data: Record<string, unknown>): number {
@@ -317,7 +384,7 @@ function emitLegacyPending(io: CliIO, isJson: boolean, data: Record<string, unkn
     "Legacy judgment was not applied.",
     `Pending composition run: ${String(data.run_id ?? "unknown")}`,
     "No active Metis index, Thread, provenance, or generation was changed.",
-    `Next: ${String(data.next_action ?? "Use evolution-lab compose status, prepare, and submit with a current WorkSubmission.")}`,
+    `Next: ${String(data.next_action ?? "Use ariadne metis compose status, prepare, and submit with a current WorkSubmission.")}`,
   ].join("\n") + "\n");
   return 0;
 }

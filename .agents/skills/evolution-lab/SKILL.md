@@ -11,7 +11,7 @@ This skill guides an external agent through the end-to-end decomposition, basis 
 
 Evolution Lab strictly separates deterministic code operations from semantic model reasoning:
 
-- **Deterministic CLI (`evolution-lab` / `ariadne lab`)**:
+- **Deterministic CLI (`ariadne metis`)**:
   - Handles bare git ingestion, snapshot sealing, and Merkle manifest hashing.
   - Performs AST parsing (Markdown MDAST + Bash lexer) and lossless remainder accounting ($\text{normalized} + \text{remainder} \equiv \text{total}$).
   - Prepares stable evidence chunks and validates submitted judgments against Zod schemas.
@@ -55,25 +55,29 @@ $$\text{normalized\_bytes} + \text{unnormalized\_bytes} = \text{total\_source\_b
 
 ```mermaid
 flowchart TD
-    P1["1. Prepare Evidence<br/>evolution-lab prepare"] --> P2["2. Submit Decomposition<br/>evolution-lab submit & continue"]
-    P2 --> P3["3. Audit Semantic Basis<br/>evolution-lab basis-*"]
-    P3 --> P4["4. Classify Core & Extensions<br/>evolution-lab core-*"]
-    P4 --> P5["5. Reconstruct Snapshots<br/>evolution-lab reconstruct-snapshots"]
-    P5 --> P6["6. Judge Skill Round-Trip<br/>evolution-lab roundtrip-*"]
-    P6 --> P7["Offline Replay<br/>evolution-lab replay"]
+    P1["1. Prepare Evidence<br/>ariadne metis compose prepare"] --> P2["2. Submit Decomposition<br/>ariadne metis compose submit & continue"]
+    P2 --> P3["3. Audit Semantic Basis<br/>ariadne metis compose prepare/submit"]
+    P3 --> P4["4. Classify Core & Extensions<br/>ariadne metis compose prepare/submit"]
+    P4 --> P5["5. Reconstruct Snapshots<br/>ariadne metis reconstruct-snapshots"]
+    P5 --> P6["6. Judge Skill Round-Trip<br/>ariadne metis compose prepare/submit"]
+    P6 --> P7["Offline Replay<br/>ariadne metis compose replay"]
 ```
 
 ### Phase 1: Snapshot Ingestion & Evidence Preparation
 
-Prepare stable evidence chunks for the framework snapshot:
+Start a composition run and prepare stable evidence chunks for the framework snapshot:
 
 ```sh
-node bin/evolution-lab prepare --repo <slug-or-id> --commit <40-char-sha> --json
+# 1. Start composition run
+ariadne metis compose start --request <compose-request.json> --json
+
+# 2. Prepare stage evidence
+ariadne metis compose prepare --run <id> --stage S01 --json
 ```
 
 **Artifacts produced:**
-- `.harness-lab/evidence/<framework_id>/<commit_sha>/evidence-manifest.json`
-- `.harness-lab/evidence/<framework_id>/<commit_sha>/evidence.json`
+- `.ariadne/metis/evidence/<framework_id>/<commit_sha>/evidence-manifest.json`
+- `.ariadne/metis/evidence/<framework_id>/<commit_sha>/evidence.json`
 
 **Completion check:** `exitCode === 0`. The manifest must account for all files and units without silent exclusions.
 
@@ -87,8 +91,8 @@ For each chunk in `evidence.json`:
 3. Submit and check completeness:
 
 ```sh
-node bin/evolution-lab submit --repo <slug> --commit <sha> --judgments <path/to/judgments.json> --json
-node bin/evolution-lab continue --repo <slug> --commit <sha> --json
+ariadne metis compose submit --run <id> --submission <path/to/judgments.json> --json
+ariadne metis compose continue --run <id> --json
 ```
 
 **Completion criteria:**
@@ -102,16 +106,16 @@ node bin/evolution-lab continue --repo <slug> --commit <sha> --json
 Verify that the decomposed components form a linearly independent basis (semantically non-redundant, distinct atoms) that completely covers the framework:
 
 ```sh
-node bin/evolution-lab basis-prepare --repo <slug> --commit <sha> --json
+ariadne metis compose prepare --run <id> --stage S02 --json
 ```
 
-1. Inspect pairwise basis comparison evidence in `.harness-lab/evidence/.../basis-comparison-evidence.json`.
+1. Inspect pairwise basis comparison evidence in `.ariadne/metis/evidence/.../basis-comparison-evidence.json`.
 2. Formulate LLM non-redundancy and sufficiency judgments.
 3. Submit and verify:
 
 ```sh
-node bin/evolution-lab basis-submit --repo <slug> --commit <sha> --judgments <path/to/basis-judgments.json> --json
-node bin/evolution-lab basis-continue --repo <slug> --commit <sha> --json
+ariadne metis compose submit --run <id> --submission <path/to/basis-judgments.json> --json
+ariadne metis compose continue --run <id> --json
 ```
 
 **Completion criteria:**
@@ -125,7 +129,7 @@ node bin/evolution-lab basis-continue --repo <slug> --commit <sha> --json
 For two frameworks (base and target), classify cross-source semantic equivalents into the **Semantic Core** and source-specific atoms into **Extensions**:
 
 ```sh
-node bin/evolution-lab core-prepare --base <base-slug> --target <target-slug> --base-commit <sha> --target-commit <sha> --json
+ariadne metis compose prepare --run <id> --stage S03 --json
 ```
 
 1. External LLM reviews pairwise candidates in `core-comparison-evidence.json`.
@@ -133,8 +137,8 @@ node bin/evolution-lab core-prepare --base <base-slug> --target <target-slug> --
 3. Submit and verify:
 
 ```sh
-node bin/evolution-lab core-submit --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --judgments <core-judgments.json> --json
-node bin/evolution-lab core-continue --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --json
+ariadne metis compose submit --run <id> --submission <core-judgments.json> --json
+ariadne metis compose continue --run <id> --json
 ```
 
 **Completion criteria:**
@@ -148,7 +152,7 @@ node bin/evolution-lab core-continue --base <base> --target <target> --base-comm
 Reconstruct both frameworks from Semantic Core, source Extensions, and Preserved Remainder:
 
 ```sh
-node bin/evolution-lab reconstruct-snapshots --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --out .harness-lab/reconstructed --json
+ariadne metis reconstruct-snapshots --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --out .ariadne/metis/reconstructed --json
 ```
 
 **Completion criteria:**
@@ -163,15 +167,15 @@ node bin/evolution-lab reconstruct-snapshots --base <base> --target <target> --b
 Compare every original skill against its reconstructed counterpart:
 
 ```sh
-node bin/evolution-lab roundtrip-prepare --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --json
+ariadne metis compose prepare --run <id> --stage S04 --json
 ```
 
 1. External LLM evaluates meaning, behavior, and constraint preservation across original vs reconstructed versions.
 2. Submit per-skill equivalence judgments:
 
 ```sh
-node bin/evolution-lab roundtrip-submit --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --judgments <roundtrip-judgments.json> --json
-node bin/evolution-lab roundtrip-continue --base <base> --target <target> --base-commit <bsha> --target-commit <tsha> --json
+ariadne metis compose submit --run <id> --submission <roundtrip-judgments.json> --json
+ariadne metis compose continue --run <id> --json
 ```
 
 **Completion criteria:**
@@ -186,12 +190,10 @@ node bin/evolution-lab roundtrip-continue --base <base> --target <target> --base
 Once all judgments are collected and saved, the entire end-to-end pipeline can be reproduced deterministically without invoking any LLM:
 
 ```sh
-node bin/evolution-lab replay \
-  --base <base-slug> \
-  --target <target-slug> \
-  --base-commit <bsha> \
-  --target-commit <tsha> \
-  --judgments <path/to/judgments-bundle-or-dir> \
+ariadne metis compose replay \
+  --request <path/to/compose-request.json> \
+  --receipts <path/to/receipts-dir> \
+  --out <isolated-root> \
   --json
 ```
 

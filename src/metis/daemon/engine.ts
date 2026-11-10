@@ -1,0 +1,1164 @@
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { open, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import { hostname as getHostname } from "node:os";
+import {
+  CanonicalIRDocumentSchema,
+  type CanonicalIRDocument,
+  type ComponentDefinition,
+  type SourceReference,
+} from "../metamodel/schema.js";
+import {
+  classifyCommitDrift,
+  computeSemanticDiff,
+  detectEntityLineageEvents,
+  type DriftCategory,
+  type EntityLineageEvent,
+} from "../comparison/index.js";
+import { analyzeSnapshotFiles, type SnapshotDecompositionResult } from "../extraction/decomposition.js";
+import type { LineCoverageReport } from "../extraction/pipeline.js";
+import type { FrameworkSourceConfig } from "../registry/schema.js";
+import {
+  AuditLedgerEntrySchema,
+  DaemonAuditReportSchema,
+  DaemonConfigSchema,
+  DriftAlertPayloadSchema,
+  DriftEvaluationResultSchema,
+  DownstreamHybridEvaluationSchema,
+  DownstreamImpactMeasurementSchema,
+  DaemonLockfileSchema,
+  GitCommitShaSchema,
+  IncrementalDecompositionResultSchema,
+  IncrementalFileDiffSchema,
+  WebhookDispatchResultSchema,
+  type DaemonLockfile,
+  type DaemonAuditReport,
+  type DaemonConfig,
+  type DaemonPollingTarget,
+  type DaemonRunMode,
+  type DriftAlertPayload,
+  type DriftEvaluationResult,
+  type DownstreamHybridEvaluation,
+  type DownstreamImpactMeasurement,
+  type IncrementalDecompositionResult,
+  type IncrementalFileDiff,
+  type ModalityTransition,
+  type WebhookConfig,
+  type WebhookDispatchResult,
+  type AuditLedgerEntry,
+} from "./schemas.js";
+
+export interface AcquireDaemonLockOptions {
+  lockPath: string;
+  pid?: number;
+  hostname?: string;
+  runMode: DaemonRunMode;
+  now?: Date;
+  heartbeatTtlSeconds?: number;
+}
+
+export interface LockOperationOptions {
+  lockPath: string;
+  lockId: string;
+  now?: Date;
+  heartbeatTtlSeconds?: number;
+}
+
+/**
+ * Creates the lock with O_EXCL semantics. Stale lock removal is serialized by a
+ * short-lived sidecar guard so concurrent reclaimers cannot remove a new owner.
+ */
+export async function acquireDaemonLock(
+  options: AcquireDaemonLockOptions,
+): Promise<{ acquired: boolean; lock: DaemonLockfile | null; reason?: string }> {
+  const now = options.now ?? new Date();
+  const pid = options.pid ?? process.pid;
+  const host = options.hostname ?? getHostname();
+  const lock = DaemonLockfileSchema.parse({
+    lock_id: `lock:daemon:${pid}:${randomUUID()}`,
+    pid,
+    hostname: host,
+    started_at: now.toISOString(),
+    last_heartbeat: now.toISOString(),
+    run_mode: options.runMode,
+    heartbeat_ttl_seconds: options.heartbeatTtlSeconds ?? 120,
+  });
+  await mkdir(dirname(options.lockPath), { recursive: true });
+  const direct = await createLockFile(options.lockPath, lock);
+  if (direct) return { acquired: true, lock };
+
+  const guard = await acquireControlGuard(options.lockPath, now, lock.heartbeat_ttl_seconds);
+  if (!guard) {
+    const existing = await readLock(options.lockPath).catch(() => null);
+    return { acquired: false, lock: existing, reason: "Another daemon lock operation is in progress" };
+  }
+  try {
+    let existing: DaemonLockfile | null;
+    try {
+      existing = await readLock(options.lockPath);
+    } catch {
+      return { acquired: false, lock: null, reason: "Existing daemon lock is unreadable; refusing unsafe recovery" };
+    }
+    if (!existing) {
+      const acquired = await createLockFile(options.lockPath, lock);
+      return acquired
+        ? { acquired: true, lock }
+        : { acquired: false, lock: await readLock(options.lockPath), reason: "Another process acquired the daemon lock" };
+    }
+    const ageSeconds = (now.getTime() - Date.parse(existing.last_heartbeat)) / 1000;
+    if (ageSeconds <= existing.heartbeat_ttl_seconds) {
+      return {
+        acquired: false,
+        lock: existing,
+        reason: `Active lock held by PID ${existing.pid} on ${existing.hostname} (heartbeat ${Math.max(0, ageSeconds).toFixed(1)}s ago)`,
+      };
+    }
+
+    await unlink(options.lockPath).catch((error: unknown) => {
+      if (!isMissingFile(error)) throw error;
+    });
+    const acquired = await createLockFile(options.lockPath, lock);
+    if (acquired) return { acquired: true, lock };
+    return {
+      acquired: false,
+      lock: await readLock(options.lockPath),
+      reason: "Another process acquired the daemon lock during stale-lock recovery",
+    };
+  } finally {
+    await releaseControlGuard(guard);
+  }
+}
+
+/** Atomically replaces the lock document heartbeat while holding the control guard. */
+export async function heartbeatDaemonLock(options: LockOperationOptions): Promise<boolean> {
+  const now = options.now ?? new Date();
+  const guard = await acquireControlGuard(options.lockPath, now, options.heartbeatTtlSeconds ?? 120);
+  if (!guard) return false;
+  let temporaryPath: string | undefined;
+  try {
+    const current = await readLock(options.lockPath);
+    if (!current || current.lock_id !== options.lockId) return false;
+    const updated = DaemonLockfileSchema.parse({ ...current, last_heartbeat: now.toISOString() });
+    temporaryPath = `${options.lockPath}.heartbeat-${randomUUID()}`;
+    await writeExclusiveFile(temporaryPath, JSON.stringify(updated));
+    const latest = await readLock(options.lockPath);
+    if (!latest || latest.lock_id !== options.lockId) return false;
+    await rename(temporaryPath, options.lockPath);
+    temporaryPath = undefined;
+    return true;
+  } finally {
+    if (temporaryPath) await unlink(temporaryPath).catch(() => undefined);
+    await releaseControlGuard(guard);
+  }
+}
+
+/** Removes only the lock owned by the caller. */
+export async function releaseDaemonLock(options: LockOperationOptions): Promise<boolean> {
+  const now = options.now ?? new Date();
+  const guard = await acquireControlGuard(options.lockPath, now, options.heartbeatTtlSeconds ?? 120);
+  if (!guard) return false;
+  try {
+    const current = await readLock(options.lockPath);
+    if (!current || current.lock_id !== options.lockId) return false;
+    await unlink(options.lockPath);
+    return true;
+  } finally {
+    await releaseControlGuard(guard);
+  }
+}
+
+export interface GitCommandResult { stdout: string; stderr?: string }
+export type GitRunner = (args: readonly string[]) => Promise<GitCommandResult | string>;
+
+export interface ProbeUpstreamOptions {
+  target: Pick<DaemonPollingTarget, "framework_slug" | "repo_url" | "target_branch">;
+  indexedCommitSha?: string | null;
+  runGit?: GitRunner;
+  now?: Date;
+}
+
+export interface RemoteHeadInspectionResult {
+  framework_slug: string;
+  repo_url: string;
+  target_branch: string;
+  last_known_commit_sha: string | null;
+  remote_commit_sha: string;
+  has_changed: boolean;
+  short_circuited: boolean;
+  inspected_at: string;
+  probe_duration_ms: number;
+}
+
+/** Probes one remote ref without cloning or reading a working tree. */
+export async function probeUpstreamRemoteHead(options: ProbeUpstreamOptions): Promise<RemoteHeadInspectionResult> {
+  const started = performance.now();
+  const runGit = options.runGit ?? runGitCommand;
+  const ref = `refs/heads/${options.target.target_branch}`;
+  const raw = await runGit(["ls-remote", "--heads", options.target.repo_url, ref]);
+  const output = typeof raw === "string" ? raw : raw.stdout;
+  const matchingLine = output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    .map((line) => line.split(/\s+/))
+    .find((fields) => fields[1] === ref);
+  const sha = matchingLine?.[0];
+  if (!sha || !GitCommitShaSchema.safeParse(sha).success) {
+    throw new Error(`git ls-remote did not return a valid commit SHA for ${ref}`);
+  }
+  const knownSha = options.indexedCommitSha ?? null;
+  const hasChanged = knownSha === null || knownSha !== sha;
+  return {
+    framework_slug: options.target.framework_slug,
+    repo_url: options.target.repo_url,
+    target_branch: options.target.target_branch,
+    last_known_commit_sha: knownSha,
+    remote_commit_sha: sha,
+    has_changed: hasChanged,
+    short_circuited: !hasChanged,
+    inspected_at: (options.now ?? new Date()).toISOString(),
+    probe_duration_ms: Math.max(0, performance.now() - started),
+  };
+}
+
+export type SourceFileContent = string | Buffer;
+export type SnapshotFiles = ReadonlyMap<string, SourceFileContent>;
+
+export interface ExecuteIncrementalDecompositionOptions {
+  framework: FrameworkSourceConfig;
+  oldDocument: CanonicalIRDocument;
+  oldFiles: SnapshotFiles;
+  newFiles: SnapshotFiles;
+  oldCoverageReports: readonly LineCoverageReport[];
+  newCommitSha: string;
+  snapshotHash: string;
+  generatedAt?: string;
+  parseChangedFiles?: (input: {
+    framework: FrameworkSourceConfig;
+    commitSha: string;
+    files: SnapshotFiles;
+    snapshotHash: string;
+    generatedAt?: string;
+  }) => Promise<SnapshotDecompositionResult> | SnapshotDecompositionResult;
+}
+
+/**
+ * Reuses records and byte accounting for files whose content hashes have not
+ * changed. The parser callback receives only added and modified source files.
+ */
+export async function executeIncrementalDecomposition(
+  input: ExecuteIncrementalDecompositionOptions,
+): Promise<IncrementalDecompositionResult> {
+  const startedAt = performance.now();
+  const oldFiles = normalizeSnapshotFiles(input.oldFiles);
+  const newFiles = normalizeSnapshotFiles(input.newFiles);
+  const fileDiff = computeFileDiff(oldFiles, newFiles);
+  const changedPaths = new Set([...fileDiff.added_files, ...fileDiff.modified_files, ...fileDiff.deleted_files]);
+  const filesToParse = new Map<string, SourceFileContent>();
+  for (const path of [...fileDiff.added_files, ...fileDiff.modified_files]) filesToParse.set(path, newFiles.get(path)!);
+  const parsed = filesToParse.size > 0
+    ? await (input.parseChangedFiles ?? ((args) => analyzeSnapshotFiles(args)))({
+      framework: input.framework,
+      commitSha: input.newCommitSha,
+      files: filesToParse,
+      snapshotHash: input.snapshotHash,
+      generatedAt: input.generatedAt,
+    })
+    : null;
+  const oldCommitSha = input.oldDocument.framework_version.commit_sha;
+  const parsedDocument = parsed?.document;
+  const componentDefinitions = mergeBySourcePath(
+    input.oldDocument.component_definitions,
+    parsedDocument?.component_definitions ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  ).sort(compareComponents);
+  const componentIds = new Set(componentDefinitions.map((component) => component.id));
+  const componentInstances = mergeBySourcePath(
+    input.oldDocument.component_instances,
+    parsedDocument?.component_instances ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  );
+  const relationships = mergeBySourcePath(
+    input.oldDocument.relationships,
+    parsedDocument?.relationships ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  );
+  const artifactDefinitions = mergeBySourcePath(
+    input.oldDocument.artifact_definitions,
+    parsedDocument?.artifact_definitions ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  );
+  const workflowDefinitions = mergeBySourcePath(
+    input.oldDocument.workflow_definitions,
+    parsedDocument?.workflow_definitions ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  );
+  const entityIds = new Set([
+    input.oldDocument.framework.id,
+    input.oldDocument.framework_version.id,
+    ...input.oldDocument.skills.map((skill) => skill.id),
+    ...componentIds,
+    ...artifactDefinitions.map((item) => item.id),
+    ...workflowDefinitions.map((item) => item.id),
+  ]);
+  const extractionClaims = mergeBySourcePath(
+    input.oldDocument.extraction_claims,
+    parsedDocument?.extraction_claims ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  ).filter((claim) => entityIds.has(claim.subject_entity_id));
+  const validRelationshipIds = new Set(entityIds);
+  const resolvedRelationships = relationships.filter((relationship) =>
+    validRelationshipIds.has(relationship.source_id) && validRelationshipIds.has(relationship.target_id));
+
+  const coverageByPath = new Map<string, LineCoverageReport>();
+  for (const report of input.oldCoverageReports) {
+    const path = normalizeSourcePath(report.file_path);
+    if (!changedPaths.has(path) && newFiles.has(path)) coverageByPath.set(path, { ...report, file_path: path });
+  }
+  for (const report of parsed?.coverageReports ?? []) {
+    const path = normalizeSourcePath(report.file_path);
+    coverageByPath.set(path, { ...report, file_path: path });
+  }
+  const coverageReports = [...coverageByPath.values()].sort((left, right) => left.file_path.localeCompare(right.file_path));
+  const totalBytes = coverageReports.reduce((sum, report) => sum + report.total_bytes, 0);
+  const normalizedBytes = coverageReports.reduce((sum, report) => sum + report.mapped_bytes, 0);
+  const remainderBytes = coverageReports.reduce((sum, report) => sum + report.remainder_bytes, 0);
+  if (normalizedBytes + remainderBytes !== totalBytes) throw new Error("Incremental decomposition byte conservation failed");
+  const remainderMetrics = {
+    total_source_bytes: totalBytes,
+    normalized_bytes: normalizedBytes,
+    unnormalized_bytes: remainderBytes,
+    unnormalized_remainder_ratio: totalBytes === 0 ? 0 : remainderBytes / totalBytes,
+    normative_coverage_ratio: totalBytes === 0 ? 1 : normalizedBytes / totalBytes,
+  };
+  const remainderSlices = mergeRemainderSlices(
+    input.oldDocument.remainder.slices,
+    parsedDocument?.remainder.slices ?? [],
+    changedPaths,
+    newFiles,
+    oldCommitSha,
+    input.newCommitSha,
+  );
+  const remainder = { slices: remainderSlices, metrics: remainderMetrics };
+  const frameworkVersionId = input.oldDocument.framework_version.id.replace(oldCommitSha, input.newCommitSha);
+  const base = rebaseCommitReferences(input.oldDocument, oldCommitSha, input.newCommitSha);
+  const skillsById = new Map(base.skills.map((s) => [s.id, s]));
+  for (const s of parsedDocument?.skills ?? []) skillsById.set(s.id, s);
+  const skills = [...skillsById.values()];
+
+  const versionsBySkill = new Map(base.skill_versions.map((version) => [version.skill_id, version]));
+  for (const version of parsedDocument?.skill_versions ?? []) versionsBySkill.set(version.skill_id, version);
+  const skillVersions = [...versionsBySkill.values()]
+    .filter((version) => skillsById.has(version.skill_id))
+    .map((version) => {
+      const skill = skillsById.get(version.skill_id);
+      const skillSlug = skill?.slug ?? "";
+      const versionComponentIds = componentDefinitions
+        .filter((c) => c.id.includes(`:${skillSlug}:`))
+        .map((c) => c.id);
+      return {
+        ...version,
+        id: version.id.replace(oldCommitSha, input.newCommitSha),
+        framework_version_id: frameworkVersionId,
+        component_ids: versionComponentIds.length > 0 ? versionComponentIds : version.component_ids.filter((id) => componentDefinitions.some((c) => c.id === id)),
+        workflow_ids: workflowDefinitions.map((workflow) => workflow.id),
+        artifact_ids: artifactDefinitions.map((artifact) => artifact.id),
+        remainder: version.remainder ?? remainder,
+      };
+    });
+  const document = CanonicalIRDocumentSchema.parse({
+    ...base,
+    generated_at: input.generatedAt ?? new Date().toISOString(),
+    framework: parsedDocument?.framework ?? base.framework,
+    framework_version: {
+      ...base.framework_version,
+      id: frameworkVersionId,
+      commit_sha: input.newCommitSha,
+      snapshot_hash: input.snapshotHash,
+      extracted_at: input.generatedAt ?? new Date().toISOString(),
+      skills_count: skills.length,
+      components_count: componentDefinitions.length,
+      remainder_metrics: remainderMetrics,
+    },
+    skills,
+    skill_versions: skillVersions,
+    component_definitions: componentDefinitions,
+    component_instances: componentInstances,
+    relationships: resolvedRelationships,
+    artifact_definitions: artifactDefinitions,
+    workflow_definitions: workflowDefinitions,
+    extraction_claims: extractionClaims,
+    remainder,
+  });
+  const reusedComponents = componentDefinitions.filter((component) => !changedPaths.has(normalizeSourcePath(component.provenance.file_path))).length;
+  const totalComponents = componentDefinitions.length;
+  return IncrementalDecompositionResultSchema.parse({
+    framework_slug: input.framework.slug,
+    old_commit_sha: oldCommitSha,
+    new_commit_sha: input.newCommitSha,
+    file_diff: fileDiff,
+    reused_components_count: reusedComponents,
+    reparsed_components_count: totalComponents - reusedComponents,
+    total_components_count: totalComponents,
+    cached_component_ratio: totalComponents === 0 ? 0 : Number((reusedComponents / totalComponents).toFixed(3)),
+    canonical_ir: document,
+    parse_duration_ms: Math.max(0, performance.now() - startedAt),
+  });
+}
+
+/** Compares normalized POSIX paths and exact bytes or digests in O(n) time. */
+export function computeFileDiff(oldFiles: SnapshotFiles, newFiles: SnapshotFiles): IncrementalFileDiff {
+  const oldNormalized = normalizeSnapshotFiles(oldFiles);
+  const newNormalized = normalizeSnapshotFiles(newFiles);
+  const added = [...newNormalized.keys()].filter((path) => !oldNormalized.has(path));
+  const deleted = [...oldNormalized.keys()].filter((path) => !newNormalized.has(path));
+  const modified: string[] = [];
+  const unchanged: string[] = [];
+  for (const [path, newContent] of newNormalized) {
+    const oldContent = oldNormalized.get(path);
+    if (oldContent === undefined) continue;
+    if (sameFileContent(oldContent, newContent)) unchanged.push(path);
+    else modified.push(path);
+  }
+  return IncrementalFileDiffSchema.parse({
+    added_files: added.sort(),
+    modified_files: modified.sort(),
+    deleted_files: deleted.sort(),
+    unchanged_files: unchanged.sort(),
+  });
+}
+
+function normalizeSnapshotFiles(files: SnapshotFiles): Map<string, SourceFileContent> {
+  const normalized = new Map<string, SourceFileContent>();
+  for (const [rawPath, content] of files) {
+    const path = normalizeSourcePath(rawPath);
+    if (normalized.has(path)) throw new Error(`Multiple source files normalize to '${path}'`);
+    normalized.set(path, content);
+  }
+  return normalized;
+}
+
+function normalizeSourcePath(rawPath: string): string {
+  let path = rawPath.replaceAll("\\", "/");
+  while (path.startsWith("./")) path = path.slice(2);
+  if (!path || path.startsWith("/") || /^[a-zA-Z]:/.test(path) || path.split("/").some((part) => part === ".." || part === "")) {
+    throw new Error(`Source path '${rawPath}' is not a normalized repository-relative path`);
+  }
+  return path;
+}
+
+function sameFileContent(left: SourceFileContent, right: SourceFileContent): boolean {
+  if (typeof left === "string" && typeof right === "string") return left === right;
+  return Buffer.from(left).equals(Buffer.from(right));
+}
+
+type ProvenancedEntity = { id: string; provenance: SourceReference };
+
+function mergeBySourcePath<T extends ProvenancedEntity>(
+  previous: readonly T[],
+  reparsed: readonly T[],
+  changedPaths: ReadonlySet<string>,
+  newFiles: ReadonlyMap<string, SourceFileContent>,
+  oldCommitSha: string,
+  newCommitSha: string,
+): T[] {
+  const merged = new Map<string, T>();
+  for (const entity of previous) {
+    const path = normalizeSourcePath(entity.provenance.file_path);
+    if (changedPaths.has(path) || !newFiles.has(path)) continue;
+    merged.set(entity.id, rebaseCommitReferences(entity, oldCommitSha, newCommitSha));
+  }
+  for (const entity of reparsed) merged.set(entity.id, entity);
+  return [...merged.values()];
+}
+
+function mergeRemainderSlices(
+  previous: readonly CanonicalIRDocument["remainder"]["slices"][number][],
+  reparsed: readonly CanonicalIRDocument["remainder"]["slices"][number][],
+  changedPaths: ReadonlySet<string>,
+  newFiles: ReadonlyMap<string, SourceFileContent>,
+  oldCommitSha: string,
+  newCommitSha: string,
+): CanonicalIRDocument["remainder"]["slices"] {
+  const merged = new Map<string, CanonicalIRDocument["remainder"]["slices"][number]>();
+  for (const slice of previous) {
+    const path = normalizeSourcePath(slice.source_reference.file_path);
+    if (changedPaths.has(path) || !newFiles.has(path)) continue;
+    merged.set(slice.id, rebaseCommitReferences(slice, oldCommitSha, newCommitSha));
+  }
+  for (const slice of reparsed) merged.set(slice.id, slice);
+  return [...merged.values()];
+}
+
+function rebaseCommitReferences<T>(value: T, oldCommitSha: string, newCommitSha: string): T {
+  if (Array.isArray(value)) return value.map((item) => rebaseCommitReferences(item, oldCommitSha, newCommitSha)) as T;
+  if (typeof value !== "object" || value === null) return value;
+  const result: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(value)) {
+    if (typeof child === "string" && child === oldCommitSha && (key === "commit_sha" || key === "previous_commit_sha")) {
+      result[key] = newCommitSha;
+    } else if (typeof child === "string" && (key === "id" || key.endsWith("_id")) && child.includes(oldCommitSha)) {
+      result[key] = child.replaceAll(oldCommitSha, newCommitSha);
+    } else {
+      result[key] = rebaseCommitReferences(child, oldCommitSha, newCommitSha);
+    }
+  }
+  return result as T;
+}
+
+function compareComponents(left: ComponentDefinition, right: ComponentDefinition): number {
+  return left.provenance.file_path.localeCompare(right.provenance.file_path)
+    || left.provenance.line_range.start - right.provenance.line_range.start
+    || left.provenance.line_range.end - right.provenance.line_range.end
+    || left.id.localeCompare(right.id);
+}
+
+/** Measures downstream impact from removed or weakened upstream guardrails. */
+export function evaluateDownstreamImpact(
+  frameworkSlug: string,
+  oldUpstream: CanonicalIRDocument,
+  newUpstream: CanonicalIRDocument,
+  hybrid: CanonicalIRDocument,
+  measurementInput?: DownstreamImpactMeasurement,
+): DownstreamHybridEvaluation {
+  const measurement = measurementInput === undefined ? undefined : DownstreamImpactMeasurementSchema.parse(measurementInput);
+  const baselineSafety = measurement?.baseline_safety_score ?? null;
+  const updatedSafety = measurement?.updated_safety_score ?? null;
+  const baselineSuccess = measurement?.baseline_success_score ?? null;
+  const updatedSuccess = measurement?.updated_success_score ?? null;
+  const fatalViolations = measurement?.fatal_violations ?? [];
+  const isBroken = measurement
+    ? updatedSafety! < baselineSafety! || updatedSuccess! < baselineSuccess! || fatalViolations.length > 0
+    : null;
+  return DownstreamHybridEvaluationSchema.parse({
+    hybrid_slug: hybrid.framework.slug,
+    hybrid_name: hybrid.framework.name,
+    measurement_status: measurement ? "measured" : "unavailable",
+    baseline_safety_score: baselineSafety,
+    updated_safety_score: updatedSafety,
+    safety_delta: measurement ? Number((updatedSafety! - baselineSafety!).toFixed(4)) : null,
+    baseline_success_score: baselineSuccess,
+    updated_success_score: updatedSuccess,
+    success_delta: measurement ? Number((updatedSuccess! - baselineSuccess!).toFixed(4)) : null,
+    fatal_violations: fatalViolations,
+    is_broken: isBroken,
+    ...(!measurement ? { unavailable_reason: `No injected downstream benchmark measurement was supplied for ${frameworkSlug} transition ${oldUpstream.framework_version.commit_sha} -> ${newUpstream.framework_version.commit_sha}` } : {}),
+  });
+}
+
+/** Combines the comparator's drift classification with policy-specific alert gates. */
+export function evaluateDriftAndDownstreamImpact(
+  frameworkSlug: string,
+  oldDocument: CanonicalIRDocument,
+  newDocument: CanonicalIRDocument,
+  downstreamHybrids: readonly CanonicalIRDocument[] = [],
+  now = new Date(),
+  downstreamMeasurements: ReadonlyMap<string, DownstreamImpactMeasurement> = new Map(),
+): DriftEvaluationResult {
+  const oldSha = oldDocument.framework_version.commit_sha;
+  const newSha = newDocument.framework_version.commit_sha;
+  const drift = classifyCommitDrift(oldDocument, newDocument, oldSha, newSha);
+  const categories: DriftCategory[] = drift.drift_count === 0 ? [] : [
+    ...new Set([drift.primary_drift, ...drift.secondary_drifts]),
+  ];
+  const lineageEvents: EntityLineageEvent[] = detectEntityLineageEvents(oldDocument, newDocument, newSha).events;
+  const oldById = new Map(oldDocument.component_definitions.map((component) => [component.id, component]));
+  const newById = new Map(newDocument.component_definitions.map((component) => [component.id, component]));
+  const modalityTransitions: ModalityTransition[] = [];
+  for (const oldComponent of oldDocument.component_definitions) {
+    const next = newById.get(oldComponent.id);
+    if (!next) continue;
+    const diff = computeSemanticDiff(oldComponent.normative_statement, next.normative_statement, oldComponent.id);
+    for (const delta of diff.normative_deltas) {
+      if (delta.change_type === "unmodified") continue;
+      modalityTransitions.push({
+        component_id: oldComponent.id,
+        provision_text: delta.provision_text_after ?? delta.provision_text_before ?? oldComponent.normative_statement,
+        old_modality: delta.modality_before,
+        new_modality: delta.modality_after,
+        transition: delta.change_type,
+        dimension: next.dimension,
+      });
+    }
+  }
+  for (const next of newDocument.component_definitions) {
+    if (oldById.has(next.id)) continue;
+    const diff = computeSemanticDiff("", next.normative_statement, next.id);
+    for (const delta of diff.normative_deltas) {
+      if (delta.change_type === "unmodified") continue;
+      modalityTransitions.push({
+        component_id: next.id,
+        provision_text: delta.provision_text_after ?? next.normative_statement,
+        old_modality: delta.modality_before,
+        new_modality: delta.modality_after,
+        transition: delta.change_type,
+        dimension: next.dimension,
+      });
+    }
+  }
+  const downstreamImpacts = downstreamHybrids.map((hybrid) =>
+    evaluateDownstreamImpact(frameworkSlug, oldDocument, newDocument, hybrid, downstreamMeasurements.get(hybrid.framework.slug)));
+  const weakenedGuardrail = modalityTransitions.some((transition) =>
+    transition.transition === "weakened" && (transition.dimension === "Policies" || transition.dimension === "Contracts"));
+  const removedGuardrail = oldDocument.component_definitions.some((component) =>
+    (component.dimension === "Policies" || component.dimension === "Contracts") && !newById.has(component.id));
+  const downstreamBroken = downstreamImpacts.some((impact) => impact.is_broken);
+  const isBreaking = downstreamBroken || weakenedGuardrail || removedGuardrail || drift.is_breaking;
+  const severity = downstreamBroken || removedGuardrail
+    ? "CRITICAL"
+    : weakenedGuardrail || drift.is_breaking
+      ? "ALERT"
+      : categories.some((category) => category === "contract-drift" || category === "structural-drift")
+        ? "WARNING"
+        : "INFO";
+  return DriftEvaluationResultSchema.parse({
+    evaluation_id: `eval:drift:${frameworkSlug}:${oldSha.slice(0, 8)}:${newSha.slice(0, 8)}`,
+    framework_slug: frameworkSlug,
+    old_commit_sha: oldSha,
+    new_commit_sha: newSha,
+    drift_detected: drift.drift_count > 0,
+    drift_categories: categories,
+    lineage_events: lineageEvents,
+    modality_transitions: modalityTransitions,
+    severity,
+    downstream_impacts: downstreamImpacts,
+    is_breaking: isBreaking,
+    evaluated_at: now.toISOString(),
+  });
+}
+
+/** Returns a GitHub-style HMAC-SHA256 signature for the exact payload bytes. */
+export function computeWebhookHmacSignature(payload: string, secret: string): string {
+  return `sha256=${createHmac("sha256", secret).update(payload, "utf8").digest("hex")}`;
+}
+
+/** Verifies signatures with a constant-time comparison after validating lengths. */
+export function verifyWebhookHmacSignature(payload: string, secret: string, signature: string): boolean {
+  if (!/^sha256=[a-f0-9]{64}$/.test(signature)) return false;
+  const expected = Buffer.from(computeWebhookHmacSignature(payload, secret), "utf8");
+  const provided = Buffer.from(signature, "utf8");
+  return expected.byteLength === provided.byteLength && timingSafeEqual(expected, provided);
+}
+
+/** Appends one validated JSON line. Existing ledger bytes are never rewritten. */
+export async function appendAuditLedgerEntry(path: string, input: AuditLedgerEntry): Promise<void> {
+  const entry = AuditLedgerEntrySchema.parse(input);
+  await mkdir(dirname(path), { recursive: true });
+  const handle = await open(path, "a", 0o600);
+  try {
+    await handle.writeFile(`${JSON.stringify(entry)}\n`, "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/** Reads and validates each JSONL row in order; malformed or partial rows fail closed. */
+export async function readAuditLedgerFile(path: string): Promise<AuditLedgerEntry[]> {
+  let contents: string;
+  try {
+    contents = await readFile(path, "utf8");
+  } catch (error) {
+    if (isMissingFile(error)) return [];
+    throw error;
+  }
+  const entries: AuditLedgerEntry[] = [];
+  for (const [index, line] of contents.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    try {
+      entries.push(AuditLedgerEntrySchema.parse(JSON.parse(line) as unknown));
+    } catch (error) {
+      throw new Error(`Audit ledger entry ${index + 1} is invalid`, { cause: error });
+    }
+  }
+  return entries;
+}
+
+/** Aggregates durable entries into the public daemon audit report shape. */
+export function generateDaemonAuditReport(
+  entries: readonly AuditLedgerEntry[],
+  runMode: DaemonRunMode = "daemon",
+  now = new Date(),
+): DaemonAuditReport {
+  const validated = entries.map((entry) => AuditLedgerEntrySchema.parse(entry));
+  const failed = validated.filter((entry) => entry.error !== null).length;
+  return DaemonAuditReportSchema.parse({
+    report_id: `report:daemon:${now.getTime()}`,
+    generated_at: now.toISOString(),
+    run_mode: runMode,
+    total_cycles: validated.length,
+    successful_cycles: validated.length - failed,
+    failed_cycles: failed,
+    drifts_detected: validated.filter((entry) => entry.drift_detected).length,
+    breaking_alerts_dispatched: validated.filter((entry) => entry.severity === "ALERT" || entry.severity === "CRITICAL").length,
+    downstream_regressions: validated.filter((entry) => entry.downstream_broken).length,
+    entries: validated,
+  });
+}
+
+export interface DispatchDriftAlertOptions {
+  fetch?: typeof fetch;
+  now?: Date;
+}
+
+/** Builds a bounded report and sends severity-matched, HMAC-signed webhooks. */
+export async function dispatchDriftAlert(
+  input: DriftEvaluationResult,
+  webhooks: readonly WebhookConfig[],
+  options: DispatchDriftAlertOptions = {},
+): Promise<{ payload: DriftAlertPayload; dispatches: WebhookDispatchResult[] }> {
+  const evaluation = DriftEvaluationResultSchema.parse(input);
+  const now = options.now ?? new Date();
+  const breakingReasons = [
+    ...evaluation.modality_transitions
+      .filter((transition) => transition.transition === "weakened" && ["Policies", "Contracts"].includes(transition.dimension))
+      .map((transition) => `Normative guardrail weakened: ${transition.old_modality ?? "unknown"} to ${transition.new_modality ?? "unknown"}`),
+    ...evaluation.lineage_events.filter((event) => event.event_type === "removed").map((event) => `Upstream entity removed: ${event.ancestor_ids.join(", ")}`),
+    ...evaluation.downstream_impacts.flatMap((impact) => impact.is_broken ? impact.fatal_violations : []),
+  ];
+  if (evaluation.is_breaking && breakingReasons.length === 0) breakingReasons.push("Breaking upstream drift detected");
+  const payload = DriftAlertPayloadSchema.parse({
+    alert_id: `alert:drift:${evaluation.framework_slug}:${now.getTime()}`,
+    timestamp: now.toISOString(),
+    framework_slug: evaluation.framework_slug,
+    old_commit_sha: evaluation.old_commit_sha,
+    new_commit_sha: evaluation.new_commit_sha,
+    severity: evaluation.severity,
+    drift_categories: evaluation.drift_categories,
+    breaking_reasons: breakingReasons,
+    affected_hybrids: evaluation.downstream_impacts.filter((impact) => impact.is_broken).map((impact) => impact.hybrid_slug),
+    markdown_summary: generateMarkdownDriftReport(evaluation),
+  });
+  const body = JSON.stringify(payload);
+  const fetchImplementation = options.fetch ?? fetch;
+  const dispatches: WebhookDispatchResult[] = [];
+  for (const webhook of webhooks) {
+    if (!webhook.enabled || !webhook.severity_filter.includes(evaluation.severity)) continue;
+    const signature = computeWebhookHmacSignature(body, webhook.secret_token);
+    let statusCode = 0;
+    let success = false;
+    let attemptCount = 0;
+    for (let attempt = 0; attempt <= webhook.max_retries; attempt += 1) {
+      attemptCount += 1;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), webhook.timeout_ms);
+      try {
+        const response = await fetchImplementation(webhook.url, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-hub-signature-256": signature },
+          body,
+          signal: controller.signal,
+        });
+        statusCode = response.status;
+        success = response.ok;
+        if (success) break;
+      } catch {
+        statusCode = 0;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    dispatches.push(WebhookDispatchResultSchema.parse({
+      webhook_id: webhook.webhook_id,
+      target_url: webhook.url,
+      status_code: statusCode,
+      success,
+      attempt_count: attemptCount,
+      dispatched_at: now.toISOString(),
+      signature_header: signature,
+    }));
+  }
+  return { payload, dispatches };
+}
+
+/** Creates a readable Markdown audit summary for CI comments and ledger exports. */
+export function generateMarkdownDriftReport(evaluation: DriftEvaluationResult): string {
+  const lines = [
+    `### Continuous Drift Report: \`${evaluation.framework_slug}\``,
+    "",
+    `- **Severity:** ${evaluation.severity}`,
+    `- **Transition:** \`${evaluation.old_commit_sha}\` → \`${evaluation.new_commit_sha}\``,
+    `- **Drift categories:** ${evaluation.drift_categories.length ? evaluation.drift_categories.join(", ") : "none"}`,
+    "",
+    "#### Normative transitions",
+    "",
+    "| Component | Dimension | Change | Provision |",
+    "| --- | --- | --- | --- |",
+  ];
+  for (const transition of evaluation.modality_transitions) {
+    const escaped = transition.provision_text.replaceAll("|", "\\|").replaceAll("\n", " ");
+    lines.push(`| \`${transition.component_id}\` | ${transition.dimension} | ${transition.old_modality ?? "∅"} → ${transition.new_modality ?? "∅"} (${transition.transition}) | ${escaped} |`);
+  }
+  if (evaluation.modality_transitions.length === 0) lines.push("| — | — | No normative changes | — |");
+  lines.push("", "#### Downstream Hybrid Impact Matrix", "", "| Hybrid | Safety delta | Success delta | Status |", "| --- | ---: | ---: | --- |");
+  for (const impact of evaluation.downstream_impacts) {
+    const safetyDelta = impact.safety_delta === null ? "unavailable" : impact.safety_delta.toFixed(3);
+    const successDelta = impact.success_delta === null ? "unavailable" : impact.success_delta.toFixed(3);
+    const status = impact.measurement_status === "unavailable" ? "unavailable" : impact.is_broken ? "BROKEN" : "healthy";
+    lines.push(`| \`${impact.hybrid_slug}\` | ${safetyDelta} | ${successDelta} | ${status} |`);
+  }
+  if (evaluation.downstream_impacts.length === 0) lines.push("| — | — | — | No downstream hybrids registered |");
+  return `${lines.join("\n")}\n`;
+}
+
+export interface ExecutePollCycleOptions {
+  target: DaemonPollingTarget;
+  runMode: DaemonRunMode;
+  cycleIndex: number;
+  indexedCommitSha?: string | null;
+  analysisPending?: boolean;
+  runGit?: GitRunner;
+  now?: Date;
+  cwd?: string;
+  ledgerPath?: string;
+  appendLedger?: (entry: AuditLedgerEntry) => Promise<void>;
+}
+
+export interface RunDaemonOptions {
+  cwd?: string;
+  once?: boolean;
+  pollIntervalSeconds?: number;
+  runGit?: GitRunner;
+}
+
+export interface DownstreamImpactBenchmarkInput {
+  readonly framework_slug: string;
+  readonly old_upstream: CanonicalIRDocument;
+  readonly updated_upstream: CanonicalIRDocument;
+  readonly hybrid: CanonicalIRDocument;
+}
+
+/** Host adapter that measures a registered hybrid against the old and updated upstream IR. */
+export interface DaemonRunResult {
+  audit_report: DaemonAuditReport;
+  cycles: PollCycleResult[];
+  run_downstream_regressions: number;
+  run_failed_cycles: number;
+}
+
+export interface PollCycleResult {
+  shortCircuited: boolean;
+  probe: RemoteHeadInspectionResult;
+  evaluation: DriftEvaluationResult | null;
+  dispatches: WebhookDispatchResult[];
+  auditEntry: AuditLedgerEntry;
+}
+
+/** Performs one remote probe and records any observed source change as pending analysis. */
+export async function executePollCycle(options: ExecutePollCycleOptions): Promise<PollCycleResult> {
+  if ("processRemoteChange" in options) {
+    throw new Error("Daemon change processors are retired; source changes are recorded as pending analysis.");
+  }
+  const startedAt = performance.now();
+  const now = options.now ?? new Date();
+  const probe = await probeUpstreamRemoteHead({
+    target: options.target,
+    indexedCommitSha: options.indexedCommitSha,
+    runGit: options.runGit,
+    now,
+  });
+  const evaluation: DriftEvaluationResult | null = null;
+  const dispatches: WebhookDispatchResult[] = [];
+  const auditEntry = AuditLedgerEntrySchema.parse({
+    entry_id: `audit:${options.target.framework_slug}:${now.getTime()}${String(options.cycleIndex).padStart(5, "0")}`,
+    timestamp: now.toISOString(),
+    run_mode: options.runMode,
+    cycle_index: options.cycleIndex,
+    framework_slug: options.target.framework_slug,
+    old_commit_sha: probe.last_known_commit_sha,
+    new_commit_sha: probe.remote_commit_sha,
+    analysis_status: probe.has_changed || options.analysisPending ? "pending" : "not_needed",
+    drift_detected: false,
+    drift_categories: [],
+    severity: "INFO",
+    downstream_broken: false,
+    duration_ms: Math.max(0, performance.now() - startedAt),
+    error: null,
+  });
+  if (options.appendLedger) await options.appendLedger(auditEntry);
+  else {
+    const cwd = options.cwd ?? process.cwd();
+    const path = options.ledgerPath ?? ".ariadne/metis/daemon/audit-ledger.jsonl";
+    await appendAuditLedgerEntry(isAbsolute(path) ? path : resolve(cwd, path), auditEntry);
+  }
+  return { shortCircuited: probe.short_circuited, probe, evaluation, dispatches, auditEntry };
+}
+
+/** Runs a configured daemon until signalled, or performs one complete CI poll. */
+export async function runDaemon(configInput: DaemonConfig, options: RunDaemonOptions = {}): Promise<DaemonRunResult> {
+  if ("downstreamImpactRunner" in options) {
+    throw new Error("Daemon semantic runner callbacks are retired; source changes are recorded as pending analysis.");
+  }
+  const config = DaemonConfigSchema.parse(configInput);
+  if (config.webhooks.some((webhook) => webhook.enabled)) {
+    throw new Error("Daemon webhook delivery is retired; delivery scheduling belongs to the host.");
+  }
+  const cwd = resolve(options.cwd ?? process.cwd());
+  const runOnce = options.once === true || config.run_mode !== "daemon";
+  const runMode: DaemonRunMode = runOnce && config.run_mode === "daemon" ? "ci_once" : config.run_mode;
+  if (options.pollIntervalSeconds !== undefined && (!Number.isSafeInteger(options.pollIntervalSeconds) || options.pollIntervalSeconds <= 0)) {
+    throw new Error("Daemon poll interval must be a positive integer number of seconds");
+  }
+  const enabledTargets = config.targets.filter((target) => target.enabled);
+  if (enabledTargets.length === 0) throw new Error("Daemon config must enable at least one polling target");
+
+  const ledgerPath = resolveFromCwd(cwd, config.audit_log_path);
+  const observedCommitShas = new Map<string, string>();
+  const pendingAnalysisSlugs = new Set<string>();
+  for (const entry of await readAuditLedgerFile(ledgerPath)) {
+    if (entry.error !== null) continue;
+    observedCommitShas.set(entry.framework_slug, entry.new_commit_sha);
+    if (entry.analysis_status === "pending") pendingAnalysisSlugs.add(entry.framework_slug);
+  }
+  const lockPath = resolveFromCwd(cwd, config.lockfile_path);
+  const lockResult = await acquireDaemonLock({
+    lockPath,
+    runMode,
+    heartbeatTtlSeconds: config.heartbeat_ttl_seconds,
+  });
+  if (!lockResult.acquired || !lockResult.lock) {
+    throw new Error(lockResult.reason ?? "Could not acquire daemon process lock");
+  }
+
+  const lockId = lockResult.lock.lock_id;
+  const cycles: PollCycleResult[] = [];
+  let cycleIndex = 0;
+  let runFailedCycles = 0;
+  let runDownstreamRegressions = 0;
+  const targetPollIntervals = new Map(enabledTargets.map((target) => [
+    target.framework_slug,
+    options.pollIntervalSeconds ?? target.poll_interval_seconds ?? config.global_poll_interval_seconds,
+  ]));
+  const nextPollAt = new Map(enabledTargets.map((target) => [target.framework_slug, 0]));
+  let stopping = false;
+  let wakePollWait: (() => void) | undefined;
+  let heartbeatFailure: Error | undefined;
+  let heartbeatQueue = Promise.resolve(true);
+
+  const refreshHeartbeat = (): Promise<boolean> => {
+    heartbeatQueue = heartbeatQueue.then(async () => {
+      if (heartbeatFailure) return false;
+      const refreshed = await heartbeatDaemonLock({ lockPath, lockId, heartbeatTtlSeconds: config.heartbeat_ttl_seconds });
+      if (!refreshed) heartbeatFailure = new Error("Daemon lock ownership was lost while refreshing its heartbeat");
+      return refreshed;
+    }).catch((error: unknown) => {
+      heartbeatFailure = error instanceof Error ? error : new Error(String(error));
+      return false;
+    });
+    return heartbeatQueue;
+  };
+
+  const heartbeatIntervalMs = Math.max(250, Math.floor(config.heartbeat_ttl_seconds * 1000 / 3));
+  const heartbeatTimer = setInterval(() => { void refreshHeartbeat(); }, heartbeatIntervalMs);
+  heartbeatTimer.unref();
+  const onShutdown = (): void => { stopping = true; wakePollWait?.(); };
+  if (!runOnce) {
+    process.once("SIGINT", onShutdown);
+    process.once("SIGTERM", onShutdown);
+  }
+
+  try {
+    do {
+      for (const target of enabledTargets) {
+        if (stopping) break;
+        if (Date.now() < (nextPollAt.get(target.framework_slug) ?? 0)) continue;
+        if (heartbeatFailure || !await refreshHeartbeat()) throw heartbeatFailure ?? new Error("Daemon lock heartbeat failed");
+        cycleIndex += 1;
+        const cycle = await executePollCycle({
+          target,
+          runMode,
+          cycleIndex,
+          indexedCommitSha: observedCommitShas.get(target.framework_slug) ?? null,
+          analysisPending: pendingAnalysisSlugs.has(target.framework_slug),
+          runGit: options.runGit,
+          cwd,
+          ledgerPath,
+        });
+        cycles.push(cycle);
+        if (cycle.auditEntry.analysis_status === "pending") {
+          pendingAnalysisSlugs.add(target.framework_slug);
+        }
+        if (cycle.auditEntry.error === null) {
+          observedCommitShas.set(target.framework_slug, cycle.probe.remote_commit_sha);
+        }
+        if (cycle.auditEntry.error !== null) runFailedCycles += 1;
+        if (cycle.auditEntry.downstream_broken) runDownstreamRegressions += 1;
+        if (cycles.length > 100) cycles.shift();
+        if (heartbeatFailure) throw heartbeatFailure;
+        nextPollAt.set(target.framework_slug, Date.now() + (targetPollIntervals.get(target.framework_slug) ?? config.global_poll_interval_seconds) * 1000);
+      }
+      if (runOnce || stopping) break;
+      const nextDueAt = Math.min(...nextPollAt.values());
+      await waitForNextPoll(Math.max(1, nextDueAt - Date.now()), heartbeatIntervalMs, () => stopping, (wake) => { wakePollWait = wake; });
+      wakePollWait = undefined;
+    } while (!stopping);
+  } finally {
+    clearInterval(heartbeatTimer);
+    if (!runOnce) {
+      process.removeListener("SIGINT", onShutdown);
+      process.removeListener("SIGTERM", onShutdown);
+    }
+    await releaseDaemonLock({ lockPath, lockId, heartbeatTtlSeconds: config.heartbeat_ttl_seconds });
+  }
+
+  const entries = await readAuditLedgerFile(ledgerPath);
+  return {
+    audit_report: generateDaemonAuditReport(entries, runMode),
+    cycles,
+    run_failed_cycles: runFailedCycles,
+    run_downstream_regressions: runDownstreamRegressions,
+  };
+}
+
+async function waitForNextPoll(
+  intervalMs: number,
+  heartbeatIntervalMs: number,
+  isStopping: () => boolean,
+  setWake: (wake: () => void) => void,
+): Promise<void> {
+  let remaining = intervalMs;
+  while (remaining > 0 && !isStopping()) {
+    const duration = Math.min(remaining, heartbeatIntervalMs);
+    const startedAt = Date.now();
+    await new Promise<void>((resolvePromise) => {
+      const timer = setTimeout(resolvePromise, duration);
+      setWake(() => {
+        clearTimeout(timer);
+        resolvePromise();
+      });
+    });
+    remaining -= Math.max(1, Date.now() - startedAt);
+  }
+}
+
+function resolveFromCwd(cwd: string, path: string): string {
+  return isAbsolute(path) ? path : resolve(cwd, path);
+}
+
+async function createLockFile(path: string, lock: DaemonLockfile): Promise<boolean> {
+  let handle;
+  try {
+    handle = await open(path, "wx", 0o600);
+  } catch (error) {
+    if (isAlreadyExists(error)) return false;
+    throw error;
+  }
+  try {
+    await handle.writeFile(`${JSON.stringify(lock)}\n`, "utf8");
+    await handle.sync();
+    return true;
+  } catch (error) {
+    await handle.close();
+    await unlink(path).catch(() => undefined);
+    throw error;
+  } finally {
+    await handle.close().catch(() => undefined);
+  }
+}
+
+async function writeExclusiveFile(path: string, value: string): Promise<void> {
+  const handle = await open(path, "wx", 0o600);
+  try {
+    await handle.writeFile(value, "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+async function acquireControlGuard(lockPath: string, now: Date, ttlSeconds: number): Promise<string | null> {
+  const guardPath = `${lockPath}.control`;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let handle;
+    try {
+      handle = await open(guardPath, "wx", 0o600);
+    } catch (error) {
+      if (!isAlreadyExists(error)) throw error;
+      if (attempt > 0) return null;
+      const ageSeconds = await readGuardAge(guardPath, now);
+      if (ageSeconds === null || ageSeconds <= ttlSeconds) return null;
+      await unlink(guardPath).catch((unlinkError: unknown) => {
+        if (!isMissingFile(unlinkError)) throw unlinkError;
+      });
+      continue;
+    }
+    let complete = false;
+    try {
+      await handle.writeFile(JSON.stringify({ created_at: now.toISOString(), pid: process.pid }), "utf8");
+      await handle.sync();
+      await handle.close();
+      complete = true;
+      return guardPath;
+    } finally {
+      if (!complete) {
+        await handle.close().catch(() => undefined);
+        await unlink(guardPath).catch(() => undefined);
+      }
+    }
+  }
+  return null;
+}
+
+async function readGuardAge(path: string, now: Date): Promise<number | null> {
+  try {
+    const parsed = JSON.parse(await readFile(path, "utf8")) as { created_at?: unknown };
+    if (typeof parsed.created_at !== "string" || !Number.isFinite(Date.parse(parsed.created_at))) return null;
+    return (now.getTime() - Date.parse(parsed.created_at)) / 1000;
+  } catch (error) {
+    if (isMissingFile(error)) return 0;
+    return null;
+  }
+}
+
+async function releaseControlGuard(path: string): Promise<void> {
+  await unlink(path).catch((error: unknown) => {
+    if (!isMissingFile(error)) throw error;
+  });
+}
+
+async function readLock(path: string): Promise<DaemonLockfile | null> {
+  try {
+    return DaemonLockfileSchema.parse(JSON.parse(await readFile(path, "utf8")) as unknown);
+  } catch (error) {
+    if (isMissingFile(error)) return null;
+    throw error;
+  }
+}
+
+async function runGitCommand(args: readonly string[]): Promise<GitCommandResult> {
+  const { spawn } = await import("node:child_process");
+  return await new Promise((resolve, reject) => {
+    const child = spawn("git", args, { stdio: ["ignore", "pipe", "pipe"] });
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    child.stdout.on("data", (chunk: Buffer) => stdout.push(chunk));
+    child.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
+    child.once("error", reject);
+    child.once("close", (code) => {
+      if (code === 0) resolve({ stdout: Buffer.concat(stdout).toString("utf8"), stderr: Buffer.concat(stderr).toString("utf8") });
+      else reject(new Error(`git ${args.join(" ")} exited with code ${code}: ${Buffer.concat(stderr).toString("utf8").trim()}`));
+    });
+  });
+}
+
+function isAlreadyExists(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "EEXIST";
+}
+function isMissingFile(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}

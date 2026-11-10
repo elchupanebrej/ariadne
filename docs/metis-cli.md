@@ -1,0 +1,160 @@
+# Metis CLI Reference
+
+Metis is the knowledge substrate and skill digestion subsystem for Ariadne. It collects
+pinned repository snapshots, discovers units, builds and validates Canonical IR, coordinates
+skill composition, projects navigation views, and verifies behavioral fidelity. It has no
+runtime LLM dependency.
+
+## Build and install
+
+All Metis operations are accessible through the `ariadne metis` command family. In a
+repository checkout, build before running:
+
+```sh
+npm ci
+npm run build
+npx ariadne metis --help
+```
+
+The npm package registers `ariadne` (`dist/cli/index.js`) as the sole canonical binary in `package.json:bin`.
+After installing `ariadne-reasoning`, run `ariadne metis --help`. Package preparation builds the distribution
+before it is packed.
+
+## Registry and storage
+
+Commands use `.ariadne/metis/` under the current working directory unless given another storage root
+through `--storage` or API options. The first `sync` creates a default registry at
+`.ariadne/metis/registry.json`. Add local or remote frameworks there, or edit the generated registry.
+For example:
+
+```json
+{
+  "registry_version": "1.0.0",
+  "updated_at": "2026-10-13T00:00:00.000Z",
+  "frameworks": [
+    {
+      "framework_id": "fmk:my-framework",
+      "name": "My Framework",
+      "slug": "my-framework",
+      "description": "A local framework repository",
+      "repository_url": "/absolute/path/to/my-framework",
+      "default_ref": "main",
+      "adapter_type": "agent-skills",
+      "discovery_patterns": ["skills/**/SKILL.md"],
+      "exclude_patterns": [".git/**", "node_modules/**", "dist/**"],
+      "max_file_size_bytes": 5242880,
+      "tags": [],
+      "enabled": true,
+      "reference_role": "primary"
+    }
+  ]
+}
+```
+
+`--repo` accepts either the registry slug or its `framework_id`. `--commit` pins a full commit SHA;
+without it, the default ref is resolved. Snapshots are stored under
+`.ariadne/metis/snapshots/<framework-id>/<commit-sha>/` and Canonical IR under
+`.ariadne/metis/ir/<framework-id>/<commit-sha>/canonical.json`. Composition runs and coordinator
+manifests live under `.ariadne/metis/composition/`.
+
+The sealed snapshot contains `source.tar` and its manifest. Ingestion does not extract archive
+members to a `raw/` directory; discovery, validation, daemon processing, and reconstruction read
+files through the manifest-verifying archive reader.
+
+## Extraction scope
+
+Markdown extraction keeps Ariadne's deterministic source-spanned representation for frontmatter,
+fenced code, headings, paragraphs, blockquotes, list items, links, and directives. Its `mdast` field
+is the real Remark tree produced by `unified`, `remark-parse`, and `remark-frontmatter` (YAML); standard
+node fields and source positions are retained. This parser supports CommonMark plus YAML frontmatter;
+no GFM extensions are configured. Bash, `sh`, and `shell` fences receive lexical tokens and a
+non-executing Bash subset syntax AST.
+
+The AST models simple commands, pipelines, `&&`/`||` lists, common compound commands (`if`, loops,
+`case`, groups, and functions), and redirections. Its `complete` flag is false when syntax is unsupported
+or malformed, including `[[ ]]`, arithmetic commands, command substitutions, and heredoc bodies.
+The parser never runs shell commands and does not claim complete Bash grammar coverage; consumers
+should treat incomplete ASTs as partial evidence.
+
+## Command workflow
+
+```sh
+ariadne metis status [--format json|human]
+ariadne metis compose start --request <file> --out <analysis-root>
+ariadne metis compose status --run <id>
+ariadne metis compose prepare --run <id> --stage S01..S09
+ariadne metis compose submit --run <id> --submission <file>
+ariadne metis compose continue --run <id>
+ariadne metis compose seal --input <seal-input.json>
+ariadne metis compose activate --generation <id> --workspace-root <root>
+ariadne metis nav catalog
+ariadne metis nav route --query "<intent>"
+ariadne metis sync --repo my-framework [--commit <sha>]
+ariadne metis discover --repo my-framework [--commit <sha>]
+ariadne metis analyze --repo my-framework [--commit <sha>] --deterministic-only
+ariadne metis validate --ir .ariadne/metis/ir/<framework-id>/<sha>/canonical.json
+ariadne metis compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
+ariadne metis reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir> [--behavioral]
+ariadne metis visualize --ir <ir.json> [--matrix-with <ir-b.json>] --mode <html|tui|svg|json> --out <dir>
+ariadne metis synthesize --recipe <recipe.json|recipe.yaml> --out <dir>
+ariadne metis eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
+ariadne metis daemon --config <config.json> [--poll-interval <sec>] [--once]
+ariadne metis resume-assimilation --submission <path> [--run-id <id>]
+ariadne metis verify [--format json|human]
+```
+
+### Composition and Navigation
+
+The composition coordinator orchestrates stages S00 through S09:
+- `ariadne metis compose start`: initiates a composition run from an analysis request.
+- `ariadne metis compose prepare`: extracts deterministic evidence for a specific stage.
+- `ariadne metis compose submit`: submits semantic judgments or receipts.
+- `ariadne metis compose continue`: advances coordinator state after submission.
+- `ariadne metis compose seal`: verifies invariants and produces an immutable generation bundle.
+- `ariadne metis compose activate`: atomically links an approved generation into the workspace.
+- `ariadne metis nav catalog`: lists active skills and navigation paths.
+- `ariadne metis nav route`: resolves a user intent to the optimal micro-skill or macro-workflow.
+
+### Operational Pipeline Commands
+
+Synthesis accepts the internal recipe JSON schema and the documented YAML recipe shape (`name`, `version`,
+`sources`, `overrides.dimension_defaults`, and `target_export`). YAML source `include` selectors may
+use inline or indented lists. The parser rejects YAML features outside this recipe shape.
+
+`discover` reads the sealed snapshot archive and does not run decomposition or write Canonical IR.
+`analyze` performs deterministic extraction and persists the result.
+
+`reconstruct --behavioral` additionally compares baseline and reconstructed execution traces against
+the Tier 2 thresholds. Hosts provide a `behavioralRunner` through the runtime API; it executes both
+forms on the same benchmark tasks. Structural fidelity remains the default.
+
+`eval` requires an injected `benchmarkRunner` to produce empirical metrics. When running standalone
+without a provider, `--allow-surrogate` enables local substring-based estimates. Reports label each
+measurement `empirical` or `surrogate`. Surrogate results are estimates and must not be described as
+empirical measurements.
+
+`validate --strict` fails when the unnormalized remainder ratio is above zero or any source-reference
+extraction confidence is below `1.0`. When the matching sealed source archive is present, it also
+checks source hashes, remainder contents, and byte conservation against that archive.
+
+`verify` runs the Talos non-compensatory 4-gate verification barrier across schema, DAG acyclicity,
+B9 autonomous suites, and architectural invariants.
+
+### Exit codes and output formats
+
+Every command accepts `--json` for the versioned execution envelope. The `ariadne metis` process exits:
+- `0` for success
+- `1` for validation, quality-gate, or verification failure
+- `2` for invalid arguments or syntax error
+- `3` for an internal error
+
+Help is plain text:
+
+```sh
+ariadne metis --help
+ariadne metis compose --help
+ariadne metis validate --help
+```
+
+The legacy standalone `evolution-lab` binary and `ariadne lab` pass-through bridge have been retired.
+All operations are unified under `ariadne metis`.

@@ -1,10 +1,10 @@
 # Evolution Lab Judgment Submission Templates
 
-These JSON structures match the Zod schemas enforced by the Evolution Lab CLI.
+These JSON structures match the Zod schemas enforced by the Metis CLI and composition coordinator.
 
 ---
 
-## 1. Decomposition Submission (`evolution-lab submit`)
+## 1. Decomposition Submission (`ariadne metis compose submit`)
 
 Schema: `JudgmentSubmissionFileSchema`
 
@@ -88,7 +88,7 @@ Schema: `JudgmentSubmissionFileSchema`
 
 ---
 
-## 2. Semantic Basis Audit Submission (`evolution-lab basis-submit`)
+## 2. Semantic Basis Audit Submission (`ariadne metis compose submit`)
 
 Schema: `BasisAuditSubmissionSchema`
 
@@ -116,7 +116,7 @@ Schema: `BasisAuditSubmissionSchema`
 
 ---
 
-## 3. Core & Extensions Classification Submission (`evolution-lab core-submit`)
+## 3. Core & Extensions Classification Submission (`ariadne metis compose submit`)
 
 Schema: `CoreClassificationSubmissionSchema`
 
@@ -157,7 +157,7 @@ Schema: `CoreClassificationSubmissionSchema`
 
 ---
 
-## 4. Per-Skill Round-Trip Equivalence Submission (`evolution-lab roundtrip-submit`)
+## 4. Per-Skill Round-Trip Equivalence Submission (`ariadne metis compose submit`)
 
 Schema: `RoundtripSubmissionSchema`
 

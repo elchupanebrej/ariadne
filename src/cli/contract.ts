@@ -8,7 +8,7 @@ export const CLI_VERSION = "0.2.0";
 
 export const CLI_HELP = `Ariadne ${CLI_VERSION}
 
-Installed binaries: ariadne, evolution-lab
+Installed binaries: ariadne
 
 Usage:
   ariadne init [--root <path>]
@@ -34,11 +34,9 @@ Usage:
   ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]
-  ariadne lab <subcommand> [flags]
-  evolution-lab <subcommand> [flags]
-  ariadne metis status [options]
-  ariadne metis digest <source> [options]  (retired; use evolution-lab compose)
-  ariadne digest <source> [options]  (retired alias; use evolution-lab compose)
+  ariadne metis (compose|nav|status|resume-assimilation|sync|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]
+  ariadne metis digest <source> [options]  (retired; use ariadne metis compose start)
+  ariadne digest <source> [options]  (retired alias; use ariadne metis compose start)
   ariadne talos [verify] [options]
   ariadne merge-driver <ancestor> <current> <other> <result>
   ariadne merge-resolve [--auto]

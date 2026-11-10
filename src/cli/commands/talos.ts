@@ -1,5 +1,5 @@
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
-import { TalosVerificationHarness } from "../../evolution-lab/talos/index.js";
+import { TalosVerificationHarness } from "../../metis/talos/index.js";
 
 const TALOS_USAGE = `Usage:
   ariadne talos [verify] [--format json|human] [--storage <path>] [--workflows <path>]

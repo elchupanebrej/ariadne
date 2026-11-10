@@ -29,7 +29,6 @@ import { runMergeDoctor, runMergeSetup } from "./commands/merge-integration.js";
 import { runMergeCheck } from "./commands/merge-check.js";
 import { runMergeSync } from "./commands/merge-sync.js";
 import { runMigrate } from "./commands/migrate.js";
-import { runLab } from "./commands/lab.js";
 import { runMetis } from "./commands/metis.js";
 import { runTalos } from "./commands/talos.js";
 import { AriadneError, formatDiagnostic } from "../core/errors.js";
@@ -105,7 +104,6 @@ export async function runCli(
       return await runMergeCheck(args.slice(1), io);
     if (command === "merge-sync") return await runMergeSync(args.slice(1), io);
     if (command === "migrate") return await runMigrate(args.slice(1), io);
-    if (command === "lab") return await runLab(args.slice(1), io);
     if (command === "metis") return await runMetis(args.slice(1), io);
     if (command === "digest") return await runMetis(["digest", ...args.slice(1)], io);
     if (command === "resume-assimilation") return await runMetis(["resume-assimilation", ...args.slice(1)], io);
