@@ -415,13 +415,176 @@ Before calling `ariadne metis compose submit`, always verify:
 }
 ```
 
+### S07 Workflow Proposals Skeleton
+```json
+{
+  "run_id": "<run-id>",
+  "stage": "S07",
+  "submission_id": "sub-s07-proposals",
+  "payload": {
+    "candidates": [
+      {
+        "candidate_id": "candidate-stream-parallel",
+        "description": "High-throughput concurrent pipeline workflow",
+        "topology": {
+          "entry_node": "node-ingest",
+          "nodes": [
+            { "id": "node-ingest", "bundle_ref": "bundle-core", "operation": "parse" },
+            { "id": "node-eval", "bundle_ref": "bundle-core", "operation": "evaluate" }
+          ],
+          "edges": [
+            { "from": "node-ingest", "to": "node-eval", "channel": "events" }
+          ]
+        },
+        "profile_targets": ["throughput", "low_latency"]
+      }
+    ]
+  }
+}
+```
+
+### S08 Comparative Trial Plans & Receipts Skeleton
+```json
+{
+  "run_id": "<run-id>",
+  "stage": "S08",
+  "submission_id": "sub-s08-trials",
+  "payload": {
+    "trial_plans": [
+      {
+        "plan_id": "trial-plan-latency",
+        "track": "candidate-trials",
+        "candidate_id": "candidate-stream-parallel",
+        "tasks": [
+          { "task_id": "task-01", "name": "500-event stress stream", "timeout_ms": 15000 }
+        ]
+      }
+    ],
+    "trial_receipts": [
+      {
+        "plan_id": "trial-plan-latency",
+        "track": "candidate-trials",
+        "candidate_id": "candidate-stream-parallel",
+        "executions": [
+          {
+            "task_id": "task-01",
+            "exit_status": { "code": 0 },
+            "duration_ms": 320,
+            "evidence_provenance": "live_host_execution",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### S09 Workflow Selection Skeletons
+
+#### S09 Autonomous Pareto Selection (`select_default`)
+```json
+{
+  "run_id": "<run-id>",
+  "stage": "S09",
+  "submission_id": "sub-s09-selection",
+  "payload": {
+    "action": "select_default",
+    "selected_candidate_id": "candidate-stream-parallel",
+    "per_profile_rationales": {
+      "fast_path": "Achieved 100% pass rate with lowest tool latency (320ms)",
+      "comprehensive": "Full coverage of B1-B9 atoms with zero contract regressions"
+    },
+    "source_contributions": {
+      "fmk:corpus-alpha": ["atom-alpha-01"],
+      "fmk:corpus-beta": ["atom-beta-01"]
+    },
+    "retained_alternatives": ["candidate-serial-fallback"]
+  }
+}
+```
+
+#### S09 Human-in-the-Loop Escalation (`request_product_decision`)
+```json
+{
+  "run_id": "<run-id>",
+  "stage": "S09",
+  "submission_id": "sub-s09-decision",
+  "payload": {
+    "action": "request_product_decision",
+    "decision_key": "thread-selection",
+    "question": "Which workflow topology should be selected as the canonical Thread v3?",
+    "context": "Candidate A provides 100% atom coverage; Candidate B reduces execution time by 40%.",
+    "options": [
+      { "id": "candidate-a", "description": "High-fidelity comprehensive workflow" },
+      { "id": "candidate-b", "description": "Low-latency stream workflow" }
+    ]
+  }
+}
+```
+
+### S11 Seal Input Skeleton (`seal-input.json`)
+```json
+{
+  "run_id": "<run-id>",
+  "candidate_manifest": "/tmp/golden-candidate/.ariadne/metis/navigation/generation-manifest.json",
+  "snapshot_root": ".ariadne/metis/snapshots",
+  "generation_root": ".ariadne/metis/generations",
+  "host_pilot": {
+    "plan": { "track": "host-pilot", "plan_digest": "<digest>" },
+    "host_config": {
+      "host_id": "ariadne-runner-host",
+      "model": "local",
+      "provider": "host",
+      "configuration": {}
+    },
+    "execution": {
+      "track": "host-pilot",
+      "evidence_provenance": "live_host_execution",
+      "exit_status": { "code": 0 },
+      "failures": []
+    },
+    "protocol_evidence_ref": "<64-hex-cas-digest>"
+  },
+  "completion_evidence": {
+    "schema_version": "1.0.0",
+    "evidence_kind": "preseal-lifecycle-completion",
+    "run_id": "<run-id>",
+    "run_revision": "rev-05",
+    "source_revision_vector": [],
+    "accepted_roots": {},
+    "candidate_artifact_root": "<digest>",
+    "approval_policy_ref": "<policy-digest>",
+    "report": {
+      "run_complete": false,
+      "approval_state": "unapproved",
+      "activation_state": "inactive",
+      "requirements": {
+        "R01": { "satisfied": true, "missing_obligations": [] },
+        "R02": { "satisfied": true, "missing_obligations": [] },
+        "R03": { "satisfied": true, "missing_obligations": [] },
+        "R04": { "satisfied": true, "missing_obligations": [] },
+        "R05": { "satisfied": true, "missing_obligations": [] },
+        "R06": { "satisfied": true, "missing_obligations": [] },
+        "R07": { "satisfied": true, "missing_obligations": [] },
+        "R08": { "satisfied": true, "missing_obligations": [] },
+        "R09": { "satisfied": false, "missing_obligations": ["seal"] },
+        "R10": { "satisfied": false, "missing_obligations": ["activate"] }
+      }
+    }
+  },
+  "passthrough_skill_slugs": []
+}
+```
+
 ---
 
 ## 6. Ground-Truth Test References
 
 When diagnosing validation rejections or inspecting variant shapes, refer to these authoritative test suites:
-* Coordinator Stage Flow: `tests/metis/composition-coordinator.test.ts`
-* S07 Workflow Proposals: `tests/metis/composition-workflow-proposals.test.ts`
-* S08/S09 Selection & Pareto Vectors: `tests/metis/composition-workflow-selection.test.ts`
-* S11/S12 Seal & Activation: `tests/metis/generation-activation.test.ts`
-* CLI Grammar & Flags: `docs/metis-cli.md`
+* Atomization & Basis Audit: `tests/metis/composition-atomization.test.ts`, `tests/metis/composition-basis-audit.test.ts`
+* Shared Core & Modal Plans: `tests/metis/composition-shared-core.test.ts`, `tests/metis/composition-modal-plans.test.ts`
+* Source Fidelity & Trial Receipts: `tests/metis/composition-source-fidelity.test.ts`, `tests/metis/composition-trial-receipts.test.ts`
+* Command Closures & Rebase: `tests/metis/composition-command-closures.test.ts`, `tests/metis/composition-direct-conflict-rebase.test.ts`
+* Activation & Generation Cache: `tests/metis/generation-activation-cache.test.ts`, `tests/metis/generation-activation-rollback.test.ts`
+* Canonical Metis CLI Reference: `docs/metis-cli.md`
