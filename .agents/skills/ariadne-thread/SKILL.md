@@ -401,6 +401,8 @@ Rules:
 }
 ```
 
+If the S01 request also contains `source_unit:*` scope keys (commands, rules, support assets, configs), submit one `SourceUnitAtomizationVerdict` per key: `source_unit_ref`, `source_unit_sha256` from the evidence chunk, plus `atoms`, `obligations`, `relationships`, and a `rationale` of at least 15 characters. Use the unit's exact `path` and `sha256` in every span.
+
 ### S02 basis-audit example
 
 ```json
