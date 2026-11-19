@@ -17,16 +17,13 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     expect(existsSync(packSmokeScript)).toBe(true);
   });
 
-  it("checks both Evolution Lab binaries from a clean packed consumer", () => {
+  it("checks the Ariadne Metis CLI from a clean packed consumer", () => {
     const script = readFileSync(packSmokeScript, "utf8");
-    expect(script).toContain('["evolution-lab", ["evolution-lab", "--help"]]');
-    expect(script).toContain('["ariadne lab", ["ariadne", "lab", "--help"]]');
-    expect(script).toMatch(/const evolutionLabCommands = \[[\s\S]*?"sync"[\s\S]*?"daemon"/);
-    expect(script).toContain('"package/bin/evolution-lab"');
-    expect(script).toContain('"package/docs/evolution-lab-cli.md"');
-    expect(script).toContain("assertEvolutionLabCliSmoke(consumerNpm, \"npm\")");
-    expect(script).toContain("assertEvolutionLabCliSmoke(consumerPnpm, \"pnpm\")");
-    expect(script).toContain("assertEvolutionLabCliSmoke(consumerYarn, \"yarn\")");
+    expect(script).toMatch(/const metisCommands = \[[\s\S]*?"sync"[\s\S]*?"daemon"[\s\S]*?"compose"[\s\S]*?"nav"/);
+    expect(script).toContain('"package/docs/metis-cli.md"');
+    expect(script).toContain("assertMetisCliSmoke(consumerNpm, \"npm\")");
+    expect(script).toContain("assertMetisCliSmoke(consumerPnpm, \"pnpm\")");
+    expect(script).toContain("assertMetisCliSmoke(consumerYarn, \"yarn\")");
   });
 
   it("enforces zero-leakage pattern rules against disallowed files", () => {
@@ -74,8 +71,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       /^package\/README\.md$/,
       /^package\/LICENSE$/,
       /^package\/dist\//,
-      /^package\/bin\/evolution-lab$/,
-      /^package\/docs\/evolution-lab-cli\.md$/,
+      /^package\/docs\/metis-cli\.md$/,
       ...bundleTarballAllowedPatterns(),
     ];
 
@@ -86,8 +82,7 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
       "package/dist/index.js",
       "package/dist/index.d.ts",
       "package/dist/cli/index.js",
-      "package/bin/evolution-lab",
-      "package/docs/evolution-lab-cli.md",
+      "package/docs/metis-cli.md",
       "package/.agents/skills/ariadne/SKILL.md",
       "package/.agents/skills/ariadne/example/check.mjs",
       "package/.agents/skills/ariadne-prime/SKILL.md",

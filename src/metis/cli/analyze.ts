@@ -53,7 +53,7 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
   try {
     const parsed = parseArguments(argv);
  if (parsed.enableLlm) {
- throw new AnalyzeCommandError("--enable-llm is not supported by analyze. Submit semantic work through `evolution-lab compose prepare` and `compose submit`; analyze cannot select or invoke a semantic classifier.", 2);
+ throw new AnalyzeCommandError("--enable-llm is not supported by analyze. Submit semantic work through `ariadne metis compose prepare` and `compose submit`; analyze cannot select or invoke a semantic classifier.", 2);
     }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot

@@ -20,7 +20,7 @@ afterEach(async () => {
 
 describe("snapshot ingestion", () => {
   it("archives a repository into a sealed, content-addressed snapshot and reuses it on sync", async () => {
-    const root = await mkdtemp(join(tmpdir(), "evolution-lab-snapshot-"));
+    const root = await mkdtemp(join(tmpdir(), "ariadne-metis-snapshot-"));
     temporaryRoots.push(root);
     const repository = join(root, "source");
     const storageRoot = join(root, ".harness-lab");

@@ -9,8 +9,8 @@ I want to compare two agent frameworks and identify which verified behavior can 
 - Produce an evidence-backed core/adapters boundary and a synthesis recipe that preserves source lineage.
 
 ## Constraints
-- Teach from this repository's Evolution Lab specifications and Ariadne rules.
-- The current checkout does not expose an `evolution-lab` executable; its comparison workflow is specified but not integrated under `src/evolution-lab/`.
+- Teach from this repository's Metis specifications and Ariadne rules.
+- Comparison, composition, and navigation are exposed through `ariadne metis` and implemented under `src/metis/`.
 
 ## Out of scope
-- Implementing the Evolution Lab or claiming a synthesized framework is behaviorally equivalent without matching evidence.
+- Claiming a synthesized framework is behaviorally equivalent without matching evidence.

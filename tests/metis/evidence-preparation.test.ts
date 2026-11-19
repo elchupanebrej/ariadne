@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   createDefaultFrameworkRegistry,
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
 
@@ -35,13 +35,13 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
     const fixture = await createFixture();
     await writeRegistry(fixture.storageRoot, fixture.registry);
 
-    const sync = await runEvolutionLabCli(
+    const sync = await runMetisCli(
       ["sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
     expect(sync.exitCode).toBe(0);
 
-    const first = await runEvolutionLabCli(
+    const first = await runMetisCli(
       ["prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -172,7 +172,7 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
     );
 
     // Stability: repeated preparation yields identical chunk identities and content.
-    const second = await runEvolutionLabCli(
+    const second = await runMetisCli(
       ["prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -206,14 +206,14 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
     const fixture = await createFixture();
     await writeRegistry(fixture.storageRoot, fixture.registry);
 
-    const unknown = await runEvolutionLabCli(["prepare", "--repo", "fmk:does-not-exist", "--json"], {
+    const unknown = await runMetisCli(["prepare", "--repo", "fmk:does-not-exist", "--json"], {
       cwd: fixture.root,
       storageRoot: fixture.storageRoot,
       registry: fixture.registry,
     });
     expect(unknown.exitCode).toBe(2);
 
-    const missing = await runEvolutionLabCli(
+    const missing = await runMetisCli(
       ["prepare", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  runEvolutionLabQualityAudit,
+  runMetisQualityAudit,
   syncFrameworkSnapshot,
   type BenchmarkRunner,
   type FrameworkSourceConfig,
@@ -19,7 +19,7 @@ afterEach(async () => {
   }));
 });
 
-describe("Evolution Lab quality audit API", () => {
+describe("Ariadne Metis quality audit API", () => {
   it("reports all 11 §13 table gates with subsystem checks and observable evidence", async () => {
     const root = await mkdtemp(join(tmpdir(), "uah-quality-audit-"));
     roots.push(root);
@@ -72,7 +72,7 @@ describe("Evolution Lab quality audit API", () => {
     });
     const impactRunnerCalls: string[] = [];
 
-    const report = await runEvolutionLabQualityAudit({
+    const report = await runMetisQualityAudit({
       framework,
       commitSha,
       files: new Map([["skills/quality/SKILL.md", await readFile(join(repository, "skills", "quality", "SKILL.md"))]]),
@@ -159,7 +159,7 @@ describe("Evolution Lab quality audit API", () => {
     expect(report.passed).toBe(true);
     await expect(readdir(join(snapshot.snapshot_path!, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
 
-    const withoutBenchmarkRunner = await runEvolutionLabQualityAudit({
+    const withoutBenchmarkRunner = await runMetisQualityAudit({
       framework,
       commitSha,
       files: new Map([['skills/quality/SKILL.md', await readFile(join(repository, "skills", "quality", "SKILL.md"))]]),

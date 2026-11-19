@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   continueComposition,
@@ -39,7 +39,7 @@ async function setupCompletedS02(tempDir: string) {
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
+  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
   const status = await startComposition(request, store, { storageRoot });
   const s01Set = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -76,6 +76,7 @@ async function setupCompletedS02(tempDir: string) {
   const s01Submission: WorkSubmission = {
     request_id: s01Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts: s01Verdicts,
@@ -112,6 +113,7 @@ async function setupCompletedS02(tempDir: string) {
   const s02Submission: WorkSubmission = {
     request_id: s02Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "basis-audit",
     submitter_id: "agent:test-oracle",
     verdicts: s02Verdicts,
@@ -184,6 +186,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const partialSubmission: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -226,6 +229,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const blockSubmission: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -251,6 +255,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const overlappingSubmission: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test",
         verdicts: {
@@ -279,6 +284,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const explicitSub: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test",
         verdicts: {
@@ -296,6 +302,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const conflictingBlockSub: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test",
         verdicts: {
@@ -328,6 +335,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const sub1: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test",
         verdicts: {
@@ -360,6 +368,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const supersedingSub: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test",
         verdicts: {
@@ -389,7 +398,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const { status } = await setupCompletedS02(tempDir);
 
       // 1. CLI prepare S03
-      const prepRes = await runEvolutionLabCli([
+      const prepRes = await runMetisCli([
         "compose",
         "prepare",
         "--run",
@@ -406,7 +415,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       const reqId = prepJson.data.request.request_id;
 
       // 2. CLI show S03 relations
-      const showRes = await runEvolutionLabCli([
+      const showRes = await runMetisCli([
         "compose",
         "show",
         "--request",
@@ -430,6 +439,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
         JSON.stringify({
           request_id: reqId,
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "relations",
           submitter_id: "agent:cli-rel-test",
           verdicts: {
@@ -444,7 +454,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
         }),
       );
 
-      const submitRes = await runEvolutionLabCli([
+      const submitRes = await runMetisCli([
         "compose",
         "submit",
         "--run",

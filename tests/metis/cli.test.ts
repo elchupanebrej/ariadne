@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
 
@@ -18,9 +18,9 @@ afterEach(async () => {
   }));
 });
 
-describe("evolution-lab sync CLI", () => {
+describe("ariadne metis sync CLI", () => {
   it("returns exit code 2 and a JSON diagnostic when --repo is missing", async () => {
-    const result = await runEvolutionLabCli(["sync", "--json"]);
+    const result = await runMetisCli(["sync", "--json"]);
 
     expect(result.exitCode).toBe(2);
     expect(JSON.parse(result.stdout)).toMatchObject({
@@ -31,7 +31,7 @@ describe("evolution-lab sync CLI", () => {
   });
 
   it("syncs a registered repository and returns its manifest in the JSON envelope", async () => {
-    const root = await mkdtemp(join(tmpdir(), "evolution-lab-cli-"));
+    const root = await mkdtemp(join(tmpdir(), "ariadne-metis-cli-"));
     temporaryRoots.push(root);
     const repository = join(root, "source");
     await mkdir(repository, { recursive: true });
@@ -63,7 +63,7 @@ describe("evolution-lab sync CLI", () => {
       frameworks: [framework],
     });
 
-    const result = await runEvolutionLabCli(["sync", "--repo", "cli-fixture"], {
+    const result = await runMetisCli(["sync", "--repo", "cli-fixture"], {
       cwd: root,
       storageRoot: join(root, ".harness-lab"),
       registry,

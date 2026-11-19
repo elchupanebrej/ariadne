@@ -36,6 +36,7 @@ import {
   showWorkRequest,
   startComposition,
   submitStage,
+  updateCompositionApprovalPolicy,
   freezeTrialPlan,
   deriveTrialRequests,
   submitTrialReceipts,
@@ -222,23 +223,37 @@ export async function runComposeCommand(
   }
 
   if (!subcommand || subcommand === "--help" || subcommand === "-h") {
-    const help = `Usage:
-  ariadne metis compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose start --request <file> --out <analysis-root> [--json]
-  ariadne metis compose status --run <id> [--out <analysis-root>] [--json]
-  ariadne metis compose rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>] [--json]
-  ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>] [--json]
-  ariadne metis compose show --request <request-id> [--out <analysis-root>] [--json]
-  ariadne metis compose submit --run <id> --submission <file> [--out <analysis-root>] [--json]
-  ariadne metis compose compile --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
-  ariadne metis compose continue --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
-  ariadne metis compose replay --request <file> --receipts <dir> --out <isolated-root> [--json]
-  ariadne metis compose migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
-  ariadne metis compose migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
-  ariadne metis compose migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
+    const help = `Usage: ariadne metis compose <command> [options]
+
+Run lifecycle:
+  start --request <file> --out <analysis-root> [--json]
+  status --run <id> [--out <analysis-root>] [--json]
+  prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>] [--json]
+  show --request <request-id> [--out <analysis-root>] [--json]
+  submit --run <id> --submission <file> [--out <analysis-root>] [--json]
+  continue --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  compile --run <id> [--assets-manifest <json>] [--out <analysis-root>] [--json]
+  rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>] [--json]
+
+Evidence and selection:
+  trial-plan --plan <file> [--json]
+  submit-receipts --run <id> --plan <file> --executions <file> [--qualitative <file>] [--out <analysis-root>] [--json]
+  eval-summary --plan <file> --executions <file> [--qualitative <file>] [--json]
+  verify-fidelity --run <id> --realizations <file> --semantic <file> --differential <file> [--json]
+  workflow-proposal --proposal <file> [--json]
+
+Approval and activation:
+  policy --run <id> --policy <file> --expected-revision <revision> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+  rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
+
+Migration and replay:
+  replay --request <file> --receipts <dir> --out <isolated-root> [--json]
+  migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
+  migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
@@ -552,6 +567,24 @@ export async function runComposeCommand(
         stdout: `Composition run initialized: ${runStatus.run_id}\nStage: ${runStatus.stage}\nStatus: ${runStatus.status}\nPending obligations: ${runStatus.pending_obligations.length}\n`,
         stderr: "",
       };
+    }
+
+    if (subcommand === "policy") {
+      const parsed = parseLifecycleOptions(filteredArgs.slice(1), "policy", ["--run", "--policy", "--expected-revision", "--out", "--storage-root"]);
+      const runId = parsed["--run"];
+      const policyPath = parsed["--policy"];
+      const expectedRevision = parsed["--expected-revision"];
+      if (!runId) throw Object.assign(new Error("Missing required argument --run <id>"), { code: "INVALID_ARGUMENTS" });
+      if (!policyPath) throw Object.assign(new Error("Missing required argument --policy <file>"), { code: "INVALID_ARGUMENTS" });
+      if (!expectedRevision) throw Object.assign(new Error("Missing required argument --expected-revision <revision>"), { code: "INVALID_ARGUMENTS" });
+
+      const absPolicyPath = resolveCliPath(policyPath, cwd);
+      const policyValue = JSON.parse(await readFile(absPolicyPath, "utf8")) as unknown;
+      const analysisRoot = resolveCliPath(parsed["--out"] ?? join(resolveCliPath(parsed["--storage-root"] ?? storageRoot, cwd), "composition"), cwd);
+      const store = new FileAnalysisArtifactStore(analysisRoot);
+      const updated = await updateCompositionApprovalPolicy(runId, policyValue, store, { expected_run_revision: expectedRevision });
+      const statusWithCompletion = await withCompletionReport(updated, updated, store);
+      return emitLifecycleSuccess(statusWithCompletion, `Approval policy pinned for run ${updated.run_id} at ${updated.run_revision}`);
     }
 
     if (subcommand === "status") {

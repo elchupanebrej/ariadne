@@ -11,7 +11,7 @@ import { FrameworkSourceConfigSchema, type FrameworkSourceConfig } from "./regis
 import { analyzeSnapshotFiles, readSnapshotArchiveFiles } from "./extraction/decomposition.js";
 import { parseMarkdownAST, type BashSyntaxAST, type MarkdownAstNode } from "./extraction/pipeline.js";
 import type { SnapshotManifest } from "./ingestion/manifest.js";
-import { runEvolutionLabCli } from "./cli/runner.js";
+import { runMetisCli } from "./cli/runner.js";
 import { PortableSkillsReconstructor } from "./reconstruction/reconstructors.js";
 import { compareDifferentialBehavior, type DifferentialBehavioralRunner } from "./reconstruction/behavioral-oracle.js";
 import { verifyStructuralFidelity } from "./reconstruction/structural-oracle.js";
@@ -50,7 +50,7 @@ import {
   type DownstreamImpactMeasurement,
 } from "./daemon/schemas.js";
 
-export const EVOLUTION_LAB_QUALITY_GATES = [
+export const METIS_QUALITY_GATES = [
   { gate_id: "stage1.metamodel", stage: 1, name: "Metamodel" },
   { gate_id: "stage1.ingestion", stage: 1, name: "Snapshot ingestion" },
   { gate_id: "stage1.extraction", stage: 1, name: "Markdown and Bash extraction" },
@@ -64,7 +64,7 @@ export const EVOLUTION_LAB_QUALITY_GATES = [
   { gate_id: "stage7.daemon", stage: 7, name: "Continuous drift monitoring daemon" },
 ] as const;
 
-export interface EvolutionLabQualityAuditInput {
+export interface MetisQualityAuditInput {
   framework: FrameworkSourceConfig;
   commitSha: string;
   files: ReadonlyMap<string, Buffer | string>;
@@ -83,7 +83,7 @@ export type AuditDownstreamImpactRunner = (input: {
   readonly hybrid: CanonicalIRDocument;
 }) => DownstreamImpactMeasurement | Promise<DownstreamImpactMeasurement>;
 
-export interface EvolutionLabQualityAuditCheck {
+export interface MetisQualityAuditCheck {
   check_id: string;
   expected: string;
   actual: string;
@@ -91,27 +91,27 @@ export interface EvolutionLabQualityAuditCheck {
   evidence: string;
 }
 
-export interface EvolutionLabQualityGateReport {
-  gate_id: (typeof EVOLUTION_LAB_QUALITY_GATES)[number]["gate_id"];
+export interface MetisQualityGateReport {
+  gate_id: (typeof METIS_QUALITY_GATES)[number]["gate_id"];
   stage: number;
   name: string;
   verdict: "PASS" | "FAIL" | "PARTIAL" | "UNAVAILABLE" | "INCONCLUSIVE";
-  checks: EvolutionLabQualityAuditCheck[];
+  checks: MetisQualityAuditCheck[];
 }
 
-export interface EvolutionLabQualityAuditReport {
+export interface MetisQualityAuditReport {
   spec_section: "§13";
   declared_prose_gate_count: 10;
   actual_gate_count: 11;
   count_discrepancy: string;
   passed: boolean;
-  gates: EvolutionLabQualityGateReport[];
+  gates: MetisQualityGateReport[];
 }
 
 /** Runs all quality gate probes against public subsystem APIs and reports their concrete evidence. */
-export async function runEvolutionLabQualityAudit(
-  input: EvolutionLabQualityAuditInput,
-): Promise<EvolutionLabQualityAuditReport> {
+export async function runMetisQualityAudit(
+  input: MetisQualityAuditInput,
+): Promise< MetisQualityAuditReport> {
   const framework = FrameworkSourceConfigSchema.parse(input.framework);
   const commitSha = input.commitSha;
   const files = new Map(input.files);
@@ -129,13 +129,13 @@ export async function runEvolutionLabQualityAudit(
   const lineage = detectEntityLineageEvents(baseline, target);
   const drift = classifyCommitDrift(baseline, target);
 
-  const gates: EvolutionLabQualityGateReport[] = [];
+  const gates: MetisQualityGateReport[] = [];
   const addGate = (
-    gateId: EvolutionLabQualityGateReport["gate_id"],
-    checks: EvolutionLabQualityAuditCheck[],
+    gateId: MetisQualityGateReport["gate_id"],
+    checks: MetisQualityAuditCheck[],
     incompleteVerdict: "FAIL" | "PARTIAL" | "UNAVAILABLE" | "INCONCLUSIVE" = "FAIL",
   ): void => {
-    const declaration = EVOLUTION_LAB_QUALITY_GATES.find((gate) => gate.gate_id === gateId)!;
+    const declaration = METIS_QUALITY_GATES.find((gate) => gate.gate_id === gateId)!;
     gates.push({
       ...declaration,
       verdict: checks.every((check) => check.passed) ? "PASS" : incompleteVerdict,
@@ -148,7 +148,7 @@ export async function runEvolutionLabQualityAudit(
     check("basis_relationship_catalogs", BASIS_DIMENSIONS.length === 9 && RELATIONSHIP_KINDS.length === 18, "9 dimensions and 18 relationship kinds", `${BASIS_DIMENSIONS.length} dimensions and ${RELATIONSHIP_KINDS.length} relationship kinds`, `dimensions=${BASIS_DIMENSIONS.join(",")}; relationships=${RELATIONSHIP_KINDS.length}`),
   ]);
 
-  let ingestionChecks: EvolutionLabQualityAuditCheck[];
+  let ingestionChecks: MetisQualityAuditCheck[];
   let ingestionIncomplete = false;
   if (input.sourceTarPath && input.manifest) {
     const archiveFiles = await readSnapshotArchiveFiles(input.sourceTarPath, input.manifest);
@@ -206,9 +206,9 @@ export async function runEvolutionLabQualityAudit(
     check("bash_command_ast", extractionComplete, "Every Bash fence has a complete supported-subset AST with command and compound nodes", `${supportedBashAstCount}/${bashNodes.length} fences parsed; ${bashTokenCount} lexical tokens`, bashAsts.map((ast, index) => `fence_${index + 1}: nodes=${ast?.nodes.length ?? 0}; complete=${ast?.complete ?? false}; unsupported=${ast?.unsupported_constructs.join(",") ?? "AST missing"}`).join("; ")),
   ], extractionComplete ? "FAIL" : "PARTIAL");
 
-  const help = await runEvolutionLabCli(["--help"]);
+  const help = await runMetisCli(["--help"]);
   const cliCommands = ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "synthesize", "eval", "daemon"];
-  const cliFixtureRoot = await mkdtemp(join(tmpdir(), "evolution-lab-audit-cli-"));
+  const cliFixtureRoot = await mkdtemp(join(tmpdir(), "ariadne-metis-audit-cli-"));
   let cliEnvelope: { status?: string; command?: string; data?: { valid?: boolean } } = {};
   let cliFixtureExitCode = 3;
   let validationExitCode = 3;
@@ -217,13 +217,13 @@ export async function runEvolutionLabQualityAudit(
   try {
     await writeFile(join(cliFixtureRoot, "fixture-ir.json"), JSON.stringify(document), "utf8");
     await writeFile(join(cliFixtureRoot, "invalid-ir.json"), "{ invalid json", "utf8");
-    const cliValidation = await runEvolutionLabCli(["validate", "--ir", "fixture-ir.json", "--json"], { cwd: cliFixtureRoot });
+    const cliValidation = await runMetisCli(["validate", "--ir", "fixture-ir.json", "--json"], { cwd: cliFixtureRoot });
     cliFixtureExitCode = cliValidation.exitCode;
     try { cliEnvelope = JSON.parse(cliValidation.stdout) as typeof cliEnvelope; }
     catch { cliEnvelope = {}; }
-    validationExitCode = (await runEvolutionLabCli(["validate", "--ir", "invalid-ir.json", "--json"], { cwd: cliFixtureRoot })).exitCode;
-    argumentExitCode = (await runEvolutionLabCli(["unknown-audit-command"])).exitCode;
-    internalExitCode = (await runEvolutionLabCli(
+    validationExitCode = (await runMetisCli(["validate", "--ir", "invalid-ir.json", "--json"], { cwd: cliFixtureRoot })).exitCode;
+    argumentExitCode = (await runMetisCli(["unknown-audit-command"])).exitCode;
+    internalExitCode = (await runMetisCli(
       ["eval", "--harness", "fixture-ir.json", "--benchmark", "bench:tdd", "--iterations", "1"],
       { cwd: cliFixtureRoot, benchmarkRunner: () => { throw new Error("audit internal exit-code probe"); } },
     )).exitCode;
@@ -422,7 +422,7 @@ export async function runEvolutionLabQualityAudit(
   });
   const daemonConfigRegisteredHybrid = daemonConfig.targets.some((candidate) =>
     candidate.framework_slug === framework.slug && candidate.downstream_hybrids.includes(hybrid.framework.slug));
-  const measurementChecks: EvolutionLabQualityAuditCheck[] = [];
+  const measurementChecks: MetisQualityAuditCheck[] = [];
   let daemonEvaluation = evaluateDriftAndDownstreamImpact(framework.slug, impactOld, impactTarget, [hybrid]);
   let downstreamUnavailable = daemonEvaluation.downstream_impacts[0]?.measurement_status === "unavailable"
     && daemonEvaluation.downstream_impacts[0]?.is_broken === null;
@@ -503,9 +503,9 @@ export async function runEvolutionLabQualityAudit(
   return {
     spec_section: "§13",
     declared_prose_gate_count: 10,
-    actual_gate_count: EVOLUTION_LAB_QUALITY_GATES.length,
+    actual_gate_count: METIS_QUALITY_GATES.length,
     count_discrepancy: "§13 table lists 11 gates while its prose says 10; this report executes all 11 table entries.",
-    passed: gates.length === EVOLUTION_LAB_QUALITY_GATES.length && gates.every((gate) => gate.verdict === "PASS"),
+    passed: gates.length === METIS_QUALITY_GATES.length && gates.every((gate) => gate.verdict === "PASS"),
     gates,
   };
 }
@@ -520,7 +520,7 @@ function check(
   expected: string,
   actual: string,
   evidence: string,
-): EvolutionLabQualityAuditCheck {
+): MetisQualityAuditCheck {
   return { check_id: id, expected, actual, passed, evidence };
 }
 
@@ -589,9 +589,9 @@ interface DaemonAuditEvidenceInput {
   hybrid: CanonicalIRDocument;
 }
 
-async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Promise<EvolutionLabQualityAuditCheck[]> {
+async function auditDaemonSubsystemEvidence(input: DaemonAuditEvidenceInput): Promise< MetisQualityAuditCheck[]> {
   const { framework, commitSha, files, oldDocument, newDocument, hybrid } = input;
-  const root = await mkdtemp(join(tmpdir(), "evolution-lab-audit-daemon-"));
+  const root = await mkdtemp(join(tmpdir(), "ariadne-metis-audit-daemon-"));
   try {
     const now = new Date("2026-10-13T12:00:00.000Z");
     const lockPath = join(root, "daemon.lock");

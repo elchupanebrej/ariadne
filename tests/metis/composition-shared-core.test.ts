@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   getCompositionStatus,
@@ -37,7 +37,7 @@ async function setupCompletedScope(tempDir: string) {
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
+  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
   const status = await startComposition(request, store, { storageRoot });
   const s01Set = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -72,6 +72,7 @@ async function setupCompletedScope(tempDir: string) {
   await submitStage(status, {
     request_id: s01Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts: s01Verdicts,
@@ -105,6 +106,7 @@ async function setupCompletedScope(tempDir: string) {
   await submitStage(status, {
     request_id: s02Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "basis-audit",
     submitter_id: "agent:test-oracle",
     verdicts: s02Verdicts,
@@ -128,6 +130,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const coreSubmission: WorkSubmission = {
         request_id: "req:shared-core:premature",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "shared-core",
         submitter_id: "agent:test",
         verdicts: {
@@ -169,6 +172,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const relSubmission: WorkSubmission = {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -205,6 +209,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const coreSub1: WorkSubmission = {
         request_id: "req:core:test",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "shared-core",
         submitter_id: "agent:test",
         verdicts: {
@@ -222,6 +227,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const coreSub2: WorkSubmission = {
         request_id: "req:core:test",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "shared-core",
         submitter_id: "agent:test",
         verdicts: {
@@ -259,6 +265,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       await submitStage(status, {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -284,6 +291,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         submitStage(status, {
           request_id: "req:core",
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "shared-core",
           submitter_id: "agent:test",
           verdicts: {
@@ -306,6 +314,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         submitStage(status, {
           request_id: "req:core",
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "shared-core",
           submitter_id: "agent:test",
           verdicts: {
@@ -328,6 +337,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         submitStage(status, {
           request_id: "req:core",
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "shared-core",
           submitter_id: "agent:test",
           verdicts: {
@@ -374,6 +384,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       await submitStage(status, {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -397,6 +408,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const coreSubmission: WorkSubmission = {
         request_id: "req:shared-core:valid",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "shared-core",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -457,6 +469,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       await submitStage(status, {
         request_id: s03Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "relations",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -478,6 +491,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         JSON.stringify({
           request_id: "req:core:cli",
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "shared-core",
           submitter_id: "agent:cli-core-test",
           verdicts: {
@@ -488,7 +502,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
         }),
       );
 
-      const submitRes = await runEvolutionLabCli([
+      const submitRes = await runMetisCli([
         "compose",
         "submit",
         "--run",

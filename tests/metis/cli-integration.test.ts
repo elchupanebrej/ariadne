@@ -10,7 +10,7 @@ import * as decomposition from "../../src/metis/extraction/decomposition.js";
 import {
   FrameworkRegistry,
   readSnapshotArchiveFiles,
-  runEvolutionLabCli,
+  runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
 
@@ -24,7 +24,7 @@ afterEach(async () => {
   }));
 });
 
-describe("evolution-lab command integration", () => {
+describe("ariadne metis command integration", () => {
   it.each([
     ["sync", [], "requires --repo"],
     ["discover", [], "requires --repo"],
@@ -40,7 +40,7 @@ describe("evolution-lab command integration", () => {
     const root = await mkdtemp(join(tmpdir(), "uah-cli-matrix-"));
     temporaryRoots.push(root);
 
-    const result = await runEvolutionLabCli([command, ...args, "--json"], { cwd: root });
+    const result = await runMetisCli([command, ...args, "--json"], { cwd: root });
     const envelope = parseEnvelope(result.stdout);
 
     expect(result.exitCode).toBe(2);
@@ -51,13 +51,13 @@ describe("evolution-lab command integration", () => {
   });
 
   it("lists all ten commands in deterministic help and rejects unknown commands with exit 2", async () => {
-    const help = await runEvolutionLabCli(["--help"]);
+    const help = await runMetisCli(["--help"]);
     expect(help.exitCode).toBe(0);
     for (const command of ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "synthesize", "eval", "daemon"]) {
-      expect(help.stdout).toContain(`evolution-lab ${command}`);
+      expect(help.stdout).toContain(`ariadne metis ${command}`);
     }
 
-    const unknown = await runEvolutionLabCli(["not-a-command", "--json"]);
+    const unknown = await runMetisCli(["not-a-command", "--json"]);
     expect(unknown.exitCode).toBe(2);
     expect(parseEnvelope(unknown.stdout)).toMatchObject({
       status: "error",
@@ -71,7 +71,7 @@ describe("evolution-lab command integration", () => {
     const fileDecompositionSpy = vi.spyOn(decomposition, "analyzeSnapshotFiles");
     const fixture = await createFixture();
     await writeRegistry(fixture.storageRoot, fixture.registry);
-    const sync = await runEvolutionLabCli(["sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha], {
+    const sync = await runMetisCli(["sync", "--repo", fixture.framework.slug, "--commit", fixture.commitSha], {
       cwd: fixture.root,
       storageRoot: fixture.storageRoot,
       registry: fixture.registry,
@@ -86,7 +86,7 @@ describe("evolution-lab command integration", () => {
     const snapshotPath = join(fixture.storageRoot, "snapshots", fixture.framework.framework_id, fixture.commitSha);
     await expect(readdir(join(snapshotPath, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
 
-    const result = await runEvolutionLabCli(["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"], {
+    const result = await runMetisCli(["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"], {
       cwd: fixture.root,
       storageRoot: fixture.storageRoot,
       registry: fixture.registry,
@@ -193,7 +193,7 @@ describe("evolution-lab command integration", () => {
       updated_at: "2026-10-13T00:00:00.000Z",
       frameworks: [{ ...fixture.framework, repository_url: "https://github.com/example/fixture.git" }],
     });
-    const documentedSynthesis = await runEvolutionLabCli(["synthesize", "--recipe", documentedRecipePath, "--out", documentedSynthesisPath], {
+    const documentedSynthesis = await runMetisCli(["synthesize", "--recipe", documentedRecipePath, "--out", documentedSynthesisPath], {
       cwd: fixture.root,
       storageRoot: fixture.storageRoot,
       registry: recipeRegistry,
@@ -232,7 +232,7 @@ describe("evolution-lab command integration", () => {
     const zeroRemainderPath = join(fixture.root, "zero-remainder-low-confidence-ir.json");
     await writeFile(zeroRemainderPath, JSON.stringify(document));
 
-    const result = await runEvolutionLabCli(["validate", "--ir", zeroRemainderPath, "--strict"], {
+    const result = await runMetisCli(["validate", "--ir", zeroRemainderPath, "--strict"], {
       cwd: fixture.root,
       storageRoot: join(fixture.root, "empty-storage"),
     });
@@ -257,7 +257,7 @@ async function createFixture() {
   const root = await mkdtemp(join(tmpdir(), "uah-cli-integration-"));
   temporaryRoots.push(root);
   const repository = join(root, "upstream");
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne", "metis");
   await mkdir(join(repository, "skills", "check"), { recursive: true });
   await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: Check changes\n---\n# Check\nThe agent MUST verify every change.\n\nRun deterministic checks before reporting success.\n");
   runGit(repository, ["init", "--initial-branch=main"]);
@@ -295,7 +295,7 @@ async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): 
 }
 
 async function invokeLab(fixture: Awaited<ReturnType<typeof createFixture>>, args: string[]) {
-  return runEvolutionLabCli(args, {
+  return runMetisCli(args, {
     cwd: fixture.root,
     storageRoot: fixture.storageRoot,
     registry: fixture.registry,

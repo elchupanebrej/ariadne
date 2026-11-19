@@ -75,7 +75,7 @@ flowchart TD
     S07 --> S08["S08: Comparative Trials (prepare S08 -> submit)"]
     S08 --> S09["S09: Selection & Thread v3 (Pareto select / request_product_decision)"]
     S09 --> S10["S10: Candidate Compile (nav candidate compile)"]
-    S10 --> S11["S11: Generation Seal (policy runner -> compose seal)"]
+    S10 --> S11["S11: Generation Seal (compose policy -> compose seal)"]
     S11 --> S12["S12: Workspace Activation (compose activate -> active-view)"]
 ```
 
@@ -166,6 +166,7 @@ Freeze trial plan, execute empirical trials, and submit execution receipts:
    ariadne metis compose submit --run <run-id> --submission trial-receipts.json --json
    ariadne metis compose continue --run <run-id> --json
    ```
+   Submission kinds: `workflow-proposals` with `verdicts.candidates` (plus optional `verdicts.no_alternative_review`), `workflow-trial-plans` with `verdicts.trial_plans`, and `workflow-trial-receipts` with `verdicts.trial_receipts`. Always use the `request_id` and `run_revision` from the current request.
 
 ---
 
@@ -174,41 +175,53 @@ Stage S09 selects the canonical Thread v3 under strict Pareto rules:
 * **Strict Pareto Dominance:** If one candidate strictly dominates across all evaluated profiles (coverage, execution success, latency), emit `select_default`:
   ```json
   {
+    "request_id": "<request_id from compose show>",
     "run_id": "<run-id>",
-    "stage": "S09",
-    "submission_id": "sub-s09-selection",
-    "payload": {
-      "action": "select_default",
-      "selected_candidate_id": "candidate-pareto-optimal",
-      "per_profile_rationales": {
-        "fast_path": "Achieved 100% pass rate with lowest tool latency (210ms)",
-        "comprehensive": "Full coverage of B1-B9 atoms with zero contract regressions"
-      },
-      "source_contributions": {
-        "fmk:corpus-alpha": ["atom-01", "atom-02"],
-        "fmk:corpus-beta": ["atom-03"]
-      },
-      "retained_alternatives": ["candidate-fallback-sublinear"]
-    }
+    "run_revision": "<run_revision from compose status>",
+    "kind": "workflow-selection",
+    "submitter_id": "agent:ariadne",
+    "verdicts": {
+      "selection": {
+        "action": "select_default",
+        "selected_candidate_id": "candidate-pareto-optimal",
+        "per_profile_rationales": {
+          "fast_path": "Achieved 100% pass rate with lowest tool latency (210ms)",
+          "comprehensive": "Full coverage of B1-B9 atoms with zero contract regressions"
+        },
+        "source_contributions": {
+          "fmk:corpus-alpha": ["atom-01", "atom-02"],
+          "fmk:corpus-beta": ["atom-03"]
+        },
+        "retained_alternatives": ["candidate-fallback-sublinear"]
+      }
+    },
+    "rationale": "Strict Pareto dominance across every evaluated profile.",
+    "evidence_refs": ["<S08 comparison root>"]
   }
   ```
 * **HITL Escalation:** If an active Pareto frontier exists (two candidates present conflicting trade-offs):
   1. Submit `request_product_decision`:
      ```json
      {
+       "request_id": "<request_id from compose show>",
        "run_id": "<run-id>",
-       "stage": "S09",
-       "submission_id": "sub-s09-decision",
-       "payload": {
-         "action": "request_product_decision",
-         "decision_key": "thread-selection",
-         "question": "Which workflow topology should be selected as the canonical Thread v3?",
-         "context": "Candidate A provides 100% atom coverage; Candidate B reduces execution time by 40%.",
-         "options": [
-           { "id": "candidate-a", "description": "High-fidelity comprehensive workflow" },
-           { "id": "candidate-b", "description": "Low-latency stream workflow" }
-         ]
-       }
+       "run_revision": "<run_revision from compose status>",
+       "kind": "workflow-selection",
+       "submitter_id": "agent:ariadne",
+       "verdicts": {
+         "selection": {
+           "action": "request_product_decision",
+           "decision_key": "thread-selection",
+           "question": "Which workflow topology should be selected as the canonical Thread v3?",
+           "context": "Candidate A provides 100% atom coverage; Candidate B reduces execution time by 40%.",
+           "options": [
+             { "id": "candidate-a", "description": "High-fidelity comprehensive workflow" },
+             { "id": "candidate-b", "description": "Low-latency stream workflow" }
+           ]
+         }
+       },
+       "rationale": "The Pareto frontier has no strictly dominant candidate.",
+       "evidence_refs": ["<S08 comparison root>"]
      }
      ```
   2. Stop and present the choice to the human using an `ask-format` block.
@@ -242,27 +255,25 @@ ariadne metis nav route --candidate-manifest "$MANIFEST" --task task.json --json
 ---
 
 ### S11: Generation Seal
-1. **Configure S11 Approval Policy**:
-   Because `compose` has no dedicated CLI policy subcommand, run a node snippet importing `updateCompositionApprovalPolicy` (`src/metis/composition/coordinator.ts`):
-   ```ts
-   import { FileAnalysisArtifactStore } from "./dist/metis/composition/store.js";
-   import { updateCompositionApprovalPolicy, getCompositionStatus } from "./dist/metis/composition/coordinator.js";
-
-   const store = new FileAnalysisArtifactStore(".ariadne/metis/composition");
-   const status = await getCompositionStatus("<run-id>", store);
-   await updateCompositionApprovalPolicy(
-     "<run-id>",
-     {
-       schema_version: "1.0.0",
-       policy_version: "mandatory-live-evidence-1",
-       trusted_hosts: ["ariadne-runner-host"],
-       required_evidence_provenance: ["live_host_execution"],
-       allow_surrogate_replay: false,
-       allow_untrusted_self_report: false,
-     },
-     store,
-     { expected_run_revision: status.run_revision }
-   );
+1. **Pin the S11 Approval Policy**:
+   Read the current revision from `compose status`, then write `approval-policy.json` and pin it with the CLI:
+   ```json
+   {
+     "schema_version": "1.0.0",
+     "policy_version": "mandatory-live-evidence-1",
+     "trusted_hosts": ["ariadne-runner-host"],
+     "required_evidence_provenance": ["live_host_execution"],
+     "allow_surrogate_replay": false,
+     "allow_untrusted_self_report": false
+   }
+   ```
+   ```bash
+   ariadne metis compose policy \
+     --run <run-id> \
+     --policy approval-policy.json \
+     --expected-revision <run-revision> \
+     --storage-root .ariadne/metis \
+     --json
    ```
 2. **Execute Seal Command**:
    Prepare `seal-input.json` containing `run_id`, `candidate_manifest`, `snapshot_root`, `generation_root`, `host_pilot`, `completion_evidence`, and `passthrough_skill_slugs`.
@@ -287,7 +298,7 @@ ariadne metis compose activate \
 ```
 
 *Key Activation Invariants:*
-* **Symlink Indirection:** Activation creates an immutable view at `.ariadne-activation/views/<activation-id>` and swaps a single symlink `.ariadne-activation/active-view`. `.agents/skills` is symlinked to `../.ariadne-activation/active-view/namespace/skills`. No mass file copying occurs.
+* **Symlink Indirection:** Activation creates an immutable view at `.ariadne-activation/views/<activation-id>` and swaps a single symlink `.ariadne-activation/active-view`. `.agents/skills` resolves to the active view's `namespace/skills` directory. No mass file copying occurs.
 * **`--git-policy not-required`:** Skips git subprocesses and ref-recording, avoiding 9p filesystem hangs.
 * **Concurrency:** Use `--expected-active none` for initial bootstrap; use `--expected-active <current-generation-id>` for updates.
 
@@ -313,217 +324,117 @@ ariadne metis compose activate \
 
 ---
 
-## 5. Structural `WorkSubmission` Skeletons
+## 5. `WorkSubmission` and Seal Inputs
 
-### Pre-Submission Pre-Flight Checklist
-Before calling `ariadne metis compose submit`, always verify:
-1. Top-level fields: `run_id`, `stage`, `submission_id`, and `payload` are present and non-empty.
-2. Invariants: Stage matches the active `compose prepare` stage; no scalar ranking without empirical rationale.
-3. Payload JSON: Passes schema validation against `tests/metis/composition-*.test.ts`.
+### Submission envelope
+Every `compose submit` file is a typed `WorkSubmission`. It is not a `{ stage, payload }` wrapper:
 
-### S01 Atomization Skeleton
 ```json
 {
+  "request_id": "<request_id from compose show>",
   "run_id": "<run-id>",
-  "stage": "S01",
-  "submission_id": "sub-s01-atomization",
-  "payload": {
-    "atoms": [
-      {
-        "id": "atom-alpha-01",
-        "basis": "B1",
-        "name": "State Management Primitive",
-        "description": "Deterministic local state transitions without side effects",
-        "formal_spec": {
-          "inputs": ["Action", "State"],
-          "outputs": ["State"],
-          "invariants": ["Purity", "Determinism"]
-        }
-      }
-    ]
-  }
+  "run_revision": "<run_revision from compose status>",
+  "kind": "<request.kind>",
+  "submitter_id": "agent:<name>",
+  "verdicts": {
+    "<scope key>": "<verdict object for this stage>"
+  },
+  "rationale": "Why the evidence supports every verdict",
+  "uncertainty": "Optional: what remains unresolved",
+  "evidence_refs": ["<source span, receipt, or CAS ref>"]
 }
 ```
 
-### S02 Basis Audit Skeleton
+Rules:
+- `request_id` must equal the current `compose show` request; re-read it after every `compose continue`.
+- `run_revision` must equal the current `compose status` revision; a stale revision is rejected.
+- `verdicts` keys are exactly the request's `scope` entries (skill IDs, atom refs, relation keys, candidate IDs, and so on). Do not invent or drop keys.
+- `kind` is one of `atomization`, `basis-audit`, `relations`, `shared-core`, `composition`, `workflow-proposals`, `workflow-trial-plans`, `workflow-trial-receipts`, `workflow-selection`.
+- Do not send `stage`, `submission_id`, or `payload`; they are not part of the schema.
+- The exact verdict schema for each stage lives in the corresponding module and in the ground-truth tests listed in section 6.
+
+### S01 atomization example
+
 ```json
 {
+  "request_id": "<request_id from compose show>",
   "run_id": "<run-id>",
-  "stage": "S02",
-  "submission_id": "sub-s02-audit",
-  "payload": {
-    "basis_audit": {
-      "independent": true,
-      "proofs": [
+  "run_revision": "<run_revision from compose status>",
+  "kind": "atomization",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "skill:fmk:corpus-alpha:tdd": {
+      "skill_id": "skill:fmk:corpus-alpha:tdd",
+      "atoms": [
         {
-          "pair": ["B1", "B2"],
-          "orthogonal": true,
-          "distinction_rationale": "B1 governs state transforms; B2 governs environmental I/O"
-        }
-      ]
-    }
-  }
-}
-```
-
-### S03 Semantic Core Relations Skeleton
-```json
-{
-  "run_id": "<run-id>",
-  "stage": "S03",
-  "submission_id": "sub-s03-relations",
-  "payload": {
-    "relations": [
-      {
-        "source_atom": "atom-alpha-01",
-        "target_atom": "atom-beta-01",
-        "relation_type": "isomorphic",
-        "confidence": 0.98
-      }
-    ],
-    "shared_core": [
-      {
-        "core_id": "core-state-transform",
-        "abstract_concept": "State Reduction",
-        "unified_spec": { "type": "reducer" }
-      }
-    ]
-  }
-}
-```
-
-### S04 Composition Plan Skeleton
-```json
-{
-  "run_id": "<run-id>",
-  "stage": "S04",
-  "submission_id": "sub-s04-plan",
-  "payload": {
-    "composition_plan": {
-      "bundles": [
-        {
-          "bundle_id": "bundle-core",
-          "included_atoms": ["atom-alpha-01", "atom-beta-01"],
-          "projection_target": "micro-skill"
+          "ref": "atom:fmk:corpus-alpha:tdd:core",
+          "dimension": "Contracts",
+          "normative_statement": "A failing test must precede implementation code.",
+          "spans": [{
+            "source_ref": "fmk:corpus-alpha@<sha>",
+            "path": "skills/tdd/SKILL.md",
+            "file_hash": "<file-hash>",
+            "byte_range": [0, 42]
+          }],
+          "origin": "source"
         }
       ],
-      "mappings": [
-        { "source_id": "fmk:corpus-alpha", "bundle_id": "bundle-core" }
-      ]
+      "obligations": [
+        {
+          "ref": "ob:fmk:corpus-alpha:tdd:req_01",
+          "skill_membership": "skill:fmk:corpus-alpha:tdd",
+          "normative_statement": "Never write implementation before a red test.",
+          "strength": "mandatory",
+          "spans": [{
+            "source_ref": "fmk:corpus-alpha@<sha>",
+            "path": "skills/tdd/SKILL.md",
+            "file_hash": "<file-hash>",
+            "byte_range": [0, 42]
+          }]
+        }
+      ],
+      "relationships": []
     }
-  }
+  },
+  "rationale": "Each skill is represented by its operational contract and mandatory invariant.",
+  "evidence_refs": ["chunk:<file-hash>"]
 }
 ```
 
-### S07 Workflow Proposals Skeleton
+### S02 basis-audit example
+
 ```json
 {
+  "request_id": "<request_id from compose show>",
   "run_id": "<run-id>",
-  "stage": "S07",
-  "submission_id": "sub-s07-proposals",
-  "payload": {
-    "candidates": [
-      {
-        "candidate_id": "candidate-stream-parallel",
-        "description": "High-throughput concurrent pipeline workflow",
-        "topology": {
-          "entry_node": "node-ingest",
-          "nodes": [
-            { "id": "node-ingest", "bundle_ref": "bundle-core", "operation": "parse" },
-            { "id": "node-eval", "bundle_ref": "bundle-core", "operation": "evaluate" }
-          ],
-          "edges": [
-            { "from": "node-ingest", "to": "node-eval", "channel": "events" }
-          ]
-        },
-        "profile_targets": ["throughput", "low_latency"]
-      }
-    ]
-  }
+  "run_revision": "<run_revision from compose status>",
+  "kind": "basis-audit",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "<atom ref>": {
+      "atom_ref": "<atom ref>",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "The atom names one operational responsibility, not a category label.",
+      "removal_witness": "Removing it deletes the only pre-implementation test obligation.",
+      "within_source_independence": { "is_independent": true }
+    }
+  },
+  "rationale": "Every atom has a distinct responsibility and a removal witness.",
+  "evidence_refs": ["<source span>"]
 }
 ```
 
-### S08 Comparative Trial Plans & Receipts Skeleton
-```json
-{
-  "run_id": "<run-id>",
-  "stage": "S08",
-  "submission_id": "sub-s08-trials",
-  "payload": {
-    "trial_plans": [
-      {
-        "plan_id": "trial-plan-latency",
-        "track": "candidate-trials",
-        "candidate_id": "candidate-stream-parallel",
-        "tasks": [
-          { "task_id": "task-01", "name": "500-event stress stream", "timeout_ms": 15000 }
-        ]
-      }
-    ],
-    "trial_receipts": [
-      {
-        "plan_id": "trial-plan-latency",
-        "track": "candidate-trials",
-        "candidate_id": "candidate-stream-parallel",
-        "executions": [
-          {
-            "task_id": "task-01",
-            "exit_status": { "code": 0 },
-            "duration_ms": 320,
-            "evidence_provenance": "live_host_execution",
-            "failures": []
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+### S03–S09
+Use the prepared request's `scope` and `expected_schema`; the Zod schema and accepted examples are the source of truth:
 
-### S09 Workflow Selection Skeletons
+- S03 relations and shared core: `src/metis/composition/relations.ts`, `src/metis/composition/shared-core.ts`
+- S04 composition plan: `src/metis/composition/composition-plan.ts`
+- S07 workflow proposals: `src/metis/composition/workflow-proposals.ts`
+- S08 trial plans and receipts: `src/metis/composition/trial-receipts.ts`
+- S09 selection: `src/metis/composition/workflow-selection.ts`
 
-#### S09 Autonomous Pareto Selection (`select_default`)
-```json
-{
-  "run_id": "<run-id>",
-  "stage": "S09",
-  "submission_id": "sub-s09-selection",
-  "payload": {
-    "action": "select_default",
-    "selected_candidate_id": "candidate-stream-parallel",
-    "per_profile_rationales": {
-      "fast_path": "Achieved 100% pass rate with lowest tool latency (320ms)",
-      "comprehensive": "Full coverage of B1-B9 atoms with zero contract regressions"
-    },
-    "source_contributions": {
-      "fmk:corpus-alpha": ["atom-alpha-01"],
-      "fmk:corpus-beta": ["atom-beta-01"]
-    },
-    "retained_alternatives": ["candidate-serial-fallback"]
-  }
-}
-```
+### S11 seal input (`seal-input.json`)
 
-#### S09 Human-in-the-Loop Escalation (`request_product_decision`)
-```json
-{
-  "run_id": "<run-id>",
-  "stage": "S09",
-  "submission_id": "sub-s09-decision",
-  "payload": {
-    "action": "request_product_decision",
-    "decision_key": "thread-selection",
-    "question": "Which workflow topology should be selected as the canonical Thread v3?",
-    "context": "Candidate A provides 100% atom coverage; Candidate B reduces execution time by 40%.",
-    "options": [
-      { "id": "candidate-a", "description": "High-fidelity comprehensive workflow" },
-      { "id": "candidate-b", "description": "Low-latency stream workflow" }
-    ]
-  }
-}
-```
-
-### S11 Seal Input Skeleton (`seal-input.json`)
 ```json
 {
   "run_id": "<run-id>",
@@ -550,11 +461,11 @@ Before calling `ariadne metis compose submit`, always verify:
     "schema_version": "1.0.0",
     "evidence_kind": "preseal-lifecycle-completion",
     "run_id": "<run-id>",
-    "run_revision": "rev-05",
+    "run_revision": "<current run revision>",
     "source_revision_vector": [],
     "accepted_roots": {},
     "candidate_artifact_root": "<digest>",
-    "approval_policy_ref": "<policy-digest>",
+    "approval_policy_ref": "<policy-digest from compose policy>",
     "report": {
       "run_complete": false,
       "approval_state": "unapproved",
@@ -576,6 +487,8 @@ Before calling `ariadne metis compose submit`, always verify:
   "passthrough_skill_slugs": []
 }
 ```
+
+`completion_evidence` must match the current `compose status` completion report exactly; do not hand-edit it into a stale state. Take the report from `compose status --json` and wrap it with the required evidence fields.
 
 ---
 

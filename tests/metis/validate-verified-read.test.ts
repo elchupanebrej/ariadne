@@ -19,7 +19,7 @@ afterEach(async () => {
   }));
 });
 
-describe("evolution-lab validate strict provenance verification", () => {
+describe("ariadne metis validate strict provenance verification", () => {
   it("checks provenance against a valid sealed snapshot and reports reference counts", async () => {
     const fixture = await createAnalyzedFixture();
 

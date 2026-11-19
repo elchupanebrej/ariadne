@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   syncFrameworkSnapshot,
   SnapshotReconstructionManifestSchema,
   type FrameworkSourceConfig,
@@ -30,7 +30,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.base, fixture.storageRoot, fixture.registry, "base");
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
-    await runEvolutionLabCli(
+    await runMetisCli(
       [
         "core-prepare",
         "--base", fixture.base.framework.slug,
@@ -84,7 +84,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     const judgmentsFile = join(fixture.root, "core-judgments-submission.json");
     await writeFile(judgmentsFile, `${JSON.stringify(submission, null, 2)}\n`);
 
-    const submitted = await runEvolutionLabCli(
+    const submitted = await runMetisCli(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -100,7 +100,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
 
     const outDir = join(fixture.root, "reconstructed-output");
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -209,7 +209,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.base, fixture.storageRoot, fixture.registry, "base");
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
-    await runEvolutionLabCli(
+    await runMetisCli(
       [
         "core-prepare",
         "--base", fixture.base.framework.slug,
@@ -256,7 +256,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     const incompleteFile = join(fixture.root, "incomplete-core.json");
     await writeFile(incompleteFile, `${JSON.stringify(incompleteSubmission, null, 2)}\n`);
 
-    await runEvolutionLabCli(
+    await runMetisCli(
       [
         "core-submit",
         "--base", fixture.base.framework.slug,
@@ -269,7 +269,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -297,7 +297,7 @@ describe("reconstruct both framework snapshots (ticket 31)", () => {
     await syncPrepareAndDecompose(fixture.target, fixture.storageRoot, fixture.registry, "target");
 
     // Without running core-submit:
-    const missingCoreResult = await runEvolutionLabCli(
+    const missingCoreResult = await runMetisCli(
       [
         "reconstruct-snapshots",
         "--base", fixture.base.framework.slug,
@@ -451,11 +451,11 @@ async function syncPrepareAndDecompose(
   prefix: "base" | "target",
 ): Promise<void> {
   await syncFrameworkSnapshot(f.framework, { storageRoot });
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["discover", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["prepare", "--repo", f.framework.slug, "--commit", f.commitSha, "--json"],
     { storageRoot, registry },
   );
@@ -533,7 +533,7 @@ async function syncPrepareAndDecompose(
   const judgmentsFile = join(storageRoot, `submission-${prefix}.json`);
   await writeFile(judgmentsFile, `${JSON.stringify(decomposition, null, 2)}\n`);
 
-  const submitResult = await runEvolutionLabCli(
+  const submitResult = await runMetisCli(
     [
       "submit",
       "--repo", f.framework.slug,

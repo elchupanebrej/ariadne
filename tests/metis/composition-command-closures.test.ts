@@ -42,7 +42,7 @@ const PINNED_SUPERPOWERS = {
 
 async function setupCompletedStageS05(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(process.cwd(), ".harness-lab");
+  const storageRoot = join(process.cwd(), ".ariadne/metis");
 
   const request: ComposeRequest = {
     base_generation: "empty",
@@ -87,6 +87,7 @@ async function setupCompletedStageS05(tempDir: string) {
   await submitStage(status, {
     request_id: s01Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts: s01Verdicts,
@@ -120,6 +121,7 @@ async function setupCompletedStageS05(tempDir: string) {
   await submitStage(status, {
     request_id: s02Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "basis-audit",
     submitter_id: "agent:test-oracle",
     verdicts: s02Verdicts,
@@ -134,6 +136,7 @@ async function setupCompletedStageS05(tempDir: string) {
   await submitStage(s02Status, {
     request_id: s03Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "relations",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -151,6 +154,7 @@ async function setupCompletedStageS05(tempDir: string) {
   await submitStage(s02Status, {
     request_id: "req:core:complete",
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "shared-core",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -228,6 +232,7 @@ async function setupCompletedStageS05(tempDir: string) {
   await submitStage(s03Status, {
     request_id: s04Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "composition",
     submitter_id: "agent:test-oracle",
     verdicts: {

@@ -226,7 +226,7 @@ export function buildDriftTimelineView(
       // The comparator does not supply commit timestamps; the sequence index is the reliable axis.
       timestamp: `sequence:${String(index + 1).padStart(4, "0")}`,
       message: `Transition ${transition.commit_from.slice(0, 7)} → ${transition.commit_to.slice(0, 7)}`,
-      author: "evolution-lab",
+      author: "ariadne-metis",
       drift_categories: categories,
       severity,
       severity_color: DRIFT_SEVERITY_COLORS[severity],

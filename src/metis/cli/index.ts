@@ -1,4 +1,4 @@
-export { EVOLUTION_LAB_HELP, runEvolutionLabCli, type EvolutionLabCliOptions, type EvolutionLabCliResult } from "./runner.js";
+export { METIS_HELP, runMetisCli, type MetisCliOptions, type MetisCliResult } from "./runner.js";
 export { runAnalyzeCommand, type AnalyzeCommandOptions, type AnalyzeCommandResult } from "./analyze.js";
 export { runCompareCommand, type CompareCommandOptions, type CompareCommandResult } from "./compare.js";
 export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";

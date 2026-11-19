@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import { getCompositionStatus, startComposition } from "../../src/metis/composition/coordinator.js";
 import type { ComposeRequest } from "../../src/metis/composition/types.js";
@@ -36,7 +36,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
         out_dir: tempDir,
       };
 
-      const storageRoot = resolve(process.cwd(), ".harness-lab");
+      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
       const status = await startComposition(request, store, { storageRoot });
 
       // Basic status assertions
@@ -106,7 +106,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
     }
   });
 
-  it("exposes compose start and compose status through the evolution-lab CLI with JSON envelope", async () => {
+  it("exposes compose start and compose status through the ariadne metis CLI with JSON envelope", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-cli-"));
     const reqFile = join(tempDir, "request.json");
     try {
@@ -117,8 +117,8 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       };
       await writeFile(reqFile, JSON.stringify(requestPayload, null, 2), "utf8");
 
-      // Execute evolution-lab compose start
-      const startResult = await runEvolutionLabCli([
+      // Execute ariadne metis compose start
+      const startResult = await runMetisCli([
         "compose",
         "start",
         "--request",
@@ -137,8 +137,8 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       const runId = startJson.data.run_id;
       expect(runId).toMatch(/^run-[a-f0-9]{16}$/);
 
-      // Execute evolution-lab compose status
-      const statusResult = await runEvolutionLabCli([
+      // Execute ariadne metis compose status
+      const statusResult = await runMetisCli([
         "compose",
         "status",
         "--run",
@@ -200,6 +200,57 @@ describe("S00 Pinned Composition Start and Inventory", () => {
     }
   });
 
+  it("pins the S11 approval policy through the ariadne metis compose CLI", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-policy-"));
+    const reqFile = join(tempDir, "request.json");
+    const policyFile = join(tempDir, "policy.json");
+    try {
+      await writeFile(reqFile, JSON.stringify({
+        sources: [PINNED_MATT_POCOCK],
+        base_generation: "empty",
+        out_dir: tempDir,
+      } satisfies ComposeRequest, null, 2), "utf8");
+      await writeFile(policyFile, JSON.stringify({
+        schema_version: "1.0.0",
+        policy_version: "mandatory-live-evidence-1",
+        trusted_hosts: ["ariadne-runner-host"],
+        required_evidence_provenance: ["live_host_execution"],
+        allow_surrogate_replay: false,
+        allow_untrusted_self_report: false,
+      }, null, 2), "utf8");
+
+      const started = await runMetisCli(["compose", "start", "--request", reqFile, "--out", tempDir, "--json"]);
+      expect(started.exitCode).toBe(0);
+      const run = JSON.parse(started.stdout).data as { run_id: string; run_revision: string };
+
+      const stdoutChunks: string[] = [];
+      const stderrChunks: string[] = [];
+      const exitCode = await runCli(
+        [
+          "metis", "compose", "policy",
+          "--run", run.run_id,
+          "--policy", policyFile,
+          "--expected-revision", run.run_revision,
+          "--out", tempDir,
+          "--json",
+        ],
+        {
+          cwd: process.cwd(),
+          stdout: new Writable({ write(chunk, _encoding, callback) { stdoutChunks.push(chunk.toString()); callback(); } }),
+          stderr: new Writable({ write(chunk, _encoding, callback) { stderrChunks.push(chunk.toString()); callback(); } }),
+        },
+      );
+
+      expect(exitCode, stderrChunks.join("")).toBe(0);
+      const status = JSON.parse(stdoutChunks.join("")).data;
+      expect(status.stage_roots.S11_policy).toMatch(/^[a-f0-9]{64}$/);
+      expect(status.approval_state).toBe("unapproved");
+      expect(status.run_revision).not.toBe(run.run_revision);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("fails closed on missing snapshot or invalid manifest", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-err-"));
     const reqFile = join(tempDir, "invalid-req.json");
@@ -215,7 +266,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       };
       await writeFile(reqFile, JSON.stringify(requestPayload, null, 2), "utf8");
 
-      const result = await runEvolutionLabCli([
+      const result = await runMetisCli([
         "compose",
         "start",
         "--request",

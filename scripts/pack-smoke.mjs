@@ -75,8 +75,8 @@ function getPmRunner(name) {
   }
 }
 
-function assertEvolutionLabCliSmoke(cwd, packageManager) {
-  const evolutionLabCommands = [
+function assertMetisCliSmoke(cwd, packageManager) {
+  const metisCommands = [
     "sync",
     "discover",
     "analyze",
@@ -87,6 +87,8 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     "synthesize",
     "eval",
     "daemon",
+    "compose",
+    "nav",
   ];
   const expectedAriadneHelp = [
     "ariadne init [--root <path>]",
@@ -112,7 +114,7 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
     "ariadne template (init|apply|list) [options]",
     "ariadne migrate [--dry-run] [--rollback <id>]",
-    "ariadne lab <subcommand> [flags]",
+    "ariadne metis (compose|nav|status|resume-assimilation|sync|discover|reconstruct-snapshots|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]",
     "ariadne merge-driver <ancestor> <current> <other> <result>",
     "ariadne merge-resolve [--auto]",
     "ariadne merge-setup [--hooks]",
@@ -127,19 +129,16 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     }
   }
 
-  for (const [label, args] of [
-    ["evolution-lab", ["evolution-lab", "--help"]],
-    ["ariadne lab", ["ariadne", "lab", "--help"]],
-  ]) {
-    const help = runNpx(args, cwd).toString();
-    for (const command of evolutionLabCommands) {
-      if (!help.includes(`evolution-lab ${command}`)) {
-        throw new Error(`${packageManager}: ${label} --help is missing command grammar "evolution-lab ${command}"`);
-      }
-      const subcommandHelp = runNpx([...args.slice(0, label === "ariadne lab" ? 2 : 1), command, "--help"], cwd).toString();
-      if (!subcommandHelp.includes(`Usage: evolution-lab ${command}`)) {
-        throw new Error(`${packageManager}: ${label} ${command} --help has an unexpected grammar`);
-      }
+  const metisPrefix = ["ariadne", "metis"];
+  const metisHelp = runNpx([...metisPrefix, "--help"], cwd).toString();
+  for (const command of metisCommands) {
+    if (!metisHelp.includes(`ariadne metis ${command}`)) {
+      throw new Error(`${packageManager}: ariadne metis --help is missing command grammar "ariadne metis ${command}"`);
+    }
+    if (command === "compose" || command === "nav") continue;
+    const subcommandHelp = runNpx([...metisPrefix, command, "--help"], cwd).toString();
+    if (!subcommandHelp.includes(`Usage: ariadne metis ${command}`)) {
+      throw new Error(`${packageManager}: ariadne metis ${command} --help has an unexpected grammar`);
     }
   }
 
@@ -176,7 +175,7 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     throw new Error(`${packageManager}: ariadne invalid command did not return exit 2\n${rootArgumentError.stdout}\n${rootArgumentError.stderr}`);
   }
 
-  const fixtureRoot = join(cwd, "evolution-lab-contract");
+  const fixtureRoot = join(cwd, "metis-contract");
   mkdirSync(fixtureRoot, { recursive: true });
   const generatedAt = "2026-10-13T00:00:00.000Z";
   const commitSha = "a".repeat(40);
@@ -229,8 +228,7 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
   const internalErrorPath = fixtureRoot;
 
   for (const route of [
-    { label: "evolution-lab", prefix: ["evolution-lab"], internalErrorStatus: 3 },
-    { label: "ariadne lab", prefix: ["ariadne", "lab"], internalErrorStatus: 2 },
+    { label: "ariadne metis", prefix: ["ariadne", "metis"], internalErrorStatus: 2 },
   ]) {
     const invoke = (args, expectedStatus) => {
       const result = runNpxCapture([...route.prefix, ...args], cwd);
@@ -269,7 +267,7 @@ function assertEvolutionLabCliSmoke(cwd, packageManager) {
     }
   }
 
-  console.log(`  ${packageManager}: Ariadne and Evolution Lab help, success, negative, argument, internal-error, JSON, and exit-code checks passed`);
+  console.log(`  ${packageManager}: Ariadne Metis help, success, negative, argument, internal-error, JSON, and exit-code checks passed`);
 }
 
 const REQUIRED_FILES = [
@@ -279,8 +277,7 @@ const REQUIRED_FILES = [
   "package/dist/index.js",
   "package/dist/index.d.ts",
   "package/dist/cli/index.js",
-  "package/bin/evolution-lab",
-  "package/docs/evolution-lab-cli.md",
+  "package/docs/metis-cli.md",
 ];
 
 const DISALLOWED_PATTERNS = [
@@ -300,8 +297,7 @@ const ALLOWED_PATTERNS = [
   /^package\/README\.md$/,
   /^package\/LICENSE$/,
   /^package\/dist\//,
-  /^package\/bin\/evolution-lab$/,
-  /^package\/docs\/evolution-lab-cli\.md$/,
+  /^package\/docs\/metis-cli\.md$/,
 ];
 
 const tmpBase = mkdtempSync(join(tmpdir(), "ariadne-pack-smoke-"));
@@ -383,7 +379,7 @@ try {
       throw new Error(`npx ariadne --version returned "${cliOutput}", expected "${packageVersion}"`);
     }
 
-    assertEvolutionLabCliSmoke(consumerNpm, "npm");
+    assertMetisCliSmoke(consumerNpm, "npm");
 
     // Runtime Node import test
     const testImportScript = join(consumerNpm, "test-import.mjs");
@@ -465,7 +461,7 @@ try {
       throw new Error(`pnpm: npx ariadne --version returned "${pnpmCliOutput}", expected "${packageVersion}"`);
     }
 
-    assertEvolutionLabCliSmoke(consumerPnpm, "pnpm");
+    assertMetisCliSmoke(consumerPnpm, "pnpm");
   });
 
   // 5. Multi-Package-Manager Smoke (yarn)
@@ -487,7 +483,7 @@ try {
       throw new Error(`yarn: npx ariadne --version returned "${yarnCliOutput}", expected "${packageVersion}"`);
     }
 
-    assertEvolutionLabCliSmoke(consumerYarn, "yarn");
+    assertMetisCliSmoke(consumerYarn, "yarn");
   });
 
   console.log("pack-smoke: ALL SMOKE TESTS PASSED");

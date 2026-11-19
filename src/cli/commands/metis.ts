@@ -6,14 +6,14 @@ import { runAssimilateCommand } from "../../metis/cli/assimilate.js";
 import { continueComposition, describeCompletion, getCompositionStatus, submitStage } from "../../metis/composition/coordinator.js";
 import { FileAnalysisArtifactStore } from "../../metis/composition/store.js";
 import { WorkSubmissionSchema } from "../../metis/composition/types.js";
-import { runEvolutionLabCli } from "../../metis/cli/index.js";
+import { runMetisCli } from "../../metis/cli/index.js";
 import { DEFAULT_METIS_STORAGE_DIR } from "../../metis/ingestion/storage.js";
 import { runTalos } from "./talos.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
-  ariadne metis compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
-  ariadne metis nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
+  ariadne metis compose <command> [options]
+  ariadne metis nav <command> [options]
   ariadne metis resume-assimilation --submission <path> [--request <path>] [--run-id <id>] [--session-id <id>] [--format json|human] [--storage <path>]
     (coordinator WorkSubmission only; legacy judgments stay proposal-only and return pending guidance)
   ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]
@@ -27,9 +27,8 @@ const METIS_USAGE = `Usage:
   ariadne metis synthesize --recipe <recipe_path> --out <dir>
   ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]
+  ariadne metis assimilate --repo <id> [--commit <sha>] [--storage-root <path>]
   ariadne metis verify [--format json|human] [--storage <path>] [--workflows <path>]
-  ariadne metis digest <source> [options]  (retired; use ariadne metis compose start)
-  ariadne digest <source> [options]  (retired alias; use ariadne metis compose start)
 `;
 
 const METIS_DELEGATED_SUBCOMMANDS = new Set([
@@ -50,13 +49,6 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
 ]);
 
 export async function runMetis(args: readonly string[], io: CliIO): Promise<number> {
-  if (args[0] === "digest") {
-    throw syntaxError(
-      "The legacy 'metis digest' writer is retired because it writes semantic artifacts outside the composition coordinator. Use 'ariadne metis compose start', then prepare and submit current coordinator WorkSubmissions. No files were changed.",
-      "Use 'ariadne metis compose start' for accepted work.",
-    );
-  }
-
   if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
     io.stdout.write(METIS_USAGE);
     return 0;
@@ -75,7 +67,7 @@ export async function runMetis(args: readonly string[], io: CliIO): Promise<numb
     return await runTalos(["verify", ...subArgs], io);
   }
   if (METIS_DELEGATED_SUBCOMMANDS.has(subcommand)) {
-    const result = await runEvolutionLabCli(args, { cwd: io.cwd });
+    const result = await runMetisCli(args, { cwd: io.cwd });
     if (result.stdout) io.stdout.write(result.stdout);
     if (result.stderr) io.stderr.write(result.stderr);
     return result.exitCode === 3 ? 2 : result.exitCode;

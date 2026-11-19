@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   getCompositionStatus,
@@ -44,7 +44,7 @@ async function setupCompletedS03(tempDir: string) {
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
+  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
   const status = await startComposition(request, store, { storageRoot });
   const s01Set = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -79,6 +79,7 @@ async function setupCompletedS03(tempDir: string) {
   await submitStage(status, {
     request_id: s01Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts: s01Verdicts,
@@ -112,6 +113,7 @@ async function setupCompletedS03(tempDir: string) {
   await submitStage(status, {
     request_id: s02Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "basis-audit",
     submitter_id: "agent:test-oracle",
     verdicts: s02Verdicts,
@@ -126,6 +128,7 @@ async function setupCompletedS03(tempDir: string) {
   await submitStage(currentStatus, {
     request_id: s03Set.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "relations",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -143,6 +146,7 @@ async function setupCompletedS03(tempDir: string) {
   await submitStage(currentStatus, {
     request_id: "req:core:complete",
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "shared-core",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -220,6 +224,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const cyclicSubmission: WorkSubmission = {
         request_id: "req:plan:cyclic",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "composition",
         submitter_id: "agent:test",
         verdicts: {
@@ -265,6 +270,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const invalidModeSubmission: WorkSubmission = {
         request_id: "req:plan:bad-mode",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "composition",
         submitter_id: "agent:test",
         verdicts: {
@@ -304,6 +310,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const missingRealizationSubmission: WorkSubmission = {
         request_id: "req:plan:missing-real",
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "composition",
         submitter_id: "agent:test",
         verdicts: {
@@ -404,6 +411,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const validSubmission: WorkSubmission = {
         request_id: s04Set.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "composition",
         submitter_id: "agent:test-oracle",
         verdicts: {
@@ -439,7 +447,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const { store, status, s01IR } = await setupCompletedS03(tempDir);
 
       // 1. CLI prepare S04
-      const prepRes = await runEvolutionLabCli([
+      const prepRes = await runMetisCli([
         "compose",
         "prepare",
         "--run",
@@ -456,7 +464,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       const reqId = prepJson.data.request.request_id;
 
       // 2. CLI show S04
-      const showRes = await runEvolutionLabCli([
+      const showRes = await runMetisCli([
         "compose",
         "show",
         "--request",
@@ -478,6 +486,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
         JSON.stringify({
           request_id: reqId,
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "composition",
           submitter_id: "agent:cli-test",
           verdicts: {
@@ -499,7 +508,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
         }),
       );
 
-      const submitRes = await runEvolutionLabCli([
+      const submitRes = await runMetisCli([
         "compose",
         "submit",
         "--run",

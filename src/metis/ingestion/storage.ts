@@ -1,7 +1,6 @@
 import { join } from "node:path";
 
 export const DEFAULT_METIS_STORAGE_DIR = ".ariadne/metis" as const;
-export const DEFAULT_HARNESS_LAB_DIR = DEFAULT_METIS_STORAGE_DIR;
 
 export function resolveSnapshotDirectory(storageRoot: string, frameworkId: string, commitSha: string): string {
   return join(storageRoot, "snapshots", frameworkId, commitSha);

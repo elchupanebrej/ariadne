@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   continueComposition,
@@ -42,7 +42,7 @@ describe("S01 Revision-Bound External Atomization", () => {
         out_dir: tempDir,
       };
 
-      const storageRoot = resolve(process.cwd(), ".harness-lab");
+      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -81,7 +81,7 @@ describe("S01 Revision-Bound External Atomization", () => {
         out_dir: tempDir,
       };
 
-      const storageRoot = resolve(process.cwd(), ".harness-lab");
+      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -114,6 +114,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       const submission: WorkSubmission = {
         request_id: workSet.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: {
@@ -161,6 +162,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       const foreignSubmission: WorkSubmission = {
         request_id: workSet.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: {
@@ -188,7 +190,7 @@ describe("S01 Revision-Bound External Atomization", () => {
         out_dir: tempDir,
       };
 
-      const storageRoot = resolve(process.cwd(), ".harness-lab");
+      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -222,6 +224,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       const fullSubmission: WorkSubmission = {
         request_id: workSet.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: allVerdicts,
@@ -262,14 +265,14 @@ describe("S01 Revision-Bound External Atomization", () => {
       await writeFile(reqFile, JSON.stringify(requestPayload, null, 2), "utf8");
 
       // 1. compose start
-      const startRes = await runEvolutionLabCli([
+      const startRes = await runMetisCli([
         "compose", "start", "--request", reqFile, "--out", tempDir, "--json",
       ]);
       expect(startRes.exitCode).toBe(0);
       const runId = JSON.parse(startRes.stdout).data.run_id;
 
       // 2. compose prepare --run <id> --stage S01
-      const prepRes = await runEvolutionLabCli([
+      const prepRes = await runMetisCli([
         "compose", "prepare", "--run", runId, "--stage", "S01", "--out", tempDir, "--json",
       ]);
       expect(prepRes.exitCode).toBe(0);
@@ -279,7 +282,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       const chunk = prepJson.evidence_chunks[targetSkillId];
 
       // 3. compose show --request <id> --page 1
-      const showRes = await runEvolutionLabCli([
+      const showRes = await runMetisCli([
         "compose", "show", "--request", requestId, "--page", "1", "--out", tempDir, "--json",
       ]);
       expect(showRes.exitCode).toBe(0);
@@ -320,7 +323,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       };
       await writeFile(subFile, JSON.stringify(submission, null, 2), "utf8");
 
-      const submitRes = await runEvolutionLabCli([
+      const submitRes = await runMetisCli([
         "compose", "submit", "--run", runId, "--submission", subFile, "--out", tempDir, "--json",
       ]);
       expect(submitRes.exitCode).toBe(0);
@@ -328,7 +331,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       expect(submitJson.resolved_keys).toContain(targetSkillId);
 
       // 5. compose continue --run <id>
-      const continueRes = await runEvolutionLabCli([
+      const continueRes = await runMetisCli([
         "compose", "continue", "--run", runId, "--out", tempDir, "--json",
       ]);
       expect(continueRes.exitCode).toBe(0);

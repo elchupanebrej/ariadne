@@ -54,7 +54,7 @@ export interface Tier2ClassifierInput {
   readonly structured_ast_tokens: readonly ParsedASTNode[];
 }
 
-/** Host-provided semantic classifier. Evolution Lab never selects or invokes a model provider itself. */
+/** Host-provided semantic classifier. Ariadne Metis never selects or invokes a model provider itself. */
 export interface Tier2Classifier {
   classify(input: Tier2ClassifierInput): readonly Tier2Classification[] | Promise<readonly Tier2Classification[]>;
 }

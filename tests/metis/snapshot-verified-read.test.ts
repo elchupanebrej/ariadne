@@ -7,7 +7,7 @@ import {
   computeSnapshotMerkleRoot,
   FrameworkRegistry,
   readVerifiedSnapshotFiles,
-  runEvolutionLabCli,
+  runMetisCli,
   SnapshotReadError,
   syncFrameworkSnapshot,
   verifySnapshotManifest,
@@ -152,12 +152,12 @@ describe("verified Framework Snapshot read contract", () => {
   });
 });
 
-describe("evolution-lab discover snapshot verification", () => {
+describe("ariadne metis discover snapshot verification", () => {
   it("discovers from a valid sealed snapshot", async () => {
     const fixture = await createSealedFixture();
     await writeRegistry(fixture.storageRoot, fixture.registry);
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       ["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -174,7 +174,7 @@ describe("evolution-lab discover snapshot verification", () => {
       overall_sha256: flipLastHexChar(fixture.manifest.overall_sha256),
     });
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       ["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );
@@ -197,7 +197,7 @@ describe("evolution-lab discover snapshot verification", () => {
     tar[offset] = 0x4e;
     await writeFile(fixture.sourceTarPath, tar);
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       ["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
     );

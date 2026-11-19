@@ -18,7 +18,7 @@ afterEach(async () => {
   }));
 });
 
-describe("evolution-lab analyze snapshot verification", () => {
+describe("ariadne metis analyze snapshot verification", () => {
   it("analyzes a valid sealed snapshot with the unchanged output contract", async () => {
     const fixture = await createSealedFixture();
 

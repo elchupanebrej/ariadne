@@ -137,6 +137,7 @@ describe("S06 Verify Actual Source Realization Fidelity (Ticket 13)", () => {
     const validSubmission: WorkSubmission = {
       request_id: request.request_id,
       run_id: runStatus.run_id,
+      run_revision: runStatus.run_revision,
       kind: "realization-fidelity",
       submitter_id: "external-judge-01",
       verdicts: {
@@ -405,7 +406,7 @@ describe("S06 Verify Actual Source Realization Fidelity (Ticket 13)", () => {
     expect(probe2.missingConstraints).toHaveLength(0);
   });
 
-  it("integrates with evolution-lab compose CLI verify-fidelity command", async () => {
+  it("integrates with ariadne metis compose CLI verify-fidelity command", async () => {
     const realizationSet = createSampleRealizationSet();
     const realPath = join(tempDir, "realizations.json");
     await writeFile(realPath, JSON.stringify(realizationSet, null, 2));

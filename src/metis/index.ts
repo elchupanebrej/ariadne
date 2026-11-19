@@ -1,11 +1,11 @@
 export { FrameworkRegistry, createDefaultFrameworkRegistry } from "./registry/framework-registry.js";
 export {
-  EVOLUTION_LAB_QUALITY_GATES,
-  runEvolutionLabQualityAudit,
-  type EvolutionLabQualityAuditCheck,
-  type EvolutionLabQualityAuditInput,
-  type EvolutionLabQualityAuditReport,
-  type EvolutionLabQualityGateReport,
+  METIS_QUALITY_GATES,
+  runMetisQualityAudit,
+  type MetisQualityAuditCheck,
+  type MetisQualityAuditInput,
+  type MetisQualityAuditReport,
+  type MetisQualityGateReport,
 } from "./audit.js";
 export { REFERENCE_FRAMEWORKS } from "./registry/reference-frameworks.js";
 export {
@@ -27,7 +27,6 @@ export {
   type SnapshotManifest,
 } from "./ingestion/manifest.js";
 export {
-  DEFAULT_HARNESS_LAB_DIR,
   DEFAULT_METIS_STORAGE_DIR,
   resolveBareMirrorPath,
   resolveBasisAuditPath,

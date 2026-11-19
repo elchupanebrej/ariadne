@@ -434,6 +434,17 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
       expect(violations[0]?.citation).toContain("evolution-lab compose");
       expect(violations[1]?.citation).toContain("ariadne lab sync");
     });
+
+    it("does not expose retired digest aliases or legacy runner stubs", () => {
+      const cliIndex = readFileSync(resolve(repoRoot, "src/cli/index.ts"), "utf8");
+      expect(cliIndex).not.toContain('command === "digest"');
+      expect(cliIndex).not.toContain('command === "resume-assimilation"');
+
+      const runner = readFileSync(resolve(repoRoot, "src/metis/cli/runner.ts"), "utf8");
+      for (const legacy of ["prepare:", "submit:", "continue:", "basis-prepare", "core-prepare", "roundtrip-prepare", "replay:"]) {
+        expect(runner).not.toContain(`  ${legacy}`);
+      }
+    });
   });
 
   describe("Storage Invariant", () => {
@@ -443,9 +454,7 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
         "utf8",
       );
       expect(storageModule).toContain('export const DEFAULT_METIS_STORAGE_DIR = ".ariadne/metis" as const;');
-      expect(storageModule).toMatch(
-        /export const DEFAULT_HARNESS_LAB_DIR\s*=\s*DEFAULT_METIS_STORAGE_DIR;/,
-      );
+      expect(storageModule).not.toContain("DEFAULT_HARNESS_LAB_DIR");
 
       const violations = findStorageDriftViolations(sourceFiles);
       expect(violations).toEqual([]);

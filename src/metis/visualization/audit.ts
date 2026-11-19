@@ -50,7 +50,7 @@ export function auditStage5VisualizationEngine(payload: VisualizationPayload) {
       Boolean(delta.keyword) && Boolean(delta.change_type) && typeof delta.is_binding_violation === "boolean"
     ),
     lineage_dag_10_events_coverage: ENTITY_LINEAGE_TYPES.every((eventType) => eventTypes.includes(eventType)),
-    standalone_html_bundle_self_contained: html.includes('id="evolution-lab-data"') &&
+    standalone_html_bundle_self_contained: html.includes('id="ariadne-metis-data"') &&
       ["tab-graph", "tab-matrix", "tab-timeline", "tab-diff"].every((tabId) => html.includes(`id="${tabId}"`)) &&
       !/(?:src|href)\s*=\s*["']https?:\/\//i.test(html) && !/(?:fetch\s*\(|XMLHttpRequest|@import\s)/i.test(html),
     svg_export_conforms_xml_standard: svgOutputs.every((svg) => svg.includes("<svg") && svg.includes("</svg>") && svg.includes('viewBox="')),

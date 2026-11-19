@@ -62,17 +62,17 @@ type ParsedFlags = {
 };
 
 const NAV_HELP = `Usage:
-  evolution-lab nav version [--json]
-  evolution-lab nav open (--generation <id> | --candidate-manifest <path>) --json
-  evolution-lab nav catalog (--generation <id> | --candidate-manifest <path>) --json
-  evolution-lab nav show (--generation <id> | --candidate-manifest <path>) --skill <id> --json
-  evolution-lab nav recommend (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json
-  evolution-lab nav route (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json
-  evolution-lab nav load (--generation <id> | --candidate-manifest <path>) --bundle <ref> --bindings <json-file> --json
-  evolution-lab nav next (--generation <id> | --candidate-manifest <path>) --request <json-file> [--authorize-automatic] --json
-  evolution-lab nav example --candidate-manifest <path> --out <host-owned-dir> --json
-  evolution-lab nav inventory --workspace-root <dir> --json
-  evolution-lab nav candidate compile --run <id> --analysis-root <dir> --workspace-root <dir> --overlay-id <id> --out <isolated-dir> [--namespace <name>] --json
+  ariadne metis nav version [--json]
+  ariadne metis nav open (--generation <id> | --candidate-manifest <path>) --json
+  ariadne metis nav catalog (--generation <id> | --candidate-manifest <path>) --json
+  ariadne metis nav show (--generation <id> | --candidate-manifest <path>) --skill <id> --json
+  ariadne metis nav recommend (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json
+  ariadne metis nav route (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json
+  ariadne metis nav load (--generation <id> | --candidate-manifest <path>) --bundle <ref> --bindings <json-file> --json
+  ariadne metis nav next (--generation <id> | --candidate-manifest <path>) --request <json-file> [--authorize-automatic] --json
+  ariadne metis nav example --candidate-manifest <path> --out <host-owned-dir> --json
+  ariadne metis nav inventory --workspace-root <dir> --json
+  ariadne metis nav candidate compile --run <id> --analysis-root <dir> --workspace-root <dir> --overlay-id <id> --out <isolated-dir> [--namespace <name>] --json
 
 Candidate mode pins an explicit isolated manifest root and returns identity candidate:<artifact-set-root>.
 Approved mode resolves and revalidates the immutable generation closure before pinning it; approval does not imply activation.
@@ -82,16 +82,16 @@ Features: ${NAVIGATION_CLI_FEATURES.join(", ")}.
 
 const COMMAND_HELP: Readonly<Record<string, string>> = {
   version: `Navigation protocol ${NAVIGATION_PROTOCOL_VERSION}; schema ${NAVIGATION_SCHEMA_VERSION}; features ${NAVIGATION_CLI_FEATURES.join(", ")}`,
-  open: "Usage: evolution-lab nav open (--generation <id> | --candidate-manifest <path>) --json",
-  catalog: "Usage: evolution-lab nav catalog (--generation <id> | --candidate-manifest <path>) --json",
-  show: "Usage: evolution-lab nav show (--generation <id> | --candidate-manifest <path>) --skill <id> --json",
-  recommend: "Usage: evolution-lab nav recommend (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json",
-  route: "Usage: evolution-lab nav route (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json",
-  load: "Usage: evolution-lab nav load (--generation <id> | --candidate-manifest <path>) --bundle <ref> --bindings <json-file> --json",
-  next: "Usage: evolution-lab nav next (--generation <id> | --candidate-manifest <path>) --request <json-file> [--authorize-automatic] --json",
-  example: "Usage: evolution-lab nav example --candidate-manifest <path> --out <host-owned-dir> --json",
-  inventory: "Usage: evolution-lab nav inventory --workspace-root <dir> --json",
-  candidate: "Usage: evolution-lab nav candidate compile --run <id> --analysis-root <dir> --workspace-root <dir> --overlay-id <id> --out <isolated-dir> [--namespace <name>] --json",
+  open: "Usage: ariadne metis nav open (--generation <id> | --candidate-manifest <path>) --json",
+  catalog: "Usage: ariadne metis nav catalog (--generation <id> | --candidate-manifest <path>) --json",
+  show: "Usage: ariadne metis nav show (--generation <id> | --candidate-manifest <path>) --skill <id> --json",
+  recommend: "Usage: ariadne metis nav recommend (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json",
+  route: "Usage: ariadne metis nav route (--generation <id> | --candidate-manifest <path>) --task <json-file> [--authorize-automatic] --json",
+  load: "Usage: ariadne metis nav load (--generation <id> | --candidate-manifest <path>) --bundle <ref> --bindings <json-file> --json",
+  next: "Usage: ariadne metis nav next (--generation <id> | --candidate-manifest <path>) --request <json-file> [--authorize-automatic] --json",
+  example: "Usage: ariadne metis nav example --candidate-manifest <path> --out <host-owned-dir> --json",
+  inventory: "Usage: ariadne metis nav inventory --workspace-root <dir> --json",
+  candidate: "Usage: ariadne metis nav candidate compile --run <id> --analysis-root <dir> --workspace-root <dir> --overlay-id <id> --out <isolated-dir> [--namespace <name>] --json",
 };
 
 function parseFlags(args: readonly string[], valueFlags: readonly string[], switchFlags: readonly string[]): ParsedFlags {
@@ -579,27 +579,27 @@ async function writeCandidateExamples(manifestPath: string, outputDirValue: stri
 const versionPreflight = [
   "#!/bin/sh",
   "set -eu",
-  "if ! command -v evolution-lab >/dev/null 2>&1; then",
-  "  printf '%s\\n' 'evolution-lab is unavailable; install or update Ariadne, run npx ariadne install, and retry.' >&2",
+  "if ! command -v ariadne >/dev/null 2>&1; then",
+  "  printf '%s\\n' 'ariadne is unavailable; install or update Ariadne, run npx ariadne install, and retry.' >&2",
   "  exit 5",
   "fi",
-  "version_json=$(evolution-lab nav version --json) || { printf '%s\\n' 'evolution-lab nav version failed; install or update Ariadne, run npx ariadne install, and retry.' >&2; exit 5; }",
+  "version_json=$(ariadne metis nav version --json) || { printf '%s\\n' 'ariadne metis nav version failed; install or update Ariadne, run npx ariadne install, and retry.' >&2; exit 5; }",
   `node -e ${shellQuote([
     "const envelope = JSON.parse(process.argv[1]);",
     "const version = envelope && typeof envelope === 'object' && 'data' in envelope ? envelope.data : envelope;",
     `const required = ${JSON.stringify(NAVIGATION_CLI_FEATURES)};`,
     "const missing = required.filter((feature) => !version || !Array.isArray(version.features) || !version.features.includes(feature));",
-    `if (!version || version.protocol_version !== ${JSON.stringify(NAVIGATION_PROTOCOL_VERSION)} || version.navigation_schema !== ${JSON.stringify(NAVIGATION_SCHEMA_VERSION)} || missing.length > 0) { console.error('Unsupported evolution-lab CLI; missing or incompatible protocol features: ' + missing.join(', ')); process.exit(1); }`,
+    `if (!version || version.protocol_version !== ${JSON.stringify(NAVIGATION_PROTOCOL_VERSION)} || version.navigation_schema !== ${JSON.stringify(NAVIGATION_SCHEMA_VERSION)} || missing.length > 0) { console.error('Unsupported Ariadne Metis CLI; missing or incompatible protocol features: ' + missing.join(', ')); process.exit(1); }`,
   ].join(" "))} "$version_json" || { printf '%s\\n' 'Stop before navigation; install or update Ariadne, run npx ariadne install, and retry.' >&2; exit 5; }`,
 ];
 const commands = [
   ...versionPreflight,
-    `evolution-lab nav open --candidate-manifest ${shellQuote(opened.manifest_path)} --json`,
-    `evolution-lab nav catalog --candidate-manifest ${shellQuote(opened.manifest_path)} --json`,
-    `evolution-lab nav route --candidate-manifest ${shellQuote(opened.manifest_path)} --task ${shellQuote(join(outputDir, "task.json"))} --json`,
-    `evolution-lab nav load --candidate-manifest ${shellQuote(opened.manifest_path)} --bundle ${shellQuote(firstStep.bundle_ref)} --bindings ${shellQuote(join(outputDir, "load-bindings.json"))} --json`,
-    `evolution-lab nav next --candidate-manifest ${shellQuote(opened.manifest_path)} --request ${shellQuote(join(outputDir, "next-request.json"))} --json`,
-    `evolution-lab nav next --candidate-manifest ${shellQuote(opened.manifest_path)} --request ${shellQuote(join(outputDir, "continuation-request.json"))} --json`,
+    `ariadne metis nav open --candidate-manifest ${shellQuote(opened.manifest_path)} --json`,
+    `ariadne metis nav catalog --candidate-manifest ${shellQuote(opened.manifest_path)} --json`,
+    `ariadne metis nav route --candidate-manifest ${shellQuote(opened.manifest_path)} --task ${shellQuote(join(outputDir, "task.json"))} --json`,
+    `ariadne metis nav load --candidate-manifest ${shellQuote(opened.manifest_path)} --bundle ${shellQuote(firstStep.bundle_ref)} --bindings ${shellQuote(join(outputDir, "load-bindings.json"))} --json`,
+    `ariadne metis nav next --candidate-manifest ${shellQuote(opened.manifest_path)} --request ${shellQuote(join(outputDir, "next-request.json"))} --json`,
+    `ariadne metis nav next --candidate-manifest ${shellQuote(opened.manifest_path)} --request ${shellQuote(join(outputDir, "continuation-request.json"))} --json`,
   ].join("\n") + "\n";
   const exampleFiles: Record<string, string> = {
     "task.json": `${JSON.stringify(task, null, 2)}\n`,
@@ -669,7 +669,7 @@ const commands = [
   };
 }
 
-/** Executes the public host-facing `evolution-lab nav` protocol. */
+/** Executes the public host-facing `ariadne metis nav` protocol. */
 export async function runNavCommand(argv: readonly string[], options: NavCommandOptions): Promise<NavCommandResult> {
   const command = argv[0];
   if (!command || command === "--help" || command === "-h") return { data: null, text: NAV_HELP };

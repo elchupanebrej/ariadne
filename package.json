@@ -15,7 +15,6 @@
     "ariadne": "dist/cli/index.js"
   },
   "files": [
-    "bin",
     "dist",
     ".agents/skills/ariadne",
     ".agents/skills/ariadne-prime",
@@ -32,7 +31,6 @@
     ".agents/skills/ariadne-user-challenge",
     ".agents/skills/ariadne-narrative",
     ".agents/skills/ariadne-thread",
-    ".agents/skills/evolution-lab",
     "docs/metis-cli.md",
     "README.md",
     "LICENSE"

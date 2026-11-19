@@ -36,7 +36,7 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
     });
 
     it("explicitly enumerates both CLI assets, dist, the Skill Bundle, and public docs in files", () => {
-      expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), ".agents/skills/evolution-lab", "docs/metis-cli.md", "README.md", "LICENSE"]);
+      expect(pkg.files).toEqual(["dist", ...bundlePackageFiles(), "docs/metis-cli.md", "README.md", "LICENSE"]);
     });
 
     it("keeps external skills out of the published package", () => {
@@ -122,7 +122,7 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
         expect(SKILL_BUNDLE).toContain(target);
         expect(pkg.files).toContain(`.agents/skills/${target}`);
       }
-      expect(pkg.files).toEqual(["bin", "dist", ...bundlePackageFiles(), ".agents/skills/evolution-lab", "docs/metis-cli.md", "README.md", "LICENSE"]);
+      expect(pkg.files).toEqual(["dist", ...bundlePackageFiles(), "docs/metis-cli.md", "README.md", "LICENSE"]);
     });
 
     it("Given external companion skills, when verifying packaging, then they are strictly excluded from package files to prevent license/attribution leakage", () => {

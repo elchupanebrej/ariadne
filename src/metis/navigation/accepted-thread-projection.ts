@@ -1281,7 +1281,7 @@ function renderCandidateNavigator(
     "",
     `Candidate: "${candidateId}"; Thread reference: "${threadRef}".`,
     "",
-    `Use the installed \`evolution-lab nav\` command surface. Before routing, run \`evolution-lab nav version --json\` and require protocol \`${NAVIGATION_PROTOCOL_VERSION}\`, schema \`${NAVIGATION_SCHEMA_VERSION}\`, and every feature in ${JSON.stringify(NAVIGATION_CLI_FEATURES)}. If the binary is missing, the command fails, or any feature is absent, stop before route/load/next; install or update the package from the host's configured package source, run \`npx ariadne install\`, then repeat the version check. Do not import package internals. Candidate mode is isolated and unapproved. It cannot be used as an approved generation or activated.`,
+    `Use the installed \`ariadne metis nav\` command surface. Before routing, run \`ariadne metis nav version --json\` and require protocol \`${NAVIGATION_PROTOCOL_VERSION}\`, schema \`${NAVIGATION_SCHEMA_VERSION}\`, and every feature in ${JSON.stringify(NAVIGATION_CLI_FEATURES)}. If the binary is missing, the command fails, or any feature is absent, stop before route/load/next; install or update the package from the host's configured package source, run \`npx ariadne install\`, then repeat the version check. Do not import package internals. Candidate mode is isolated and unapproved. It cannot be used as an approved generation or activated.`,
     "",
     "## Open and inspect this candidate",
     "",

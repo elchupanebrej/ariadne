@@ -255,8 +255,8 @@ async function executeResumptionFlow(
       semantic_judgment_performed: false,
       host_execution_performed: false,
       next_action: current.next_request
-        ? `Submit a current WorkSubmission for request ${current.next_request.request_id} with 'evolution-lab compose submit --run ${runId} --submission <file>'.`
-        : `Inspect the current run with 'evolution-lab compose status --run ${runId}', prepare its next stage, then submit a matching WorkSubmission with 'evolution-lab compose submit'.`,
+        ? `Submit a current WorkSubmission for request ${current.next_request.request_id} with 'ariadne metis compose submit --run ${runId} --submission <file>'.`
+        : `Inspect the current run with 'ariadne metis compose status --run ${runId}', prepare its next stage, then submit a matching WorkSubmission with 'ariadne metis compose submit'.`,
     }, context.startedAt);
   }
 

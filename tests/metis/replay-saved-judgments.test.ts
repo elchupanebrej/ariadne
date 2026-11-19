@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   syncFrameworkSnapshot,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
@@ -26,7 +26,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
   it("deterministically reproduces complete decomposition, reconstruction, and round-trip from a saved bundle", async () => {
     const fixture = await createReplayFixture();
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -131,7 +131,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
   it("replays from a directory of individual saved judgment files", async () => {
     const fixture = await createReplayFixture();
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -154,7 +154,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
   it("replays using explicit judgment file arguments", async () => {
     const fixture = await createReplayFixture();
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -179,7 +179,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
   it("replays and verifies Semantic Basis non-redundancy and sufficiency when basis judgments are included", async () => {
     const fixture = await createReplayFixture({ includeBasis: true });
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -214,7 +214,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     const badBundlePath = join(fixture.root, "missing-chunk-bundle.json");
     await writeFile(badBundlePath, `${JSON.stringify(bundleContent, null, 2)}\n`);
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -243,7 +243,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     const badBundlePath = join(fixture.root, "bad-provenance-bundle.json");
     await writeFile(badBundlePath, `${JSON.stringify(bundleContent, null, 2)}\n`);
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -273,7 +273,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     const badBundlePath = join(fixture.root, "incomplete-recon-bundle.json");
     await writeFile(badBundlePath, `${JSON.stringify(bundleContent, null, 2)}\n`);
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -305,7 +305,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     const badBundlePath = join(fixture.root, "uncertain-skill-bundle.json");
     await writeFile(badBundlePath, `${JSON.stringify(bundleContent, null, 2)}\n`);
 
-    const replayResult = await runEvolutionLabCli(
+    const replayResult = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -328,7 +328,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     const fixture = await createReplayFixture();
 
     // Missing --target
-    const missingTarget = await runEvolutionLabCli(
+    const missingTarget = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -341,7 +341,7 @@ describe("replay saved judgments without a live LLM (ticket 33)", () => {
     expect(parseEnvelope(missingTarget.stdout).diagnostics[0]?.code).toBe("INVALID_ARGUMENTS");
 
     // Missing judgments path
-    const missingJudgments = await runEvolutionLabCli(
+    const missingJudgments = await runMetisCli(
       [
         "replay",
         "--base", fixture.base.framework.slug,
@@ -454,20 +454,20 @@ async function createReplayFixture(options: { includeBasis?: boolean } = {}): Pr
   await syncFrameworkSnapshot(targetFramework, { storageRoot });
 
   // Prepare evidence for both to obtain exact chunk IDs
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["discover", "--repo", baseFramework.slug, "--commit", baseSha, "--json"],
     { storageRoot, registry },
   );
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["prepare", "--repo", baseFramework.slug, "--commit", baseSha, "--json"],
     { storageRoot, registry },
   );
 
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["discover", "--repo", targetFramework.slug, "--commit", targetSha, "--json"],
     { storageRoot, registry },
   );
-  await runEvolutionLabCli(
+  await runMetisCli(
     ["prepare", "--repo", targetFramework.slug, "--commit", targetSha, "--json"],
     { storageRoot, registry },
   );

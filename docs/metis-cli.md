@@ -80,15 +80,6 @@ should treat incomplete ASTs as partial evidence.
 
 ```sh
 ariadne metis status [--format json|human]
-ariadne metis compose start --request <file> --out <analysis-root>
-ariadne metis compose status --run <id>
-ariadne metis compose prepare --run <id> --stage S01..S09
-ariadne metis compose submit --run <id> --submission <file>
-ariadne metis compose continue --run <id>
-ariadne metis compose seal --input <seal-input.json>
-ariadne metis compose activate --generation <id> --workspace-root <root>
-ariadne metis nav catalog
-ariadne metis nav route --query "<intent>"
 ariadne metis sync --repo my-framework [--commit <sha>]
 ariadne metis discover --repo my-framework [--commit <sha>]
 ariadne metis analyze --repo my-framework [--commit <sha>] --deterministic-only
@@ -101,19 +92,39 @@ ariadne metis eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [-
 ariadne metis daemon --config <config.json> [--poll-interval <sec>] [--once]
 ariadne metis resume-assimilation --submission <path> [--run-id <id>]
 ariadne metis verify [--format json|human]
+
+ariadne metis compose start --request <file> --out <analysis-root>
+ariadne metis compose status --run <id>
+ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09
+ariadne metis compose show --request <request-id>
+ariadne metis compose submit --run <id> --submission <file>
+ariadne metis compose continue --run <id>
+ariadne metis compose compile --run <id>
+ariadne metis compose trial-plan --plan <file>
+ariadne metis compose submit-receipts --run <id> --plan <file> --executions <file>
+ariadne metis compose verify-fidelity --run <id> --realizations <file> --semantic <file> --differential <file>
+ariadne metis compose workflow-proposal --proposal <file>
+ariadne metis compose policy --run <id> --policy <file> --expected-revision <revision>
+ariadne metis compose seal --input <seal-input.json>
+ariadne metis compose activate --generation <id> --workspace-root <root>
+ariadne metis nav catalog (--generation <id> | --candidate-manifest <path>)
+ariadne metis nav route (--generation <id> | --candidate-manifest <path>) --task <json-file>
 ```
 
 ### Composition and Navigation
 
-The composition coordinator orchestrates stages S00 through S09:
-- `ariadne metis compose start`: initiates a composition run from an analysis request.
-- `ariadne metis compose prepare`: extracts deterministic evidence for a specific stage.
-- `ariadne metis compose submit`: submits semantic judgments or receipts.
-- `ariadne metis compose continue`: advances coordinator state after submission.
-- `ariadne metis compose seal`: verifies invariants and produces an immutable generation bundle.
-- `ariadne metis compose activate`: atomically links an approved generation into the workspace.
-- `ariadne metis nav catalog`: lists active skills and navigation paths.
-- `ariadne metis nav route`: resolves a user intent to the optimal micro-skill or macro-workflow.
+The composition coordinator orchestrates stages S00 through S12:
+- S00 `compose start`: pins source snapshots and starts the run.
+- S01–S04, S07–S09 `compose prepare` → `compose submit`: external semantic judgments for atomization, basis audit, shared core, composition plan, workflow proposals, comparative trials, and selection.
+- S05 `compose compile`: compiles shared bundles and source realizations.
+- S06 `compose trial-plan` → `compose submit-receipts` → `compose verify-fidelity`: source-fidelity evidence.
+- S10 `nav candidate compile`: projects the accepted candidate into `.agents/skills` and navigation manifests.
+- S11 `compose policy` → `compose seal`: pins the mandatory approval policy and seals an immutable generation.
+- S12 `compose activate`: atomically links the approved generation into the workspace.
+- `nav catalog` lists skills available in a generation or candidate.
+- `nav route` resolves a task JSON file to the optimal micro-skill or macro-workflow.
+
+`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` keys must match the current request's scope. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict schemas live in `src/metis/composition/`.
 
 ### Operational Pipeline Commands
 
@@ -156,5 +167,4 @@ ariadne metis compose --help
 ariadne metis validate --help
 ```
 
-The legacy standalone `evolution-lab` binary and `ariadne lab` pass-through bridge have been retired.
-All operations are unified under `ariadne metis`.
+All operations are exposed through the single `ariadne` binary under `ariadne metis`.

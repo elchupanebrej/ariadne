@@ -5,7 +5,7 @@ import { Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
-import { runEvolutionLabCli } from "../../src/metis/cli/index.js";
+import { runMetisCli } from "../../src/metis/cli/index.js";
 
 const capture = () => {
   let output = "";
@@ -60,9 +60,7 @@ describe("canonical CLI contract", () => {
       "ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]",
       "ariadne template (init|apply|list) [options]",
       "ariadne migrate [--dry-run] [--rollback <id>]",
-      "ariadne metis (compose|nav|status|resume-assimilation|sync|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]",
-      "ariadne metis digest <source> [options]  (retired; use ariadne metis compose start)",
-      "ariadne digest <source> [options]  (retired alias; use ariadne metis compose start)",
+      "ariadne metis (compose|nav|status|resume-assimilation|sync|discover|reconstruct-snapshots|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]",
       "ariadne merge-driver <ancestor> <current> <other> <result>",
       "ariadne merge-resolve [--auto]",
       "ariadne merge-setup [--hooks]",
@@ -93,10 +91,10 @@ describe("canonical CLI contract", () => {
     expect(packageJson.bin).toEqual({ ariadne: "dist/cli/index.js" });
     const installedBinaryLine = help.stdout.split("\n").find((line) => line.startsWith("Installed binaries:"));
     expect(installedBinaryLine).toBe(`Installed binaries: ${Object.keys(packageJson.bin).join(", ")}`);
-    const evolutionLabHelp = await runEvolutionLabCli(["--help"]);
-    expect(evolutionLabHelp).toMatchObject({ exitCode: 0, stderr: "" });
-    expect(evolutionLabHelp.stdout).toContain("evolution-lab sync");
-    expect(evolutionLabHelp.stdout).toContain("evolution-lab daemon");
+    const metisHelp = await runMetisCli(["--help"]);
+    expect(metisHelp).toMatchObject({ exitCode: 0, stderr: "" });
+    expect(metisHelp.stdout).toContain("ariadne metis sync");
+    expect(metisHelp.stdout).toContain("ariadne metis daemon");
   });
 
   it("keeps the standalone internal-error code separate from Ariadne's runtime-error code", async () => {
@@ -104,7 +102,7 @@ describe("canonical CLI contract", () => {
     const directoryPath = join(cwd, "directory-ir");
     await mkdir(directoryPath);
 
-    const standalone = await runEvolutionLabCli(["validate", "--ir", directoryPath, "--json"], { cwd });
+    const standalone = await runMetisCli(["validate", "--ir", directoryPath, "--json"], { cwd });
     expect(standalone.exitCode).toBe(3);
     expect(JSON.parse(standalone.stdout)).toMatchObject({
       status: "error",

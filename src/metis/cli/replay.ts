@@ -71,7 +71,7 @@ export async function runReplayCommand(
   return failureResult(
     2,
     "COMPOSITION_COORDINATOR_REQUIRED",
-    "Legacy replay of pre-coordinator judgment stores is disabled; those judgments cannot be accepted by this command. For an accepted immutable coordinator closure, use `evolution-lab compose replay --request <file> --receipts <dir> --out <isolated-dir>`. That operation reuses bound receipts and does not create new model or host evidence. No files were changed.",
+    "Legacy replay of pre-coordinator judgment stores is disabled; those judgments cannot be accepted by this command. For an accepted immutable coordinator closure, use `ariadne metis compose replay --request <file> --receipts <dir> --out <isolated-dir>`. That operation reuses bound receipts and does not create new model or host evidence. No files were changed.",
     startedAt,
   );
 

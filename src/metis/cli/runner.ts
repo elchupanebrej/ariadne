@@ -25,7 +25,7 @@ import { runComposeCommand } from "./compose.js";
 import { runNavCommand } from "./nav.js";
 import { NavigationHostError } from "../navigation/host-runtime.js";
 
-export const EVOLUTION_LAB_HELP = `Ariadne Metis 1.0.0
+export const METIS_HELP = `Ariadne Metis 1.0.0
 
 Usage:
   ariadne metis sync        --repo <id> [--commit <sha>] [--mirror-only]
@@ -41,7 +41,7 @@ Usage:
   ariadne metis eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   ariadne metis daemon      --config <config_path> [--poll-interval <sec>] [--once]
   ariadne metis assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
-  ariadne metis compose     (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
+  ariadne metis compose     (start|status|prepare|show|submit|continue|compile|rebase|trial-plan|submit-receipts|eval-summary|verify-fidelity|workflow-proposal|policy|seal|activate|recover|rollback|migrate|replay) [options]
   ariadne metis nav         (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]
 
 Options:
@@ -62,16 +62,11 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   eval: "Usage: ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]",
   assimilate: "Usage: ariadne metis assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
-  compose: `Usage: ariadne metis compose (start|status|prepare|show|submit|continue|rebase|seal|activate|recover|rollback|migrate|replay) [options]
-Lifecycle commands:
-  ariadne metis compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose activate --generation <generation:id> --generation-root <path> --workspace-root <isolated-root> --expected-active <generation:id|none> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose recover --activation <64-hex-id> --workspace-root <isolated-root> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]
-  ariadne metis compose rollback --target-generation <generation:id> --workspace-root <isolated-root> --expected-active <generation:id> [--out <analysis-root>] [--storage-root <trusted-root>] [--json]`,
+  compose: "Usage: ariadne metis compose <command> [options]\nRun 'ariadne metis compose --help' for the full command list.",
   nav: "Usage: ariadne metis nav (open|catalog|show|recommend|route|load|next|example|inventory|candidate) [options]",
 };
 
-export interface EvolutionLabCliOptions {
+export interface MetisCliOptions {
   cwd?: string;
   storageRoot?: string;
   registry?: FrameworkRegistry;
@@ -87,7 +82,7 @@ export interface EvolutionLabCliOptions {
   runGit?: import("../daemon/engine.js").GitRunner;
 }
 
-export interface EvolutionLabCliResult {
+export interface MetisCliResult {
   exitCode: number;
   stdout: string;
   stderr: string;
@@ -112,22 +107,22 @@ interface SyncArguments {
 
 class InvalidArgumentsError extends Error {}
 
-/** Executes the public `evolution-lab` command grammar without terminating the host process. */
-export async function runEvolutionLabCli(
+/** Executes the public `ariadne metis` command grammar without terminating the host process. */
+export async function runMetisCli(
   argv: readonly string[],
-  options: EvolutionLabCliOptions = {},
-): Promise<EvolutionLabCliResult> {
+  options: MetisCliOptions = {},
+): Promise<MetisCliResult> {
   const startedAt = Date.now();
   const command = argv[0] ?? "";
-  if (command === "--help" || command === "-h") return helpResult(EVOLUTION_LAB_HELP);
-  if (!command) return failureResult("evolution-lab", 2, "INVALID_ARGUMENTS", "Missing subcommand; use --help to list commands", startedAt);
+  if (command === "--help" || command === "-h") return helpResult(METIS_HELP);
+  if (!command) return failureResult("ariadne metis", 2, "INVALID_ARGUMENTS", "Missing subcommand; use --help to list commands", startedAt);
   if (command === "nav" && (argv[1] === "--help" || argv[1] === "-h")) {
     const help = await runNavCommand(["--help"], { cwd: options.cwd ?? process.cwd() });
     return helpResult(help.text ?? "");
   }
   const commandHelp = COMMAND_HELP[command];
   if (!commandHelp) return failureResult(command, 2, "INVALID_ARGUMENTS", `Unknown command '${command}'`, startedAt);
-  if (command !== "nav" && argv.slice(1).some((argument) => argument === "--help" || argument === "-h")) return helpResult(`${commandHelp}\n`);
+  if (command !== "nav" && command !== "compose" && argv.slice(1).some((argument) => argument === "--help" || argument === "-h")) return helpResult(`${commandHelp}\n`);
 
   try {
     const cwd = options.cwd ?? process.cwd();
@@ -253,7 +248,7 @@ async function loadRegistry(storageRoot: string): Promise<FrameworkRegistry> {
   return registry;
 }
 
-function successResult(command: string, startedAt: number, data: unknown): EvolutionLabCliResult {
+function successResult(command: string, startedAt: number, data: unknown): MetisCliResult {
   const envelope: JsonEnvelope = {
     status: "success",
     command,
@@ -267,7 +262,7 @@ function successResult(command: string, startedAt: number, data: unknown): Evolu
   return { exitCode: 0, stdout: `${JSON.stringify(envelope)}\n`, stderr: "" };
 }
 
-function helpResult(stdout: string): EvolutionLabCliResult {
+function helpResult(stdout: string): MetisCliResult {
   return { exitCode: 0, stdout, stderr: "" };
 }
 
@@ -277,7 +272,7 @@ function failureResult(
   code: string,
   message: string,
   startedAt: number,
-): EvolutionLabCliResult {
+): MetisCliResult {
   const envelope: JsonEnvelope = {
     status: "error",
     command,

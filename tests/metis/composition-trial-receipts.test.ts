@@ -545,7 +545,7 @@ describe("S06 Accept Task-Bound Host Execution and Qualitative Receipts (Ticket 
     expect(compWithReplay.provenance_breakdown.recorded_surrogate_replay_count).toBe(1);
   });
 
-  it("exposes public deterministic commands through evolution-lab compose CLI", async () => {
+  it("exposes public deterministic commands through ariadne metis compose CLI", async () => {
     const input = createSamplePlanInput();
     const planPath = join(tempDir, "sample-plan.json");
     await writeFile(planPath, JSON.stringify(input, null, 2));

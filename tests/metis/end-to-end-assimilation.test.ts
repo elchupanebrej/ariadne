@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   createDefaultFrameworkRegistry,
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   runProteusDispatch,
   CommandProjectionTableSchema,
   MasterThreadManifestSchema,
@@ -176,20 +176,20 @@ describe("tdd micro-skill verification", () => {
 
 describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verification", () => {
   describe("CLI Help and Argument Routing", () => {
-    it("includes assimilate in top-level evolution-lab --help", async () => {
-      const res = await runEvolutionLabCli(["--help"]);
+    it("includes assimilate in top-level ariadne metis --help", async () => {
+      const res = await runMetisCli(["--help"]);
       expect(res.exitCode).toBe(0);
-      expect(res.stdout).toContain("evolution-lab assimilate");
+      expect(res.stdout).toContain("ariadne metis assimilate");
     });
 
     it("displays command-specific help for assimilate --help", async () => {
-      const res = await runEvolutionLabCli(["assimilate", "--help"]);
+      const res = await runMetisCli(["assimilate", "--help"]);
       expect(res.exitCode).toBe(0);
-      expect(res.stdout).toContain("Usage: evolution-lab assimilate");
+      expect(res.stdout).toContain("Usage: ariadne metis assimilate");
     });
 
     it("returns exit code 2 and INVALID_ARGUMENTS when invoked without required flags", async () => {
-      const res = await runEvolutionLabCli(["assimilate", "--json"]);
+      const res = await runMetisCli(["assimilate", "--json"]);
       expect(res.exitCode).toBe(2);
       const envelope = JSON.parse(res.stdout);
       expect(envelope.status).toBe("error");
@@ -198,7 +198,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
     });
 
     it("returns exit code 2 when --resume is given without --submission", async () => {
-      const res = await runEvolutionLabCli(["assimilate", "--resume", "sess-123", "--json"]);
+      const res = await runMetisCli(["assimilate", "--resume", "sess-123", "--json"]);
       expect(res.exitCode).toBe(2);
       const envelope = JSON.parse(res.stdout);
       expect(envelope.status).toBe("error");
@@ -210,7 +210,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
     it("successfully assimilates a repository fixture, passes Talos 4 gates, and promotes to COMMITTED atomically", async () => {
       const fixture = await createSampleRepositoryFixture();
 
-      const res = await runEvolutionLabCli(
+      const res = await runMetisCli(
         [
           "assimilate",
           "--repo",
@@ -321,7 +321,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
         const content = await readFile(join(fixture.root, relativePath));
         expect(createHash("sha256").update(content).digest("hex")).toBe(digest);
       }
-      const repeated = await runEvolutionLabCli(
+      const repeated = await runMetisCli(
         ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
         {
           cwd: fixture.root,
@@ -355,7 +355,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
         "utf8",
       );
 
-      const result = await runEvolutionLabCli(
+      const result = await runMetisCli(
         ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
         { cwd: fixture.root, storageRoot: fixture.storageRoot, registry: fixture.registry },
       );
@@ -367,7 +367,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
     it("stops on locally edited managed outputs and preserves the edit", async () => {
       const fixture = await createSampleRepositoryFixture();
       const args = ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"];
-      const initial = await runEvolutionLabCli(args, {
+      const initial = await runMetisCli(args, {
         cwd: fixture.root,
         storageRoot: fixture.storageRoot,
         registry: fixture.registry,
@@ -383,7 +383,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       const localEdit = `${await readFile(editedPath, "utf8")}\n# Local edit\n`;
       await writeFile(editedPath, localEdit, "utf8");
 
-      const rebuilt = await runEvolutionLabCli(args, {
+      const rebuilt = await runMetisCli(args, {
         cwd: fixture.root,
         storageRoot: fixture.storageRoot,
         registry: fixture.registry,
@@ -404,7 +404,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       await mkdir(join(fixture.root, ".agents", "skills", "ariadne-navigator"), { recursive: true });
       await writeFile(conflictPath, unrelatedSkill, "utf8");
 
-      const result = await runEvolutionLabCli(
+      const result = await runMetisCli(
         ["assimilate", "--repo", fixture.framework.slug, "--storage-root", fixture.storageRoot, "--json"],
         {
           cwd: fixture.root,
@@ -425,7 +425,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
         ...(commitSha ? ["--commit", commitSha] : []),
         "--storage-root", fixture.storageRoot, "--json",
       ];
-      const initial = await runEvolutionLabCli(argsFor(), {
+      const initial = await runMetisCli(argsFor(), {
         cwd: fixture.root,
         storageRoot: fixture.storageRoot,
         registry: fixture.registry,
@@ -454,7 +454,7 @@ describe("End-to-End Assimilation CLI, Drift Daemon Integration, and Verificatio
       await runGit(fixture.repoDir, ["commit", "-m", "Update tdd skill"]);
       const nextCommit = (await runGit(fixture.repoDir, ["rev-parse", "HEAD"])).trim();
 
-      const failed = await runEvolutionLabCli(argsFor(nextCommit), {
+      const failed = await runMetisCli(argsFor(nextCommit), {
         cwd: fixture.root,
         storageRoot: fixture.storageRoot,
         registry: fixture.registry,
@@ -504,7 +504,7 @@ describe("lint", () => { it("ok", () => { expect(true).toBe(true); }); });
       const updatedSha = (await runGit(fixture.repoDir, ["rev-parse", "HEAD"])).trim();
 
       // Run with --poll and injected runGit that returns the updated remote commit
-      const res = await runEvolutionLabCli(
+      const res = await runMetisCli(
         [
           "assimilate",
           "--poll",
@@ -676,7 +676,7 @@ describe("review", () => { it("ok", () => { expect(true).toBe(true); }); });
       await writeFile(join(substrateDir, "thread", "master-thread.json"), JSON.stringify(reviewThread, null, 2));
 
       // 3. Run assimilation -> should pause in AWAITING_ADJUDICATION
-      const initialRes = await runEvolutionLabCli(
+      const initialRes = await runMetisCli(
         [
           "assimilate",
           "--repo",
@@ -730,7 +730,7 @@ describe("review", () => { it("ok", () => { expect(true).toBe(true); }); });
       await writeFile(submissionPath, JSON.stringify(submission, null, 2), "utf8");
 
       // 5. Resume assimilation with --resume and --submission
-      const resumeRes = await runEvolutionLabCli(
+      const resumeRes = await runMetisCli(
         [
           "assimilate",
           "--resume",
@@ -765,7 +765,7 @@ describe("review", () => { it("ok", () => { expect(true).toBe(true); }); });
       const fixture = await createSampleRepositoryFixture();
 
       // Assimilate sample repo
-      await runEvolutionLabCli(
+      await runMetisCli(
         [
           "assimilate",
           "--repo",

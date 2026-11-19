@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runEvolutionLabCli } from "../../src/metis/cli/runner.js";
+import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   continueComposition,
@@ -40,7 +40,7 @@ async function setupCompletedS01(tempDir: string) {
     out_dir: tempDir,
   };
 
-  const storageRoot = resolve(process.cwd(), ".harness-lab");
+  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
   const status = await startComposition(request, store, { storageRoot });
   const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
@@ -75,6 +75,7 @@ async function setupCompletedS01(tempDir: string) {
   const s01Submission: WorkSubmission = {
     request_id: workSet.request.request_id,
     run_id: status.run_id,
+    run_revision: status.run_revision,
     kind: "atomization",
     submitter_id: "agent:test-oracle",
     verdicts,
@@ -123,6 +124,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const invalidSubmission1: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -146,6 +148,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const invalidSubmission2: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -181,6 +184,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const redundantSubmission: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -207,6 +211,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const remainderSubmission: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -239,6 +244,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const negativeSubmission: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -304,6 +310,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const validSubmission: WorkSubmission = {
         request_id: basisSet.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test-oracle",
         verdicts,
@@ -344,6 +351,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const supersedingS01Submission: WorkSubmission = {
         request_id: s01Reprep.request.request_id,
         run_id: status.run_id,
+        run_revision: status.run_revision,
         kind: "atomization",
         submitter_id: "agent:test-superseder",
         verdicts: {
@@ -383,7 +391,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const sampleAtomRef = Object.keys(s01IR.atoms)[0];
 
       // 1. CLI prepare S02
-      const prepRes = await runEvolutionLabCli([
+      const prepRes = await runMetisCli([
         "compose",
         "prepare",
         "--run",
@@ -400,7 +408,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const reqId = prepJson.data.request.request_id;
 
       // 2. CLI show
-      const showRes = await runEvolutionLabCli([
+      const showRes = await runMetisCli([
         "compose",
         "show",
         "--request",
@@ -422,6 +430,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         JSON.stringify({
           request_id: reqId,
           run_id: status.run_id,
+          run_revision: status.run_revision,
           kind: "basis-audit",
           submitter_id: "agent:cli-test",
           verdicts: {
@@ -438,7 +447,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         }),
       );
 
-      const invalidSubmitRes = await runEvolutionLabCli([
+      const invalidSubmitRes = await runMetisCli([
         "compose",
         "submit",
         "--run",
@@ -452,7 +461,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(invalidSubmitRes.exitCode).toBe(2);
 
       // 4. CLI continue
-      const contRes = await runEvolutionLabCli([
+      const contRes = await runMetisCli([
         "compose",
         "continue",
         "--run",

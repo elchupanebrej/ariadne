@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   FrameworkRegistry,
-  runEvolutionLabCli,
+  runMetisCli,
   SnapshotSyncError,
   syncFrameworkSnapshot,
   type FrameworkSourceConfig,
@@ -85,7 +85,7 @@ describe("sync cache snapshot verification", () => {
       frameworks: [fixture.framework],
     });
 
-    const result = await runEvolutionLabCli(
+    const result = await runMetisCli(
       ["sync", "--repo", fixture.framework.slug, "--commit", synced.commit_sha, "--json"],
       { cwd: fixture.root, storageRoot: fixture.storageRoot, registry },
     );

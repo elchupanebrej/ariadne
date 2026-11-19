@@ -54,7 +54,7 @@ export async function runReconstructCommand(
   try {
     const parsed = parseArguments(argv);
     if (parsed.behavioral && !options.behavioralRunner) {
-      throw new ReconstructCommandError("--behavioral requires a configured behavioralRunner; inject one through the Evolution Lab API", 2);
+      throw new ReconstructCommandError("--behavioral requires a configured behavioralRunner; inject one through the Ariadne Metis API", 2);
     }
     const cwd = options.cwd ?? process.cwd();
     const storageRoot = options.storageRoot

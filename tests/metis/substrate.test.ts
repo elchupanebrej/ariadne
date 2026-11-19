@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -117,11 +117,10 @@ describe("Metis Substrate Engine", () => {
     const result = await engine.digestDocument(document);
 
     expect(result.framework_id).toBe("fmk:source-alpha");
-    expect([...result.skills_proposed].sort()).toEqual(["review", "tdd"]);
-    expect(result.artifact_role).toBe("digest-proposal");
-    expect(result.proposal_digest).toMatch(/^[a-f0-9]{64}$/);
-    expect(result.pending_obligations.length).toBeGreaterThan(0);
-    expect(await readFile(result.proposal_path, "utf8")).toContain('"component_definitions"');
+    expect(result.skill_ids.sort()).toEqual(["skill:source-alpha:review", "skill:source-alpha:tdd"]);
+    expect(result.kind).toBe("ariadne.substrate.digest-proposal");
+    expect(result.accepted).toBe(false);
+    expect(result.component_count).toBeGreaterThan(0);
 
     // A proposal remains isolated from the active substrate.
     const indexPath = join(tempDir, "substrate", "index.json");
@@ -156,7 +155,7 @@ describe("Metis Substrate Engine", () => {
 
     const engine = new MetisSubstrateEngine({ storageRoot: tempDir });
     const resultA = await engine.digestDocument(docA);
-    expect(resultA.components_proposed).toBeGreaterThan(0);
+    expect(resultA.component_count).toBeGreaterThan(0);
 
     // Digest identical components under framework B
     const { document: docB } = analyzeSnapshotFiles({
@@ -167,8 +166,8 @@ describe("Metis Substrate Engine", () => {
     });
 
     const resultB = await engine.digestDocument(docB);
-    expect(resultB.components_proposed).toBe(resultA.components_proposed);
-    expect(resultB.proposal_digest).not.toBe(resultA.proposal_digest);
+    expect(resultB.component_count).toBe(resultA.component_count);
+    expect(resultB.proposal_document.framework.id).not.toBe(resultA.proposal_document.framework.id);
 
     const status = await engine.status();
     expect(status.stats.total_components).toBe(0);
@@ -195,8 +194,8 @@ describe("Metis Substrate Engine", () => {
     const engine = new MetisSubstrateEngine({ storageRoot });
     const result = await engine.digestSource(sourceDir, { frameworkName: "custom-suite" });
 
-    expect(result.skills_proposed).toContain("diagnose");
-    expect(result.skills_proposed).toContain("refactor");
+    expect(result.skill_ids).toContain("skill:custom-suite:diagnose");
+    expect(result.skill_ids).toContain("skill:custom-suite:refactor");
 
     const status = await engine.status();
     expect(status.stats.total_skills).toBe(0);
@@ -246,71 +245,24 @@ describe("Ariadne CLI metis and digest commands", () => {
     expect(parsed.data.stats.total_skills).toBe(0);
   });
 
-  it("executes ariadne metis digest and ariadne digest alias", async () => {
-    const sourceDir = join(tempDir, "repo");
-    await mkdir(join(sourceDir, "skills", "explore"), { recursive: true });
-    await writeFile(
-      join(sourceDir, "skills", "explore", "SKILL.md"),
-      "---\nname: explore\ndescription: Explore solution space\n---\n# Explore\nGenerate alternatives.",
-      "utf8",
-    );
+  it("rejects retired digest commands and unknown metis subcommands", async () => {
+    const cases = [
+      { args: ["metis", "digest", "source"], expected: "Unknown metis subcommand 'digest'" },
+      { args: ["digest", "source"], expected: "Unknown command: digest" },
+      { args: ["resume-assimilation", "--submission", "submission.json"], expected: "Unknown command: resume-assimilation" },
+      { args: ["metis", "unknown-subcommand"], expected: "Unknown metis subcommand" },
+    ] as const;
 
-    const storageRoot = join(tempDir, "storage");
-
-    // ariadne metis digest
-    const stdoutDigest = createMemoryWritable();
-    const stderrDigest = createMemoryWritable();
-    const codeDigest = await runCli(
-      ["metis", "digest", sourceDir, "--storage", storageRoot, "--name", "explorers"],
-      {
+    for (const { args, expected } of cases) {
+      const stdout = createMemoryWritable();
+      const stderr = createMemoryWritable();
+      const code = await runCli([...args], {
         cwd: tempDir,
-        stdout: stdoutDigest.stream,
-        stderr: stderrDigest.stream,
-      },
-    );
-    expect(codeDigest).toBe(0);
-    expect(stdoutDigest.read()).toContain("Metis Digest Proposal Prepared");
-    expect(stdoutDigest.read()).toContain("Active substrate: unchanged");
-    expect(stdoutDigest.read()).toContain("explore");
-
-    // ariadne digest alias in JSON format
-    const stdoutAlias = createMemoryWritable();
-    const stderrAlias = createMemoryWritable();
-    const codeAlias = await runCli(
-      ["digest", sourceDir, "--storage", storageRoot, "--format", "json"],
-      {
-        cwd: tempDir,
-        stdout: stdoutAlias.stream,
-        stderr: stderrAlias.stream,
-      },
-    );
-    expect(codeAlias).toBe(0);
-    const jsonParsed = JSON.parse(stdoutAlias.read());
-    expect(jsonParsed.status).toBe("success");
-    expect(jsonParsed.data.artifact_role).toBe("digest-proposal");
-    expect(jsonParsed.data.skills_proposed).toContain("explore");
-    expect(jsonParsed.data.pending_obligations.length).toBeGreaterThan(0);
-  });
-
-  it("rejects unknown metis subcommands and missing source arguments", async () => {
-    const stdout = createMemoryWritable();
-    const stderr = createMemoryWritable();
-    const code = await runCli(["metis", "unknown-subcommand"], {
-      cwd: tempDir,
-      stdout: stdout.stream,
-      stderr: stderr.stream,
-    });
-    expect(code).toBe(2);
-    expect(stderr.read()).toContain("Unknown metis subcommand");
-
-    const stdoutMissing = createMemoryWritable();
-    const stderrMissing = createMemoryWritable();
-    const codeMissing = await runCli(["metis", "digest"], {
-      cwd: tempDir,
-      stdout: stdoutMissing.stream,
-      stderr: stderrMissing.stream,
-    });
-    expect(codeMissing).toBe(2);
-    expect(stderrMissing.read()).toContain("Missing <source> argument");
+        stdout: stdout.stream,
+        stderr: stderr.stream,
+      });
+      expect(code, args.join(" ")).toBe(2);
+      expect(stderr.read()).toContain(expected);
+    }
   });
 });
