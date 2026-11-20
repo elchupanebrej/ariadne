@@ -22,6 +22,10 @@ Porcelain and any working-tree comparison hangs on 9p mounts. Never run `git sta
 
 Before editing, verify the checkout matches HEAD: run `git rev-parse --short HEAD` and `git ls-files --others --exclude-standard -- src tests docs`; an untracked path that shadows a tracked path is a stale checkout, so restore it with `git checkout HEAD -- <path>` before editing.
 
+### Search
+
+For repo-wide search, exclude generated trees: `rg --glob '!eval/**' --glob '!graphify-out/**' --glob '!node_modules/**' <pattern>`. Raw `rg` scans those artifacts and is slow.
+
 ### Verification
 
 Any change under `src/` must run the verification pair `npm run typecheck:src` (source-only TypeScript check (`src/`, no tests)) and `npm run test:arch` (`tests/architecture/` — cross-cutting ADR invariants such as ADR-0017 engine-only imports, which no feature-area suite pulls in). A targeted run staying green without `typecheck:src` and `test:arch` is not a passing verification — never land on targeted-only green.
