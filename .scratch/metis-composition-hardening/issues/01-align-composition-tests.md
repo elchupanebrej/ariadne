@@ -11,6 +11,7 @@ plan, workflow proposals, trials, and selection.
 
 - [ ] The full `tests/metis` suite passes with the documented worker limit, or every remaining skip is explicitly justified.
 - [ ] S01 fixtures submit both skill and `source_unit:*` verdicts with the current span shape.
+- [ ] Composition tests build S01 submissions through one shared fixture factory; no per-file copies of the setup drift independently.
 - [ ] Every fixture carries the current `request_id`, `run_id`, and `run_revision` and uses the current `kind` names.
 - [ ] No assertion is weakened, skipped, or replaced by a smoke check just to silence a schema mismatch.
 - [ ] `npm run test:arch` stays green.

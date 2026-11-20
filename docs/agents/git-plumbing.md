@@ -70,3 +70,10 @@ confirmation. The plumbing `git diff-tree` command is not gated.
   fall back to the plumbing list above.
 - `git commit` of a small staged batch is replaced by the
   `write-tree`/`commit-tree`/`update-ref` recipe, which completes in seconds.
+- Before `rm -rf <dir>`, run `git ls-files <dir>`. A non-empty result means
+  the directory holds tracked state; restore it with
+  `git checkout HEAD -- <dir>` instead of deleting.
+- Do not merge in the 9p working tree. Commit in an ext4 worktree, then update
+  the main tree with `git update-ref` plus `git checkout HEAD -- <changed
+  paths>` (or sync from the worktree); a merge rewrites thousands of 9p files
+  and blows the 30s budget.

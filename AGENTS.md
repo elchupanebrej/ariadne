@@ -20,15 +20,17 @@ Single-context layout (`CONTEXT.md` + `docs/adr/`). See `docs/agents/domain.md`.
 
 Porcelain and any working-tree comparison hangs on 9p mounts. Never run `git status`, un-cached `git diff`, `git commit`, `git update-index --refresh`, `git stash`, `git clean -n`, `git add -A/./-u`, or `git ls-files --modified/--deleted` (`-m`/`-d`). Use index/tree metadata instead: `git diff --cached --name-status`, `git diff-tree --no-commit-id --name-status -r <commit>`, `git ls-files -s`, `git ls-tree -r <tree>`, `git cat-file -p <ref>`. See `docs/agents/git-plumbing.md`.
 
+Before editing, verify the checkout matches HEAD: run `git rev-parse --short HEAD` and `git ls-files --others --exclude-standard -- src tests docs`; an untracked path that shadows a tracked path is a stale checkout, so restore it with `git checkout HEAD -- <path>` before editing.
+
 ### Verification
 
 Any change under `src/` must run the verification pair `npm run typecheck:src` (source-only TypeScript check (`src/`, no tests)) and `npm run test:arch` (`tests/architecture/` — cross-cutting ADR invariants such as ADR-0017 engine-only imports, which no feature-area suite pulls in). A targeted run staying green without `typecheck:src` and `test:arch` is not a passing verification — never land on targeted-only green.
 
 Working test invocations:
 - Targeted: `npx vitest run <file> --testTimeout 15000` (or `npm test <file>`). A single file under `tests/architecture/` uses `--testTimeout 60000` (or run `npm run test:arch`), because the architecture suite scans all `src/` across 9p on a cold run.
-- Full suite under 9p filesystem load: `npx vitest run --poolOptions.threads.maxThreads=4 --testTimeout 15000` (or `--maxWorkers=4`) to prevent process exhaustion and spawn timeouts.
+- Full suite under 9p filesystem load: `npx vitest run --maxWorkers=4 --testTimeout 15000` to prevent process exhaustion and spawn timeouts.
 - Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run, while subsequent runs are fast. The `test:arch` script itself owns a 60-second per-test budget; do not pass a per-test timeout.
+- After changing `src/`, run `npm run build` before invoking `node dist/cli/index.js`; `dist` is not refreshed automatically.
 
 Known environmental flakes on this checkout:
 1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.
-2. Git porcelain and working-tree comparisons hang on 9p mounts: never run `status`, un-cached `diff`, `commit`, `update-index --refresh`, `stash`, `clean -n`, `add -A/./-u`, or `ls-files --modified/--deleted`. Always use git plumbing (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`, `git diff-tree`, `git ls-tree`). See `docs/agents/git-plumbing.md`.
