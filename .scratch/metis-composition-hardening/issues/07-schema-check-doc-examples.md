@@ -1,6 +1,6 @@
 # 07: Schema-validate documentation and skill JSON examples
 
-**Status:** ready-for-agent
+Status: ready-for-agent
 
 **What to build:** A deterministic check that parses the fenced JSON examples agents copy from
 documentation and skills and validates them against the current Zod contracts. It must reject the
