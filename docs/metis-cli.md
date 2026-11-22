@@ -28,6 +28,7 @@ default registry at `.ariadne/metis/registry.json`. Add local or remote framewor
 generated registry.
 For example:
 
+<!-- metis-example: registry -->
 ```json
 {
   "registry_version": "1.0.0",

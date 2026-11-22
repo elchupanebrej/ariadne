@@ -27,6 +27,7 @@ import {
   ExecutionReceiptSchema,
   QualitativeReceiptSchema,
 } from "../../src/metis/navigation/accepted-thread-projection.js";
+import { FrameworkRegistryConfigSchema } from "../../src/metis/registry/schema.js";
 import {
   completeS01,
   completeS02,
@@ -35,6 +36,7 @@ import {
 } from "./composition-fixtures.js";
 
 const SKILL_PATH = resolve(process.cwd(), ".agents/skills/ariadne-thread/SKILL.md");
+const CLI_REFERENCE_PATH = resolve(process.cwd(), "docs/metis-cli.md");
 
 const EXAMPLE_NAMES = [
   "S03-relations",
@@ -65,14 +67,25 @@ function substitutePlaceholders(text: string): string {
   });
 }
 
-async function extractExamples(): Promise<Record<ExampleName, WorkSubmission>> {
-  const markdown = await readFile(SKILL_PATH, "utf8");
+async function extractMarkedBlocks(path: string): Promise<Map<string, string>> {
+  const markdown = await readFile(path, "utf8");
   const pattern = /<!--\s*metis-example:\s*([a-z0-9-]+)\s*-->\s*```json\n([\s\S]*?)```/gi;
-  const examples = {} as Record<ExampleName, WorkSubmission>;
+  const blocks = new Map<string, string>();
   for (const match of markdown.matchAll(pattern)) {
-    const name = match[1] as ExampleName;
-    if (!EXAMPLE_NAMES.includes(name)) continue;
-    examples[name] = JSON.parse(substitutePlaceholders(match[2])) as WorkSubmission;
+    const name = match[1];
+    if (blocks.has(name)) throw new Error(`duplicate metis-example marker '${name}' in ${path}`);
+    blocks.set(name, match[2]);
+  }
+  return blocks;
+}
+
+async function extractExamples(): Promise<Record<ExampleName, WorkSubmission>> {
+  const blocks = await extractMarkedBlocks(SKILL_PATH);
+  const examples = {} as Record<ExampleName, WorkSubmission>;
+  for (const name of EXAMPLE_NAMES) {
+    const block = blocks.get(name);
+    if (block === undefined) throw new Error(`missing marked example '${name}' in ${SKILL_PATH}`);
+    examples[name] = JSON.parse(substitutePlaceholders(block)) as WorkSubmission;
   }
   return examples;
 }
@@ -99,6 +112,106 @@ function expectedVerdictKeys(name: ExampleName): string[] {
   return ["selection"];
 }
 
+/**
+ * Single source of truth for which schema each marked fenced block must satisfy.
+ * A new marker fails the mapping test until it is added here, and every entry
+ * must name the check that goes past the envelope (or the registry shape).
+ */
+const EXAMPLE_CONTRACTS: Record<string, {
+  readonly source: string;
+  readonly schema: "WorkSubmissionSchema" | "FrameworkRegistryConfigSchema";
+  readonly deepCheck: string;
+}> = {
+  registry: {
+    source: CLI_REFERENCE_PATH,
+    schema: "FrameworkRegistryConfigSchema",
+    deepCheck: "FrameworkRegistryConfigSchema parse (strict shape, unique ids and slugs)",
+  },
+  "S03-relations": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "submits the S03 and S04 examples through compose submit and advances the run",
+  },
+  "S03-shared-core": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "submits the S03 and S04 examples through compose submit and advances the run",
+  },
+  "S04-composition-plan": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "submits the S03 and S04 examples through compose submit and advances the run",
+  },
+  "S07-workflow-proposals": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "compiles the S07 proposal and enforces candidate-set rules",
+  },
+  "S08-trial-plans": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "freezes the S08 trial plan and validates receipt schemas",
+  },
+  "S08-trial-receipts": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "freezes the S08 trial plan and validates receipt schemas",
+  },
+  "S09-selection-default": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "validates both S09 selection shapes",
+  },
+  "S09-selection-hitl": {
+    source: SKILL_PATH,
+    schema: "WorkSubmissionSchema",
+    deepCheck: "validates both S09 selection shapes",
+  },
+};
+
+/**
+ * Extracts every marked block from `path` and validates it against the schema
+ * named in EXAMPLE_CONTRACTS. This is the same path the negative fixture takes.
+ */
+async function checkDocumentedExamples(path: string): Promise<string[]> {
+  const blocks = await extractMarkedBlocks(path);
+  for (const [name, raw] of blocks) {
+    const contract = EXAMPLE_CONTRACTS[name];
+    if (!contract) throw new Error(`marked example '${name}' in ${path} has no schema contract`);
+    if (!contract.deepCheck.trim()) {
+      throw new Error(`marked example '${name}' names no deep check; envelope-only examples are not accepted`);
+    }
+    const value: unknown = JSON.parse(substitutePlaceholders(raw));
+    if (contract.schema === "FrameworkRegistryConfigSchema") {
+      FrameworkRegistryConfigSchema.parse(value);
+      continue;
+    }
+    if (!EXAMPLE_NAMES.includes(name as ExampleName)) {
+      throw new Error(`marked example '${name}' claims WorkSubmissionSchema but is not a known submission example`);
+    }
+    const submission = WorkSubmissionSchema.parse(value);
+    const contractName = name as ExampleName;
+    if (!submission.request_id || !submission.run_id || !submission.run_revision || !submission.submitter_id) {
+      throw new Error(`marked example '${name}' is missing request_id, run_id, run_revision, or submitter_id`);
+    }
+    if (submission.kind !== expectedKind(contractName)) {
+      throw new Error(`marked example '${name}' has kind '${submission.kind}', expected '${expectedKind(contractName)}'`);
+    }
+    const actualKeys = Object.keys(submission.verdicts).sort().join(",");
+    const expectedKeys = expectedVerdictKeys(contractName).sort().join(",");
+    if (actualKeys !== expectedKeys) {
+      throw new Error(`marked example '${name}' has verdict keys [${actualKeys}], expected [${expectedKeys}]`);
+    }
+    if (submission.evidence_refs.length === 0) {
+      throw new Error(`marked example '${name}' has no evidence_refs`);
+    }
+    if ("stage" in submission || "payload" in submission) {
+      throw new Error(`marked example '${name}' uses the removed { stage, payload } envelope`);
+    }
+  }
+  return [...blocks.keys()];
+}
+
 async function submitViaCli(
   tempDir: string,
   runId: string,
@@ -119,27 +232,44 @@ async function submitViaCli(
 
 describe("S03–S09 submission examples", () => {
   it("extracts every marked example and validates the submission envelope", async () => {
-    const examples = await extractExamples();
-    expect(Object.keys(examples).sort()).toEqual([...EXAMPLE_NAMES].sort());
+    const names = await checkDocumentedExamples(SKILL_PATH);
+    expect(names.sort()).toEqual([...EXAMPLE_NAMES].sort());
+  });
 
-    for (const name of EXAMPLE_NAMES) {
-      const example = examples[name];
-      const parsed = WorkSubmissionSchema.parse(example);
-
-      expect(parsed.request_id).toBeTruthy();
-      expect(parsed.run_id).toBeTruthy();
-      expect(parsed.run_revision).toBeTruthy();
-      expect(parsed.submitter_id).toBeTruthy();
-      expect(parsed.kind).toBe(expectedKind(name));
-      expect(parsed.evidence_refs.length).toBeGreaterThan(0);
-      expect(parsed).not.toHaveProperty("stage");
-      expect(parsed).not.toHaveProperty("payload");
-      expect(Object.keys(parsed.verdicts).sort()).toEqual(expectedVerdictKeys(name).sort());
+  it("maps every marked example to one schema and one deep check", async () => {
+    const found = new Map<string, string>();
+    for (const source of [SKILL_PATH, CLI_REFERENCE_PATH]) {
+      for (const [name] of await extractMarkedBlocks(source)) {
+        expect(found.has(name), `duplicate metis-example marker '${name}'`).toBe(false);
+        found.set(name, source);
+      }
+    }
+    expect([...found.keys()].sort()).toEqual(Object.keys(EXAMPLE_CONTRACTS).sort());
+    for (const [name, contract] of Object.entries(EXAMPLE_CONTRACTS)) {
+      expect(found.get(name), `'${name}' must be marked in ${contract.source}`).toBe(contract.source);
+      expect(contract.deepCheck.trim(), `'${name}' must name a check past the envelope`).not.toBe("");
     }
   });
 
-  it("rejects the removed { stage, payload } envelope", () => {
+  it("validates the marked registry example in the Metis CLI reference", async () => {
+    expect(await checkDocumentedExamples(CLI_REFERENCE_PATH)).toEqual(["registry"]);
+  });
+
+  it("rejects a marked { stage, payload } fixture through the same check", async () => {
     expect(WorkSubmissionSchema.safeParse({ stage: "S03", payload: {} }).success).toBe(false);
+
+    const tempDir = await mkdtemp(join(tmpdir(), "ariadne-metis-legacy-example-"));
+    try {
+      const fixture = join(tempDir, "legacy-example.md");
+      await writeFile(
+        fixture,
+        "<!-- metis-example: S03-relations -->\n```json\n{\n  \"stage\": \"S03\",\n  \"payload\": {}\n}\n```\n",
+        "utf8",
+      );
+      await expect(checkDocumentedExamples(fixture)).rejects.toThrow();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("compiles the S07 proposal and enforces candidate-set rules", async () => {
