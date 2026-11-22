@@ -79,6 +79,7 @@ describe("canonical CLI contract", () => {
       "--force",
       "--protocol-version",
       "ariadne lab",
+      "ariadne talos",
       "evolution-lab <subcommand>",
     ]) {
       expect(help.stdout).not.toContain(removed);

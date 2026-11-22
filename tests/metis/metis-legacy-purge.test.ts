@@ -38,12 +38,27 @@ describe("retired Metis command surfaces", () => {
     }
   });
 
+  it("rejects the former top-level talos alias", async () => {
+    const result = await invoke(["talos", "verify"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("Unknown command: talos");
+  });
+
   it("does not advertise retired commands in metis or root help", async () => {
     for (const args of [["metis", "--help"], ["--help"]]) {
       const result = await invoke(args);
       expect(result.code, args.join(" ")).toBe(0);
       expect(result.stdout).not.toContain("metis digest");
       expect(result.stdout).not.toContain("ariadne digest");
+      expect(result.stdout).not.toContain("ariadne talos");
     }
+  });
+
+  it("exposes verification only through 'ariadne metis verify'", async () => {
+    const result = await invoke(["metis", "verify", "--help"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout.trim()).toBe(
+      "Usage: ariadne metis verify [--format json|human] [--storage <path>] [--workflows <path>]",
+    );
   });
 });

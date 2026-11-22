@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -435,14 +435,24 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
       expect(violations[1]?.citation).toContain("ariadne lab sync");
     });
 
-    it("does not expose retired digest aliases or legacy runner stubs", () => {
+    it("does not expose retired digest, talos, or legacy proposal aliases", () => {
       const cliIndex = readFileSync(resolve(repoRoot, "src/cli/index.ts"), "utf8");
       expect(cliIndex).not.toContain('command === "digest"');
       expect(cliIndex).not.toContain('command === "resume-assimilation"');
+      expect(cliIndex).not.toContain('command === "talos"');
+
+      const contract = readFileSync(resolve(repoRoot, "src/cli/contract.ts"), "utf8");
+      expect(contract).not.toContain("ariadne talos");
 
       const runner = readFileSync(resolve(repoRoot, "src/metis/cli/runner.ts"), "utf8");
       for (const legacy of ["prepare:", "submit:", "continue:", "basis-prepare", "core-prepare", "roundtrip-prepare", "replay:"]) {
         expect(runner).not.toContain(`  ${legacy}`);
+      }
+
+      const metisCliIndex = readFileSync(resolve(repoRoot, "src/metis/cli/index.ts"), "utf8");
+      expect(metisCliIndex).not.toContain("./replay.js");
+      for (const module of ["prepare", "basis-audit", "core-classification", "roundtrip-judgment", "replay", "submit", "continue"]) {
+        expect(existsSync(resolve(repoRoot, `src/metis/cli/${module}.ts`)), module).toBe(false);
       }
     });
   });

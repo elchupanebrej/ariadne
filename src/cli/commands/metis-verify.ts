@@ -1,23 +1,16 @@
-import { hasHelp, parseOptions, parseOutputFormat, syntaxError, type CliIO } from "../contract.js";
+import { hasHelp, parseOptions, parseOutputFormat, type CliIO } from "../contract.js";
 import { TalosVerificationHarness } from "../../metis/talos/index.js";
 
-const TALOS_USAGE = `Usage:
-  ariadne talos [verify] [--format json|human] [--storage <path>] [--workflows <path>]
-`;
+const VERIFY_USAGE =
+  "Usage: ariadne metis verify [--format json|human] [--storage <path>] [--workflows <path>]";
 
-export async function runTalos(args: readonly string[], io: CliIO): Promise<number> {
-  const usage = "Usage: ariadne talos [verify] [--format json|human] [--storage <path>] [--workflows <path>]";
+export async function runMetisVerify(args: readonly string[], io: CliIO): Promise<number> {
   if (hasHelp(args)) {
-    io.stdout.write(`${usage}\n`);
+    io.stdout.write(`${VERIFY_USAGE}\n`);
     return 0;
   }
 
-  let restArgs = args;
-  if (args[0] === "verify") {
-    restArgs = args.slice(1);
-  }
-
-  const { format, rest } = parseOutputFormat(restArgs, ["json", "human"], "human", usage);
+  const { format, rest } = parseOutputFormat(args, ["json", "human"], "human", VERIFY_USAGE);
   const parsed = parseOptions(
     rest,
     [
@@ -25,7 +18,7 @@ export async function runTalos(args: readonly string[], io: CliIO): Promise<numb
       { name: "workflows", takesValue: true },
       { name: "json" },
     ],
-    usage,
+    VERIFY_USAGE,
   );
 
   const isJson = format === "json" || parsed.flags.has("json");
@@ -37,7 +30,7 @@ export async function runTalos(args: readonly string[], io: CliIO): Promise<numb
 
   if (isJson) {
     io.stdout.write(
-      `${JSON.stringify({ status: "success", command: "talos", subcommand: "verify", data: report }, null, 2)}\n`,
+      `${JSON.stringify({ status: "success", command: "metis", subcommand: "verify", data: report }, null, 2)}\n`,
     );
     return report.verdict === "PASS" ? 0 : 1;
   }

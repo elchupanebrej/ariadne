@@ -93,6 +93,9 @@ ariadne metis daemon --config <config.json> [--poll-interval <sec>] [--once]
 ariadne metis resume-assimilation --submission <path> [--run-id <id>]
 ariadne metis verify [--format json|human]
 
+`ariadne metis verify` is the only verification entry point. There is no top-level
+`ariadne talos` alias; Talos remains the internal verification harness name.
+
 ariadne metis compose start --request <file> --out <analysis-root>
 ariadne metis compose status --run <id>
 ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09

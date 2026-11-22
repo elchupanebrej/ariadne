@@ -8,7 +8,7 @@ import { FileAnalysisArtifactStore } from "../../metis/composition/store.js";
 import { WorkSubmissionSchema } from "../../metis/composition/types.js";
 import { runMetisCli } from "../../metis/cli/index.js";
 import { DEFAULT_METIS_STORAGE_DIR } from "../../metis/ingestion/storage.js";
-import { runTalos } from "./talos.js";
+import { runMetisVerify } from "./metis-verify.js";
 
 const METIS_USAGE = `Usage:
   ariadne metis status [--format json|human] [--storage <path>]
@@ -64,7 +64,7 @@ export async function runMetis(args: readonly string[], io: CliIO): Promise<numb
     return await runMetisResumeAssimilation(subArgs, io);
   }
   if (subcommand === "verify") {
-    return await runTalos(["verify", ...subArgs], io);
+    return await runMetisVerify(subArgs, io);
   }
   if (METIS_DELEGATED_SUBCOMMANDS.has(subcommand)) {
     const result = await runMetisCli(args, { cwd: io.cwd });

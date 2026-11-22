@@ -311,7 +311,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
   });
 });
 
-describe("Ariadne CLI talos command", () => {
+describe("Ariadne CLI metis verify command", () => {
   let tempDir: string;
 
   beforeEach(async () => {
@@ -322,7 +322,7 @@ describe("Ariadne CLI talos command", () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it("executes ariadne talos in human and json format", async () => {
+  it("executes ariadne metis verify in human and json format", async () => {
     const storageRoot = join(tempDir, "storage");
     const workflowsDir = join(tempDir, "workflows");
     await emitDefaultMacroWorkflows(workflowsDir);
@@ -331,7 +331,7 @@ describe("Ariadne CLI talos command", () => {
     const stdoutHuman = createMemoryWritable();
     const stderrHuman = createMemoryWritable();
     const codeHuman = await runCli(
-      ["talos", "verify", "--storage", storageRoot, "--workflows", workflowsDir],
+      ["metis", "verify", "--storage", storageRoot, "--workflows", workflowsDir],
       {
         cwd: tempDir,
         stdout: stdoutHuman.stream,
@@ -346,7 +346,7 @@ describe("Ariadne CLI talos command", () => {
     const stdoutJson = createMemoryWritable();
     const stderrJson = createMemoryWritable();
     const codeJson = await runCli(
-      ["talos", "--format", "json", "--storage", storageRoot, "--workflows", workflowsDir],
+      ["metis", "verify", "--format", "json", "--storage", storageRoot, "--workflows", workflowsDir],
       {
         cwd: tempDir,
         stdout: stdoutJson.stream,
@@ -356,7 +356,8 @@ describe("Ariadne CLI talos command", () => {
     expect(codeJson).toBe(0);
     const parsed = JSON.parse(stdoutJson.read());
     expect(parsed.status).toBe("success");
-    expect(parsed.command).toBe("talos");
+    expect(parsed.command).toBe("metis");
+    expect(parsed.subcommand).toBe("verify");
     expect(parsed.data.verdict).toBe("PASS");
   });
 });
