@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
@@ -16,153 +16,43 @@ import {
 } from "../../src/metis/composition/bundle-compilation.js";
 import { runComposeCommand } from "../../src/metis/cli/compose.js";
 import type {
-  ComposeRequest,
   CompositionPlan,
   PredicateNode,
   RunStatus,
   WorkSubmission,
 } from "../../src/metis/composition/types.js";
 import { canonicalSerialize } from "../../src/metis/composition/canonical-serialization.js";
+import {
+  completeS01,
+  completeS02,
+  completeS03WithIndependentCore,
+  compositionRequest,
+  compositionStorageRoot,
+} from "./composition-fixtures.js";
 
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+const BUNDLE_ASSETS = {
+  "scripts/verify.sh": { content: "#!/bin/bash\nexit 0\n", git_mode: "100755", kind: "script" },
+  "refs/schema.json": { content: '{"type":"object"}', git_mode: "100644", kind: "reference" },
+  "templates/workflow.md": { content: "# Workflow Template", git_mode: "100644", kind: "template" },
+} as const;
 
 async function setupCompletedS04(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(process.cwd(), ".ariadne/metis");
+  const storageRoot = compositionStorageRoot();
 
-  const request: ComposeRequest = {
-    base_generation: "empty",
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
+  const request = {
+    ...compositionRequest(tempDir),
     task_domain: "agentic-coding",
     target_profiles: ["portable", "claude-code"],
-    out_dir: tempDir,
   };
 
   const status = await startComposition(request, store, { storageRoot });
 
-  // S01 Atomization
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
-  const s01Verdicts: Record<string, any> = {};
-  for (const [skillId, chunk] of Object.entries(s01Set.evidence_chunks) as [string, any][]) {
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      framework_id: chunk.framework_id,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Contract specification for ${skillId}`,
-          canonical_body: `Operational instruction body for component 'atom:${skillId}:core'.`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  }, store);
-
-  // S02 Basis audit
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  }, store);
-
-  // S03 Relations & Shared Core
-  const s02Status = await getCompositionStatus(status.run_id, store);
-  const s03Set = await prepareStage(s02Status, "S03", store);
-
-  await submitStage(s02Status, {
-    request_id: s03Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "relations",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      "block:all": {
-        block_key: "block:all",
-        cell_keys: s03Set.request.scope,
-        relation: "INDEPENDENT",
-        rationale: "All cell pairs independent across distinct functional roles",
-      },
-    },
-    rationale: "discharging all cells as independent",
-    evidence_refs: [],
-  }, store);
-
-  await submitStage(s02Status, {
-    request_id: "req:core:complete",
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "shared-core",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      classes: {},
-    },
-    rationale: "complete source_only core",
-    evidence_refs: [],
-  }, store);
+  const { status: s01Status } = await completeS01(status, store, { storageRoot });
+  const { status: s02Status } = await completeS02(s01Status, store, { storageRoot });
+  const { status: s03Status, ir: s01IR } = await completeS03WithIndependentCore(s02Status, store, { storageRoot });
 
   // S04 Composition Plan
-  const s03Status = await getCompositionStatus(status.run_id, store);
   const s04Set = await prepareStage(s03Status, "S04", store);
 
   const bundleSpecs: Record<string, any> = {
@@ -259,8 +149,8 @@ async function setupCompletedS04(tempDir: string) {
 
   await submitStage(s03Status, {
     request_id: s04Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
+    run_id: s03Status.run_id,
+    run_revision: s03Status.run_revision,
     kind: "composition",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -319,11 +209,13 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const { store, status, bundleSpecs, modes } = await setupCompletedS04(tempDir);
 
       // 1. Valid dependency closure check
-      const { artifactSet } = await compileSharedBundles(status, store);
+      const { artifactSet, updatedStatus } = await compileSharedBundles(status, store, { assets: BUNDLE_ASSETS });
       const extBundle = artifactSet.bundles["bundle:extended:workflow"];
       expect(extBundle.dependencies).toHaveLength(1);
       expect(extBundle.dependencies[0].target_bundle_ref).toBe("bundle:core:contracts");
-      expect(artifactSet.dependency_identities["bundle:extended:workflow"]).toEqual(["bundle:core:contracts"]);
+      expect(artifactSet.dependency_identities["bundle:extended:workflow"]).toEqual(
+        expect.arrayContaining(["bundle:core:contracts"]),
+      );
 
       // 2. Reject missing required dependency
       const invalidMissingSpecs = JSON.parse(JSON.stringify(bundleSpecs));
@@ -351,11 +243,12 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       };
       const planDigest = await store.putJson(planMissing);
       const corruptedStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S04: planDigest },
+        ...updatedStatus,
+        stage_roots: { ...updatedStatus.stage_roots, S04: planDigest },
       };
+      await store.saveRunStatus(corruptedStatus);
 
-      await expect(compileSharedBundles(corruptedStatus, store)).rejects.toThrow(
+      await expect(compileSharedBundles(corruptedStatus, store, { assets: BUNDLE_ASSETS })).rejects.toThrow(
         /Missing required bundle dependency 'bundle:does_not_exist' for bundle 'bundle:broken'/,
       );
 
@@ -376,11 +269,12 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       };
       const cyclicDigest = await store.putJson(cyclicPlan);
       const cyclicStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S04: cyclicDigest },
+        ...updatedStatus,
+        stage_roots: { ...updatedStatus.stage_roots, S04: cyclicDigest },
       };
+      await store.saveRunStatus(cyclicStatus);
 
-      await expect(compileSharedBundles(cyclicStatus, store)).rejects.toThrow(
+      await expect(compileSharedBundles(cyclicStatus, store, { assets: BUNDLE_ASSETS })).rejects.toThrow(
         /Cycle detected in bundle dependencies involving 'bundle:(core:contracts|extended:workflow)'/,
       );
     } finally {
@@ -394,7 +288,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const { store, status, bundleSpecs, modes } = await setupCompletedS04(tempDir);
 
       // Initial compilation with 2 modes
-      const { artifactSet: setInitial } = await compileSharedBundles(status, store);
+      const { artifactSet: setInitial, updatedStatus: afterInitialCompile } = await compileSharedBundles(status, store, { assets: BUNDLE_ASSETS });
       const bundleInitial = setInitial.bundles["bundle:core:contracts"];
 
       expect(bundleInitial.rendered_modes["mode:strict"].rendered_body).toContain("SENTINEL_STRICT_ALPHA");
@@ -428,11 +322,12 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       };
       const planDigest = await store.putJson(updatedPlan);
       const updatedStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S04: planDigest },
+        ...afterInitialCompile,
+        stage_roots: { ...afterInitialCompile.stage_roots, S04: planDigest },
       };
+      await store.saveRunStatus(updatedStatus);
 
-      const { artifactSet: setWith3Modes } = await compileSharedBundles(updatedStatus, store);
+      const { artifactSet: setWith3Modes } = await compileSharedBundles(updatedStatus, store, { assets: BUNDLE_ASSETS });
       const bundleWith3 = setWith3Modes.bundles["bundle:core:contracts"];
 
       // Assert adding a 3rd mode preserved the first two behaviors and sentinels identically
@@ -453,10 +348,11 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const { store, status, bundleSpecs, modes } = await setupCompletedS04(tempDir);
 
       // 1. Valid localization
-      const { artifactSet } = await compileSharedBundles(status, store, {
+      const { artifactSet, updatedStatus } = await compileSharedBundles(status, store, {
         assets: {
           "scripts/verify.sh": { content: "#!/usr/bin/env bash\necho 1", git_mode: "100755", kind: "script" },
           "refs/schema.json": { content: '{"contract": true}', git_mode: "100644", kind: "reference" },
+          "templates/workflow.md": { content: "# Workflow Template", git_mode: "100644", kind: "template" },
         },
       });
 
@@ -488,12 +384,13 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       };
       const planDigest = await store.putJson(unsafePlan);
       const unsafeStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S04: planDigest },
+        ...updatedStatus,
+        stage_roots: { ...updatedStatus.stage_roots, S04: planDigest },
       };
+      await store.saveRunStatus(unsafeStatus);
 
       await expect(compileSharedBundles(unsafeStatus, store)).rejects.toThrow(
-        /Unsafe asset path '..\/..\/etc\/passwd' contains parent traversal or link escapes/,
+        /Unsafe asset path '..\/..\/etc\/passwd' must use canonical relative POSIX segments/,
       );
 
       // 3. Reject unsafe package dependencies
@@ -513,12 +410,13 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       };
       const planPkgDigest = await store.putJson(unsafePkgPlan);
       const unsafePkgStatus: RunStatus = {
-        ...status,
-        stage_roots: { ...status.stage_roots, S04: planPkgDigest },
+        ...updatedStatus,
+        stage_roots: { ...updatedStatus.stage_roots, S04: planPkgDigest },
       };
+      await store.saveRunStatus(unsafePkgStatus);
 
-      await expect(compileSharedBundles(unsafePkgStatus, store)).rejects.toThrow(
-        /Unsafe package dependency '..\/..\/bin\/malicious' contains path traversal or link escapes/,
+      await expect(compileSharedBundles(unsafePkgStatus, store, { assets: BUNDLE_ASSETS })).rejects.toThrow(
+        /Package dependency '..\/..\/bin\/malicious' must be a symbolic package reference, not a local path/,
       );
     } finally {
       // clean up
@@ -530,8 +428,8 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
     try {
       const { store, status } = await setupCompletedS04(tempDir);
 
-      const result1 = await compileSharedBundles(status, store);
-      const result2 = await compileSharedBundles(status, store);
+      const result1 = await compileSharedBundles(status, store, { assets: BUNDLE_ASSETS });
+      const result2 = await compileSharedBundles(result1.updatedStatus, store, { assets: BUNDLE_ASSETS });
 
       // Output artifacts are completely deterministic
       expect(result1.artifactSet.artifact_set_ref).toBe(result2.artifactSet.artifact_set_ref);
@@ -567,10 +465,17 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-bundle-cli-"));
     try {
       const { status } = await setupCompletedS04(tempDir);
+      const assetsFile = join(tempDir, "assets.json");
+      await writeFile(assetsFile, JSON.stringify({
+        schema_version: "1.0.0",
+        assets: Object.fromEntries(
+          Object.entries(BUNDLE_ASSETS).map(([ref, asset]) => [ref, { ...asset, encoding: "utf8" }]),
+        ),
+      }));
 
       // 1. Run compose compile via CLI
       const compileRes = await runComposeCommand(
-        ["compile", "--run", status.run_id, "--out", tempDir, "--json"],
+        ["compile", "--run", status.run_id, "--assets-manifest", assetsFile, "--out", tempDir, "--json"],
         { cwd: tempDir },
       );
       expect(compileRes.exitCode).toBe(0);

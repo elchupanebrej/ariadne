@@ -16,147 +16,27 @@ import {
   validatePredicateAST,
 } from "../../src/metis/composition/composition-plan.js";
 import type {
-  ComposeRequest,
   CompositionPlan,
   PredicateNode,
-  SkillAtomizationVerdict,
   WorkSubmission,
 } from "../../src/metis/composition/types.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import {
+  completeS01,
+  completeS02,
+  completeS03WithIndependentCore,
+  compositionRequest,
+  compositionStorageRoot,
+} from "./composition-fixtures.js";
 
 async function setupCompletedS03(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const request: ComposeRequest = {
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
-    base_generation: "empty",
-    out_dir: tempDir,
-  };
+  const storageRoot = compositionStorageRoot();
+  const status = await startComposition(compositionRequest(tempDir), store, { storageRoot });
 
-  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
-  const status = await startComposition(request, store, { storageRoot });
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
+  const { status: s01Status } = await completeS01(status, store, { storageRoot });
+  const { status: s02Status } = await completeS02(s01Status, store, { storageRoot });
+  const { status: postS03, ir: s01IR } = await completeS03WithIndependentCore(s02Status, store, { storageRoot });
 
-  // Complete S01
-  const s01Verdicts: Record<string, SkillAtomizationVerdict> = {};
-  for (const skillId of s01Set.request.scope) {
-    const chunk = s01Set.evidence_chunks[skillId] as any;
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Contract specification for ${skillId}`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  }, store);
-
-  // Complete S02
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  }, store);
-
-  // Complete S03 Relations & Shared Core
-  const currentStatus = await getCompositionStatus(status.run_id, store);
-  const s03Set = await prepareStage(currentStatus, "S03", store);
-
-  await submitStage(currentStatus, {
-    request_id: s03Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "relations",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      "block:all": {
-        block_key: "block:all",
-        cell_keys: s03Set.request.scope,
-        relation: "INDEPENDENT",
-        rationale: "All cell pairs independent across distinct functional roles",
-      },
-    },
-    rationale: "discharging all cells as independent",
-    evidence_refs: [],
-  }, store);
-
-  await submitStage(currentStatus, {
-    request_id: "req:core:complete",
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "shared-core",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      classes: {},
-    },
-    rationale: "complete source_only core",
-    evidence_refs: [],
-  }, store);
-
-  const postS03 = await getCompositionStatus(status.run_id, store);
   expect(postS03.stage).toBe("S03");
   expect(postS03.stage_roots.S03).toBeDefined();
 
@@ -219,10 +99,11 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-plan-"));
     try {
       const { store, status, s01IR } = await setupCompletedS03(tempDir);
+      await prepareStage(status, "S04", store);
 
       // 1. Dependency cycle in bundles
       const cyclicSubmission: WorkSubmission = {
-        request_id: "req:plan:cyclic",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "composition",
@@ -268,7 +149,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
 
       // 2. Mode with label list alone or missing body
       const invalidModeSubmission: WorkSubmission = {
-        request_id: "req:plan:bad-mode",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "composition",
@@ -308,7 +189,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
 
       // 3. Missing source realization recipe
       const missingRealizationSubmission: WorkSubmission = {
-        request_id: "req:plan:missing-real",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "composition",

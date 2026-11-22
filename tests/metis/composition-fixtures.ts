@@ -70,7 +70,8 @@ export function skillAtomizationVerdict(
         ref: options.atomRef ?? `atom:${skillId}:core`,
         dimension: "Contracts",
         normative_statement: options.normativeStatement ?? `Contract specification for ${skillId}`,
-        canonical_body: options.canonicalBody ?? `Canonical operational instruction body for '${skillId}'.`,
+        canonical_body: options.canonicalBody
+          ?? `Operational instruction body for component 'atom:${skillId}:core'. Canonical operational instruction body for '${skillId}'.`,
         spans: [chunk.frontmatter_span],
         origin: "source",
       },
