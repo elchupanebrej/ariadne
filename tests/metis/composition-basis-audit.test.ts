@@ -12,80 +12,24 @@ import {
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type {
-  ComposeRequest,
-  SkillAtomizationVerdict,
-  WorkSubmission,
-} from "../../src/metis/composition/types.js";
+import type { WorkSubmission } from "../../src/metis/composition/types.js";
 import { BasisAuditError } from "../../src/metis/composition/basis-audit.js";
+import {
+  basisAuditSubmission,
+  completeS01,
+  compositionRequest,
+  compositionStorageRoot,
+  skillAtomizationVerdict,
+  type SkillVerdictBuilder,
+} from "./composition-fixtures.js";
 
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
-
-async function setupCompletedS01(tempDir: string) {
+async function setupCompletedS01(tempDir: string, options: { skillVerdict?: SkillVerdictBuilder } = {}) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const request: ComposeRequest = {
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
-    base_generation: "empty",
-    out_dir: tempDir,
-  };
+  const storageRoot = compositionStorageRoot();
+  const status = await startComposition(compositionRequest(tempDir), store, { storageRoot });
 
-  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
-  const status = await startComposition(request, store, { storageRoot });
-  const workSet = await prepareStage(status, "S01", store, { storageRoot });
-
-  // Complete all 53 skills in S01
-  const verdicts: Record<string, SkillAtomizationVerdict> = {};
-  for (const skillId of workSet.request.scope) {
-    const chunk = workSet.evidence_chunks[skillId] as any;
-    verdicts[skillId] = {
-      skill_id: skillId,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Core contract and operational boundary for ${skillId}`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Must adhere to documented workflow invariants in ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  const s01Submission: WorkSubmission = {
-    request_id: workSet.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts,
-    rationale: "Valid complete atomization across all 53 skills",
-    evidence_refs: [`ev:s01:all_53`],
-  };
-
-  const submitRes = await submitStage(status, s01Submission, store);
-  expect(submitRes.stage_status).toBe("S01_complete");
-  const currentStatus = await getCompositionStatus(status.run_id, store);
+  const { status: currentStatus, result } = await completeS01(status, store, { storageRoot, ...options });
+  expect(result.stage_status).toBe("S01_complete");
   expect(currentStatus.stage).toBe("S01");
   expect(currentStatus.stage_roots.S01).toBeDefined();
 
@@ -175,12 +119,27 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
   it("detects within-source redundancy and rejects discharging normative obligations via remainder", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-basis-"));
     try {
-      const { store, status } = await setupCompletedS01(tempDir);
+      // Give each skill a sibling atom so within-source redundancy can be expressed.
+      const { store, status } = await setupCompletedS01(tempDir, {
+        skillVerdict: (skillId, chunk) => {
+          const verdict = skillAtomizationVerdict(skillId, chunk);
+          verdict.atoms.push({
+            ref: `atom:${skillId}:sibling`,
+            dimension: "Verification",
+            normative_statement: `Independent verification duty for ${skillId}`,
+            spans: [chunk.frontmatter_span],
+            origin: "source",
+          });
+          return verdict;
+        },
+      });
       const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-      const sampleAtomRef = Object.keys(s01IR.atoms)[0];
       const sampleObRef = Object.keys(s01IR.obligations)[0];
+      const [, redundantSkill] = Object.entries(s01IR.skills as Record<string, any>)
+        .find(([, skill]) => skill.atoms.length > 1)!;
+      const [atomA, atomB] = redundantSkill.atoms;
 
-      // 1. Within-source redundancy detected
+      // 1. Within-source redundancy is a visible negative finding, not an accepted audit
       const redundantSubmission: WorkSubmission = {
         request_id: status.next_request!.request_id,
         run_id: status.run_id,
@@ -188,14 +147,14 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
-          [sampleAtomRef]: {
-            atom_ref: sampleAtomRef,
+          [atomA.ref]: {
+            atom_ref: atomA.ref,
             atomicity_judgment: "accepted",
             responsibility_rationale: "Provides the sole invariant specification for code standards adherence",
             removal_witness: "Removing this removes standard adherence verification entirely",
             within_source_independence: {
               is_independent: false,
-              redundancy_with: ["atom:other:redundant"],
+              redundancy_with: [atomB.ref],
             },
           },
         },
@@ -203,15 +162,16 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         evidence_refs: [],
       };
 
-      await expect(submitStage(status, redundantSubmission, store)).rejects.toThrow(
-        /within-source redundancy is detected/,
-      );
+      const redundantResult = await submitStage(status, redundantSubmission, store);
+      expect(redundantResult.stage_status).toBe("incomplete");
+      expect(redundantResult.conflicts).toContain(`atom:${atomA.ref}:redundant`);
+      const afterRedundancy = await getCompositionStatus(status.run_id, store);
 
       // 2. Remainder attempting to discharge mandatory obligation
       const remainderSubmission: WorkSubmission = {
-        request_id: status.next_request!.request_id,
-        run_id: status.run_id,
-        run_revision: status.run_revision,
+        request_id: afterRedundancy.next_request!.request_id,
+        run_id: afterRedundancy.run_id,
+        run_revision: afterRedundancy.run_revision,
         kind: "basis-audit",
         submitter_id: "agent:test",
         verdicts: {
@@ -275,52 +235,23 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
     }
   });
 
-  it("accepts valid basis audit across all atoms and obligations, advancing to AcceptedBasis and preparing S03", async () => {
+  it("accepts valid basis audit across all atoms, obligations, and source units, advancing to AcceptedBasis and preparing S03", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-basis-"));
     try {
       const { store, status, storageRoot } = await setupCompletedS01(tempDir);
       const basisSet = await prepareStage(status, "S02", store, { storageRoot });
 
-      // Build complete valid verdicts for all 53 atoms and 53 obligations
-      const verdicts: Record<string, any> = {};
-
       const s01Root = status.stage_roots.S01!;
       const s01IR = (await store.getJson(s01Root)) as any;
 
-      for (const atomRef of Object.keys(s01IR.atoms)) {
-        verdicts[atomRef] = {
-          atom_ref: atomRef,
-          atomicity_judgment: "accepted",
-          responsibility_rationale: `Sole cohesive authority for defining the operational bounds of ${atomRef}`,
-          removal_witness: `Omitting ${atomRef} removes runtime interface validation and causes client failure`,
-          within_source_independence: { is_independent: true },
-        };
-      }
-
-      for (const obRef of Object.keys(s01IR.obligations)) {
-        const skillId = s01IR.obligations[obRef].skill_membership;
-        verdicts[obRef] = {
-          obligation_ref: obRef,
-          coverage_judgment: "covered",
-          covering_atom_refs: [`atom:${skillId}:core`],
-          disposition: "covered_by_atom",
-        };
-      }
-
-      const validSubmission: WorkSubmission = {
-        request_id: basisSet.request.request_id,
-        run_id: status.run_id,
-        run_revision: status.run_revision,
-        kind: "basis-audit",
-        submitter_id: "agent:test-oracle",
-        verdicts,
-        rationale: "Complete validated basis audit with independent atoms and full obligation coverage",
+      const validSubmission = basisAuditSubmission(status, basisSet, s01IR, {
         evidence_refs: ["ev:basis:complete"],
-      };
+      });
 
       const submitRes = await submitStage(status, validSubmission, store);
       expect(submitRes.stage_status).toBe("advanced");
-      expect(submitRes.resolved_keys.length).toBe(106);
+      // 53 atoms + 53 obligations + 44 non-skill source units
+      expect(submitRes.resolved_keys.length).toBe(150);
 
       const updated = await getCompositionStatus(status.run_id, store);
       expect(updated.stage).toBe("S02");
@@ -333,6 +264,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(acceptedBasis.whole_source_coverage_verified).toBe(true);
       expect(acceptedBasis.total_atoms).toBe(53);
       expect(acceptedBasis.total_obligations).toBe(53);
+      expect(acceptedBasis.total_source_units).toBe(44);
 
       // Verify S03 next request prepared
       expect(updated.next_request?.stage).toBe("S03");
@@ -370,7 +302,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
             relationships: [],
           },
         },
-        supersedes: [sampleSkillId],
+        supersedes: [s01IR.verdict_refs[sampleSkillId]],
         rationale: "Refining atom statement",
         evidence_refs: ["ev:supersede"],
       };

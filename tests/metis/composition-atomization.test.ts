@@ -1,58 +1,45 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
-  continueComposition,
   getCompositionStatus,
   prepareStage,
   showWorkRequest,
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type {
-  ComposeRequest,
-  SkillAtomizationVerdict,
-  WorkSubmission,
-} from "../../src/metis/composition/types.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import type { WorkSubmission } from "../../src/metis/composition/types.js";
+import {
+  atomizationVerdicts,
+  compositionRequest,
+  compositionStorageRoot,
+  PINNED_MATT_POCOCK,
+  PINNED_SUPERPOWERS,
+  skillAtomizationVerdict,
+} from "./composition-fixtures.js";
 
 describe("S01 Revision-Bound External Atomization", () => {
   it("prepares S01 atomization work request with full source spans and paginates evidence", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-atom-"));
     try {
       const store = new FileAnalysisArtifactStore(tempDir);
-      const request: ComposeRequest = {
-        sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
-        base_generation: "empty",
-        out_dir: tempDir,
-      };
+      const request = compositionRequest(tempDir, [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS]);
 
-      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
+      const storageRoot = compositionStorageRoot();
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
+      // The S01 scope covers every skill and every non-excluded source unit.
       expect(workSet.request.stage).toBe("S01");
       expect(workSet.request.kind).toBe("atomization");
-      expect(workSet.request.scope).toHaveLength(53);
+      expect(workSet.request.scope).toHaveLength(97);
 
       // Verify each evidence chunk has frontmatter, sections, and raw content
       const chunkKeys = Object.keys(workSet.evidence_chunks);
-      expect(chunkKeys).toHaveLength(53);
+      expect(chunkKeys).toHaveLength(97);
 
       const firstKey = chunkKeys[0];
       const chunk = workSet.evidence_chunks[firstKey];
@@ -63,8 +50,8 @@ describe("S01 Revision-Bound External Atomization", () => {
       // Test showWorkRequest pagination
       const page1 = await showWorkRequest(workSet.request.request_id, store, 1, 10);
       expect(page1.page).toBe(1);
-      expect(page1.total_items).toBe(53);
-      expect(page1.total_pages).toBe(6);
+      expect(page1.total_items).toBe(97);
+      expect(page1.total_pages).toBe(10);
       expect(page1.items).toHaveLength(10);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -75,41 +62,21 @@ describe("S01 Revision-Bound External Atomization", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-accum-"));
     try {
       const store = new FileAnalysisArtifactStore(tempDir);
-      const request: ComposeRequest = {
-        sources: [PINNED_MATT_POCOCK],
-        base_generation: "empty",
-        out_dir: tempDir,
-      };
+      const request = compositionRequest(tempDir, [PINNED_MATT_POCOCK]);
 
-      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
+      const storageRoot = compositionStorageRoot();
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
       const targetSkillId = workSet.request.scope[0];
       const chunk = workSet.evidence_chunks[targetSkillId];
+      if ("kind" in chunk) throw new Error("Expected a skill evidence chunk");
 
-      const validVerdict: SkillAtomizationVerdict = {
-        skill_id: targetSkillId,
-        atoms: [
-          {
-            ref: `cmp:${targetSkillId}:Operations:execute`,
-            dimension: "Operations",
-            normative_statement: "Execute the primary skill operation.",
-            spans: [chunk.sections[0].span],
-            origin: "source",
-          },
-        ],
-        obligations: [
-          {
-            ref: `ob:${targetSkillId}:mandatory_rule`,
-            skill_membership: targetSkillId,
-            normative_statement: "Must follow the documented rule.",
-            spans: [chunk.sections[0].span],
-            strength: "mandatory",
-          },
-        ],
-        relationships: [],
-      };
+      const validVerdict = skillAtomizationVerdict(targetSkillId, chunk, {
+        atomRef: `cmp:${targetSkillId}:Operations:execute`,
+        obligationRef: `ob:${targetSkillId}:mandatory_rule`,
+        normativeStatement: "Execute the primary skill operation.",
+      });
 
       const submission: WorkSubmission = {
         request_id: workSet.request.request_id,
@@ -127,7 +94,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       // First submission succeeds
       const result = await submitStage(status, submission, store);
       expect(result.resolved_keys).toEqual([targetSkillId]);
-      expect(result.pending_keys).toHaveLength(37); // 38 - 1 = 37 remaining
+      expect(result.pending_keys).toHaveLength(workSet.request.scope.length - 1);
       expect(result.stage_status).toBe("S01_pending");
 
       // Verify status remains awaiting_judgment because S01 is partial
@@ -149,9 +116,12 @@ describe("S01 Revision-Bound External Atomization", () => {
       );
 
       // Explicit supersession succeeds and invalidates prior ref
+      const accumulated = (await store.getJson<{ verdict_refs: Record<string, string> }>(
+        updatedStatus.stage_roots.S01_accumulated!,
+      ))!;
       const supersedingSubmission: WorkSubmission = {
         ...submission,
-        supersedes: [targetSkillId],
+        supersedes: [accumulated.verdict_refs[targetSkillId]],
         rationale: "Refined atomization with updated boundary.",
       };
       const superResult = await submitStage(updatedStatus, supersedingSubmission, store);
@@ -184,42 +154,14 @@ describe("S01 Revision-Bound External Atomization", () => {
     try {
       const store = new FileAnalysisArtifactStore(tempDir);
       // Use a single-source request for fast completeness verification
-      const request: ComposeRequest = {
-        sources: [PINNED_MATT_POCOCK],
-        base_generation: "empty",
-        out_dir: tempDir,
-      };
+      const request = compositionRequest(tempDir, [PINNED_MATT_POCOCK]);
 
-      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
+      const storageRoot = compositionStorageRoot();
       const status = await startComposition(request, store, { storageRoot });
       const workSet = await prepareStage(status, "S01", store, { storageRoot });
 
-      // Build verdicts for all 38 skills
-      const allVerdicts: Record<string, SkillAtomizationVerdict> = {};
-      for (const skillId of workSet.request.scope) {
-        const chunk = workSet.evidence_chunks[skillId];
-        allVerdicts[skillId] = {
-          skill_id: skillId,
-          atoms: [
-            {
-              ref: `cmp:${skillId}:Operations:op`,
-              dimension: "Operations",
-              normative_statement: `Operation for ${skillId}`,
-              spans: [chunk.sections[0].span],
-              origin: "source",
-            },
-          ],
-          obligations: [
-            {
-              ref: `ob:${skillId}:rule`,
-              skill_membership: skillId,
-              normative_statement: `Obligation for ${skillId}`,
-              spans: [chunk.sections[0].span],
-            },
-          ],
-          relationships: [],
-        };
-      }
+      // Every skill and every non-excluded source unit is atomized.
+      const allVerdicts = atomizationVerdicts(workSet);
 
       const fullSubmission: WorkSubmission = {
         request_id: workSet.request.request_id,
@@ -228,12 +170,12 @@ describe("S01 Revision-Bound External Atomization", () => {
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: allVerdicts,
-        rationale: "Full atomization of all 38 Matt Pocock skills.",
+        rationale: "Full atomization of all Matt Pocock skills and source units.",
         evidence_refs: Object.keys(allVerdicts).map((k) => `ref:${k}`),
       };
 
       const result = await submitStage(status, fullSubmission, store);
-      expect(result.resolved_keys).toHaveLength(38);
+      expect(result.resolved_keys).toHaveLength(workSet.request.scope.length);
       expect(result.pending_keys).toHaveLength(0);
       expect(result.stage_status).toBe("S01_complete");
 
@@ -246,7 +188,9 @@ describe("S01 Revision-Bound External Atomization", () => {
       expect(finalStatus.next_request).toBeDefined();
       expect(finalStatus.next_request?.stage).toBe("S02");
       expect(finalStatus.next_request?.kind).toBe("basis-audit");
-      expect(finalStatus.next_request?.scope).toHaveLength(38); // 38 atoms
+      // The inline S02 stub scopes the atoms; prepareStage expands it to the
+      // full atom, obligation, and source-unit scope.
+      expect(finalStatus.next_request?.scope).toHaveLength(38);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -257,11 +201,7 @@ describe("S01 Revision-Bound External Atomization", () => {
     const reqFile = join(tempDir, "request.json");
     const subFile = join(tempDir, "submission.json");
     try {
-      const requestPayload: ComposeRequest = {
-        sources: [PINNED_MATT_POCOCK],
-        base_generation: "empty",
-        out_dir: tempDir,
-      };
+      const requestPayload = compositionRequest(tempDir, [PINNED_MATT_POCOCK]);
       await writeFile(reqFile, JSON.stringify(requestPayload, null, 2), "utf8");
 
       // 1. compose start
@@ -269,7 +209,9 @@ describe("S01 Revision-Bound External Atomization", () => {
         "compose", "start", "--request", reqFile, "--out", tempDir, "--json",
       ]);
       expect(startRes.exitCode).toBe(0);
-      const runId = JSON.parse(startRes.stdout).data.run_id;
+      const startJson = JSON.parse(startRes.stdout).data;
+      const runId = startJson.run_id;
+      const runRevision = startJson.run_revision;
 
       // 2. compose prepare --run <id> --stage S01
       const prepRes = await runMetisCli([
@@ -293,30 +235,15 @@ describe("S01 Revision-Bound External Atomization", () => {
       const submission: WorkSubmission = {
         request_id: requestId,
         run_id: runId,
+        run_revision: runRevision,
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: {
-          [targetSkillId]: {
-            skill_id: targetSkillId,
-            atoms: [
-              {
-                ref: `cmp:${targetSkillId}:Operations:op`,
-                dimension: "Operations",
-                normative_statement: `Operation for ${targetSkillId}`,
-                spans: [chunk.sections[0].span],
-                origin: "source",
-              },
-            ],
-            obligations: [
-              {
-                ref: `ob:${targetSkillId}:rule`,
-                skill_membership: targetSkillId,
-                normative_statement: `Rule for ${targetSkillId}`,
-                spans: [chunk.sections[0].span],
-              },
-            ],
-            relationships: [],
-          },
+          [targetSkillId]: skillAtomizationVerdict(targetSkillId, chunk, {
+            atomRef: `cmp:${targetSkillId}:Operations:op`,
+            obligationRef: `ob:${targetSkillId}:rule`,
+            normativeStatement: `Operation for ${targetSkillId}`,
+          }),
         },
         rationale: "CLI submission of first skill",
         evidence_refs: [`chunk:${chunk.file_hash}`],
