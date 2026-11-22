@@ -17,151 +17,36 @@ import {
 } from "../../src/metis/composition/source-realizations.js";
 import { runComposeCommand } from "../../src/metis/cli/compose.js";
 import type {
-  ComposeRequest,
   CompositionPlan,
   RunStatus,
 } from "../../src/metis/composition/types.js";
 import { canonicalSerialize } from "../../src/metis/composition/canonical-serialization.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import {
+  completeS01,
+  completeS02,
+  completeS03WithIndependentCore,
+  compositionRequest,
+  compositionStorageRoot,
+  PINNED_MATT_POCOCK,
+} from "./composition-fixtures.js";
 
 async function setupCompletedS04WithBundles(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(process.cwd(), ".ariadne/metis");
+  const storageRoot = compositionStorageRoot();
 
-  const request: ComposeRequest = {
-    base_generation: "empty",
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
+  const request = {
+    ...compositionRequest(tempDir),
     task_domain: "agentic-coding",
     target_profiles: ["portable", "claude-code"],
-    out_dir: tempDir,
   };
 
   const status = await startComposition(request, store, { storageRoot });
 
-  // S01 Atomization
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
-  const s01Verdicts: Record<string, any> = {};
-  for (const [skillId, chunk] of Object.entries(s01Set.evidence_chunks) as [string, any][]) {
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      framework_id: chunk.framework_id,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Contract specification for ${skillId}`,
-          canonical_body: `Canonical operational instruction body for '${skillId}'.`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  }, store);
-
-  // S02 Basis audit
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  }, store);
-
-  // S03 Relations & Shared Core
-  const s02Status = await getCompositionStatus(status.run_id, store);
-  const s03Set = await prepareStage(s02Status, "S03", store);
-
-  await submitStage(s02Status, {
-    request_id: s03Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "relations",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      "block:all": {
-        block_key: "block:all",
-        cell_keys: s03Set.request.scope,
-        relation: "INDEPENDENT",
-        rationale: "All cell pairs independent across distinct functional roles",
-      },
-    },
-    rationale: "discharging all cells as independent",
-    evidence_refs: [],
-  }, store);
-
-  await submitStage(s02Status, {
-    request_id: "req:core:complete",
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "shared-core",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      classes: {},
-    },
-    rationale: "complete source_only core",
-    evidence_refs: [],
-  }, store);
+  const { status: s01Status } = await completeS01(status, store, { storageRoot });
+  const { status: s02Status } = await completeS02(s01Status, store, { storageRoot });
+  const { status: s03Status, ir: s01IR } = await completeS03WithIndependentCore(s02Status, store, { storageRoot });
 
   // S04 Composition Plan
-  const s03Status = await getCompositionStatus(status.run_id, store);
   const s04Set = await prepareStage(s03Status, "S04", store);
 
   const bundleSpecs: Record<string, any> = {
@@ -223,8 +108,8 @@ async function setupCompletedS04WithBundles(tempDir: string) {
 
   await submitStage(s03Status, {
     request_id: s04Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
+    run_id: s03Status.run_id,
+    run_revision: s03Status.run_revision,
     kind: "composition",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -295,7 +180,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       const { store, status, bundleArtifactSet } = await setupCompletedS04WithBundles(tempDir);
 
       const { artifactSet: realizationSet } = await compilePortableSourceRealizations(status, store);
-      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationSet, store);
+      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationSet, { run_id: status.run_id, store });
 
       const trace = await loader.loadSkill("skill:mattpocock-skills:ask-matt", { active_mode: "standard" });
       expect(trace.source_skill_id).toBe("skill:mattpocock-skills:ask-matt");
@@ -317,7 +202,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       const { store, status, bundleArtifactSet } = await setupCompletedS04WithBundles(tempDir);
 
       const { artifactSet: realizationSet } = await compilePortableSourceRealizations(status, store);
-      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationSet, store);
+      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationSet, { run_id: status.run_id, store });
 
       // Facade 1: Matt Pocock
       const trace1 = await loader.loadSkill("skill:mattpocock-skills:ask-matt");
@@ -333,7 +218,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       expect(trace1.source_skill_id).toBe("skill:mattpocock-skills:ask-matt");
       expect(trace2.source_skill_id).toBe("skill:superpowers:executing-plans");
       expect(trace1.framework_id).toBe("fmk:mattpocock-skills");
-      expect(trace2.framework_id).toBe("fmk:superpowers");
+      expect(trace2.framework_id).toBe("fmk:obra-superpowers");
 
       const real1 = realizationSet.realizations["skill:mattpocock-skills:ask-matt"];
       const real2 = realizationSet.realizations["skill:superpowers:executing-plans"];
@@ -349,13 +234,28 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
     try {
       const { store, status, bundleArtifactSet } = await setupCompletedS04WithBundles(tempDir);
 
-      const { artifactSet: realizationSet } = await compilePortableSourceRealizations(status, store);
+      const { artifactSet: realizationSet, updatedStatus } = await compilePortableSourceRealizations(status, store);
 
-      // Clone bundleSet and delete the common bundle
+      // Persist a consistent S05 state whose common bundle was removed.
       const corruptedBundleSet = JSON.parse(JSON.stringify(bundleArtifactSet));
       delete corruptedBundleSet.bundles["bundle:core:contracts"];
+      const corruptedBundleRoot = await store.putJson(corruptedBundleSet);
+      const corruptedRealizationSet = { ...realizationSet, bundle_set_root: corruptedBundleRoot };
+      const corruptedRealizationRoot = await store.putJson(corruptedRealizationSet);
+      await store.saveRunStatus({
+        ...updatedStatus,
+        stage_roots: {
+          ...updatedStatus.stage_roots,
+          S05_bundles: corruptedBundleRoot,
+          S05_realizations: corruptedRealizationRoot,
+          S05: corruptedRealizationRoot,
+        },
+      });
 
-      const brokenLoader = new CandidateSkillLoader(corruptedBundleSet, realizationSet, store);
+      const brokenLoader = new CandidateSkillLoader(corruptedBundleSet, corruptedRealizationSet, {
+        run_id: status.run_id,
+        store,
+      });
 
       // Both realizations fail to load
       await expect(brokenLoader.loadSkill("skill:mattpocock-skills:ask-matt")).rejects.toThrow(
@@ -376,10 +276,10 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
 
       const { artifactSet } = await compilePortableSourceRealizations(status, store);
 
-      // Source memberships
-      expect(artifactSet.source_memberships["skill:mattpocock-skills:ask-matt"]).toEqual([
-        "bundle:core:contracts",
-      ]);
+      // Source memberships are indexed by framework and enumerate its skills
+      expect(artifactSet.source_memberships["fmk:mattpocock-skills"]).toContain(
+        "skill:mattpocock-skills:ask-matt",
+      );
 
       // Provenance
       const prov = artifactSet.provenance["skill:mattpocock-skills:ask-matt"];
@@ -402,10 +302,23 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       const planDigest = await store.putJson(corruptedPlan);
       const corruptedStatus: RunStatus = {
         ...status,
-        stage_roots: { ...status.stage_roots, S04: planDigest },
+        stage_roots: {
+          ...status.stage_roots,
+          S04: planDigest,
+          S05_bundles: undefined,
+          S05_realizations: undefined,
+          S05: undefined,
+        } as RunStatus["stage_roots"],
       };
+      await store.saveRunStatus(corruptedStatus);
 
-      await expect(compilePortableSourceRealizations(corruptedStatus, store)).rejects.toThrow(
+      const { updatedStatus: recompiled } = await compileSharedBundles(corruptedStatus, store, {
+        assets: {
+          "scripts/verify.sh": { content: "#!/bin/bash\nexit 0\n", git_mode: "100755", kind: "script" },
+        },
+      });
+
+      await expect(compilePortableSourceRealizations(recompiled, store)).rejects.toThrow(
         /Recipe for skill 'skill:mattpocock-skills:ask-matt' references non-existent bundle 'bundle:phantom:nonexistent'/,
       );
     } finally {
@@ -419,7 +332,7 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
       const { store, status } = await setupCompletedS04WithBundles(tempDir);
 
       const res1 = await compilePortableSourceRealizations(status, store);
-      const res2 = await compilePortableSourceRealizations(status, store);
+      const res2 = await compilePortableSourceRealizations(res1.updatedStatus, store);
 
       expect(res1.artifactSet.artifact_set_ref).toBe(res2.artifactSet.artifact_set_ref);
       expect(canonicalSerialize(res1.artifactSet)).toBe(canonicalSerialize(res2.artifactSet));

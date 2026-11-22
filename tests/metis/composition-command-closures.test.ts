@@ -22,150 +22,33 @@ import {
   SourceCommandError,
   CommandClosureRegistry,
 } from "../../src/metis/composition/command-closures.js";
-import type {
-  ComposeRequest,
-  SourceCommandClosure,
-} from "../../src/metis/composition/types.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import type { SourceCommandClosure } from "../../src/metis/composition/types.js";
+import {
+  completeS01,
+  completeS02,
+  completeS03WithIndependentCore,
+  compositionRequest,
+  compositionStorageRoot,
+  PINNED_MATT_POCOCK,
+} from "./composition-fixtures.js";
 
 async function setupCompletedStageS05(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const storageRoot = join(process.cwd(), ".ariadne/metis");
+  const storageRoot = compositionStorageRoot();
 
-  const request: ComposeRequest = {
-    base_generation: "empty",
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
+  const request = {
+    ...compositionRequest(tempDir),
     task_domain: "agentic-coding",
     target_profiles: ["portable", "claude-code"],
-    out_dir: tempDir,
   };
 
   const status = await startComposition(request, store, { storageRoot });
 
-  // S01 Atomization
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
-  const s01Verdicts: Record<string, any> = {};
-  for (const [skillId, chunk] of Object.entries(s01Set.evidence_chunks) as [string, any][]) {
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      framework_id: chunk.framework_id,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Contract specification for ${skillId}`,
-          canonical_body: `Canonical operational instruction body for '${skillId}'.`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  }, store);
-
-  // S02 Basis audit
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  }, store);
-
-  // S03 Relations & Shared Core
-  const s02Status = await getCompositionStatus(status.run_id, store);
-  const s03Set = await prepareStage(s02Status, "S03", store);
-
-  await submitStage(s02Status, {
-    request_id: s03Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "relations",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      "block:all": {
-        block_key: "block:all",
-        cell_keys: s03Set.request.scope,
-        relation: "INDEPENDENT",
-        rationale: "All cell pairs independent across distinct functional roles",
-      },
-    },
-    rationale: "discharging all cells as independent",
-    evidence_refs: [],
-  }, store);
-
-  await submitStage(s02Status, {
-    request_id: "req:core:complete",
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "shared-core",
-    submitter_id: "agent:test-oracle",
-    verdicts: {
-      classes: {},
-    },
-    rationale: "complete source_only core",
-    evidence_refs: [],
-  }, store);
+  const { status: s01Status } = await completeS01(status, store, { storageRoot });
+  const { status: s02Status } = await completeS02(s01Status, store, { storageRoot });
+  const { status: s03Status, ir: s01IR } = await completeS03WithIndependentCore(s02Status, store, { storageRoot });
 
   // S04 Composition Plan
-  const s03Status = await getCompositionStatus(status.run_id, store);
   const s04Set = await prepareStage(s03Status, "S04", store);
 
   const bundleSpecs: Record<string, any> = {
@@ -231,8 +114,8 @@ async function setupCompletedStageS05(tempDir: string) {
 
   await submitStage(s03Status, {
     request_id: s04Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
+    run_id: s03Status.run_id,
+    run_revision: s03Status.run_revision,
     kind: "composition",
     submitter_id: "agent:test-oracle",
     verdicts: {
@@ -312,11 +195,11 @@ describe("S05 Preserve Source Command Closures (Ticket 10)", () => {
   it("invokes relocated source command under declared profile and verifies mode, context and asset closure", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-cmd-invoke-"));
     try {
-      const { plan, bundleArtifactSet, realizationArtifactSet, store } =
+      const { plan, bundleArtifactSet, realizationArtifactSet, status, store } =
         await setupCompletedStageS05(tempDir);
 
       const registry = buildCommandClosures(plan, bundleArtifactSet, realizationArtifactSet);
-      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationArtifactSet, store);
+      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationArtifactSet, { run_id: status.run_id, store });
 
       const result = await invokeSourceCommand(
         "ask-matt",
@@ -345,11 +228,11 @@ describe("S05 Preserve Source Command Closures (Ticket 10)", () => {
   it("rejects ambiguous aliases, unsatisfied input contracts, unknown compatibility and unsafe paths", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-cmd-guards-"));
     try {
-      const { plan, bundleArtifactSet, realizationArtifactSet, store } =
+      const { plan, bundleArtifactSet, realizationArtifactSet, status, store } =
         await setupCompletedStageS05(tempDir);
 
       const registry = buildCommandClosures(plan, bundleArtifactSet, realizationArtifactSet);
-      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationArtifactSet, store);
+      const loader = new CandidateSkillLoader(bundleArtifactSet, realizationArtifactSet, { run_id: status.run_id, store });
 
       // 1. Ambiguous alias registration rejected
       const duplicateClosure: SourceCommandClosure = {
@@ -365,8 +248,10 @@ describe("S05 Preserve Source Command Closures (Ticket 10)", () => {
         target_profile: "portable",
       };
 
-      expect(() => registry.registerCommand(duplicateClosure)).toThrowError(
-        /Ambiguous alias 'ask-matt' registered for both/,
+      const ambiguityRegistry = buildCommandClosures(plan, bundleArtifactSet, realizationArtifactSet);
+      ambiguityRegistry.registerCommand(duplicateClosure);
+      expect(() => ambiguityRegistry.resolveCommand("ask-matt")).toThrowError(
+        /Command or alias 'ask-matt' is ambiguous in registry/,
       );
 
       // 2. Unsatisfied input contract rejected (no permissive guessing)
@@ -430,7 +315,7 @@ describe("S05 Preserve Source Command Closures (Ticket 10)", () => {
       expect(restoreResult.framework_id).toBe(PINNED_MATT_POCOCK.framework_id);
       expect(restoreResult.commit_sha).toBe(PINNED_MATT_POCOCK.commit_sha);
       expect(restoreResult.files_restored.length).toBeGreaterThan(0);
-      expect(restoreResult.totalBytes).toBeGreaterThan(0);
+      expect(restoreResult.total_bytes).toBeGreaterThan(0);
 
       const sampleFile = restoreResult.files_restored[0];
       expect(sampleFile.content_hash).toMatch(/^[a-f0-9]{64}$/);
