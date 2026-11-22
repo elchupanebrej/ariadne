@@ -109,10 +109,11 @@ describe("S01 Revision-Bound External Atomization", () => {
       // Conflict: submitting the same skill key again without supersedes fails
       const duplicateSubmission: WorkSubmission = {
         ...submission,
+        run_revision: updatedStatus.run_revision,
         rationale: "Attempting to overwrite without supersedes",
       };
       await expect(submitStage(updatedStatus, duplicateSubmission, store)).rejects.toThrow(
-        /already exists without explicit supersession/,
+        /already exists; supersedes must include its exact accepted verdict reference/,
       );
 
       // Explicit supersession succeeds and invalidates prior ref
@@ -121,6 +122,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       ))!;
       const supersedingSubmission: WorkSubmission = {
         ...submission,
+        run_revision: updatedStatus.run_revision,
         supersedes: [accumulated.verdict_refs[targetSkillId]],
         rationale: "Refined atomization with updated boundary.",
       };
@@ -132,7 +134,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       const foreignSubmission: WorkSubmission = {
         request_id: workSet.request.request_id,
         run_id: status.run_id,
-        run_revision: status.run_revision,
+        run_revision: updatedStatus.run_revision,
         kind: "atomization",
         submitter_id: "agent:external-llm",
         verdicts: {
@@ -142,7 +144,7 @@ describe("S01 Revision-Bound External Atomization", () => {
         evidence_refs: [],
       };
       await expect(submitStage(updatedStatus, foreignSubmission, store)).rejects.toThrow(
-        /Foreign skill ID not in declared scope/,
+        /Foreign key not in declared scope: skill:foreign:nonexistent/,
       );
     } finally {
       await rm(tempDir, { recursive: true, force: true });
