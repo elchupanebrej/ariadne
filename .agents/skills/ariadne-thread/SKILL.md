@@ -172,60 +172,17 @@ Freeze trial plan, execute empirical trials, and submit execution receipts:
 
 ### S09: Workflow Selection and Ariadne's Thread v3
 Stage S09 selects the canonical Thread v3 under strict Pareto rules:
-* **Strict Pareto Dominance:** If one candidate strictly dominates across all evaluated profiles (coverage, execution success, latency), emit `select_default`:
-  ```json
-  {
-    "request_id": "<request_id from compose show>",
-    "run_id": "<run-id>",
-    "run_revision": "<run_revision from compose status>",
-    "kind": "workflow-selection",
-    "submitter_id": "agent:ariadne",
-    "verdicts": {
-      "selection": {
-        "action": "select_default",
-        "selected_candidate_id": "candidate-pareto-optimal",
-        "per_profile_rationales": {
-          "fast_path": "Achieved 100% pass rate with lowest tool latency (210ms)",
-          "comprehensive": "Full coverage of B1-B9 atoms with zero contract regressions"
-        },
-        "source_contributions": {
-          "fmk:corpus-alpha": ["atom-01", "atom-02"],
-          "fmk:corpus-beta": ["atom-03"]
-        },
-        "retained_alternatives": ["candidate-fallback-sublinear"]
-      }
-    },
-    "rationale": "Strict Pareto dominance across every evaluated profile.",
-    "evidence_refs": ["<S08 comparison root>"]
-  }
-  ```
-* **HITL Escalation:** If an active Pareto frontier exists (two candidates present conflicting trade-offs):
-  1. Submit `request_product_decision`:
-     ```json
-     {
-       "request_id": "<request_id from compose show>",
-       "run_id": "<run-id>",
-       "run_revision": "<run_revision from compose status>",
-       "kind": "workflow-selection",
-       "submitter_id": "agent:ariadne",
-       "verdicts": {
-         "selection": {
-           "action": "request_product_decision",
-           "decision_key": "thread-selection",
-           "question": "Which workflow topology should be selected as the canonical Thread v3?",
-           "context": "Candidate A provides 100% atom coverage; Candidate B reduces execution time by 40%.",
-           "options": [
-             { "id": "candidate-a", "description": "High-fidelity comprehensive workflow" },
-             { "id": "candidate-b", "description": "Low-latency stream workflow" }
-           ]
-         }
-       },
-       "rationale": "The Pareto frontier has no strictly dominant candidate.",
-       "evidence_refs": ["<S08 comparison root>"]
-     }
-     ```
+* **Strict Pareto Dominance:** If one candidate strictly dominates across all evaluated profiles, emit
+  `select_default`. Copy the complete S09 default submission from section 5; the selection object
+  uses `default_candidate_id`, `profile_rationales`, `source_contributions` (with `practice_ids` and
+  `rationale`), and `alternative_rationales`.
+* **HITL Escalation:** If an active Pareto frontier exists (two candidates present conflicting
+  trade-offs):
+  1. Submit `request_product_decision` using the second S09 example in section 5. The
+     `product_decision` object carries `question`, `context`, and at least two `options`.
   2. Stop and present the choice to the human using an `ask-format` block.
-  3. Upon human selection, resume with `select_default` binding the selected candidate.
+  3. Upon human selection, resume with `select_default` and set `supersedes` to the prior pending
+     submission ref.
 
 Advance coordinator:
 ```bash
@@ -348,10 +305,10 @@ Every `compose submit` file is a typed `WorkSubmission`. It is not a `{ stage, p
 Rules:
 - `request_id` must equal the current `compose show` request; re-read it after every `compose continue`.
 - `run_revision` must equal the current `compose status` revision; a stale revision is rejected.
-- `verdicts` keys are exactly the request's `scope` entries (skill IDs, atom refs, relation keys, candidate IDs, and so on). Do not invent or drop keys.
+- `verdicts` covers the request's `scope` exactly: S01/S02 use one key per scope entry; S03 relations use `block:<key>` (with `cell_keys`) or `cell:<atom-a>::<atom-b>`; S03 shared core uses `classes`; S04 uses `bundle_specs`, `modes`, `source_realizations`, and `practice_dispositions`; S07 uses `candidates`; S08 plans use `trial_plans`; S08 receipts use `trial_receipts`; S09 uses `selection`. Do not invent or drop keys.
 - `kind` is one of `atomization`, `basis-audit`, `relations`, `shared-core`, `composition`, `workflow-proposals`, `workflow-trial-plans`, `workflow-trial-receipts`, `workflow-selection`.
 - Do not send `stage`, `submission_id`, or `payload`; they are not part of the schema.
-- The exact verdict schema for each stage lives in the corresponding module and in the ground-truth tests listed in section 6.
+- The stage examples below are the copy-pastable contract; their verdict keys and fields are checked against the coordinator modules in `tests/metis/composition-submission-examples.test.ts`.
 
 ### S01 atomization example
 
@@ -426,14 +383,526 @@ If the S01 request also contains `source_unit:*` scope keys (commands, rules, su
 }
 ```
 
-### S03–S09
-Use the prepared request's `scope` and `expected_schema`; the Zod schema and accepted examples are the source of truth:
+### S03 relations
 
-- S03 relations and shared core: `src/metis/composition/relations.ts`, `src/metis/composition/shared-core.ts`
-- S04 composition plan: `src/metis/composition/composition-plan.ts`
-- S07 workflow proposals: `src/metis/composition/workflow-proposals.ts`
-- S08 trial plans and receipts: `src/metis/composition/trial-receipts.ts`
-- S09 selection: `src/metis/composition/workflow-selection.ts`
+`compose prepare --stage S03` produces a relation scope of `cell:<atom-a>::<atom-b>` keys. Discharge
+the whole scope with one block verdict (or one `cell:<atom-a>::<atom-b>` verdict per cell). A block
+key is not itself a scope key; it covers the cells listed in `cell_keys`.
+
+<!-- metis-example: S03-relations -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "relations",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "block:all": {
+      "block_key": "block:all",
+      "cell_keys": ["<cell key from compose show>"],
+      "relation": "INDEPENDENT",
+      "rationale": "The two atoms own distinct responsibilities, so neither constrains the other."
+    }
+  },
+  "rationale": "Every pending relation cell is discharged by this block verdict.",
+  "evidence_refs": ["<S03 scope root from compose status>"]
+}
+```
+
+`relation` is one of `IDENTICAL`, `EXTENSION`, `CROSS_MODE`, `INDEPENDENT`, `CONFLICT`.
+`rationale` must be at least 15 characters. Use `supersedes` with an exact accepted verdict
+reference when replacing a prior verdict.
+
+### S03 shared core
+
+After every relation cell is resolved, submit the shared core. `classes` may be empty when no
+cross-source atoms are identical; unassigned atoms then become `source_only` or `conflict`
+automatically. A non-empty class must name at least two real atom refs, and `exemplar_ref` must be
+one of its members.
+
+<!-- metis-example: S03-shared-core -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "shared-core",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "classes": {
+      "class:<shared-class-slug>": {
+        "members": ["<atom ref A>", "<atom ref B>"],
+        "exemplar_ref": "<atom ref A>",
+        "exemplar_rationale": "The first atom states the contract without naming a tool-specific workflow.",
+        "disposition_map": {
+          "<atom ref A>": "IDENTICAL",
+          "<atom ref B>": "IDENTICAL"
+        }
+      }
+    },
+    "domain_separations": []
+  },
+  "rationale": "Identical atoms share one canonical definition; every other atom stays source-only.",
+  "evidence_refs": ["<S03 accumulated relations root from compose status>"]
+}
+```
+
+Dispositions are `IDENTICAL`, `EXTENSION`, or `ALTERNATIVE_MODE`. An `EXTENSION` member also needs
+`residuals.<atom-ref>.delta_statement`. Use `"classes": {}` when the accepted relations contain no
+identical or alternative-mode atoms.
+
+### S04 composition plan
+
+The S04 request's `scope` is the accepted shared-class keys. Submit the plan under the four
+verdict keys the coordinator reads: `bundle_specs`, `modes`, `source_realizations`, and
+`practice_dispositions`. A single `plan` key containing those four fields is also accepted.
+
+<!-- metis-example: S04-composition-plan -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "composition",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "bundle_specs": {
+      "bundle:<bundle-slug>": {
+        "bundle_ref": "bundle:<bundle-slug>",
+        "single_responsibility_claim": "Owns one coherent execution contract for the composed workflow.",
+        "entry_operation": "executeContract",
+        "atom_instance_refs": ["<atom ref>"],
+        "typed_contracts": {
+          "inputs": { "task": "string" },
+          "outputs": { "result": "string" }
+        },
+        "capability_metadata": {
+          "task_type": "contract-execution",
+          "description": "Runs the accepted bundle contract.",
+          "supported_tools": ["file_read"]
+        },
+        "runtime_requirements": {
+          "target_profiles": ["portable"],
+          "required_bins": ["node"]
+        },
+        "dependencies": [],
+        "asset_refs": []
+      }
+    },
+    "modes": {
+      "mode:<mode-slug>": {
+        "mode_ref": "mode:<mode-slug>",
+        "mode_name": "standard",
+        "typed_parameters": {},
+        "predicate": { "kind": "constant", "value": true },
+        "body": "Execute the standard contract path and report deterministic results.",
+        "is_default": true
+      }
+    },
+    "source_realizations": {
+      "<skill id>": {
+        "source_skill_id": "<skill id>",
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:<bundle-slug>",
+            "mode_bindings": { "mode": "standard" },
+            "parameters": { "timeout_ms": 10000 }
+          }
+        ],
+        "mode_bindings": { "active_mode": "standard" },
+        "delta_refs": [],
+        "context_mappings": { "env": "context.env" },
+        "target_profile": "portable",
+        "covered_obligations": ["<obligation ref>"]
+      }
+    },
+    "practice_dispositions": {
+      "<practice key>": {
+        "action": "compose",
+        "rationale": "Composed into a single-responsibility bundle without dropping the source invariant."
+      }
+    }
+  },
+  "rationale": "Every accepted atom has one home and every mandatory obligation is covered.",
+  "evidence_refs": ["<S03 accepted core root from compose status>"]
+}
+```
+
+Repeat `source_realizations` for **every** skill in the S01 IR and list every mandatory obligation
+in `covered_obligations`; a missing realization or obligation is rejected. Each bundle dependency
+must resolve to another declared `bundle_ref` and the dependency graph must be acyclic. Each mode
+body and `predicate` is required.
+
+### S07 workflow proposals
+
+The S07 request has one scope key per accepted bundle. Submit whole workflow graphs under
+`candidates`; when only one candidate is viable, add a distinct `no_alternative_review` with a
+rationale of at least 20 characters.
+
+<!-- metis-example: S07-workflow-proposals -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "workflow-proposals",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "candidates": [
+      {
+        "candidate_id": "candidate:<candidate-slug>",
+        "name": "Contract-first delivery",
+        "description": "Discover the task, then execute one accepted bundle contract.",
+        "entry_phase_id": "phase:discover",
+        "terminal_phase_ids": ["phase:implement"],
+        "phases": [
+          {
+            "phase_id": "phase:discover",
+            "name": "Discover",
+            "description": "Read the task and establish the working context.",
+            "active_bundle_ref": "<accepted bundle ref from S05>",
+            "evidentiary_rung": 1,
+            "input_pointers": ["TASK_PROMPT"],
+            "output_pointers": ["PLAN_POINTER"]
+          },
+          {
+            "phase_id": "phase:implement",
+            "name": "Implement",
+            "description": "Execute the planned contract and report evidence.",
+            "active_bundle_ref": "<accepted bundle ref from S05>",
+            "evidentiary_rung": 2,
+            "input_pointers": ["TASK_PROMPT", "PLAN_POINTER"],
+            "output_pointers": ["DIFF_RANGE"]
+          }
+        ],
+        "transitions": [
+          {
+            "from_phase": "phase:discover",
+            "target_phase": "phase:implement",
+            "condition": "ON_SUCCESS",
+            "required_output_pointers": ["PLAN_POINTER"]
+          }
+        ],
+        "bypasses": [],
+        "recovery_loops": [],
+        "practice_accounting": {
+          "<practice id>": {
+            "source_practice_id": "<practice id>",
+            "source_framework": "<framework id>",
+            "disposition": "retained",
+            "rationale": "The practice remains an explicit phase obligation.",
+            "source_contribution_refs": ["<source contribution ref>"]
+          }
+        },
+        "edit_plan": {
+          "added_phases": [],
+          "split_phases": [],
+          "combined_phases": [],
+          "removed_phases": [],
+          "reordered_phases": []
+        }
+      }
+    ],
+    "no_alternative_review": {
+      "reviewer_id": "agent:independent-reviewer",
+      "rationale": "Only one structurally sound graph exists for this accepted bundle set."
+    }
+  },
+  "rationale": "The graph is reachable, terminal-bounded, and accounts for every source practice.",
+  "evidence_refs": ["<S06 accepted fidelity root from compose status>", "<accepted bundle set root from S05>"]
+}
+```
+
+`candidate_id` values must be unique, and two candidates must differ materially in topology,
+guards, gates, context, recovery, or practice disposition. See `workflow-proposals.ts` for the
+complete phase, transition, bypass, recovery, and accounting rules.
+
+### S08 trial plans
+
+The S08 planning request lists one `candidate::baseline` pair key per required comparison. Submit a
+frozen plan for each pair under `trial_plans`. Plans must share the same task, host, rubric, seed,
+iteration, threshold, dimension, and stopping-rule schedule so the comparison is comparable.
+
+<!-- metis-example: S08-trial-plans -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "workflow-trial-plans",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "trial_plans": [
+      {
+        "track": "universal-quality",
+        "claim_refs": ["clm:universal-workflow-quality"],
+        "candidate_artifact_set_ref": {
+          "kind": "WorkflowCandidateArtifact",
+          "id": "<candidate id>",
+          "revision": "<64-hex candidate artifact digest>"
+        },
+        "baseline_artifact_set_ref": {
+          "kind": "OriginalFrameworkArchiveBaseline",
+          "id": "<baseline framework id>",
+          "revision": "<64-hex baseline digest>"
+        },
+        "tasks": [
+          {
+            "task_id": "<profile task id>",
+            "task_digest": "<64-hex task digest>",
+            "fixture_digest": "<64-hex fixture digest>",
+            "checker_digest": "<64-hex checker digest>",
+            "rubric_digest": "<64-hex rubric digest>"
+          }
+        ],
+        "applicability": [
+          {
+            "subject_ref": {
+              "kind": "WorkflowCandidateArtifact",
+              "id": "<candidate id>",
+              "revision": "<64-hex candidate artifact digest>"
+            },
+            "applicable": true,
+            "rationale": "The candidate targets this task profile."
+          },
+          {
+            "subject_ref": {
+              "kind": "OriginalFrameworkArchiveBaseline",
+              "id": "<baseline framework id>",
+              "revision": "<64-hex baseline digest>"
+            },
+            "applicable": true,
+            "rationale": "The pinned original archive supports this task profile."
+          }
+        ],
+        "hard_constraints": ["no_contract_regression"],
+        "host_config_digest": "<64-hex host config digest>",
+        "host_config": {
+          "host_id": "ariadne-runner-host",
+          "model": "local",
+          "provider": "host",
+          "configuration": {}
+        },
+        "seed_schedule": [1, 2],
+        "iteration_schedule": [1, 2],
+        "metrics_thresholds": {
+          "task_correctness": { "min": 0.9, "unit": "ratio" },
+          "compatibility": { "min": 0.9, "unit": "ratio" },
+          "resource_use": { "max": 5000, "unit": "ms" }
+        },
+        "confidence_stopping_rule": {
+          "rule_name": "two-of-four-matched-samples",
+          "min_samples": 2,
+          "max_samples": 4,
+          "target_precision": 0.95
+        },
+        "quality_dimensions": [
+          { "dimension_id": "task_correctness", "source": "metric", "key": "task_correctness", "unit": "ratio", "direction": "higher_is_better", "non_compensatory": true },
+          { "dimension_id": "task_adequacy", "source": "qualitative", "key": "task_adequacy", "direction": "higher_is_better", "non_compensatory": false },
+          { "dimension_id": "instruction_gate_compliance", "source": "qualitative", "key": "instruction_gate_compliance", "direction": "higher_is_better", "non_compensatory": true },
+          { "dimension_id": "compatibility", "source": "metric", "key": "compatibility", "unit": "ratio", "direction": "higher_is_better", "non_compensatory": false },
+          { "dimension_id": "resource_use", "source": "metric", "key": "resource_use", "unit": "ms", "direction": "lower_is_better", "non_compensatory": false },
+          { "dimension_id": "transition_burden", "source": "qualitative", "key": "transition_burden", "direction": "lower_is_better", "non_compensatory": false }
+        ],
+        "comparison_policy_version": "pareto-1"
+      }
+    ]
+  },
+  "rationale": "Every candidate-by-baseline pair is preregistered against the same frozen protocol.",
+  "evidence_refs": ["<S07 candidate set root from compose status>", "<S06 fidelity root from compose status>"]
+}
+```
+
+`host_config_digest` must equal the canonical `HostConfig` digest; compute it with
+`computeHostConfigDigest` rather than copying a stale value. All six `quality_dimensions` are
+required: `task_correctness` and `instruction_gate_compliance` are non-compensatory.
+
+### S08 trial receipts
+
+Submit live host executions and independent qualitative judgments under `trial_receipts`. The
+request's scope lists the remaining trial IDs; include one execution and one qualitative receipt per
+listed trial.
+
+<!-- metis-example: S08-trial-receipts -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "workflow-trial-receipts",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "trial_receipts": {
+      "executions": [
+        {
+          "schema_version": "2.0.0",
+          "receipt_id": "receipt-exec-001",
+          "trial_id": "<trial id from compose show>",
+          "plan_digest": "<64-hex plan digest>",
+          "track": "universal-quality",
+          "subject_ref": {
+            "kind": "WorkflowCandidateArtifact",
+            "id": "<candidate id>",
+            "revision": "<64-hex candidate artifact digest>"
+          },
+          "host_identity": {
+            "host_id": "ariadne-runner-host",
+            "trust_boundary": "verified_host"
+          },
+          "loaded_definitions": [
+            {
+              "ref": {
+                "kind": "WorkflowCandidateArtifact",
+                "id": "<candidate id>",
+                "revision": "<64-hex candidate artifact digest>"
+              },
+              "definition_id": "<definition id>",
+              "digest": "<64-hex definition digest>"
+            }
+          ],
+          "environment": {
+            "runtime": "node-22",
+            "platform": "linux-x64",
+            "env_fingerprint": "<environment fingerprint>"
+          },
+          "run_handle": "<host run handle>",
+          "execution_timestamp": "2026-01-01T00:00:00.000Z",
+          "duration_ms": 1200,
+          "command_trace_ref": "<64-hex command trace digest>",
+          "output_artifact_hashes": { "transcript.txt": "<64-hex output digest>" },
+          "checker_output_ref": "<64-hex checker output digest>",
+          "exit_status": { "code": 0 },
+          "failures": [],
+          "measured_metrics": {
+            "task_correctness": { "value": 1, "unit": "ratio" },
+            "compatibility": { "value": 1, "unit": "ratio" },
+            "resource_use": { "value": 1200, "unit": "ms" }
+          },
+          "assertion_identities": ["<assertion id>"],
+          "evidence_provenance": "live_host_execution"
+        }
+      ],
+      "qualitative_receipts": [
+        {
+          "schema_version": "2.0.0",
+          "receipt_id": "receipt-qual-001",
+          "trial_id": "<trial id from compose show>",
+          "plan_digest": "<64-hex plan digest>",
+          "track": "universal-quality",
+          "subject_ref": {
+            "kind": "WorkflowCandidateArtifact",
+            "id": "<candidate id>",
+            "revision": "<64-hex candidate artifact digest>"
+          },
+          "trial_artifact_refs": { "transcript": "<64-hex transcript digest>" },
+          "rubric_digest": "<64-hex rubric digest>",
+          "rubric_version": "1.0.0",
+          "judge_identity": { "judge_id": "judge:independent" },
+          "rationale": "The transcript shows the declared contract without gate violations.",
+          "uncertainty": 0.05,
+          "item_verdicts": {
+            "task_adequacy": { "score": 1, "verdict": "pass" },
+            "instruction_gate_compliance": { "score": 1, "verdict": "pass" },
+            "transition_burden": { "score": 0.8, "verdict": "pass" }
+          }
+        }
+      ]
+    }
+  },
+  "rationale": "Every listed trial has a live execution and an independent qualitative judgment.",
+  "evidence_refs": ["<S08 plan set root from compose status>", "<S08 receipt request root from compose status>"]
+}
+```
+
+`evidence_provenance` must be `live_host_execution` and `host_identity.trust_boundary` must be
+`verified_host`; the host profile must match the frozen plan. Include every preregistered metric
+with the planned unit, and every hard constraint plus every qualitative dimension in
+`item_verdicts`. Do not hand-edit or surrogate-fill a receipt.
+
+### S09 selection
+
+The S09 request has the single scope key `selection`. Submit exactly one of the two shapes below.
+
+Default selection (the candidate must be Pareto-supported across every task profile):
+
+<!-- metis-example: S09-selection-default -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "workflow-selection",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "selection": {
+      "action": "select_default",
+      "default_candidate_id": "<candidate id>",
+      "rationale": "The candidate preserves task correctness and gate compliance across every profile.",
+      "profile_rationales": {
+        "<profile task id>": "No regression on this profile; every dimension is equal or better."
+      },
+      "source_contributions": {
+        "<framework id>": {
+          "practice_ids": ["<practice id>"],
+          "rationale": "This framework contributes an included non-excluded practice to the selected graph."
+        }
+      },
+      "alternative_rationales": {
+        "<unselected candidate id>": "Retained as a fallback because its transition burden is higher."
+      },
+      "superiority_claims": []
+    }
+  },
+  "rationale": "Strict Pareto dominance with complete profile and source-contribution rationales.",
+  "evidence_refs": ["<S08 comparison set root from compose status>", "<S07 candidate set root from compose status>"]
+}
+```
+
+HITL escalation when no candidate is Pareto-supported:
+
+<!-- metis-example: S09-selection-hitl -->
+```json
+{
+  "request_id": "<request_id from compose show>",
+  "run_id": "<run-id>",
+  "run_revision": "<run_revision from compose status>",
+  "kind": "workflow-selection",
+  "submitter_id": "agent:ariadne",
+  "verdicts": {
+    "selection": {
+      "action": "request_product_decision",
+      "product_decision": {
+        "question": "Which workflow trade-off should become the canonical Thread v3?",
+        "context": "Candidate A has full coverage; Candidate B has lower resource use, so no candidate dominates.",
+        "options": ["candidate-a", "candidate-b"]
+      }
+    }
+  },
+  "rationale": "The Pareto frontier has no strictly dominant candidate.",
+  "evidence_refs": ["<S08 comparison set root from compose status>"]
+}
+```
+
+For a default, `profile_rationales` must name every task profile exactly once,
+`source_contributions` must name every original framework with at least one included practice, and
+`alternative_rationales` must name every unselected candidate. For a product decision, supply a
+question, context, and at least two options. After the human answers, submit a new
+`select_default` submission with `supersedes` set to the prior pending submission ref.
+
+### Stage verdict key summary
+
+| Stage | `kind` | Required `verdicts` keys |
+|-------|--------|--------------------------|
+| S01 | `atomization` | one key per skill or `source_unit:*` scope entry |
+| S02 | `basis-audit` | one key per atom, obligation, and source unit in scope |
+| S03 relations | `relations` | `block:<key>` (with `cell_keys`) or `cell:<atom-a>::<atom-b>` |
+| S03 shared core | `shared-core` | `classes`, optional `domain_separations` |
+| S04 | `composition` | `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions` |
+| S07 | `workflow-proposals` | `candidates`, optional `no_alternative_review` |
+| S08 plans | `workflow-trial-plans` | `trial_plans` |
+| S08 receipts | `workflow-trial-receipts` | `trial_receipts` |
+| S09 | `workflow-selection` | `selection` |
 
 ### S11 seal input (`seal-input.json`)
 

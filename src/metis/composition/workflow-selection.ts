@@ -1679,7 +1679,7 @@ export function analyzeWorkflowSelection(
   return { candidates: assessments, candidate_relations, supported_defaults, pending_reasons: pendingReasons };
 }
 
-function validateSelectionShape(value: unknown): WorkflowSelectionDecisionInput {
+export function validateSelectionShape(value: unknown): WorkflowSelectionDecisionInput {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail("INVALID_SELECTION", "selection must be an object");
   const selection = value as Record<string, unknown>;
   const allowed = new Set(["action", "default_candidate_id", "rationale", "profile_rationales", "source_contributions", "alternative_rationales", "superiority_claims", "product_decision"]);

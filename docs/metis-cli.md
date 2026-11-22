@@ -22,9 +22,10 @@ before it is packed.
 
 ## Registry and storage
 
-Commands use `.ariadne/metis/` under the current working directory unless given another storage root
-through `--storage` or API options. The first `sync` creates a default registry at
-`.ariadne/metis/registry.json`. Add local or remote frameworks there, or edit the generated registry.
+Commands use `.ariadne/metis/` under the current working directory unless given another trusted
+storage root through `--storage-root` or the API `storageRoot` option. The first `sync` creates a
+default registry at `.ariadne/metis/registry.json`. Add local or remote frameworks there, or edit the
+generated registry.
 For example:
 
 ```json
@@ -97,19 +98,21 @@ ariadne metis verify [--format json|human]
 `ariadne talos` alias; Talos remains the internal verification harness name.
 
 ariadne metis compose start --request <file> --out <analysis-root>
-ariadne metis compose status --run <id>
-ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09
-ariadne metis compose show --request <request-id>
-ariadne metis compose submit --run <id> --submission <file>
-ariadne metis compose continue --run <id>
-ariadne metis compose compile --run <id>
+ariadne metis compose status --run <id> [--out <analysis-root>]
+ariadne metis compose prepare --run <id> --stage S01|S02|S03|S04|S07|S08|S09 [--out <analysis-root>]
+ariadne metis compose show --request <request-id> [--out <analysis-root>]
+ariadne metis compose submit --run <id> --submission <file> [--out <analysis-root>]
+ariadne metis compose continue --run <id> [--assets-manifest <json>] [--out <analysis-root>]
+ariadne metis compose compile --run <id> [--assets-manifest <json>] [--out <analysis-root>]
+ariadne metis compose rebase --run <id> --base <generation> --expected-revision <revision> [--request <file>] [--out <analysis-root>]
 ariadne metis compose trial-plan --plan <file>
-ariadne metis compose submit-receipts --run <id> --plan <file> --executions <file>
+ariadne metis compose submit-receipts --run <id> --plan <file> --executions <file> [--qualitative <file>] [--out <analysis-root>]
+ariadne metis compose eval-summary --plan <file> --executions <file> [--qualitative <file>]
 ariadne metis compose verify-fidelity --run <id> --realizations <file> --semantic <file> --differential <file>
 ariadne metis compose workflow-proposal --proposal <file>
-ariadne metis compose policy --run <id> --policy <file> --expected-revision <revision>
-ariadne metis compose seal --input <seal-input.json>
-ariadne metis compose activate --generation <id> --workspace-root <root>
+ariadne metis compose policy --run <id> --policy <file> --expected-revision <revision> [--out <analysis-root>] [--storage-root <trusted-root>]
+ariadne metis compose seal --input <seal-input.json> [--out <analysis-root>] [--storage-root <trusted-root>]
+ariadne metis compose activate --generation <id> --generation-root <path> --workspace-root <root> --expected-active <generation-id|none> [--git-policy <not-required|required>] [--out <analysis-root>] [--storage-root <trusted-root>]
 ariadne metis nav catalog (--generation <id> | --candidate-manifest <path>)
 ariadne metis nav route (--generation <id> | --candidate-manifest <path>) --task <json-file>
 ```
@@ -121,13 +124,13 @@ The composition coordinator orchestrates stages S00 through S12:
 - S01–S04, S07–S09 `compose prepare` → `compose submit`: external semantic judgments for atomization, basis audit, shared core, composition plan, workflow proposals, comparative trials, and selection.
 - S05 `compose compile`: compiles shared bundles and source realizations.
 - S06 `compose trial-plan` → `compose submit-receipts` → `compose verify-fidelity`: source-fidelity evidence.
-- S10 `nav candidate compile`: projects the accepted candidate into `.agents/skills` and navigation manifests.
+- S10 `nav candidate compile`: projects the accepted candidate into an isolated output directory and its navigation manifests; it never writes into the live `.agents/skills` tree.
 - S11 `compose policy` → `compose seal`: pins the mandatory approval policy and seals an immutable generation.
 - S12 `compose activate`: atomically links the approved generation into the workspace.
 - `nav catalog` lists skills available in a generation or candidate.
 - `nav route` resolves a task JSON file to the optimal micro-skill or macro-workflow.
 
-`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` keys must match the current request's scope. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict schemas live in `src/metis/composition/`.
+`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` shape must cover the current request's scope; S03 relations use `block:<key>`/`cell:<a>::<b>`, S04 uses the four plan keys, S07 uses `candidates`, S08 uses `trial_plans`/`trial_receipts`, and S09 uses `selection`. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict contracts live in `src/metis/composition/` and the copy-pastable examples live in `.agents/skills/ariadne-thread/SKILL.md`.
 
 ### Operational Pipeline Commands
 
