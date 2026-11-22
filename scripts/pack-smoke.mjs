@@ -135,11 +135,34 @@ function assertMetisCliSmoke(cwd, packageManager) {
     if (!metisHelp.includes(`ariadne metis ${command}`)) {
       throw new Error(`${packageManager}: ariadne metis --help is missing command grammar "ariadne metis ${command}"`);
     }
-    if (command === "compose" || command === "nav") continue;
+    if (command === "compose") {
+      const composeHelp = runNpx([...metisPrefix, "compose", "--help"], cwd).toString();
+      for (const subcommand of ["compile", "policy", "verify-fidelity"]) {
+        if (!composeHelp.includes(`  ${subcommand} `)) {
+          throw new Error(`${packageManager}: ariadne metis compose --help is missing "${subcommand}"`);
+        }
+      }
+      continue;
+    }
+    if (command === "nav") {
+      const navHelp = runNpx([...metisPrefix, "nav", "--help"], cwd).toString();
+      if (!navHelp.includes("ariadne metis nav catalog")) {
+        throw new Error(`${packageManager}: ariadne metis nav --help is missing "nav catalog"`);
+      }
+      continue;
+    }
     const subcommandHelp = runNpx([...metisPrefix, command, "--help"], cwd).toString();
     if (!subcommandHelp.includes(`Usage: ariadne metis ${command}`)) {
       throw new Error(`${packageManager}: ariadne metis ${command} --help has an unexpected grammar`);
     }
+  }
+
+  const installedManifest = JSON.parse(
+    readFileSync(join(cwd, "node_modules", ...packageName.split("/"), "package.json"), "utf8"),
+  );
+  const exposedBinaries = Object.keys(installedManifest.bin ?? {});
+  if (exposedBinaries.length !== 1 || exposedBinaries[0] !== "ariadne") {
+    throw new Error(`${packageManager}: packed package exposes binaries [${exposedBinaries.join(", ")}], expected only "ariadne"`);
   }
 
   const ariadneRoot = join(cwd, "ariadne-root-contract");
@@ -241,7 +264,7 @@ function assertMetisCliSmoke(cwd, packageManager) {
       try {
         envelope = JSON.parse(result.stdout.trim());
       } catch (error) {
-        throw new Error(`${packageManager}: ${route.label} did not emit one JSON envelope: ${error.message}\n${result.stdout}`);
+        throw new Error(`${packageManager}: ${route.label} did not emit one JSON envelope: ${error.message}\nstatus=${result.status}\nstdout=${result.stdout}\nstderr=${result.stderr}`);
       }
       return envelope;
     };
@@ -256,9 +279,14 @@ function assertMetisCliSmoke(cwd, packageManager) {
       throw new Error(`${packageManager}: ${route.label} did not report the invalid IR as a validation failure`);
     }
 
-    const argumentError = invoke(["unknown-command", "--json"], 2);
-    if (argumentError.status !== "error" || argumentError.diagnostics?.[0]?.code !== "INVALID_ARGUMENTS") {
-      throw new Error(`${packageManager}: ${route.label} did not report invalid arguments`);
+    const argumentError = runNpxCapture([...route.prefix, "unknown-command", "--json"], cwd);
+    const argumentDiagnostic = argumentError.stderr.trim()
+      ? JSON.parse(argumentError.stderr.trim())
+      : {};
+    if (argumentError.status !== 2 || argumentDiagnostic.code !== "INVALID_INPUT") {
+      throw new Error(
+        `${packageManager}: ${route.label} did not report invalid arguments\n${argumentError.stdout}\n${argumentError.stderr}`,
+      );
     }
 
     const internalError = invoke(["validate", "--ir", internalErrorPath, "--json"], route.internalErrorStatus);
@@ -386,9 +414,12 @@ try {
     writeFileSync(testImportScript, readFileSync(join(publicConsumerFixture, "index.mjs")));
     run(process.execPath, [testImportScript], consumerNpm);
 
-    // Skill Bundle test
-    const canonicalSkills = [...skillBundle.SKILL_BUNDLE];
-    for (const skill of canonicalSkills) {
+    // Skill Bundle test: the inventory declares which skills ship a checker.
+    const checkerSkills = skillBundle
+      .bundleTarballRequiredFiles()
+      .filter((entry) => entry.endsWith("/example/check.mjs"))
+      .map((entry) => entry.split("/")[3]);
+    for (const skill of checkerSkills) {
       const checker = join(
         consumerNpm,
         "node_modules",

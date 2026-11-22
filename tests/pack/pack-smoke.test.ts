@@ -24,6 +24,8 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     expect(script).toContain("assertMetisCliSmoke(consumerNpm, \"npm\")");
     expect(script).toContain("assertMetisCliSmoke(consumerPnpm, \"pnpm\")");
     expect(script).toContain("assertMetisCliSmoke(consumerYarn, \"yarn\")");
+    expect(script).toContain('exposedBinaries[0] !== "ariadne"');
+    expect(script).toContain('["compile", "policy", "verify-fidelity"]');
   });
 
   it("enforces zero-leakage pattern rules against disallowed files", () => {
@@ -92,6 +94,11 @@ describe("Tarball Zero-Leakage & Clean Consumer Smoke (Ticket 12)", () => {
     for (const file of validFiles) {
       const allowed = ALLOWED_PATTERNS.some((pat) => pat.test(file));
       expect(allowed, `Expected file to be allowed: ${file}`).toBe(true);
+    }
+
+    for (const file of ["package/bin/evolution-lab.js", "package/docs/evolution-lab-cli.md"]) {
+      const allowed = ALLOWED_PATTERNS.some((pat) => pat.test(file));
+      expect(allowed, `Expected file to be rejected: ${file}`).toBe(false);
     }
   });
 
