@@ -1,130 +1,35 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
-  continueComposition,
   getCompositionStatus,
   prepareStage,
   showWorkRequest,
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type {
-  ComposeRequest,
-  SkillAtomizationVerdict,
-  WorkSubmission,
-} from "../../src/metis/composition/types.js";
+import type { WorkSubmission } from "../../src/metis/composition/types.js";
+import {
+  completeS01,
+  completeS02,
+  compositionRequest,
+  compositionStorageRoot,
+  skillAtomizationVerdict,
+  type SkillVerdictBuilder,
+} from "./composition-fixtures.js";
 
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
-
-async function setupCompletedS02(tempDir: string) {
+async function setupCompletedS02(tempDir: string, options: { skillVerdict?: SkillVerdictBuilder } = {}) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const request: ComposeRequest = {
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
-    base_generation: "empty",
-    out_dir: tempDir,
-  };
+  const storageRoot = compositionStorageRoot();
+  const status = await startComposition(compositionRequest(tempDir), store, { storageRoot });
 
-  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
-  const status = await startComposition(request, store, { storageRoot });
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
+  const { status: s01Status } = await completeS01(status, store, { storageRoot, ...options });
+  const { status: currentStatus, result } = await completeS02(s01Status, store, { storageRoot });
+  expect(result.stage_status).toBe("advanced");
 
-  // Complete S01
-  const s01Verdicts: Record<string, SkillAtomizationVerdict> = {};
-  for (const skillId of s01Set.request.scope) {
-    const chunk = s01Set.evidence_chunks[skillId] as any;
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: skillId.includes("ask")
-            ? `Inquiry question response mechanism`
-            : `Contract specification and operational requirements for ${skillId}`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Invariants and behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  const s01Submission: WorkSubmission = {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  };
-
-  await submitStage(status, s01Submission, store);
-
-  // Complete S02
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining the operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation and causes client failure`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  const s02Submission: WorkSubmission = {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  };
-
-  const s02Res = await submitStage(status, s02Submission, store);
-  expect(s02Res.stage_status).toBe("advanced");
-
-  const currentStatus = await getCompositionStatus(status.run_id, store);
   expect(currentStatus.stage).toBe("S02");
   expect(currentStatus.stage_roots.S02).toBeDefined();
 
@@ -135,7 +40,12 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
   it("enumerates complete stable triangular pair matrix with paging and zero-token overlap preservation", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-rel-"));
     try {
-      const { store, status } = await setupCompletedS02(tempDir);
+      // Distinct single-token statements guarantee a real zero-overlap pair.
+      let token = 0;
+      const { store, status } = await setupCompletedS02(tempDir, {
+        skillVerdict: (skillId, chunk) =>
+          skillAtomizationVerdict(skillId, chunk, { normativeStatement: `qxsignal${token++}` }),
+      });
       const s03Set = await prepareStage(status, "S03", store);
 
       expect(s03Set.request.stage).toBe("S03");
@@ -350,6 +260,9 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       };
 
       const res1 = await submitStage(status, sub1, store);
+      const accumulated = (await store.getJson<{ verdict_refs: Record<string, string> }>(
+        status.stage_roots.S03_accumulated!,
+      ))!;
 
       // Replay is idempotent
       const replayRes = await submitStage(status, sub1, store);
@@ -358,6 +271,7 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       // Conflict without supersedes
       const conflictingSub: WorkSubmission = {
         ...sub1,
+        run_revision: status.run_revision,
         rationale: "Trying to overwrite without supersedes",
       };
       await expect(submitStage(status, conflictingSub, store)).rejects.toThrow(
@@ -379,14 +293,14 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
             rationale: "Detailed semantic analysis reveals a extends b with typed parameters",
           },
         },
-        supersedes: [cellKey],
+        supersedes: [accumulated.verdict_refs[cellKey]],
         rationale: "Superceding with EXTENSION relationship",
         evidence_refs: [],
       };
 
       const superRes = await submitStage(status, supersedingSub, store);
       expect(superRes.resolved_keys).toContain(cellKey);
-      expect(superRes.invalidated_refs).toContain(`verdict:${cellKey}`);
+      expect(superRes.invalidated_refs).toContain(accumulated.verdict_refs[cellKey]);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

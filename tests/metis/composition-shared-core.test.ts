@@ -1,6 +1,6 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
@@ -10,115 +10,25 @@ import {
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type {
-  ComposeRequest,
-  SkillAtomizationVerdict,
-  WorkSubmission,
-} from "../../src/metis/composition/types.js";
-
-const PINNED_MATT_POCOCK = {
-  framework_id: "fmk:mattpocock-skills",
-  framework_slug: "mattpocock-skills",
-  commit_sha: "49dd158d1076134a641b33efb035946536778336",
-};
-
-const PINNED_SUPERPOWERS = {
-  framework_id: "fmk:obra-superpowers",
-  framework_slug: "superpowers",
-  commit_sha: "bb92a77741419a4ab5f06e711a283343f1ada0c3",
-  registered_aliases: ["superpowers"],
-};
+import type { WorkSubmission } from "../../src/metis/composition/types.js";
+import {
+  completeS01,
+  completeS02,
+  compositionRequest,
+  compositionStorageRoot,
+} from "./composition-fixtures.js";
 
 async function setupCompletedScope(tempDir: string) {
   const store = new FileAnalysisArtifactStore(tempDir);
-  const request: ComposeRequest = {
-    sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
-    base_generation: "empty",
-    out_dir: tempDir,
-  };
+  const storageRoot = compositionStorageRoot();
+  const status = await startComposition(compositionRequest(tempDir), store, { storageRoot });
 
-  const storageRoot = resolve(process.cwd(), ".ariadne/metis");
-  const status = await startComposition(request, store, { storageRoot });
-  const s01Set = await prepareStage(status, "S01", store, { storageRoot });
+  const { status: s01Status } = await completeS01(status, store, { storageRoot });
+  const { status: s02Status } = await completeS02(s01Status, store, { storageRoot });
+  const s03Set = await prepareStage(s02Status, "S03", store);
+  const s01IR = (await store.getJson(s02Status.stage_roots.S01!)) as any;
 
-  // Complete S01
-  const s01Verdicts: Record<string, SkillAtomizationVerdict> = {};
-  for (const skillId of s01Set.request.scope) {
-    const chunk = s01Set.evidence_chunks[skillId] as any;
-    s01Verdicts[skillId] = {
-      skill_id: skillId,
-      atoms: [
-        {
-          ref: `atom:${skillId}:core`,
-          dimension: "Contracts",
-          normative_statement: `Contract specification for ${skillId}`,
-          spans: [chunk.frontmatter_span],
-          origin: "source",
-        },
-      ],
-      obligations: [
-        {
-          ref: `ob:${skillId}:req_01`,
-          skill_membership: skillId,
-          normative_statement: `Behavioral guarantees of ${skillId}`,
-          strength: "mandatory",
-          spans: [chunk.frontmatter_span],
-        },
-      ],
-      relationships: [],
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s01Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "atomization",
-    submitter_id: "agent:test-oracle",
-    verdicts: s01Verdicts,
-    rationale: "Full atomization",
-    evidence_refs: ["ev:s01"],
-  }, store);
-
-  // Complete S02
-  const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
-  const s02Set = await prepareStage(status, "S02", store, { storageRoot });
-  const s02Verdicts: Record<string, any> = {};
-  for (const atomRef of Object.keys(s01IR.atoms)) {
-    s02Verdicts[atomRef] = {
-      atom_ref: atomRef,
-      atomicity_judgment: "accepted",
-      responsibility_rationale: `Sole cohesive authority for defining operational bounds of ${atomRef}`,
-      removal_witness: `Omitting ${atomRef} removes runtime interface validation`,
-      within_source_independence: { is_independent: true },
-    };
-  }
-  for (const obRef of Object.keys(s01IR.obligations)) {
-    const skillId = s01IR.obligations[obRef].skill_membership;
-    s02Verdicts[obRef] = {
-      obligation_ref: obRef,
-      coverage_judgment: "covered",
-      covering_atom_refs: [`atom:${skillId}:core`],
-      disposition: "covered_by_atom",
-    };
-  }
-
-  await submitStage(status, {
-    request_id: s02Set.request.request_id,
-    run_id: status.run_id,
-    run_revision: status.run_revision,
-    kind: "basis-audit",
-    submitter_id: "agent:test-oracle",
-    verdicts: s02Verdicts,
-    rationale: "Complete validated basis audit",
-    evidence_refs: ["ev:s02"],
-  }, store);
-
-  // Prepare S03 relations scope
-  const currentStatus = await getCompositionStatus(status.run_id, store);
-  const s03Set = await prepareStage(currentStatus, "S03", store);
-
-  return { store, status: currentStatus, s03Set, s01IR };
+  return { store, status: s02Status, s03Set, s01IR };
 }
 
 describe("S03 Accept Consistent Shared Core and Residuals", () => {
@@ -128,7 +38,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       const { store, status } = await setupCompletedScope(tempDir);
 
       const coreSubmission: WorkSubmission = {
-        request_id: "req:shared-core:premature",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "shared-core",
@@ -207,7 +117,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
 
       // 2. Submit shared core without domain separation -> fails with CONTRADICTION_TRIANGLE
       const coreSub1: WorkSubmission = {
-        request_id: "req:core:test",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "shared-core",
@@ -225,7 +135,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
 
       // 3. Submit shared core WITH explicit domain separation -> passes!
       const coreSub2: WorkSubmission = {
-        request_id: "req:core:test",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "shared-core",
@@ -289,7 +199,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       // 1. Invalid class: missing member
       await expect(
         submitStage(status, {
-          request_id: "req:core",
+          request_id: status.next_request!.request_id,
           run_id: status.run_id,
           run_revision: status.run_revision,
           kind: "shared-core",
@@ -312,7 +222,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       // 2. Invalid class: unresolved exemplar (not in members)
       await expect(
         submitStage(status, {
-          request_id: "req:core",
+          request_id: status.next_request!.request_id,
           run_id: status.run_id,
           run_revision: status.run_revision,
           kind: "shared-core",
@@ -335,7 +245,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       // 3. Invalid class: extension without residual delta statement
       await expect(
         submitStage(status, {
-          request_id: "req:core",
+          request_id: status.next_request!.request_id,
           run_id: status.run_id,
           run_revision: status.run_revision,
           kind: "shared-core",
@@ -406,7 +316,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
 
       // Submit shared core
       const coreSubmission: WorkSubmission = {
-        request_id: "req:shared-core:valid",
+        request_id: status.next_request!.request_id,
         run_id: status.run_id,
         run_revision: status.run_revision,
         kind: "shared-core",
@@ -489,7 +399,7 @@ describe("S03 Accept Consistent Shared Core and Residuals", () => {
       await writeFile(
         subPath,
         JSON.stringify({
-          request_id: "req:core:cli",
+          request_id: status.next_request!.request_id,
           run_id: status.run_id,
           run_revision: status.run_revision,
           kind: "shared-core",
