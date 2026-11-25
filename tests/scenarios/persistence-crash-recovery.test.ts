@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { acquireRootLock, releaseLock, withRootLock, probeProcess } from "../../src/graph/lock.js";
 import { scanAndRecoverJournal, rebuildProjections } from "../../src/graph/recovery.js";
+// Persistence-subject import: corrupts canonical records to assert recovery.
 import {
   createFrame,
   appendCanonicalRecord,

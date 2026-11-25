@@ -67,6 +67,13 @@ import {
   type StorageDriver,
 } from "./storage-driver.js";
 import { createFramedRecord, readFramedRecords as readJournalFramedRecords } from "./journal.js";
+import {
+  executeWriteCycle,
+  readAttemptEvents,
+  type ExecuteWriteCycleOptions,
+  type FramedRecord,
+  type PersistenceOutcome,
+} from "./journal.js";
 
 export type { InvalidationTraceEntry } from "./invalidation.js";
 export type {
@@ -137,6 +144,18 @@ export interface PersistedRecord {
   sequence: number;
   payload: unknown;
 }
+
+/** Write-cycle options for an attempt ledger; the engine owns root and path. */
+export type AttemptWriteOptions<TResult = unknown, TPayload = unknown> = Omit<
+  ExecuteWriteCycleOptions<TResult, TPayload>,
+  "storageRoot" | "authority" | "attemptId" | "filePath"
+>;
+
+/** Write-cycle options for the operational-notice authority; the engine owns root. */
+export type NoticeWriteOptions<TResult = unknown, TPayload = unknown> = Omit<
+  ExecuteWriteCycleOptions<TResult, TPayload>,
+  "storageRoot" | "authority" | "filePath"
+>;
 
 /**
  * Transactional view of the graph, valid only inside a `batch` callback.
@@ -271,6 +290,39 @@ export class EpistemicGraph {
       throw new Error(`${operation} requires a filesystem-backed workspace`);
     }
     return this.#driver.root;
+  }
+
+  /**
+   * Persist one attempt-ledger record through the atomic write cycle. The
+   * ledger path stays internal to the engine, so callers pass only the attempt
+   * id and the cycle options they already own.
+   */
+  async writeAttemptRecord<TResult = unknown, TPayload = unknown>(
+    attemptId: string,
+    options: AttemptWriteOptions<TResult, TPayload>,
+  ): Promise<PersistenceOutcome<TResult>> {
+    return executeWriteCycle<TResult, TPayload>({
+      ...options,
+      storageRoot: this.#filesystemRoot("writeAttemptRecord"),
+      authority: "attempt",
+      attemptId,
+    });
+  }
+
+  /** Persisted records of one attempt ledger, for replay and recovery. */
+  async readAttemptRecords<T = unknown>(attemptId: string): Promise<FramedRecord<T>[]> {
+    return readAttemptEvents<T>(this.#filesystemRoot("readAttemptRecords"), attemptId);
+  }
+
+  /** Persist one operational-notice record through the atomic write cycle. */
+  async writeNoticeRecord<TResult = unknown, TPayload = unknown>(
+    options: NoticeWriteOptions<TResult, TPayload>,
+  ): Promise<PersistenceOutcome<TResult>> {
+    return executeWriteCycle<TResult, TPayload>({
+      ...options,
+      storageRoot: this.#filesystemRoot("writeNoticeRecord"),
+      authority: "notices",
+    });
   }
 
   async readEvents(): Promise<GraphEvent[]> {

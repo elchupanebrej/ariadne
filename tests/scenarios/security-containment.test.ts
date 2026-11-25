@@ -21,6 +21,8 @@ import {
   TRUNCATION_WARNING_BANNER,
 } from "../../src/core/exec.js";
 import { AriadneError } from "../../src/core/errors.js";
+// Persistence-subject import: frames hostile records and resolves attempt
+// ledger paths.
 import {
   stageAndSwapProjection,
   appendCanonicalRecord,

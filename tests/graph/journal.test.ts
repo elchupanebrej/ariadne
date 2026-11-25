@@ -4,6 +4,8 @@ import os from "node:os";
 import { crc32 } from "node:zlib";
 import { createHash } from "node:crypto";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+// Persistence-subject import: the journal write cycle and framing are the
+// subject under test.
 import {
   createFrame,
   createFramedRecord,

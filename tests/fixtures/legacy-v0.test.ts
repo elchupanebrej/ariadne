@@ -10,6 +10,7 @@ import {
 } from "../../src/graph/migration.js";
 // Fixture generator: builds legacy v0 workspaces for the migration suites.
 import { isLegacyWorkspace } from "../../src/graph/legacy.js";
+// Fixture generator: verifies the framed records of generated workspaces.
 import { verifyFrame, type FramedRecord } from "../../src/graph/journal.js";
 
 const FIXTURE_ROOT = path.resolve(process.cwd(), "test/fixtures/legacy-v0");

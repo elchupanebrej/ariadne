@@ -112,6 +112,7 @@ describe("ariadne doctor", () => {
     const root = await mkdtemp(join(tmpdir(), "ariadne-doctor-"));
     await seedHealthy(root);
 
+    // Persistence-subject import: seeds framed records for doctor repair checks.
     const { createFramedRecord, readFramedRecords } = await import("../../src/graph/journal.js");
     const existing = await readFramedRecords(join(storage(root), "GRAPH.jsonl"));
     const record = createFramedRecord({

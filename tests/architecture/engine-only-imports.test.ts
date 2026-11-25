@@ -9,6 +9,7 @@ const PROTECTED_FILES = [
   "src/graph/storage.ts",
   "src/graph/storage-driver.ts",
   "src/graph/legacy.ts",
+  "src/graph/journal.ts",
   "src/graph/index.ts",
 ];
 
@@ -36,19 +37,69 @@ const ALLOWED_IMPORTERS: ReadonlyArray<{ file: string; reason: string }> = [
   },
   {
     file: "tests/graph/migration.test.ts",
-    reason: "persistence-subject test: the legacy v0 guard is part of the migration behaviour under test",
+    reason:
+      "persistence-subject test: the legacy v0 guard and framed journal reads are the migration behaviour under test",
   },
   {
     file: "tests/graph/crash-recovery.test.ts",
-    reason: "persistence-subject test: asserts legacy workspaces stay read-only across recovery",
+    reason:
+      "persistence-subject test: seeds and inspects canonical records to assert crash recovery and legacy containment",
   },
   {
     file: "tests/scenarios/format-migration.test.ts",
-    reason: "persistence-subject test: migration scenario seeds legacy v0 bytes and checks the guard",
+    reason:
+      "persistence-subject test: migration scenario seeds legacy v0 bytes, checks the guard, and verifies framed output",
   },
   {
     file: "tests/fixtures/legacy-v0.test.ts",
-    reason: "fixture generator: builds legacy v0 workspaces for the migration suites",
+    reason:
+      "fixture generator: builds legacy v0 workspaces and framed records for the migration suites",
+  },
+  {
+    file: "tests/graph/journal.test.ts",
+    reason: "persistence-subject test: the journal write cycle and framing are the subject under test",
+  },
+  {
+    file: "tests/graph/cards.test.ts",
+    reason: "persistence-subject test: spies on journal writes to assert projection repair",
+  },
+  {
+    file: "tests/graph/active-persistence.test.ts",
+    reason: "persistence-subject test: inspects canonical framed records behind public mutations",
+  },
+  {
+    file: "tests/graph/source-bound-evidence.test.ts",
+    reason: "persistence-subject test: reads canonical records to assert evidence durability",
+  },
+  {
+    file: "tests/harness/attempt.test.ts",
+    reason: "persistence-subject test: reads the attempt ledger the harness writes",
+  },
+  {
+    file: "tests/harness/attempt-persistence.test.ts",
+    reason: "persistence-subject test: asserts attempt-ledger framing and recovery",
+  },
+  {
+    file: "tests/scenarios/persistence-crash-recovery.test.ts",
+    reason: "persistence-subject test: corrupts canonical records to assert recovery",
+  },
+  {
+    file: "tests/scenarios/security-containment.test.ts",
+    reason: "persistence-subject test: frames hostile records and resolves attempt ledger paths",
+  },
+  {
+    file: "tests/benchmarks/generator.ts",
+    reason:
+      "bulk benchmark fabrication: writes framed bytes directly because the engine batch cannot produce capacity-scale fixtures",
+  },
+  {
+    file: "tests/cli/merge-check.test.ts",
+    reason:
+      "per-branch git fixtures written before any engine handle exists, plus a malformed-tail case the engine cannot produce by design",
+  },
+  {
+    file: "tests/cli/doctor.test.ts",
+    reason: "persistence-subject test: seeds framed records for doctor repair checks",
   },
 ];
 

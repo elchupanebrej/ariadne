@@ -49,13 +49,13 @@ describe("no Orchestration Kernel is retained", () => {
       (match) => match[1],
     );
     // Fixed allowlist: the attempt module may use the lifecycle contract, the
-    // canonical framed journal, and canonical diagnostics. Any direct
+    // engine handle for persistence, and canonical diagnostics. Any direct
     // dependency on network, IPC, worker, lock, queue, or database facilities
     // still fails here.
     const allowed = new Set([
       "../adapters/lifecycle.js",
       "../core/errors.js",
-      "../graph/journal.js",
+      "../graph/epistemic-graph.js",
     ]);
     for (const specifier of imports) {
       expect({ specifier, allowed: allowed.has(specifier) }).toEqual({

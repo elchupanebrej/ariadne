@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+// Persistence-subject import: asserts attempt-ledger framing and recovery.
 import { readFramedRecords, verifyFrame } from "../../src/graph/journal.js";
 import {
   createAttempt,
@@ -13,6 +14,7 @@ import {
   saveAttempt,
   type OrchestrationAttempt,
 } from "../../src/harness/attempt.js";
+import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
 
 const attemptLedger = (root: string, id: string): string =>
   path.join(root, ".orchestration", "attempts", `${id}.jsonl`);
@@ -108,6 +110,24 @@ describe("orchestration attempt hardened mutation path", () => {
         saveAttempt(root, { ...first, revision: 3, dispatches: Number.NaN }),
       ).rejects.toMatchObject({ code: "INVALID_INPUT" });
       await expect(readFramedRecords(attemptLedger(root, id))).resolves.toHaveLength(1);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the attempt ledger path inside the engine write cycle", async () => {
+    const root = createRoot();
+    const id = "attempt-engine-owned";
+    try {
+      const graph = EpistemicGraph.open(root);
+      const outcome = await graph.writeAttemptRecord(id, {
+        payload: { id, revision: 1 },
+        idempotencyKey: `attempt:${id}:revision:1`,
+      });
+
+      expect(outcome.outcome).toBe("committed");
+      expect(fs.existsSync(attemptLedger(root, id))).toBe(true);
+      await expect(graph.readAttemptRecords(id)).resolves.toHaveLength(1);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

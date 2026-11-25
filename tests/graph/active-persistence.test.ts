@@ -3,6 +3,8 @@ import path from "node:path";
 import os from "node:os";
 import { describe, expect, it } from "vitest";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
+// Persistence-subject import: inspects canonical framed records behind public
+// mutations.
 import {
   appendAttemptEvent,
   createFramedRecord,

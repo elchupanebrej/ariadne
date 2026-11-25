@@ -9,6 +9,8 @@ import {
   submitEvidenceResult,
 } from "../../src/graph/evidence.js";
 import { NodeSchema } from "../../src/core/schemas/nodes.js";
+// Persistence-subject import: reads canonical records to assert evidence
+// durability.
 import { readFramedRecords, verifyFrame } from "../../src/graph/journal.js";
 
 const OBSERVED_AT = "2026-09-10T12:00:00.000Z";

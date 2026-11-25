@@ -7,6 +7,7 @@ import { scanAndRecoverJournal, rebuildProjections } from "../../src/graph/recov
 // Persistence-subject import: asserts legacy workspaces stay read-only
 // across recovery.
 import { isLegacyWorkspace, assertNotLegacyWorkspace } from "../../src/graph/legacy.js";
+// Persistence-subject import: seeds and inspects canonical records to assert recovery.
 import {
   createFrame,
   appendCanonicalRecord,
