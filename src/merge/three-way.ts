@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createFramedRecord } from "../graph/journal.js";
+import { EpistemicGraph } from "../graph/epistemic-graph.js";
 import {
   applyEvents,
   GraphEventSchema,
@@ -1251,18 +1251,9 @@ export function mergeBranchModels(
     );
   });
   const isFramed = Boolean(parsed.base.isFramed || parsed.current.isFramed || parsed.incoming.isFramed);
-  const suffix = finalEvents
-    .map((event, index) =>
-      isFramed
-        ? JSON.stringify(
-            createFramedRecord({
-              payload: event,
-              sequence: parsed.base.events.length + index + 1,
-            }),
-          )
-        : canonicalJson(event),
-    )
-    .join("\n");
+  const suffix = isFramed
+    ? EpistemicGraph.frameMergeEvents(finalEvents, parsed.base.events.length + 1)
+    : finalEvents.map(canonicalJson).join("\n");
   const output = suffix
     ? `${inputs.base}${inputs.base.endsWith("\n") ? "" : "\n"}${suffix}\n`
     : inputs.base;

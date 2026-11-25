@@ -93,6 +93,34 @@ describe("hardened persistence active path", () => {
     }
   });
 
+  it("reads persisted framed records and frames merge suffixes through the engine", async () => {
+    const storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-framing-"));
+
+    try {
+      const graph = EpistemicGraph.open(storageRoot);
+      const node = await graph.addNode("ASM", "ASM-read", "Readable record", {
+        provenance_type: "ASSUMED",
+        statement: "Persisted records are readable through the engine",
+      });
+
+      const records = await graph.readFramedRecords();
+      expect(records).toHaveLength(1);
+      expect(records[0].sequence).toBe(1);
+      expect(records[0].payload).toMatchObject({ kind: "node", node: { id: node.id } });
+
+      const suffix = EpistemicGraph.frameMergeEvents([{ kind: "node", node }], 2);
+      const [line] = suffix.split("\n");
+      expect(verifyFrame(line)).toBe(true);
+      expect(JSON.parse(line)).toMatchObject({ sequence: 2, payload: { kind: "node" } });
+
+      await expect(EpistemicGraph.inMemory().readFramedRecords()).rejects.toThrow(
+        "filesystem-backed",
+      );
+    } finally {
+      fs.rmSync(storageRoot, { recursive: true, force: true });
+    }
+  });
+
   it("rejects mixed graph and notice authorities before any append", async () => {
     const storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-active-mixed-authorities-"));
 

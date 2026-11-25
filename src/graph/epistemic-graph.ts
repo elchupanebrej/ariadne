@@ -1,4 +1,4 @@
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import {
   canonicalEdgeRelation,
   EdgeSchema,
@@ -66,6 +66,7 @@ import {
   serializeStateProjection,
   type StorageDriver,
 } from "./storage-driver.js";
+import { createFramedRecord, readFramedRecords as readJournalFramedRecords } from "./journal.js";
 
 export type { InvalidationTraceEntry } from "./invalidation.js";
 export type {
@@ -129,6 +130,12 @@ export interface EdgeFilter {
   from?: string;
   to?: string;
   relation?: string;
+}
+
+/** A persisted journal record as far as repair diagnostics need it. */
+export interface PersistedRecord {
+  sequence: number;
+  payload: unknown;
 }
 
 /**
@@ -232,6 +239,38 @@ export class EpistemicGraph {
     if (this.#driver instanceof FileSystemStorageDriver) {
       await assertWorkspaceNotLegacy(this.#driver.root);
     }
+  }
+
+  /**
+   * Persisted canonical journal records, for repair diagnostics such as the
+   * doctor readability check. Read-only; the ledger path stays internal.
+   */
+  async readFramedRecords(): Promise<PersistedRecord[]> {
+    const root = this.#filesystemRoot("readFramedRecords");
+    const records = await readJournalFramedRecords(join(root, "GRAPH.jsonl"));
+    return records.map(({ sequence, payload }) => ({ sequence, payload }));
+  }
+
+  /**
+   * Frame merge-suffix events as canonical journal lines. Three-way merge
+   * operates on branch text before any handle exists, so the framing is a
+   * merge-facing operation on the public interface, not a raw journal export.
+   */
+  static frameMergeEvents(events: readonly GraphEvent[], startSequence: number): string {
+    return events
+      .map((event, index) =>
+        JSON.stringify(
+          createFramedRecord({ payload: event, sequence: startSequence + index }),
+        ),
+      )
+      .join("\n");
+  }
+
+  #filesystemRoot(operation: string): string {
+    if (!(this.#driver instanceof FileSystemStorageDriver)) {
+      throw new Error(`${operation} requires a filesystem-backed workspace`);
+    }
+    return this.#driver.root;
   }
 
   async readEvents(): Promise<GraphEvent[]> {

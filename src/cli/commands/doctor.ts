@@ -5,7 +5,7 @@ import { hasHelp, parseOptions, parseOutputFormat, syntaxError } from "../contra
 import type { CliIO } from "../workspace.js";
 import { detectGsd } from "../../adapters/gsd/detector.js";
 import { GraphEventSchema } from "../../graph/domain.js";
-import { readFramedRecords } from "../../graph/journal.js";
+import { EpistemicGraph } from "../../graph/epistemic-graph.js";
 
 const DOCTOR_USAGE = "Usage: ariadne doctor [--format (json|human)]\n";
 
@@ -122,7 +122,7 @@ export async function runDoctor(args: readonly string[], io: CliIO): Promise<num
   const graphPath = join(storageRoot, "GRAPH.jsonl");
   try {
     await stat(graphPath);
-    const records = await readFramedRecords(graphPath);
+    const records = await EpistemicGraph.open(storageRoot).readFramedRecords();
     const ids = new Set<string>();
     const events = [];
     for (const record of records) {
