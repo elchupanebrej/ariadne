@@ -24,3 +24,7 @@ Status: resolved
 - Added `docs/adr/0036-conflict-judgment-boundary-and-synthesis-retirement.md` (the accepted decision for this retirement) and updated `CHANGELOG.md`, `docs/metis-cli.md`, the root CLI usage, and the legacy-purge/CLI integration tests.
 - `npm run typecheck:src` (pass), `npm run test:arch` (4 files, 26 tests, pass), `npx vitest run tests/metis/quality-audit.test.ts tests/metis/metis-legacy-purge.test.ts tests/metis/cli.test.ts` (9 tests, pass), `npx vitest run tests/metis/cli-integration.test.ts` (14 tests, pass).
 - Pre-existing unrelated failure remains in `tests/metis/talos.test.ts` (`metis.digestSource` returns no `skills_digested`); it reproduces at the pre-change checkout.
+
+### 2026-11-25 — Integration note on the Stage 6 command
+
+The Stage 6 gate is `stage6.synthesis` in `src/metis/audit.ts` (surfaced by the quality-audit command), which now runs the recorded S03 `CONFLICT` → S04 fixture through compose. `ariadne metis verify` is the Talos substrate oracle and has no compose-stage input; wiring the conflict fixture into it would mix two unrelated acceptance surfaces. The behavior the bullet asks for is therefore implemented in the Stage 6 audit gate, not in `metis verify`. If a later ticket wants stage gates exposed under `metis verify`, this fixture should move with them.
