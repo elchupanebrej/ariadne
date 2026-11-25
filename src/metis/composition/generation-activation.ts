@@ -1591,7 +1591,8 @@ async function assertNoRevokedReceiptRefs(
   if (receiptRef) fail("REVOKED_GENERATION_EVIDENCE", `Generation '${generationId}' depends on revoked evidence '${receiptRef}'`);
 }
 
-async function assertNoRevokedEvidence(
+/** Refuses loads whose retained closure cites a revoked trusted receipt. */
+export async function assertNoRevokedGenerationEvidence(
   approval: ApprovedGeneration,
   storage: TrustedGenerationStorageRoot,
 ): Promise<void> {
@@ -3131,7 +3132,7 @@ async function assertGenerationNotRevoked(
   if (source.resolved.approval.generation_digest !== plan.approval_digest ||
     (approval && approval.generation_digest !== source.resolved.approval.generation_digest) ||
     await approvedRunId(source.resolved) !== plan.run_id) fail("APPROVED_GENERATION_CHANGED", plan.generation_id);
-  await assertNoRevokedEvidence(source.resolved.approval, storage);
+  await assertNoRevokedGenerationEvidence(source.resolved.approval, storage);
 }
 
 async function verifyCurrentBase(plan: ActivationPlan): Promise<ActiveGenerationPointer | null> {
@@ -3560,7 +3561,7 @@ export async function planActivation(inputValue: PlanActivationInput): Promise<A
   const sourceGenerationRoot = await assertGenerationRootInStorage(input.storage, input.generation_root);
   const expected = await expectedMaterialization(sourceGenerationRoot, input.generation_id);
   const runId = await approvedRunId(expected.resolved);
-  await assertNoRevokedEvidence(expected.resolved.approval, input.storage);
+  await assertNoRevokedGenerationEvidence(expected.resolved.approval, input.storage);
   const paths = metadataPaths(workspaceRoot);
   const pointer = await readPointer(workspaceRoot);
   if ((pointer?.generation_id ?? null) !== input.expected_active) fail("ACTIVATION_BASE_CHANGED", `Expected active generation '${input.expected_active ?? "<none>"}', found '${pointer?.generation_id ?? "<none>"}'`);
@@ -3848,7 +3849,7 @@ export async function rollbackGeneration(
     input.storage,
   );
   const namespaceManifest = targetActivationPlan.namespace_manifest;
-  await assertNoRevokedEvidence(target.resolved.approval, input.storage);
+  await assertNoRevokedGenerationEvidence(target.resolved.approval, input.storage);
   const managedDigest = await currentManagedOutputDigest(workspaceRoot, current);
   const activationId = computeCanonicalDigest({
     operation: "rollback",
@@ -3952,7 +3953,7 @@ export async function openPinnedGeneration(
     storage,
     pointer ?? undefined,
   );
-  await assertNoRevokedEvidence(local.approval, storage);
+  await assertNoRevokedGenerationEvidence(local.approval, storage);
   return {
     generation_id: generationId,
     root: local.root,
