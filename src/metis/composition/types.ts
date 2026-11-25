@@ -649,6 +649,8 @@ export interface BundleArtifactSet {
   stage_input_root: Digest;
   generator_version: string;
   bundles: Record<string, CompiledBundle>;
+  /** Accepted external conflict decisions, keyed by quarantined atom ref. */
+  conflict_judgments: Record<string, ConflictResolution>;
   output_memberships: Array<{
     bundle_ref: string;
     path: string;

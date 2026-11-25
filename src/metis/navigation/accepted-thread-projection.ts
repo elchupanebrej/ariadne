@@ -303,6 +303,16 @@ const SourceRealizationRecipeSchema = z.object({
   target_profile: z.enum(["portable", "native"]),
   covered_obligations: z.array(z.string()),
 }).strict();
+const ConflictResolutionSchema = z.object({
+  conflict_cell_refs: z.array(z.string().min(1)),
+  resolution: z.enum(["alternative_mode", "precedence", "union", "exclude", "needs_evidence"]),
+  rationale: z.string().min(1),
+  uncertainty: z.string().optional(),
+  evidence_refs: z.array(z.string().min(1)),
+  winning_atom_ref: z.string().min(1).optional(),
+  winning_mode_ref: z.string().min(1).optional(),
+  deterministic_policy_ref: z.string().min(1).optional(),
+}).strict();
 const AcceptedCompositionSchema = z.object({
   composition_ref: z.string().min(1),
   plan_root: DigestSchema,
@@ -313,16 +323,7 @@ const AcceptedCompositionSchema = z.object({
     modes: z.record(z.string(), ModeDefinitionSchema),
     source_realizations: z.record(z.string(), SourceRealizationRecipeSchema),
     practice_dispositions: z.record(z.string(), z.object({ action: z.enum(["compose", "preserve", "exclude", "quarantine"]), rationale: z.string() }).strict()),
-    conflict_resolutions: z.record(z.string(), z.object({
-      conflict_cell_refs: z.array(z.string().min(1)),
-      resolution: z.enum(["alternative_mode", "precedence", "union", "exclude", "needs_evidence"]),
-      rationale: z.string().min(1),
-      uncertainty: z.string().optional(),
-      evidence_refs: z.array(z.string().min(1)),
-      winning_atom_ref: z.string().min(1).optional(),
-      winning_mode_ref: z.string().min(1).optional(),
-      deterministic_policy_ref: z.string().min(1).optional(),
-    }).strict()),
+    conflict_resolutions: z.record(z.string(), ConflictResolutionSchema),
     capability_contracts: z.record(z.string(), CapabilityContractSchema),
     created_at: z.string().min(1),
   }).strict(),
@@ -387,6 +388,7 @@ export const BundleArtifactSetSchema = z.object({
   stage_input_root: DigestSchema,
   generator_version: z.string().min(1),
   bundles: z.record(z.string(), CompiledBundleSchema),
+  conflict_judgments: z.record(z.string(), ConflictResolutionSchema),
   output_memberships: z.array(z.object({ bundle_ref: z.string().min(1), path: z.string().min(1), content_hash: DigestSchema, byte_length: z.number().int().nonnegative() }).strict()),
   dependency_identities: z.record(z.string(), z.array(z.string())),
   load_identities: z.record(z.string(), DigestSchema),

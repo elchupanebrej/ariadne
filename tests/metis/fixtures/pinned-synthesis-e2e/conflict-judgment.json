@@ -1,0 +1,36 @@
+{
+  "fixture_scope": "test-only",
+  "description": "Saved external conflict judgment replayed by ticket 38. This is not live evidence: no model is invoked and no live judgment file is read.",
+  "source_commits": {
+    "fmk:mattpocock-skills": "49dd158d1076134a641b33efb035946536778336",
+    "fmk:obra-superpowers": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+  },
+  "conflict": {
+    "atom_a": "atom:skill:mattpocock-skills:code-review:core",
+    "atom_b": "atom:skill:superpowers:receiving-code-review:core",
+    "cell_ref": "cell:atom:skill:mattpocock-skills:code-review:core::atom:skill:superpowers:receiving-code-review:core",
+    "rationale": "The two review atoms prescribe incompatible review ownership: one requires the author to run the review gate, the other requires a separate reviewer to receive it first.",
+    "uncertainty": "The conflict is scope-dependent; kept explicit instead of inferring a default."
+  },
+  "resolutions": {
+    "atom:skill:mattpocock-skills:code-review:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:code-review:core::atom:skill:superpowers:receiving-code-review:core"
+      ],
+      "resolution": "precedence",
+      "rationale": "The saved external judgment keeps the author-owned review gate because the plan declares no separate reviewer constraint.",
+      "uncertainty": "A separate reviewer constraint would favor the other atom.",
+      "evidence_refs": ["ev:test-only:pinned-conflict"],
+      "winning_atom_ref": "atom:skill:mattpocock-skills:code-review:core",
+      "deterministic_policy_ref": "inv:review-owner-is-author"
+    },
+    "atom:skill:superpowers:receiving-code-review:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:code-review:core::atom:skill:superpowers:receiving-code-review:core"
+      ],
+      "resolution": "exclude",
+      "rationale": "The saved external judgment excludes the separate-reviewer practice from this composition.",
+      "evidence_refs": ["ev:test-only:pinned-conflict"]
+    }
+  }
+}

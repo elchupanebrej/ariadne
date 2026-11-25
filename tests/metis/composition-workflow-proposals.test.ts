@@ -666,6 +666,7 @@ async function seedSyntheticStages(store: FileAnalysisArtifactStore): Promise<Sy
     stage_input_root: "4".repeat(64),
     generator_version: "2.0.0",
     bundles: BUNDLES,
+    conflict_judgments: {},
     output_memberships: [],
     dependency_identities: {},
     load_identities: {},
