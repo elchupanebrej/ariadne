@@ -611,6 +611,7 @@ async function compileSharedBundlesUnlocked(
     stage_input_root: s04Root,
     generator_version: COMPILER_VERSION,
     bundles: compiledBundles,
+    conflict_judgments: conflictResolutions,
     output_memberships: outputMemberships.sort((a, b) => a.path.localeCompare(b.path)),
     dependency_identities: dependencyIdentities,
     load_identities: loadIdentities,

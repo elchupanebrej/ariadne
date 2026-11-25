@@ -699,6 +699,7 @@ describe("one-shot and resumed artifact convergence (Ticket 18)", () => {
         stage_input_root: s04,
         generator_version: "2.0.0",
         bundles: { "bundle:core": BUNDLE },
+        conflict_judgments: {},
         output_memberships: [],
         dependency_identities: {},
         load_identities: {},
