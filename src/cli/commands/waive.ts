@@ -1,7 +1,6 @@
 import { hasHelp, parseOptions, syntaxError } from "../contract.js";
 import { resolveCliWorkspace, maybeEmitCompactionAdvisory } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 const WAIVE_USAGE = "Usage: ariadne waive <node-id> --by <decision-id>\n";
 
@@ -31,7 +30,7 @@ export async function runWaive(
   }
   const { nodeId, decisionId } = parseArgs(args);
   const { environment, graph } = await resolveCliWorkspace(io);
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const result = await graph.waive(nodeId, decisionId);
 

@@ -1,4 +1,4 @@
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import {
   canonicalEdgeRelation,
   EdgeSchema,
@@ -18,6 +18,7 @@ import {
 import { AriadneError } from "../core/errors.js";
 import { validateGraph } from "./integrity.js";
 import { assertWithinCapacity } from "./capacity.js";
+import { assertNotLegacyWorkspace as assertWorkspaceNotLegacy } from "./legacy.js";
 import {
   buildInfluenceAdjacency,
   propagateInvalidation,
@@ -65,6 +66,14 @@ import {
   serializeStateProjection,
   type StorageDriver,
 } from "./storage-driver.js";
+import { createFramedRecord, readFramedRecords as readJournalFramedRecords } from "./journal.js";
+import {
+  executeWriteCycle,
+  readAttemptEvents,
+  type ExecuteWriteCycleOptions,
+  type FramedRecord,
+  type PersistenceOutcome,
+} from "./journal.js";
 
 export type { InvalidationTraceEntry } from "./invalidation.js";
 export type {
@@ -129,6 +138,24 @@ export interface EdgeFilter {
   to?: string;
   relation?: string;
 }
+
+/** A persisted journal record as far as repair diagnostics need it. */
+export interface PersistedRecord {
+  sequence: number;
+  payload: unknown;
+}
+
+/** Write-cycle options for an attempt ledger; the engine owns root and path. */
+export type AttemptWriteOptions<TResult = unknown, TPayload = unknown> = Omit<
+  ExecuteWriteCycleOptions<TResult, TPayload>,
+  "storageRoot" | "authority" | "attemptId" | "filePath"
+>;
+
+/** Write-cycle options for the operational-notice authority; the engine owns root. */
+export type NoticeWriteOptions<TResult = unknown, TPayload = unknown> = Omit<
+  ExecuteWriteCycleOptions<TResult, TPayload>,
+  "storageRoot" | "authority" | "filePath"
+>;
 
 /**
  * Transactional view of the graph, valid only inside a `batch` callback.
@@ -221,6 +248,81 @@ export class EpistemicGraph {
 
   async init(): Promise<void> {
     await this.#driver.init();
+  }
+
+  /**
+   * Refuse mutation of an unversioned v0 workspace. Delegates to the legacy
+   * guard over this handle's storage root; in-memory handles are never legacy.
+   */
+  async assertNotLegacyWorkspace(): Promise<void> {
+    if (this.#driver instanceof FileSystemStorageDriver) {
+      await assertWorkspaceNotLegacy(this.#driver.root);
+    }
+  }
+
+  /**
+   * Persisted canonical journal records, for repair diagnostics such as the
+   * doctor readability check. Read-only; the ledger path stays internal.
+   */
+  async readFramedRecords(): Promise<PersistedRecord[]> {
+    const root = this.#filesystemRoot("readFramedRecords");
+    const records = await readJournalFramedRecords(join(root, "GRAPH.jsonl"));
+    return records.map(({ sequence, payload }) => ({ sequence, payload }));
+  }
+
+  /**
+   * Frame merge-suffix events as canonical journal lines. Three-way merge
+   * operates on branch text before any handle exists, so the framing is a
+   * merge-facing operation on the public interface, not a raw journal export.
+   */
+  static frameMergeEvents(events: readonly GraphEvent[], startSequence: number): string {
+    return events
+      .map((event, index) =>
+        JSON.stringify(
+          createFramedRecord({ payload: event, sequence: startSequence + index }),
+        ),
+      )
+      .join("\n");
+  }
+
+  #filesystemRoot(operation: string): string {
+    if (!(this.#driver instanceof FileSystemStorageDriver)) {
+      throw new Error(`${operation} requires a filesystem-backed workspace`);
+    }
+    return this.#driver.root;
+  }
+
+  /**
+   * Persist one attempt-ledger record through the atomic write cycle. The
+   * ledger path stays internal to the engine, so callers pass only the attempt
+   * id and the cycle options they already own.
+   */
+  async writeAttemptRecord<TResult = unknown, TPayload = unknown>(
+    attemptId: string,
+    options: AttemptWriteOptions<TResult, TPayload>,
+  ): Promise<PersistenceOutcome<TResult>> {
+    return executeWriteCycle<TResult, TPayload>({
+      ...options,
+      storageRoot: this.#filesystemRoot("writeAttemptRecord"),
+      authority: "attempt",
+      attemptId,
+    });
+  }
+
+  /** Persisted records of one attempt ledger, for replay and recovery. */
+  async readAttemptRecords<T = unknown>(attemptId: string): Promise<FramedRecord<T>[]> {
+    return readAttemptEvents<T>(this.#filesystemRoot("readAttemptRecords"), attemptId);
+  }
+
+  /** Persist one operational-notice record through the atomic write cycle. */
+  async writeNoticeRecord<TResult = unknown, TPayload = unknown>(
+    options: NoticeWriteOptions<TResult, TPayload>,
+  ): Promise<PersistenceOutcome<TResult>> {
+    return executeWriteCycle<TResult, TPayload>({
+      ...options,
+      storageRoot: this.#filesystemRoot("writeNoticeRecord"),
+      authority: "notices",
+    });
   }
 
   async readEvents(): Promise<GraphEvent[]> {

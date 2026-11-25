@@ -3,11 +3,7 @@ import {
   sha256Digest,
   type LifecycleStatus,
 } from "../adapters/lifecycle.js";
-import {
-  executeWriteCycle,
-  readAttemptEvents,
-  type FramedRecord,
-} from "../graph/journal.js";
+import { EpistemicGraph } from "../graph/epistemic-graph.js";
 import { AriadneError } from "../core/errors.js";
 
 export interface OrchestrationAttempt {
@@ -438,70 +434,70 @@ export async function saveAttempt(
 ): Promise<void> {
   const payload = persistedAttempt(attempt);
   const idempotencyKey = `attempt:${attempt.id}:revision:${attempt.revision}`;
-  const outcome = await executeWriteCycle<PersistedAttempt, PersistedAttempt>({
-    storageRoot: rootDirectory,
-    authority: "attempt",
-    attemptId: attempt.id,
-    payload,
-    result: payload,
-    idempotencyKey,
-    preValidate: ({ existingRecords }) => {
-      if (!isValidRecord(payload, attempt.id, attempt.revision)) {
-        throw new AriadneError({
-          code: "INVALID_INPUT",
-          message: `Attempt ${attempt.id} is not a valid pointer-only state at revision ${attempt.revision}`,
-          repair: "Persist an attempt created by createAttempt and advance it through a valid mutation.",
-          detail: { attemptId: attempt.id, revision: attempt.revision },
-        });
-      }
-
-      const existing = existingRecords.find((record) => record.idempotencyKey === idempotencyKey);
-      if (existing) return;
-
-      if (existingRecords.length === 0) {
-        if (attempt.revision !== 1) {
+  const outcome = await EpistemicGraph.open(rootDirectory).writeAttemptRecord<PersistedAttempt, PersistedAttempt>(
+    attempt.id,
+    {
+      payload,
+      result: payload,
+      idempotencyKey,
+      preValidate: ({ existingRecords }) => {
+        if (!isValidRecord(payload, attempt.id, attempt.revision)) {
           throw new AriadneError({
             code: "INVALID_INPUT",
-            message: `First persisted revision for attempt ${attempt.id} must be 1, received ${attempt.revision}`,
-            repair: "Start the attempt with createAttempt before persisting later revisions.",
+            message: `Attempt ${attempt.id} is not a valid pointer-only state at revision ${attempt.revision}`,
+            repair: "Persist an attempt created by createAttempt and advance it through a valid mutation.",
             detail: { attemptId: attempt.id, revision: attempt.revision },
           });
         }
-        return;
-      }
 
-      let current: OrchestrationAttempt;
-      try {
-        current = attemptFromRecords(attempt.id, existingRecords);
-      } catch (error) {
-        throw new AriadneError({
-          code: "CORRUPT_PERSISTED_HISTORY",
-          message: `Cannot validate attempt ${attempt.id} before mutation: ${String(error)}`,
-          repair: "Inspect the canonical attempt ledger or restore it from backup.",
-          detail: { attemptId: attempt.id },
-        });
-      }
+        const existing = existingRecords.find((record) => record.idempotencyKey === idempotencyKey);
+        if (existing) return;
 
-      if (attempt.revision !== current.revision + 1) {
-        throw new AriadneError({
-          code: "INVALID_INPUT",
-          message: `Attempt ${attempt.id} revision ${attempt.revision} does not advance committed revision ${current.revision}`,
-          repair: "Reload the attempt and apply the mutation to the latest committed revision.",
-          detail: {
-            attemptId: attempt.id,
-            committedRevision: current.revision,
-            attemptedRevision: attempt.revision,
-          },
-        });
-      }
+        if (existingRecords.length === 0) {
+          if (attempt.revision !== 1) {
+            throw new AriadneError({
+              code: "INVALID_INPUT",
+              message: `First persisted revision for attempt ${attempt.id} must be 1, received ${attempt.revision}`,
+              repair: "Start the attempt with createAttempt before persisting later revisions.",
+              detail: { attemptId: attempt.id, revision: attempt.revision },
+            });
+          }
+          return;
+        }
+
+        let current: OrchestrationAttempt;
+        try {
+          current = attemptFromRecords(attempt.id, existingRecords);
+        } catch (error) {
+          throw new AriadneError({
+            code: "CORRUPT_PERSISTED_HISTORY",
+            message: `Cannot validate attempt ${attempt.id} before mutation: ${String(error)}`,
+            repair: "Inspect the canonical attempt ledger or restore it from backup.",
+            detail: { attemptId: attempt.id },
+          });
+        }
+
+        if (attempt.revision !== current.revision + 1) {
+          throw new AriadneError({
+            code: "INVALID_INPUT",
+            message: `Attempt ${attempt.id} revision ${attempt.revision} does not advance committed revision ${current.revision}`,
+            repair: "Reload the attempt and apply the mutation to the latest committed revision.",
+            detail: {
+              attemptId: attempt.id,
+              committedRevision: current.revision,
+              attemptedRevision: attempt.revision,
+            },
+          });
+        }
+      },
     },
-  });
+  );
   if (outcome.outcome !== "committed") throw outcome.error;
 }
 
 const attemptFromRecords = (
   id: string,
-  records: readonly FramedRecord<unknown>[],
+  records: readonly { payload: unknown }[],
 ): OrchestrationAttempt => {
   let previousRevision = 0;
   let latest: OrchestrationAttempt | undefined;
@@ -529,7 +525,7 @@ export async function loadAttempt(
   id: string,
 ): Promise<OrchestrationAttempt> {
   try {
-    return attemptFromRecords(id, await readAttemptEvents(rootDirectory, id));
+    return attemptFromRecords(id, await EpistemicGraph.open(rootDirectory).readAttemptRecords(id));
   } catch (error) {
     if (error instanceof BoundaryError) throw error;
     throw new BoundaryError("ledger_corrupt", `Cannot read attempt ${id}: ${String(error)}`);
@@ -587,22 +583,22 @@ async function updateAttempt<T>(
   ) => { attempt: OrchestrationAttempt; result: T } | Promise<{ attempt: OrchestrationAttempt; result: T }>,
 ): Promise<T> {
   let idempotentResult: T | undefined;
-  const outcome = await executeWriteCycle<T, PersistedAttempt>({
-    storageRoot: rootDirectory,
-    authority: "attempt",
-    attemptId: id,
-    mutate: async ({ existingRecords }) => {
-      const current = attemptFromRecords(id, existingRecords);
-      const updated = await mutate(current);
-      idempotentResult = updated.result;
-      return {
-        payload: persistedAttempt(updated.attempt),
-        result: updated.result,
-        idempotencyKey: `attempt:${id}:revision:${updated.attempt.revision}`,
-      };
+  const outcome = await EpistemicGraph.open(rootDirectory).writeAttemptRecord<T, PersistedAttempt>(
+    id,
+    {
+      mutate: async ({ existingRecords }) => {
+        const current = attemptFromRecords(id, existingRecords);
+        const updated = await mutate(current);
+        idempotentResult = updated.result;
+        return {
+          payload: persistedAttempt(updated.attempt),
+          result: updated.result,
+          idempotencyKey: `attempt:${id}:revision:${updated.attempt.revision}`,
+        };
+      },
+      idempotentResult: () => idempotentResult as T,
     },
-    idempotentResult: () => idempotentResult as T,
-  });
+  );
   if (outcome.outcome !== "committed") throw outcome.error;
   return outcome.result;
 }

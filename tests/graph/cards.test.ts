@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
+// Persistence-subject import: spies on journal writes to assert projection
+// repair.
 import * as journal from "../../src/graph/journal.js";
 
 const node = (id: string, overrides: Record<string, unknown> = {}) => ({

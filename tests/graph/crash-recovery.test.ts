@@ -4,7 +4,10 @@ import os from "node:os";
 import { Writable } from "node:stream";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { scanAndRecoverJournal, rebuildProjections } from "../../src/graph/recovery.js";
+// Persistence-subject import: asserts legacy workspaces stay read-only
+// across recovery.
 import { isLegacyWorkspace, assertNotLegacyWorkspace } from "../../src/graph/legacy.js";
+// Persistence-subject import: seeds and inspects canonical records to assert recovery.
 import {
   createFrame,
   appendCanonicalRecord,

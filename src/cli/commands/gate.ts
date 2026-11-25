@@ -2,7 +2,6 @@ import { type GateCommand } from "../../gates/gate-engine.js";
 import { hasHelp, parseOptions, parseOutputFormat, syntaxError, writeDomainDiagnostic } from "../contract.js";
 import { resolveCliWorkspace } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 const GATE_USAGE = "Usage: ariadne gate <name> [--format json]\n";
 
@@ -32,7 +31,7 @@ export async function runGate(args: readonly string[], io: CliIO): Promise<numbe
   const output = parseOutputFormat(args, ["json"], "human", GATE_USAGE.trim());
   const { gate, strict } = parse(output.rest);
   const { environment, graph } = await resolveCliWorkspace(io);
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const receipt = await graph.gate({ gate, strict });
 

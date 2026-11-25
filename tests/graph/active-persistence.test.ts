@@ -3,6 +3,8 @@ import path from "node:path";
 import os from "node:os";
 import { describe, expect, it } from "vitest";
 import { EpistemicGraph } from "../../src/graph/epistemic-graph.js";
+// Persistence-subject import: inspects canonical framed records behind public
+// mutations.
 import {
   appendAttemptEvent,
   createFramedRecord,
@@ -65,6 +67,57 @@ describe("hardened persistence active path", () => {
 
       expect(fs.readFileSync(path.join(storageRoot, "GRAPH.jsonl"), "utf8")).toBe(before);
       expect(fs.existsSync(path.join(storageRoot, ".lock"))).toBe(false);
+    } finally {
+      fs.rmSync(storageRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("exposes the legacy guard on the engine handle", async () => {
+    const legacyRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-legacy-"));
+    const framedRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-framed-"));
+
+    try {
+      fs.writeFileSync(
+        path.join(legacyRoot, "GRAPH.jsonl"),
+        `${JSON.stringify({ kind: "node", node: { id: "ASM-legacy" } })}\n`,
+        "utf8",
+      );
+
+      await expect(EpistemicGraph.open(legacyRoot).assertNotLegacyWorkspace()).rejects.toMatchObject({
+        code: "MIGRATION_REQUIRED",
+      });
+      await expect(
+        EpistemicGraph.open(framedRoot).assertNotLegacyWorkspace(),
+      ).resolves.toBeUndefined();
+    } finally {
+      fs.rmSync(legacyRoot, { recursive: true, force: true });
+      fs.rmSync(framedRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("reads persisted framed records and frames merge suffixes through the engine", async () => {
+    const storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-framing-"));
+
+    try {
+      const graph = EpistemicGraph.open(storageRoot);
+      const node = await graph.addNode("ASM", "ASM-read", "Readable record", {
+        provenance_type: "ASSUMED",
+        statement: "Persisted records are readable through the engine",
+      });
+
+      const records = await graph.readFramedRecords();
+      expect(records).toHaveLength(1);
+      expect(records[0].sequence).toBe(1);
+      expect(records[0].payload).toMatchObject({ kind: "node", node: { id: node.id } });
+
+      const suffix = EpistemicGraph.frameMergeEvents([{ kind: "node", node }], 2);
+      const [line] = suffix.split("\n");
+      expect(verifyFrame(line)).toBe(true);
+      expect(JSON.parse(line)).toMatchObject({ sequence: 2, payload: { kind: "node" } });
+
+      await expect(EpistemicGraph.inMemory().readFramedRecords()).rejects.toThrow(
+        "filesystem-backed",
+      );
     } finally {
       fs.rmSync(storageRoot, { recursive: true, force: true });
     }

@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+// Persistence-subject import: reads the attempt ledger the harness writes.
 import { readFramedRecords } from "../../src/graph/journal.js";
 import {
   applyEvent,

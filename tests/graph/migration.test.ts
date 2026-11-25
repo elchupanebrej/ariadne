@@ -9,7 +9,10 @@ import {
   computeFileDigest,
   type MigrationManifest,
 } from "../../src/graph/migration.js";
+// Persistence-subject import: the legacy v0 guard is part of the migration
+// behaviour under test.
 import { isLegacyWorkspace } from "../../src/graph/legacy.js";
+// Persistence-subject import: reads canonical framed records to verify migrated output.
 import { readFramedRecords, type FramedRecord } from "../../src/graph/journal.js";
 import { AriadneError } from "../../src/core/errors.js";
 import { runCli } from "../../src/cli/index.js";

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { detectGsd, type GsdDetectionOptions } from "./detector.js";
-import { executeWriteCycle } from "../../graph/journal.js";
+import { EpistemicGraph } from "../../graph/epistemic-graph.js";
 
 const nodeId = "[0-9A-Za-z_-]+";
 
@@ -143,9 +143,10 @@ export async function emitGsdOperationalNotice(
   const noticeKey = `operational-notice:${normalized.falsifiedId}:${normalized.evidenceId}`;
   const statePath = join(environment.storageRoot, "STATE.yaml");
   let recordMetadata: Record<string, unknown> = {};
-  const outcome = await executeWriteCycle<OperationalNotice, OperationalNotice>({
-    storageRoot: environment.storageRoot,
-    authority: "notices",
+  const outcome = await EpistemicGraph.open(environment.storageRoot).writeNoticeRecord<
+    OperationalNotice,
+    OperationalNotice
+  >({
     idempotencyKey: noticeKey,
     mutate: async ({ existingRecords }) => {
       const activeNoticeProjection = async (noticeId: string) => {
