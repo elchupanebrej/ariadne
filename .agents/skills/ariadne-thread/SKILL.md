@@ -305,7 +305,7 @@ Every `compose submit` file is a typed `WorkSubmission`. It is not a `{ stage, p
 Rules:
 - `request_id` must equal the current `compose show` request; re-read it after every `compose continue`.
 - `run_revision` must equal the current `compose status` revision; a stale revision is rejected.
-- `verdicts` covers the request's `scope` exactly: S01/S02 use one key per scope entry; S03 relations use `block:<key>` (with `cell_keys`) or `cell:<atom-a>::<atom-b>`; S03 shared core uses `classes`; S04 uses `bundle_specs`, `modes`, `source_realizations`, and `practice_dispositions`; S07 uses `candidates`; S08 plans use `trial_plans`; S08 receipts use `trial_receipts`; S09 uses `selection`. Do not invent or drop keys.
+- `verdicts` covers the request's `scope` exactly: S01/S02 use one key per scope entry; S03 relations use `block:<key>` (with `cell_keys`) or `cell:<atom-a>::<atom-b>`; S03 shared core uses `classes`; S04 uses `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions`, and `conflict_resolutions`; S07 uses `candidates`; S08 plans use `trial_plans`; S08 receipts use `trial_receipts`; S09 uses `selection`. Do not invent or drop keys.
 - `kind` is one of `atomization`, `basis-audit`, `relations`, `shared-core`, `composition`, `workflow-proposals`, `workflow-trial-plans`, `workflow-trial-receipts`, `workflow-selection`.
 - Do not send `stage`, `submission_id`, or `payload`; they are not part of the schema.
 - The stage examples below are the copy-pastable contract; their verdict keys and fields are checked against the coordinator modules in `tests/metis/composition-submission-examples.test.ts`.
@@ -454,9 +454,10 @@ identical or alternative-mode atoms.
 
 ### S04 composition plan
 
-The S04 request's `scope` is the accepted shared-class keys. Submit the plan under the four
-verdict keys the coordinator reads: `bundle_specs`, `modes`, `source_realizations`, and
-`practice_dispositions`. A single `plan` key containing those four fields is also accepted.
+The S04 request's `scope` is the accepted shared-class keys. Submit the plan under the five
+verdict keys the coordinator reads: `bundle_specs`, `modes`, `source_realizations`,
+`practice_dispositions`, and `conflict_resolutions`. A single `plan` key containing those five
+fields is also accepted.
 
 <!-- metis-example: S04-composition-plan -->
 ```json
@@ -522,6 +523,16 @@ verdict keys the coordinator reads: `bundle_specs`, `modes`, `source_realization
         "action": "compose",
         "rationale": "Composed into a single-responsibility bundle without dropping the source invariant."
       }
+    },
+    "conflict_resolutions": {
+      "<conflict atom ref>": {
+        "conflict_cell_refs": ["<cell:atom-a::atom-b from S03>"],
+        "resolution": "precedence",
+        "rationale": "The external reviewer selected this atom because it preserves the stated hard invariant.",
+        "uncertainty": "Optional: what remains unresolved",
+        "evidence_refs": ["<submitted evidence ref>"],
+        "winning_atom_ref": "<conflict atom ref>"
+      }
     }
   },
   "rationale": "Every accepted atom has one home and every mandatory obligation is covered.",
@@ -533,6 +544,14 @@ Repeat `source_realizations` for **every** skill in the S01 IR and list every ma
 in `covered_obligations`; a missing realization or obligation is rejected. Each bundle dependency
 must resolve to another declared `bundle_ref` and the dependency graph must be acyclic. Each mode
 body and `predicate` is required.
+
+`conflict_resolutions` carries exactly one entry per atom that S03 dispositioned as `conflict`.
+Each entry lists every accepted S03 `CONFLICT` cell involving that atom, a `resolution` of
+`alternative_mode`, `precedence`, `union`, `exclude`, or `needs_evidence`, a rationale, at least
+one submitted evidence ref, and the winning atom or mode where applicable. `needs_evidence` and a
+missing entry block S04 acceptance and S05 compilation; the run stays resumable. An optional
+`deterministic_policy_ref` may cite a compose-request `hard_invariants` entry, but never supplies
+the judgment.
 
 ### S07 workflow proposals
 
@@ -898,7 +917,7 @@ question, context, and at least two options. After the human answers, submit a n
 | S02 | `basis-audit` | one key per atom, obligation, and source unit in scope |
 | S03 relations | `relations` | `block:<key>` (with `cell_keys`) or `cell:<atom-a>::<atom-b>` |
 | S03 shared core | `shared-core` | `classes`, optional `domain_separations` |
-| S04 | `composition` | `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions` |
+| S04 | `composition` | `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions`, `conflict_resolutions` |
 | S07 | `workflow-proposals` | `candidates`, optional `no_alternative_review` |
 | S08 plans | `workflow-trial-plans` | `trial_plans` |
 | S08 receipts | `workflow-trial-receipts` | `trial_receipts` |

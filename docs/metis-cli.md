@@ -131,7 +131,7 @@ The composition coordinator orchestrates stages S00 through S12:
 - `nav catalog` lists skills available in a generation or candidate.
 - `nav route` resolves a task JSON file to the optimal micro-skill or macro-workflow.
 
-`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` shape must cover the current request's scope; S03 relations use `block:<key>`/`cell:<a>::<b>`, S04 uses the four plan keys, S07 uses `candidates`, S08 uses `trial_plans`/`trial_receipts`, and S09 uses `selection`. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict contracts live in `src/metis/composition/` and the copy-pastable examples live in `.agents/skills/ariadne-thread/SKILL.md`.
+`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` shape must cover the current request's scope; S03 relations use `block:<key>`/`cell:<a>::<b>`, S04 uses `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions`, and `conflict_resolutions`, S07 uses `candidates`, S08 uses `trial_plans`/`trial_receipts`, and S09 uses `selection`. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict contracts live in `src/metis/composition/` and the copy-pastable examples live in `.agents/skills/ariadne-thread/SKILL.md`.
 
 ### Operational Pipeline Commands
 

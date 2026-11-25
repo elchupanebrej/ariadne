@@ -2,13 +2,18 @@ import { computeCanonicalDigest } from "./canonical-serialization.js";
 import { recordResultDependencies, replaceStageRoot } from "./invalidation.js";
 import type {
   AcceptedComposition,
+  AccumulatedRelations,
   CompositionAcceptance,
   AcceptedSharedCore,
   AnalysisArtifactStore,
   BundleDefinition,
+  ComposeRequest,
   CompositionPlan,
+  ConflictResolution,
   ModeDefinition,
   PredicateNode,
+  RelationScope,
+  RelationVerdictKind,
   RunStatus,
   SourceIRSet,
   SourceRealizationRecipe,
@@ -166,6 +171,290 @@ export function checkAcyclicDependencies(bundles: Record<string, BundleDefinitio
   }
 }
 
+const CONFLICT_RESOLUTION_OUTCOMES = new Set([
+  "alternative_mode",
+  "precedence",
+  "union",
+  "exclude",
+  "needs_evidence",
+] as const);
+
+/**
+ * Maps each atom to the accepted S03 `CONFLICT` cells that involve it. Only
+ * accepted relation verdicts participate; no lexical or structural signal does.
+ */
+export async function loadAcceptedConflictCells(
+  runStatus: RunStatus,
+  store: AnalysisArtifactStore,
+): Promise<Map<string, string[]>> {
+  const byAtom = new Map<string, string[]>();
+  const scopeRoot = runStatus.stage_roots.S03_scope;
+  const accumulatedRoot = runStatus.stage_roots.S03_accumulated;
+  if (!scopeRoot || !accumulatedRoot) return byAtom;
+
+  const scope = await store.getJson<RelationScope>(scopeRoot);
+  const accumulated = await store.getJson<AccumulatedRelations>(accumulatedRoot);
+  if (!scope || !accumulated) return byAtom;
+
+  const relationByCell = new Map<string, RelationVerdictKind>();
+  for (const [cellKey, verdict] of Object.entries(accumulated.cell_verdicts || {})) {
+    relationByCell.set(cellKey, verdict.relation);
+  }
+  for (const block of Object.values(accumulated.block_verdicts || {})) {
+    for (const cellKey of block.cell_keys) relationByCell.set(cellKey, block.relation);
+  }
+
+  for (const [cellKey, cell] of Object.entries(scope.cells || {})) {
+    if (relationByCell.get(cellKey) !== "CONFLICT") continue;
+    for (const atomRef of [cell.atom_a, cell.atom_b]) {
+      const cells = byAtom.get(atomRef) ?? [];
+      if (!cells.includes(cellKey)) cells.push(cellKey);
+      byAtom.set(atomRef, cells);
+    }
+  }
+  return byAtom;
+}
+
+function validateConflictResolutions(params: {
+  planPayload: any;
+  acceptedCore: AcceptedSharedCore;
+  conflictCellsByAtom: Map<string, string[]>;
+  conflictCellAtoms: Map<string, string[]>;
+  sourceAtoms: Record<string, unknown>;
+  modes: Record<string, ModeDefinition>;
+  bundles: Record<string, BundleDefinition>;
+  submission: WorkSubmission;
+  declaredConstraints: readonly string[];
+}): Record<string, ConflictResolution> {
+  const {
+    planPayload,
+    acceptedCore,
+    conflictCellsByAtom,
+    conflictCellAtoms,
+    sourceAtoms,
+    modes,
+    bundles,
+    submission,
+    declaredConstraints,
+  } = params;
+
+  const raw = planPayload.conflict_resolutions ?? {};
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new CompositionPlanError(
+      "conflict_resolutions must be an object keyed by atom ref",
+      "INVALID_CONFLICT_RESOLUTION",
+    );
+  }
+  const rawResolutions = raw as Record<string, any>;
+  const quarantined = [...new Set(acceptedCore.quarantined_atoms || [])];
+
+  for (const atomRef of quarantined) {
+    if (!Object.prototype.hasOwnProperty.call(rawResolutions, atomRef)) {
+      throw new CompositionPlanError(
+        `Missing conflict resolution for quarantined atom '${atomRef}'`,
+        "MISSING_CONFLICT_RESOLUTION",
+      );
+    }
+  }
+  for (const atomRef of Object.keys(rawResolutions)) {
+    if (acceptedCore.atom_dispositions?.[atomRef] !== "conflict") {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' contradicts its S03 disposition '${acceptedCore.atom_dispositions?.[atomRef] ?? "unknown"}'`,
+        "CONTRADICTORY_CONFLICT_DISPOSITION",
+      );
+    }
+    if (!conflictCellsByAtom.has(atomRef)) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' contradicts S03 because the atom has no accepted CONFLICT cell`,
+        "CONTRADICTORY_CONFLICT_DISPOSITION",
+      );
+    }
+  }
+
+  const declared = new Set(declaredConstraints);
+  const submittedEvidence = new Set(submission.evidence_refs || []);
+  const needsEvidence: string[] = [];
+  const validated: Record<string, ConflictResolution> = {};
+
+  for (const [atomRef, entryValue] of Object.entries(rawResolutions)) {
+    if (typeof entryValue !== "object" || entryValue === null || Array.isArray(entryValue)) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' must be an object`,
+        "INVALID_CONFLICT_RESOLUTION",
+      );
+    }
+    const entry = entryValue as Record<string, any>;
+
+    if (!CONFLICT_RESOLUTION_OUTCOMES.has(entry.resolution)) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' has unknown resolution '${String(entry.resolution)}'`,
+        "INVALID_CONFLICT_RESOLUTION",
+      );
+    }
+    if (typeof entry.rationale !== "string" || entry.rationale.trim().length < 15) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' requires a substantive rationale`,
+        "INVALID_CONFLICT_RESOLUTION",
+      );
+    }
+    if (entry.uncertainty !== undefined && typeof entry.uncertainty !== "string") {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' uncertainty must be a string`,
+        "INVALID_CONFLICT_RESOLUTION",
+      );
+    }
+
+    const evidence = entry.evidence_refs;
+    if (!Array.isArray(evidence) || evidence.length === 0) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' requires at least one evidence ref`,
+        "MISSING_CONFLICT_EVIDENCE",
+      );
+    }
+    if (new Set(evidence).size !== evidence.length) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' contains duplicate evidence refs`,
+        "DUPLICATE_CONFLICT_EVIDENCE",
+      );
+    }
+    for (const evidenceRef of evidence) {
+      if (typeof evidenceRef !== "string" || !submittedEvidence.has(evidenceRef)) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' cites evidence '${String(evidenceRef)}' not declared in the submission`,
+          "UNKNOWN_CONFLICT_EVIDENCE",
+        );
+      }
+    }
+
+    const cells = entry.conflict_cell_refs;
+    if (!Array.isArray(cells) || cells.length === 0) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' requires conflict_cell_refs`,
+        "MISSING_CONFLICT_CELL_REF",
+      );
+    }
+    if (new Set(cells).size !== cells.length) {
+      throw new CompositionPlanError(
+        `Conflict resolution for '${atomRef}' contains duplicate conflict cell refs`,
+        "DUPLICATE_CONFLICT_CELL_REF",
+      );
+    }
+    const expectedCells = conflictCellsByAtom.get(atomRef) ?? [];
+    for (const cellRef of cells) {
+      if (!expectedCells.includes(cellRef)) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' cites unknown or non-conflict cell '${String(cellRef)}'`,
+          "UNKNOWN_CONFLICT_CELL_REF",
+        );
+      }
+    }
+    for (const expectedCell of expectedCells) {
+      if (!cells.includes(expectedCell)) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' omits accepted CONFLICT cell '${expectedCell}'`,
+          "MISSING_CONFLICT_CELL_REF",
+        );
+      }
+    }
+
+    const conflictingAtoms = new Set<string>();
+    for (const cellRef of cells) {
+      for (const ref of conflictCellAtoms.get(cellRef) ?? []) conflictingAtoms.add(ref);
+    }
+
+    if (entry.winning_atom_ref !== undefined) {
+      if (typeof entry.winning_atom_ref !== "string" || !sourceAtoms[entry.winning_atom_ref]) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' names unknown winning atom '${String(entry.winning_atom_ref)}'`,
+          "UNKNOWN_CONFLICT_REF",
+        );
+      }
+      if (!conflictingAtoms.has(entry.winning_atom_ref)) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' winning atom '${entry.winning_atom_ref}' is not part of a cited conflict cell`,
+          "UNKNOWN_CONFLICT_REF",
+        );
+      }
+    }
+    if (entry.winning_mode_ref !== undefined) {
+      const winningMode = typeof entry.winning_mode_ref === "string" ? modes[entry.winning_mode_ref] : undefined;
+      if (!winningMode) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' names unknown winning mode '${String(entry.winning_mode_ref)}'`,
+          "UNKNOWN_CONFLICT_REF",
+        );
+      }
+    }
+
+    if (entry.resolution === "precedence" && entry.winning_atom_ref === undefined) {
+      throw new CompositionPlanError(
+        `Precedence resolution for '${atomRef}' requires winning_atom_ref`,
+        "CONTRADICTORY_CONFLICT_RESOLUTION",
+      );
+    }
+    if (entry.resolution === "alternative_mode" && entry.winning_mode_ref === undefined) {
+      throw new CompositionPlanError(
+        `Alternative-mode resolution for '${atomRef}' requires winning_mode_ref`,
+        "CONTRADICTORY_CONFLICT_RESOLUTION",
+      );
+    }
+    if (entry.resolution === "precedence" && entry.winning_mode_ref !== undefined) {
+      throw new CompositionPlanError(
+        `Precedence resolution for '${atomRef}' cannot also name a winning mode`,
+        "CONTRADICTORY_CONFLICT_RESOLUTION",
+      );
+    }
+    if (entry.resolution === "alternative_mode" && entry.winning_atom_ref !== undefined) {
+      throw new CompositionPlanError(
+        `Alternative-mode resolution for '${atomRef}' cannot also name a winning atom`,
+        "CONTRADICTORY_CONFLICT_RESOLUTION",
+      );
+    }
+    if (entry.resolution === "exclude") {
+      for (const [bundleRef, bundle] of Object.entries(bundles)) {
+        if ((bundle.atom_instance_refs || []).includes(atomRef)) {
+          throw new CompositionPlanError(
+            `Exclude resolution for '${atomRef}' contradicts bundle '${bundleRef}', which still instantiates the atom`,
+            "CONTRADICTORY_CONFLICT_RESOLUTION",
+          );
+        }
+      }
+    }
+
+    if (entry.deterministic_policy_ref !== undefined) {
+      if (typeof entry.deterministic_policy_ref !== "string" || !declared.has(entry.deterministic_policy_ref)) {
+        throw new CompositionPlanError(
+          `Conflict resolution for '${atomRef}' cites undeclared deterministic policy '${String(entry.deterministic_policy_ref)}'`,
+          "UNKNOWN_POLICY_REF",
+        );
+      }
+    }
+
+    if (entry.resolution === "needs_evidence") needsEvidence.push(atomRef);
+
+    const resolution: ConflictResolution = {
+      conflict_cell_refs: [...cells],
+      resolution: entry.resolution,
+      rationale: entry.rationale,
+      evidence_refs: [...evidence],
+    };
+    if (entry.uncertainty !== undefined) resolution.uncertainty = entry.uncertainty;
+    if (entry.winning_atom_ref !== undefined) resolution.winning_atom_ref = entry.winning_atom_ref;
+    if (entry.winning_mode_ref !== undefined) resolution.winning_mode_ref = entry.winning_mode_ref;
+    if (entry.deterministic_policy_ref !== undefined) resolution.deterministic_policy_ref = entry.deterministic_policy_ref;
+    validated[atomRef] = resolution;
+  }
+
+  if (needsEvidence.length > 0) {
+    throw new CompositionPlanError(
+      `Conflict resolution needs external evidence for atom(s): ${needsEvidence.join(", ")}; S04 and S05 remain blocked`,
+      "NEEDS_EVIDENCE",
+    );
+  }
+
+  return validated;
+}
+
 export async function prepareCompositionPlanRequest(
   runStatus: RunStatus,
   store: AnalysisArtifactStore,
@@ -215,6 +504,7 @@ export async function prepareCompositionPlanRequest(
       "Predicate AST restricted to constant, field_exists, equals, in, and, or, not (unknown cannot waive gates)",
       "Full source realization recipe for every source skill with covered obligations",
       "Accepted rationale for each practice disposition (no priority or keyword heuristics)",
+      "Exactly one submitted conflict resolution for every atom dispositioned conflict; no heuristic resolution",
     ],
     created_at: now,
   };
@@ -224,6 +514,7 @@ export async function prepareCompositionPlanRequest(
     atom_dispositions: acceptedCore.atom_dispositions,
     quarantined_atoms: acceptedCore.quarantined_atoms,
     source_only_atoms: acceptedCore.source_only_atoms,
+    conflict_cells: Object.fromEntries(await loadAcceptedConflictCells(runStatus, store)),
   };
 
   const workSet: WorkRequestSet = {
@@ -319,6 +610,21 @@ export async function submitCompositionPlan(
     throw new CompositionPlanError("Unable to load SourceIRSet from CAS", "INVALID_REQUEST");
   }
 
+  const conflictCellsByAtom = await loadAcceptedConflictCells(runStatus, store);
+  const conflictCellAtoms = new Map<string, string[]>();
+  const scopeRoot = runStatus.stage_roots.S03_scope;
+  const relationScope = scopeRoot ? await store.getJson<RelationScope>(scopeRoot) : null;
+  for (const [cellKey, cell] of Object.entries(relationScope?.cells ?? {})) {
+    if (conflictCellsByAtom.get(cell.atom_a)?.includes(cellKey) || conflictCellsByAtom.get(cell.atom_b)?.includes(cellKey)) {
+      conflictCellAtoms.set(cellKey, [cell.atom_a, cell.atom_b]);
+    }
+  }
+
+  const composeRequest = runStatus.compose_request_ref
+    ? await store.getJson<ComposeRequest>(runStatus.compose_request_ref)
+    : null;
+  const declaredConstraints = composeRequest?.hard_invariants ?? [];
+
   const planPayload = (submission.verdicts?.plan as CompositionPlan) || (submission.verdicts as any);
   if (!planPayload) {
     throw new CompositionPlanError("Missing CompositionPlan payload in submission", "INVALID_REQUEST");
@@ -396,6 +702,19 @@ export async function submitCompositionPlan(
     }
   }
 
+  // 5. Validate explicit external conflict resolutions
+  const conflictResolutions = validateConflictResolutions({
+    planPayload,
+    acceptedCore,
+    conflictCellsByAtom,
+    conflictCellAtoms,
+    sourceAtoms: sourceIRSet.atoms,
+    modes,
+    bundles,
+    submission,
+    declaredConstraints,
+  });
+
   const now = new Date().toISOString();
   const submissionDigest = computeCanonicalDigest(submission, "ariadne.work.submission");
 
@@ -406,6 +725,7 @@ export async function submitCompositionPlan(
     modes,
     source_realizations: realizations,
     practice_dispositions: practices,
+    conflict_resolutions: conflictResolutions,
     capability_contracts: planPayload.capability_contracts || {},
     created_at: now,
   };
