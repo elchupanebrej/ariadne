@@ -25,7 +25,20 @@ import { DRIFT_CATEGORIES, ENTITY_LINEAGE_TYPES } from "./comparison/schemas.js"
 import { createSyntheticDriftFixtureCatalog, SYNTHETIC_DRIFT_FIXTURE_MARKDOWN } from "./comparison/synthetic-fixtures.js";
 import { buildUnifiedVisualizationPayload } from "./visualization/engine.js";
 import { auditStage5VisualizationEngine } from "./visualization/audit.js";
-import { synthesizeHybridHarness, UnresolvedSynthesisConflictError } from "./synthesis/engine.js";
+import { FileAnalysisArtifactStore } from "./composition/store.js";
+import { prepareStage, submitStage } from "./composition/coordinator.js";
+import { compileSharedBundles } from "./composition/bundle-compilation.js";
+import type {
+  AcceptedComposition,
+  AcceptedSharedCore,
+  AccumulatedRelations,
+  ComposeRequest,
+  CompositionPlan,
+  RelationScope,
+  RunStatus,
+  SourceIRSet,
+  WorkSubmission,
+} from "./composition/types.js";
 import { runAllBenchmarkSuites, type BenchmarkRunner } from "./evaluation/engine.js";
 import { runEvaluationStudy } from "./evaluation/study.js";
 import {
@@ -207,7 +220,7 @@ export async function runMetisQualityAudit(
   ], extractionComplete ? "FAIL" : "PARTIAL");
 
   const help = await runMetisCli(["--help"]);
-  const cliCommands = ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "synthesize", "eval", "daemon"];
+  const cliCommands = ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "compose", "eval", "daemon"];
   const cliFixtureRoot = await mkdtemp(join(tmpdir(), "ariadne-metis-audit-cli-"));
   let cliEnvelope: { status?: string; command?: string; data?: { valid?: boolean } } = {};
   let cliFixtureExitCode = 3;
@@ -322,49 +335,7 @@ export async function runMetisQualityAudit(
   addGate("stage5.visualization", Object.entries(visualization.checks).map(([id, passed]) =>
     check(id, passed, "Visualization audit check passes", String(passed), `visualization_metrics=${JSON.stringify(visualization.metrics)}`)));
 
-  const recipe = {
-    recipe_id: "synth:recipe:quality-audit",
-    name: "Quality audit synthesis",
-    description: "Single-source audit recipe used to exercise synthesis validation.",
-    target_format: "portable-skills",
-    sources: [{ framework_id: document.framework.id, commit_sha: document.framework_version.commit_sha, namespace_prefix: "source", priority_rank: 1 }],
-    objective: "safety-first",
-    arbitration_strategy: "synthesis-union",
-  } as const;
-  const synthesis = synthesizeHybridHarness(new Map([[document.framework.id, document]]), recipe);
-  const conflictSources = makeAuditConflictSources(framework, commitSha);
-  const conflictRecipe = makeAuditSynthesisRecipe(conflictSources, "synthesis-union");
-  const multiSourceSynthesis = synthesizeHybridHarness(conflictSources, conflictRecipe);
-  const detectedConflicts = multiSourceSynthesis.document.synthesis.detected_conflicts;
-  const unionResolved = detectedConflicts.length > 0 && multiSourceSynthesis.document.synthesis.resolutions.length >= detectedConflicts.length
-    && multiSourceSynthesis.document.synthesis.resolutions.every((resolution) => resolution.status !== "unresolved_fatal");
-  const failClosedRecipe = makeAuditSynthesisRecipe(conflictSources, "fail-closed");
-  let warningCollisionRejected = false;
-  try { synthesizeHybridHarness(conflictSources, failClosedRecipe); }
-  catch (error) { warningCollisionRejected = error instanceof UnresolvedSynthesisConflictError; }
-  const explicitRecipe = {
-    ...failClosedRecipe,
-    explicit_rules: [{
-      rule_id: "audit:keep-sandbox",
-      conflict_category: "PRECEDENCE_COLLISION" as const,
-      target_component_pattern: "shell|sandbox|unrestricted|allowlist",
-      winning_source_prefix: "audit_beta",
-      action: "select_winner" as const,
-      justification: "Retain the restrictive sandbox source.",
-    }],
-  };
-  let explicitResolutionSucceeded = false;
-  try {
-    const explicitlyResolved = synthesizeHybridHarness(conflictSources, explicitRecipe);
-    explicitResolutionSucceeded = explicitlyResolved.document.synthesis.detected_conflicts.length > 0
-      && explicitlyResolved.document.synthesis.resolutions.every((resolution) => resolution.status !== "unresolved_fatal");
-  } catch { explicitResolutionSucceeded = false; }
-  addGate("stage6.synthesis", [
-    check("hybrid_ir_validated", synthesis.document.synthesis.recipe_id === recipe.recipe_id, `Hybrid IR references ${recipe.recipe_id}`, synthesis.document.synthesis.recipe_id, `components=${synthesis.document.component_definitions.length}; relationships=${synthesis.document.relationships.length}`),
-    check("target_reconstruction_generated", synthesis.reconstruction.files.length > 0, "At least one synthesized target file", `${synthesis.reconstruction.files.length} files`, `target_format=${synthesis.reconstruction.target_format}; bytes=${synthesis.reconstruction.total_bytes}`),
-    check("multi_source_conflict_detected_and_resolved", unionResolved, "Two source frameworks produce a detected conflict and an explicit union resolution", `${conflictSources.size} sources; ${detectedConflicts.length} conflicts; ${multiSourceSynthesis.document.synthesis.resolutions.length} resolutions`, detectedConflicts.map((conflict) => `${conflict.category}:${conflict.severity}`).join(",") || "no conflicts detected"),
-    check("warning_collision_fail_closed_and_explicit_resolution", warningCollisionRejected && explicitResolutionSucceeded, "FAIL_CLOSED rejects a warning collision and an explicit rule resolves it", `fail_closed_rejected=${warningCollisionRejected}; explicit_resolution=${explicitResolutionSucceeded}`, "Synthetic unrestricted-shell versus sandbox conflict exercised through synthesis API"),
-  ]);
+  addGate("stage6.synthesis", await auditStage6ConflictBoundary());
 
   if (input.benchmarkRunner) {
     try {
@@ -524,60 +495,264 @@ function check(
   return { check_id: id, expected, actual, passed, evidence };
 }
 
-function makeAuditConflictSources(
-  baseFramework: FrameworkSourceConfig,
-  commitSha: string,
-): Map<string, CanonicalIRDocument> {
-  const sourceDefinitions = [
-    {
-      suffix: "alpha",
-      name: "Audit permissive source",
-      content: "# Shell behavior\nThe agent persona allows arbitrary command execution with unrestricted shell access.\n",
-    },
-    {
-      suffix: "beta",
-      name: "Audit restricted source",
-      content: "# Execution policy\nPolicy: The agent enforces an isolated execution sandbox with allowlist only tools.\n",
-    },
-  ];
-  const documents = sourceDefinitions.map(({ suffix, name, content }) => {
-    const slug = `${baseFramework.slug}-audit-${suffix}`;
-    const framework = FrameworkSourceConfigSchema.parse({
-      ...baseFramework,
-      framework_id: `fmk:${slug}`,
-      name,
-      slug,
-      repository_url: `https://quality-audit.invalid/${slug}.git`,
-      pinned_commit_sha: undefined,
-    });
-    const result = analyzeSnapshotFiles({
-      framework,
-      commitSha,
-      files: new Map([["skills/security/SKILL.md", content]]),
-    });
-    return [result.document.framework.id, result.document] as const;
-  });
-  return new Map(documents);
-}
+/**
+ * Exercises the ADR-0036 boundary end to end: a recorded S03 CONFLICT fixture
+ * is submitted through compose, only the explicit S04 resolution is applied,
+ * and a missing or provisional resolution blocks S05 compilation.
+ */
+async function auditStage6ConflictBoundary(): Promise<MetisQualityAuditCheck[]> {
+  const root = await mkdtemp(join(tmpdir(), "ariadne-metis-audit-stage6-"));
+  const atomA = "atom:alpha:policy";
+  const atomB = "atom:beta:policy";
+  const cellKey = `cell:${atomA}::${atomB}`;
+  const digest = "0".repeat(64);
+  const span = (path: string) => [{ source_ref: "src:stage6", path, file_hash: digest, byte_range: [0, 1] as [number, number] }];
+  try {
+    const store = new FileAnalysisArtifactStore(root);
+    const atomAlpha = {
+      ref: atomA,
+      dimension: "Policies" as const,
+      normative_statement: "Run each task in an isolated worktree with review.",
+      canonical_body: "Always isolate execution in a worktree before review.",
+      spans: span("skills/alpha/SKILL.md"),
+      origin: "source" as const,
+    };
+    const atomBeta = {
+      ref: atomB,
+      dimension: "Policies" as const,
+      normative_statement: "Execute small tasks inline without worktree overhead.",
+      canonical_body: "Run small tasks directly in the local process.",
+      spans: span("skills/beta/SKILL.md"),
+      origin: "source" as const,
+    };
+    const obligationAlpha = {
+      ref: "ob:alpha:req",
+      skill_membership: "skill:alpha",
+      normative_statement: "Alpha preserves isolated review.",
+      strength: "mandatory" as const,
+      spans: span("skills/alpha/SKILL.md"),
+    };
+    const obligationBeta = {
+      ref: "ob:beta:req",
+      skill_membership: "skill:beta",
+      normative_statement: "Beta preserves inline execution.",
+      strength: "mandatory" as const,
+      spans: span("skills/beta/SKILL.md"),
+    };
+    const sourceIR: SourceIRSet = {
+      skills: {
+        "skill:alpha": { skill_id: "skill:alpha", atoms: [atomAlpha], obligations: [obligationAlpha], relationships: [] },
+        "skill:beta": { skill_id: "skill:beta", atoms: [atomBeta], obligations: [obligationBeta], relationships: [] },
+      },
+      atoms: { [atomA]: atomAlpha, [atomB]: atomBeta },
+      obligations: { [obligationAlpha.ref]: obligationAlpha, [obligationBeta.ref]: obligationBeta },
+    };
+    const acceptedCore: AcceptedSharedCore = {
+      core_ref: "core:stage6",
+      atom_set_root: digest,
+      scope_digest: digest,
+      classes: {},
+      atom_dispositions: { [atomA]: "conflict", [atomB]: "conflict" },
+      quarantined_atoms: [atomA, atomB],
+      source_only_atoms: [],
+      created_at: "2026-11-25T00:00:00.000Z",
+    };
+    const relationScope: RelationScope = {
+      atom_set_root: digest,
+      source_ir_root: digest,
+      accepted_basis_root: digest,
+      sorted_atom_refs: [atomA, atomB],
+      total_atoms: 2,
+      total_cells: 1,
+      cell_keys: [cellKey],
+      page_size: 1,
+      total_pages: 1,
+      page_digests: [],
+      cells: {
+        [cellKey]: {
+          cell_key: cellKey,
+          atom_a: atomA,
+          atom_b: atomB,
+          atom_context_digest_a: digest,
+          atom_context_digest_b: digest,
+          basis_judgment_digest_a: digest,
+          basis_judgment_digest_b: digest,
+          cross_framework: true,
+          same_category: true,
+          status: "accepted",
+        },
+      },
+    };
+    const accumulated: AccumulatedRelations = {
+      atom_set_root: digest,
+      cell_verdicts: {
+        [cellKey]: { cell_key: cellKey, relation: "CONFLICT", rationale: "The policies prescribe incompatible execution scopes." },
+      },
+      block_verdicts: {},
+      supersessions: [],
+    };
+    const composeRequest: ComposeRequest = {
+      sources: [],
+      base_generation: "empty",
+      hard_invariants: ["inv:stage6"],
+      out_dir: root,
+    };
+    const now = "2026-11-25T00:00:00.000Z";
+    const status: RunStatus = {
+      run_id: "run-stage6-conflict-boundary",
+      run_revision: "rev-001",
+      compose_request_ref: await store.putJson(composeRequest, "ariadne.composition.request"),
+      stage: "S03",
+      status: "awaiting_judgment",
+      run_complete: false,
+      approval_state: "unapproved",
+      activation_state: "inactive",
+      base_generation: "empty",
+      sources: [],
+      inventories: {},
+      pending_obligations: [],
+      stage_roots: {
+        S01: await store.putJson(sourceIR, "ariadne.stage.S01"),
+        S03: await store.putJson(acceptedCore, "ariadne.core.accepted"),
+        S03_scope: await store.putJson(relationScope, "ariadne.relations.scope"),
+        S03_accumulated: await store.putJson(accumulated, "ariadne.relations.accumulated"),
+      },
+      created_at: now,
+      updated_at: now,
+    };
+    await store.saveRunStatus(status);
+    await prepareStage(status, "S04", store);
 
-function makeAuditSynthesisRecipe(
-  sources: ReadonlyMap<string, CanonicalIRDocument>,
-  arbitrationStrategy: "synthesis-union" | "fail-closed",
-) {
-  return {
-    recipe_id: "synth:recipe:quality-audit-multisource",
-    name: "Quality audit multi-source conflict fixture",
-    description: "Exercises deterministic conflict detection, arbitration, and explicit resolution.",
-    target_format: "portable-skills" as const,
-    sources: [...sources.values()].map((document, index) => ({
-      framework_id: document.framework.id,
-      commit_sha: document.framework_version.commit_sha,
-      namespace_prefix: index === 0 ? "audit_alpha" : "audit_beta",
-      priority_rank: index + 1,
-    })),
-    objective: "safety-first" as const,
-    arbitration_strategy: arbitrationStrategy,
-  };
+    const submissionFor = (resolutions: Record<string, unknown>): WorkSubmission => ({
+      request_id: status.next_request!.request_id,
+      run_id: status.run_id,
+      run_revision: status.run_revision,
+      kind: "composition",
+      submitter_id: "agent:stage6-audit",
+      verdicts: {
+        bundle_specs: {
+          "bundle:stage6": {
+            bundle_ref: "bundle:stage6",
+            single_responsibility_claim: "Owns the resolved execution policy core.",
+            entry_operation: "execute",
+            atom_instance_refs: [],
+            typed_contracts: { inputs: {}, outputs: {} },
+            capability_metadata: { task_type: "general", description: "stage6" },
+            dependencies: [],
+            asset_refs: [],
+          },
+        },
+        modes: {
+          "mode:standard": {
+            mode_ref: "mode:standard",
+            mode_name: "standard",
+            typed_parameters: {},
+            predicate: { kind: "constant", value: true },
+            body: "Execute under the explicit externally judged conflict resolution.",
+            is_default: true,
+          },
+        },
+        source_realizations: Object.fromEntries(Object.entries(sourceIR.skills).map(([skillId, skill]) => [skillId, {
+          source_skill_id: skillId,
+          ordered_bundle_instances: [{ bundle_ref: "bundle:stage6", mode_bindings: { mode: "standard" } }],
+          mode_bindings: { active_mode: "standard" },
+          delta_refs: [],
+          context_mappings: {},
+          target_profile: "portable",
+          covered_obligations: skill.obligations.map((obligation) => obligation.ref),
+        }])),
+        practice_dispositions: {},
+        conflict_resolutions: resolutions,
+      },
+      rationale: "Recorded S03 conflict fixture submitted through compose.",
+      evidence_refs: ["ev:stage6:conflict"],
+    });
+    const precedent = {
+      conflict_cell_refs: [cellKey],
+      resolution: "precedence",
+      rationale: "The external reviewer retained the isolated policy under the declared invariant.",
+      evidence_refs: ["ev:stage6:conflict"],
+      winning_atom_ref: atomA,
+      deterministic_policy_ref: "inv:stage6",
+    };
+    const exclusion = {
+      conflict_cell_refs: [cellKey],
+      resolution: "exclude",
+      rationale: "The external reviewer excluded the inline policy it judged incompatible.",
+      evidence_refs: ["ev:stage6:conflict"],
+    };
+
+    let missingRejected = false;
+    try { await submitStage(status, submissionFor({ [atomA]: precedent }), store); }
+    catch (error) { missingRejected = /Missing conflict resolution/.test(error instanceof Error ? error.message : String(error)); }
+    let needsEvidenceRejected = false;
+    try {
+      await submitStage(status, submissionFor({
+        [atomA]: precedent,
+        [atomB]: { ...exclusion, resolution: "needs_evidence" },
+      }), store);
+    } catch (error) { needsEvidenceRejected = /needs external evidence/.test(error instanceof Error ? error.message : String(error)); }
+
+    await submitStage(status, submissionFor({ [atomA]: precedent, [atomB]: exclusion }), store);
+    const acceptedPlan = await store.getJson<CompositionPlan>(status.stage_roots.S04_plan!);
+    const applied =
+      acceptedPlan?.conflict_resolutions[atomA]?.resolution === "precedence" &&
+      acceptedPlan.conflict_resolutions[atomA]?.winning_atom_ref === atomA &&
+      acceptedPlan.conflict_resolutions[atomA]?.deterministic_policy_ref === "inv:stage6" &&
+      acceptedPlan.conflict_resolutions[atomB]?.resolution === "exclude" &&
+      status.next_request?.stage === "S05";
+
+    const accepted = await store.getJson<AcceptedComposition>(status.stage_roots.S04!);
+    const provisional: AcceptedComposition = {
+      ...accepted!,
+      plan: {
+        ...accepted!.plan,
+        conflict_resolutions: {
+          ...accepted!.plan.conflict_resolutions,
+          [atomB]: { ...exclusion, resolution: "needs_evidence" },
+        },
+      },
+    };
+    status.stage_roots.S04 = await store.putJson(provisional, "ariadne.composition.accepted");
+    await store.saveRunStatus(status);
+    let s05Blocked = false;
+    try { await compileSharedBundles(status, store); }
+    catch (error) { s05Blocked = /Unresolved synthesis conflict atom/.test(error instanceof Error ? error.message : String(error)); }
+
+    return [
+      check(
+        "recorded_conflict_requires_external_resolution",
+        missingRejected && needsEvidenceRejected,
+        "A recorded S03 CONFLICT rejects a missing resolution and a needs_evidence resolution",
+        `missing_rejected=${missingRejected}; needs_evidence_rejected=${needsEvidenceRejected}`,
+        `fixture=stage6-conflict; cells=${cellKey}; no heuristic arbitration invoked`,
+      ),
+      check(
+        "submitted_resolution_applied",
+        applied,
+        "The accepted S04 plan carries the submitted precedence/exclude decision and advances to S05",
+        `precedence=${acceptedPlan?.conflict_resolutions[atomA]?.resolution}; exclude=${acceptedPlan?.conflict_resolutions[atomB]?.resolution}; next=${status.next_request?.stage}`,
+        `winning_atom_ref=${acceptedPlan?.conflict_resolutions[atomA]?.winning_atom_ref}; deterministic_policy_ref=${acceptedPlan?.conflict_resolutions[atomA]?.deterministic_policy_ref}`,
+      ),
+      check(
+        "provisional_resolution_blocks_s05",
+        s05Blocked,
+        "A stored needs_evidence resolution blocks S05 bundle compilation",
+        `s05_blocked=${s05Blocked}`,
+        "provisional accepted plan replaced the applied exclusion for the audit probe",
+      ),
+    ];
+  } catch (error) {
+    return [check(
+      "recorded_conflict_requires_external_resolution",
+      false,
+      "A recorded S03 CONFLICT fixture runs through compose",
+      "stage 6 fixture failed",
+      error instanceof Error ? error.message : String(error),
+    )];
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 }
 
 interface DaemonAuditEvidenceInput {

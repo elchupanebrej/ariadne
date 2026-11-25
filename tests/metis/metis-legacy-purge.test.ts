@@ -44,6 +44,18 @@ describe("retired Metis command surfaces", () => {
     expect(result.stderr).toContain("Unknown command: talos");
   });
 
+  it("rejects the retired synthesize subcommand and does not advertise it", async () => {
+    const result = await invoke(["metis", "synthesize", "--recipe", "recipe.json", "--out", "out"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("Unknown metis subcommand 'synthesize'");
+
+    for (const args of [["metis", "--help"], ["--help"]]) {
+      const help = await invoke(args);
+      expect(help.code, args.join(" ")).toBe(0);
+      expect(help.stdout).not.toContain("synthesize");
+    }
+  });
+
   it("does not advertise retired commands in metis or root help", async () => {
     for (const args of [["metis", "--help"], ["--help"]]) {
       const result = await invoke(args);

@@ -27,7 +27,6 @@ export {
   type ReconstructSnapshotsCommandOptions,
   type ReconstructSnapshotsCommandResult,
 } from "./reconstruct-snapshots.js";
-export { runSynthesizeCommand, type SynthesizeCommandOptions, type SynthesizeCommandResult } from "./synthesize.js";
 export { runValidateCommand, type ValidateCommandOptions, type ValidateCommandResult } from "./validate.js";
 export { runVisualizeCommand, type VisualizeCommandOptions, type VisualizeCommandResult } from "./visualize.js";
 export { runAssimilateCommand, type AssimilateCommandOptions, type AssimilateCommandResult } from "./assimilate.js";

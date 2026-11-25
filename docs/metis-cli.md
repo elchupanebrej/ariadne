@@ -98,7 +98,6 @@ ariadne metis validate --ir .ariadne/metis/ir/<framework-id>/<sha>/canonical.jso
 ariadne metis compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
 ariadne metis reconstruct --ir <ir.json> --target-format <native|portable-skills> --out <dir> [--behavioral]
 ariadne metis visualize --ir <ir.json> [--matrix-with <ir-b.json>] --mode <html|tui|svg|json> --out <dir>
-ariadne metis synthesize --recipe <recipe.json|recipe.yaml> --out <dir>
 ariadne metis eval --harness <ir.json> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
 ariadne metis daemon --config <config.json> [--poll-interval <sec>] [--once]
 ariadne metis resume-assimilation --submission <path> [--run-id <id>]
@@ -161,13 +160,13 @@ The composition coordinator orchestrates stages S00 through S12:
 - `nav catalog` lists skills available in a generation or candidate.
 - `nav route` resolves a task JSON file to the optimal micro-skill or macro-workflow.
 
-`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` shape must cover the current request's scope; S03 relations use `block:<key>`/`cell:<a>::<b>`, S04 uses the four plan keys, S07 uses `candidates`, S08 uses `trial_plans`/`trial_receipts`, and S09 uses `selection`. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict contracts live in `src/metis/composition/` and the copy-pastable examples live in `.agents/skills/ariadne-thread/SKILL.md`.
+`compose submit` accepts a typed `WorkSubmission`: `request_id`, `run_id`, `run_revision`, `kind`, `submitter_id`, `verdicts`, `rationale`, and `evidence_refs`. The `verdicts` shape must cover the current request's scope; S03 relations use `block:<key>`/`cell:<a>::<b>`, S04 uses `bundle_specs`, `modes`, `source_realizations`, `practice_dispositions`, and `conflict_resolutions`, S07 uses `candidates`, S08 uses `trial_plans`/`trial_receipts`, and S09 uses `selection`. Re-read `compose status` after each accepted submission because `run_revision` changes. The stage-specific verdict contracts live in `src/metis/composition/` and the copy-pastable examples live in `.agents/skills/ariadne-thread/SKILL.md`.
 
 ### Operational Pipeline Commands
 
-Synthesis accepts the internal recipe JSON schema and the documented YAML recipe shape (`name`, `version`,
-`sources`, `overrides.dimension_defaults`, and `target_export`). YAML source `include` selectors may
-use inline or indented lists. The parser rejects YAML features outside this recipe shape.
+Synthesis runs only through the composition coordinator. The legacy recipe-based synthesis command
+is retired: S03 records judged `CONFLICT` cells and S04 requires one explicit external
+resolution per quarantined atom before S05 compilation.
 
 `discover` reads the sealed snapshot archive and does not run decomposition or write Canonical IR.
 `analyze` performs deterministic extraction and persists the result.

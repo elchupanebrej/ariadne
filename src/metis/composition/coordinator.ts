@@ -1692,6 +1692,7 @@ function assertCompositionPlanMatchesSubmission(planValue: unknown, submission: 
     modes: plan.modes ?? {},
     source_realizations: plan.source_realizations ?? {},
     practice_dispositions: plan.practice_dispositions ?? {},
+    conflict_resolutions: plan.conflict_resolutions ?? {},
     capability_contracts: plan.capability_contracts ?? {},
   });
   if (acceptedPlan.core_ref !== coreRef ||

@@ -2,6 +2,26 @@
 
 All notable changes to Ariadne are documented here.
 
+## [Unreleased]
+
+### Removed
+
+- `ariadne metis synthesize`, its recipe parser, `detectPolicyConflicts`,
+  `reconcilePolicies`, `synthesizeHybridHarness`, and their schemas. Compose is
+  the only synthesis path: S03 records judged `CONFLICT` cells and S04 requires
+  one explicit external resolution per quarantined atom before S05 compilation.
+  Migrate recipes to `ariadne metis compose start|prepare|submit|compile`.
+- Chimera no longer assigns policy components to modes by keyword or
+  deduplicates components by normalized name. Callers deriving from source
+  documents must supply `sharedComponents`, `modeComponents` (or
+  `divergentComponents`), and `equivalenceClassId`.
+
+### Changed
+
+- `CompositionPlan` carries `conflict_resolutions`. Stored plans without them
+  require re-acceptance before reuse. `needs_evidence` and missing resolutions
+  block S04 acceptance and S05 compilation while the run remains resumable.
+
 ## [0.2.0] - 2026-09-08
 
 This is the first production-oriented release and the one permitted pre-1.0

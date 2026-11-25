@@ -104,7 +104,7 @@ function expectedVerdictKeys(name: ExampleName): string[] {
   if (name === "S03-relations") return ["block:all"];
   if (name === "S03-shared-core") return ["classes", "domain_separations"];
   if (name === "S04-composition-plan") {
-    return ["bundle_specs", "modes", "source_realizations", "practice_dispositions"];
+    return ["bundle_specs", "modes", "source_realizations", "practice_dispositions", "conflict_resolutions"];
   }
   if (name === "S07-workflow-proposals") return ["candidates", "no_alternative_review"];
   if (name === "S08-trial-plans") return ["trial_plans"];
@@ -416,6 +416,8 @@ describe("S03–S09 submission examples", () => {
           rationale: "Composed into a single-responsibility bundle without dropping the source invariant.",
         },
       };
+      // This fixture accepts every relation as independent, so no atom is quarantined.
+      plan.verdicts.conflict_resolutions = {};
       const planResult = await submitViaCli(tempDir, afterSharedCore.run_id, "S04-composition-plan", plan);
       expect(planResult.stage_status).toBe("advanced");
 

@@ -22,7 +22,6 @@ import { runSubmitCommand } from "./submit.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
-import { runSynthesizeCommand } from "./synthesize.js";
 import { runValidateCommand } from "./validate.js";
 import { runVisualizeCommand } from "./visualize.js";
 import { runAssimilateCommand } from "./assimilate.js";
@@ -51,7 +50,6 @@ Usage:
   ariadne metis compare     --base <ir_a> --target <ir_b> [--matrix] [--diff]
   ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
   ariadne metis visualize   --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
-  ariadne metis synthesize  --recipe <recipe_path> --out <dir>
   ariadne metis eval        --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   ariadne metis daemon      --config <config_path> [--poll-interval <sec>] [--once]
   ariadne metis assimilate  (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]
@@ -81,7 +79,6 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   compare: "Usage: ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
   reconstruct: "Usage: ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]",
   visualize: "Usage: ariadne metis visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>",
-  synthesize: "Usage: ariadne metis synthesize --recipe <recipe_path> --out <dir>",
   eval: "Usage: ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]",
   daemon: "Usage: ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]",
   assimilate: "Usage: ariadne metis assimilate (--repo <id> | --framework <slug> | --poll | --resume <session_id> --submission <path>) [--commit <sha>] [--storage-root <path>]",
@@ -184,7 +181,6 @@ export async function runMetisCli(
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });
     if (command === "reconstruct") return await runReconstructCommand(commandArgs, { cwd, storageRoot, behavioralRunner: options.behavioralRunner });
     if (command === "visualize") return await runVisualizeCommand(commandArgs, { cwd });
-    if (command === "synthesize") return await runSynthesizeCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "eval") return await runEvalCommand(commandArgs, { cwd, runner: options.benchmarkRunner });
     if (command === "assimilate") {
       return await runAssimilateCommand(commandArgs, {

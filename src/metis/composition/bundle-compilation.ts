@@ -326,6 +326,24 @@ async function compileSharedBundlesUnlocked(
   const s03Root = runStatus.stage_roots.S03;
   const acceptedCore = s03Root ? ((await store.getJson(s03Root)) as AcceptedSharedCore | null) : null;
 
+  // A stored plan may predate the conflict contract. Refuse to compile while any
+  // quarantined atom lacks an explicit, non-provisional resolution.
+  const conflictResolutions = plan.conflict_resolutions ?? {};
+  const unresolvedAtoms = [
+    ...new Set([
+      ...(acceptedCore?.quarantined_atoms ?? []).filter((atomRef) => !conflictResolutions[atomRef]),
+      ...Object.entries(conflictResolutions)
+        .filter(([, resolution]) => resolution?.resolution === "needs_evidence")
+        .map(([atomRef]) => atomRef),
+    ]),
+  ];
+  if (unresolvedAtoms.length > 0) {
+    throw new BundleCompilationError(
+      `Unresolved synthesis conflict atom(s) block S05 compilation: ${unresolvedAtoms.join(", ")}`,
+      "UNRESOLVED_CONFLICT",
+    );
+  }
+
   const s01Root = runStatus.stage_roots.S01;
   const sourceIRSet = s01Root ? ((await store.getJson(s01Root)) as SourceIRSet | null) : null;
 

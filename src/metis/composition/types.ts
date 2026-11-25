@@ -540,6 +540,27 @@ export interface SourceRealizationRecipe {
   covered_obligations: string[];
 }
 
+export type ConflictResolutionOutcome =
+  | "alternative_mode"
+  | "precedence"
+  | "union"
+  | "exclude"
+  | "needs_evidence";
+
+/** One explicit external resolution per atom dispositioned `conflict` at S03. */
+export interface ConflictResolution {
+  /** Every accepted S03 `CONFLICT` cell that involves this atom. */
+  conflict_cell_refs: string[];
+  resolution: ConflictResolutionOutcome;
+  rationale: string;
+  uncertainty?: string;
+  evidence_refs: string[];
+  winning_atom_ref?: string;
+  winning_mode_ref?: string;
+  /** May name a declared compose-request hard invariant; never supplies the judgment. */
+  deterministic_policy_ref?: string;
+}
+
 export interface CompositionPlan {
   plan_ref: string;
   core_ref: string;
@@ -550,6 +571,7 @@ export interface CompositionPlan {
     action: "compose" | "preserve" | "exclude" | "quarantine";
     rationale: string;
   }>;
+  conflict_resolutions: Record<string, ConflictResolution>;
   capability_contracts: Record<string, unknown>;
   created_at: string;
 }
