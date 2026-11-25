@@ -21,6 +21,9 @@ const METIS_USAGE = `Usage:
   ariadne metis prepare --repo <id> [--commit <sha>]
   ariadne metis submit --repo <id> [--commit <sha>] --judgments <path>
   ariadne metis continue --repo <id> [--commit <sha>]
+  ariadne metis basis-prepare --repo <id> [--commit <sha>]
+  ariadne metis basis-submit --repo <id> [--commit <sha>] --judgments <path>
+  ariadne metis basis-continue --repo <id> [--commit <sha>]
   ariadne metis core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
   ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
@@ -45,6 +48,9 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
   "prepare",
   "submit",
   "continue",
+  "basis-prepare",
+  "basis-submit",
+  "basis-continue",
   "core-prepare",
   "core-submit",
   "core-continue",

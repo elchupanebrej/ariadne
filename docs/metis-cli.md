@@ -87,6 +87,9 @@ ariadne metis discover --repo my-framework [--commit <sha>]
 ariadne metis prepare --repo my-framework [--commit <sha>]
 ariadne metis submit --repo my-framework [--commit <sha>] --judgments <path>
 ariadne metis continue --repo my-framework [--commit <sha>]
+ariadne metis basis-prepare --repo my-framework [--commit <sha>]
+ariadne metis basis-submit --repo my-framework [--commit <sha>] --judgments <path>
+ariadne metis basis-continue --repo my-framework [--commit <sha>]
 ariadne metis core-prepare --base a --target b [--base-commit <sha>] [--target-commit <sha>]
 ariadne metis core-submit --base a --target b [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
 ariadne metis core-continue --base a --target b [--base-commit <sha>] [--target-commit <sha>]
@@ -135,6 +138,9 @@ reports pending work. No command selects a model provider, reads an API key, or 
 
 - `prepare` / `submit` / `continue` — source evidence and canonical decomposition (B1–B9
   components plus typed relationships).
+- `basis-prepare` / `basis-submit` / `basis-continue` — Semantic Basis review: per-component
+  distinctness and whole-source coverage. Negative, uncertain, or unassessed components stay
+  visible and never report a successful basis.
 - `core-prepare` / `core-submit` / `core-continue` — cross-source comparison evidence and
   Semantic Core / source-owned Extension classification.
 

@@ -452,16 +452,16 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
 
     it("exposes the agent-controlled semantic tool loop instead of invoking models", () => {
       const runner = readFileSync(resolve(repoRoot, "src/metis/cli/runner.ts"), "utf8");
-      for (const command of ["prepare", "submit", "continue", "core-prepare", "core-submit", "core-continue"]) {
+      for (const command of ["prepare", "submit", "continue", "basis-prepare", "basis-submit", "basis-continue", "core-prepare", "core-submit", "core-continue"]) {
         expect(runner).toContain(`command === "${command}"`);
       }
 
       const metisCliIndex = readFileSync(resolve(repoRoot, "src/metis/cli/index.ts"), "utf8");
-      for (const module of ["prepare", "core-classification", "submit", "continue"]) {
+      for (const module of ["prepare", "basis-audit", "core-classification", "submit", "continue"]) {
         expect(metisCliIndex).toContain(`./${module}.js`);
       }
 
-      for (const path of ["src/metis/cli/prepare.ts", "src/metis/cli/submit.ts", "src/metis/cli/continue.ts", "src/metis/cli/core-classification.ts"]) {
+      for (const path of ["src/metis/cli/prepare.ts", "src/metis/cli/submit.ts", "src/metis/cli/continue.ts", "src/metis/cli/basis-audit.ts", "src/metis/cli/core-classification.ts"]) {
         expect(existsSync(resolve(repoRoot, path)), path).toBe(true);
       }
       expect(metisCliIndex).not.toContain("./replay.js");

@@ -16,6 +16,7 @@ import { runContinueCommand } from "./continue.js";
 import { runCoreContinueCommand, runCorePrepareCommand, runCoreSubmitCommand } from "./core-classification.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
+import { runBasisContinueCommand, runBasisPrepareCommand, runBasisSubmitCommand } from "./basis-audit.js";
 import { runPrepareCommand } from "./prepare.js";
 import { runSubmitCommand } from "./submit.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
@@ -37,6 +38,9 @@ Usage:
   ariadne metis prepare     --repo <id> [--commit <sha>]
   ariadne metis submit      --repo <id> [--commit <sha>] --judgments <path>
   ariadne metis continue    --repo <id> [--commit <sha>]
+  ariadne metis basis-prepare  --repo <id> [--commit <sha>]
+  ariadne metis basis-submit   --repo <id> [--commit <sha>] --judgments <path>
+  ariadne metis basis-continue --repo <id> [--commit <sha>]
   ariadne metis core-prepare   --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis core-submit    --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
   ariadne metis core-continue  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
@@ -65,6 +69,9 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   prepare: "Usage: ariadne metis prepare --repo <id> [--commit <sha>]",
   submit: "Usage: ariadne metis submit --repo <id> [--commit <sha>] --judgments <path>",
   continue: "Usage: ariadne metis continue --repo <id> [--commit <sha>]",
+  "basis-prepare": "Usage: ariadne metis basis-prepare --repo <id> [--commit <sha>]",
+  "basis-submit": "Usage: ariadne metis basis-submit --repo <id> [--commit <sha>] --judgments <path>",
+  "basis-continue": "Usage: ariadne metis basis-continue --repo <id> [--commit <sha>]",
   "core-prepare": "Usage: ariadne metis core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
   "core-submit": "Usage: ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
   "core-continue": "Usage: ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
@@ -165,6 +172,9 @@ export async function runMetisCli(
     if (command === "prepare") return await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "submit") return await runSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "continue") return await runContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-prepare") return await runBasisPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-submit") return await runBasisSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-continue") return await runBasisContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-prepare") return await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-submit") return await runCoreSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-continue") return await runCoreContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });

@@ -9,6 +9,13 @@ export {
   type CoreCommandOptions,
   type CoreCommandResult,
 } from "./core-classification.js";
+export {
+  runBasisContinueCommand,
+  runBasisPrepareCommand,
+  runBasisSubmitCommand,
+  type BasisCommandOptions,
+  type BasisCommandResult,
+} from "./basis-audit.js";
 export { runPrepareCommand, type PrepareCommandOptions, type PrepareCommandResult } from "./prepare.js";
 export { runSubmitCommand, type SubmitCommandOptions, type SubmitCommandResult } from "./submit.js";
 export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";
