@@ -1,0 +1,110 @@
+{
+  "fixture_id": "shared-core-empty-state-v1",
+  "evidence_class": "synthetic_fixture_only",
+  "semantic_acceptance": false,
+  "protocol_replay_only": true,
+  "sources": [
+    {
+      "key": "source-a",
+      "framework_id": "fmk:empty-state-source-a",
+      "framework_slug": "empty-state-source-a",
+      "aliases": ["source-a", "alpha-kit"]
+    },
+    {
+      "key": "source-b",
+      "framework_id": "fmk:empty-state-source-b",
+      "framework_slug": "empty-state-source-b",
+      "aliases": ["source-b", "beta-kit"]
+    }
+  ],
+  "expected_inventory": {
+    "source_skill_count_each": 4,
+    "total_skill_count": 8,
+    "candidate_starts_empty": true
+  },
+  "relations": [
+    {
+      "case": "paraphrased-overlap",
+      "source_members": [
+        "source-a:workflow-check",
+        "source-b:context-review"
+      ],
+      "shared_behavior": "Compare the requested outcome with the current workspace before making a change.",
+      "source_a_wording": "Check the requested result against the current workspace before you edit.",
+      "source_b_wording": "First reconcile the task's intended result with the files already present."
+    },
+    {
+      "case": "common-operation",
+      "source_members": [
+        "source-a:workflow-check",
+        "source-b:run-validation"
+      ],
+      "shared_behavior": "Run the scoped validation command and preserve its failure output."
+    },
+    {
+      "case": "partial-overlap-requires-split",
+      "combined_source_member": "source-a:workflow-check",
+      "separate_source_members": [
+        "source-b:context-review",
+        "source-b:run-validation"
+      ],
+      "shared_behavior_refs": ["paraphrased-overlap", "common-operation"],
+      "source_a_remainder": "Keep a concise reviewer rationale with the result.",
+      "source_b_remainders": [
+        "Identify staged and unstaged paths separately.",
+        "Retain the exact validation command and exit status."
+      ]
+    },
+    {
+      "case": "independent-extensions",
+      "members": ["source-a:release-note", "source-b:release-note"],
+      "shared_behavior": "Summarize the change and its intended outcome.",
+      "source_a_extension": "Include the decision rationale and a rollback note.",
+      "source_b_extension": "Include user impact and the validation result."
+    },
+    {
+      "case": "mode-conflict",
+      "members": ["source-a:safe-edit", "source-b:safe-edit"],
+      "source_a_mode": "Inspection is the default; editing requires explicit authorization.",
+      "source_b_mode": "Editing is allowed after checks pass; explicit authorization is not required.",
+      "expected_disposition": "Keep the modes distinct until an external judgment resolves applicability."
+    },
+    {
+      "case": "multi-source-aliases",
+      "alias": "review",
+      "members": ["source-a:workflow-check", "source-b:context-review"],
+      "expected_behavior": "Preserve both source identities and memberships."
+    },
+    {
+      "case": "source-only-practice",
+      "member": "source-a:local-ledger",
+      "practice": "Record a decision in the source-specific change ledger.",
+      "expected_behavior": "Do not infer a corresponding source-b member."
+    }
+  ],
+  "assets": [
+    {
+      "path": "source-a/skills/workflow-check/scripts/verify.sh",
+      "kind": "support_script",
+      "mode": "100755"
+    },
+    {
+      "path": "source-a/skills/workflow-check/assets/policy-seed.bin",
+      "kind": "binary_asset"
+    },
+    {
+      "path": "source-b/skills/release-note/templates/release-note.md",
+      "kind": "template_asset"
+    }
+  ],
+  "malformed_declaration": {
+    "path": "source-a/skills/workflow-check/declaration.yaml",
+    "expected": "Invalid YAML sequence; discovery must preserve the file as source evidence and must not treat it as accepted metadata."
+  },
+  "submission_fixture": {
+    "path": "submissions/atomization-1-of-8.json",
+    "label": "synthetic request-bound protocol replay; not a live semantic judgment",
+    "resolved_scope_count": 1,
+    "remaining_scope_count": 7
+  }
+}

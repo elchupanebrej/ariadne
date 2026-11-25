@@ -1,3 +1,4 @@
+// Downstream navigation regression: consumes a prepared Thread; this cannot count as empty-state synthesis acceptance.
 import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";

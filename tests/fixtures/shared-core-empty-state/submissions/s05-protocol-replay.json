@@ -1,0 +1,9 @@
+{
+  "fixture_id": "shared-core-empty-state-s05-protocol-replay-v1",
+  "fixture_label": "Synthetic request-bound protocol replay through S05; not semantic acceptance or host evidence",
+  "evidence_class": "synthetic_fixture_only",
+  "live_semantic_acceptance": false,
+  "live_host_evidence": false,
+  "stages": ["S01", "S02", "S03", "S04", "S05"],
+  "purpose": "Exercise public request, submission, compilation, and membership seams from an empty candidate state using deterministic fixture judgments."
+}

@@ -1,3 +1,4 @@
+// Downstream navigation regression: consumes a prepared Thread; this cannot count as empty-state synthesis acceptance.
 import { describe, it, expect } from "vitest";
 import {
   TRANSITION_CONDITIONS,

@@ -1,0 +1,21 @@
+{
+  "fixture_path": "submissions/source-fidelity-uncertain-protocol-replay.json",
+  "fixture_label": "synthetic request-bound protocol replay",
+  "evidence_class": "protocol_fixture_only",
+  "live_semantic_acceptance": false,
+  "live_host_evidence": false,
+  "skill_id": "skill:source-a:workflow-check",
+  "rationale": "This fixture exercises S06 request binding and uncertainty handling only. It is not a semantic-fidelity acceptance or host-execution receipt.",
+  "verdict": {
+    "skill_id": "skill:source-a:workflow-check",
+    "framework_id": "fixture-source-a",
+    "verdict": "uncertain",
+    "aspects": {
+      "meaning_equivalent": false,
+      "behavior_equivalent": false,
+      "constraints_equivalent": false
+    },
+    "rationale": "Synthetic replay has no source-fidelity evidence and must remain inconclusive.",
+    "uncertainty": 1
+  }
+}

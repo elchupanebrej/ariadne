@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "receipt_id": "25-empty-state-protocol-acceptance-20261125",
+  "captured_at": "2026-11-25T07:20:00Z",
+  "ticket": {
+    "id": 25,
+    "path": ".scratch/shared-core-synthesis-redesign/issues/25-verify-empty-state-end-to-end.md",
+    "status_after_run": "ready-for-agent"
+  },
+  "environment": {
+    "worktree": "/home/elchupanebrej/.local/share/opencode/worktree/4f6e95/sc-25",
+    "branch": "agent/shared-core-25",
+    "head": "dd4b180",
+    "node": "v26.13.0",
+    "vitest": "4.1.6",
+    "filesystem": "ext4 (worktree under $HOME)"
+  },
+  "method": {
+    "fixture": "tests/fixtures/shared-core-empty-state (two synthetic sources, four skills each, support assets, malformed declaration)",
+    "fixture_origin": "Restored from commit 2096bdaa; the fixture and its acceptance suite were deleted in abf3a15a.",
+    "harness": "tests/metis/empty-state-protocol-acceptance.test.ts (new; written against the current ariadne metis / src/metis public seams)",
+    "evidence_class": "synthetic_fixture_only",
+    "live_semantic_acceptance": false,
+    "live_host_evidence": false,
+    "judgment_source": "Recorded request-bound submissions labelled protocol_fixture_only; no external model or host execution was invoked."
+  },
+  "commands": [
+    {
+      "command": "npx vitest run tests/metis/empty-state-protocol-acceptance.test.ts --testTimeout 180000 --maxWorkers=1",
+      "result": "1 file passed, 5 tests passed, 22.19s"
+    },
+    {
+      "command": "npm run typecheck:src",
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:arch",
+      "result": "4 files passed, 26 tests passed"
+    }
+  ],
+  "tests": [
+    {
+      "name": "starts through the public CLI with only pinned inventory, from empty candidate state",
+      "result": "passed",
+      "proves": "The public `ariadne metis compose start|status` entrypoint (runCli, not the packed npm artifact) reads both local snapshots from an empty base, creates only the S00 root, and exposes 8 skill plus 3 source-unit pending items with no atoms, classes, Thread, routes or navigation projection.",
+      "limits": "Does not reach promotion or navigation; S07-S10 are absent."
+    },
+    {
+      "name": "accumulates a recorded 1/8 submission without accepting the stage, and rejects foreign or stale replays",
+      "result": "passed",
+      "proves": "One of eight skills resolves and the other seven skills plus three source units stay pending; no S01 root is accepted; exact replay is a cache hit with unchanged roots, pending set and run revision; a foreign run_id and a stale-revision non-replay are rejected.",
+      "limits": "Protocol only; the recorded verdict is not a semantic judgment."
+    },
+    {
+      "name": "replays recorded judgments from empty S00 through compiled S05 with shared memberships and source deltas",
+      "result": "passed",
+      "proves": "S01-S05 run from empty state. Four shared classes resolve (paraphrased inspection, common validation, release-note summary, safe-edit preserve); the safe-edit mode pair is quarantined; source-only atoms remain; both sources load the same shared bundles; source-specific bundles do not leak; aliases survive compilation; S06-S10 stay absent and the run stays unapproved/inactive.",
+      "limits": "Structural shared-core compilation only. No semantic fidelity, no universal-quality trial, no workflow topology, no navigation handoff."
+    },
+    {
+      "name": "conserves fixture assets and the malformed declaration in the sealed snapshots",
+      "result": "passed",
+      "proves": "Sealed manifests and archives preserve the executable support script mode 100755, the binary asset bytes, the template asset, and the malformed declaration YAML as source evidence.",
+      "limits": "Does not execute the archived script or assess its behavior."
+    },
+    {
+      "name": "fails closed on incomplete seal input and unapproved navigation or activation",
+      "result": "passed",
+      "proves": "Incomplete seal input is rejected without an S11 root; activation of a missing generation is rejected with committed=false and no active generation.",
+      "limits": "No sealed generation exists to exercise post-swap recovery, rollback or racing activators."
+    }
+  ],
+  "criteria": {
+    "1_composition_promotion_navigation_seams": "partial: installed composition start/status and the public coordinator run from empty through S05; promotion and navigation seams were not exercised because S07-S10 do not exist in this tree.",
+    "2_recorded_replay_distinction": "passed: recorded submissions are labelled protocol_fixture_only and only deterministic prepare/submit/continue/replay behavior is claimed.",
+    "3_all_ac01_ac25": "not passed: the run covers a subset (AC01 partial, AC02 partial, AC05 zero-overlap independence via all-INDEPENDENT default, AC06 1/8 plus foreign/stale, AC07 memberships/deltas, AC09 assets partial, AC12 no Thread, AC18 partial, AC24 partial). AC03/04/08/10/11/13/14/15/16/17/19/20/21/22/23/25 are not exercised end to end.",
+    "4_shared_resolution_fidelity_topology_handoff": "partial: shared-definition resolution, memberships and independent deltas pass; whole-topology synthesis, source-fidelity versus universal-quality tracks and installed host handoff do not exist yet.",
+    "5_missing_evidence_negative_probes": "partial: incomplete seal, missing generation, malformed declaration, foreign run and stale revision fail closed; absent/failing runners, unsupported ranks, malformed legacy imports, stale navigation and namespace drift are not exercised.",
+    "6_fault_injection_and_races": "not passed: no generation-activation fault-injection or racing-activator harness exists at this HEAD; the previous generation-activation CLI recovery suite was deleted in abf3a15a.",
+    "7_convergence_and_invalidation": "partial: exact replay is idempotent; one-shot versus resumed byte-for-byte convergence and source/judgment/rubric invalidation closures are not exercised by this run.",
+    "8_prepared_thread_tests_labelled": "passed: prepared-Thread suites now state at the top that they are downstream navigation regressions and cannot count as empty-state synthesis acceptance."
+  },
+  "conclusion": "Ticket 25 stays ready-for-agent. The empty-state composition protocol can now be rerun from empty S00 through compiled S05 on the small two-source fixture with recorded judgments. It proves no-seed start, partial accumulation, replay idempotency, foreign/stale rejection, shared memberships, source deltas, asset conservation and fail-closed sealing/activation. It cannot prove live semantic synthesis, S06 fidelity, S07-S09 topology, S10 navigation, S11 sealing or S12 activation. Those stages have no accepted implementation or no harness at this HEAD, and no live host/model evidence exists in this environment."
+}
