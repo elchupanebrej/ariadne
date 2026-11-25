@@ -284,10 +284,24 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
     }).document;
 
     const chimera = new ChimeraSynthesizer();
+    const sharedComponents = [...docMatt.component_definitions, ...docSuper.component_definitions]
+      .filter((component) => component.dimension !== "Policies")
+      .slice(0, 1);
     const modalSynthesis = chimera.synthesizeModalCore({
       targetSkillSlug: "tdd",
       targetSkillName: "Test Driven Development",
       sourceDocuments: [docMatt, docSuper],
+      equivalenceClassId: "eq:tdd-discipline",
+      sharedComponents,
+      modeComponents: {
+        "fast-inline": docMatt.component_definitions.filter((component) => component.dimension === "Policies"),
+        "strict-isolated": docSuper.component_definitions.filter((component) => component.dimension === "Policies"),
+      },
+      modes: [
+        { name: "standard", description: "Balanced standard workflow.", default: true },
+        { name: "fast-inline", description: "Lightweight single-process loop." },
+        { name: "strict-isolated", description: "Quarantined git worktree." },
+      ],
     });
 
     // Ingest synthesized modal core back into Metis Substrate

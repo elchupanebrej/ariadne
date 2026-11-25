@@ -202,13 +202,22 @@ describe("Chimera Modal Semantic Core Synthesis & Execution Modes", () => {
         targetSkillSlug: "tdd",
         targetSkillName: "Test Driven Development",
         sourceDocuments: [docMatt, docSuperpowers],
+        equivalenceClassId: "eq:tdd-discipline",
+        sharedComponents: [],
+        modeComponents: {},
+        modes: [
+          { name: "standard", description: "Balanced standard workflow.", default: true },
+          { name: "fast-inline", description: "Lightweight single-process loop." },
+          { name: "strict-isolated", description: "Quarantined git worktree." },
+        ],
       });
 
       expect(result.unified_skill_slug).toBe("tdd");
-      expect(result.modes.length).toBeGreaterThanOrEqual(3);
-      expect(result.manifest.modes.map((m) => m.name)).toEqual(
+      expect(result.modes.map((m) => m.name)).toEqual(
         expect.arrayContaining(["standard", "fast-inline", "strict-isolated"]),
       );
+      expect(result.judgment_request.status).toBe("pending_agent_review");
+      expect(result.judgment_request.source_skills).toHaveLength(2);
     });
   });
 

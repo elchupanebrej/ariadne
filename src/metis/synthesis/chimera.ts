@@ -384,9 +384,25 @@ export function synthesizeModalSemanticCore(
   const invariantCoreComponents: ComponentDefinition[] = [];
   const modeComponentsMap = new Map<string, ComponentDefinition[]>();
 
+  const hasSourceDocuments = Array.isArray(input.sourceDocuments) && input.sourceDocuments.length > 0;
+  if (hasSourceDocuments) {
+    const missing: string[] = [];
+    if (!Array.isArray(input.sharedComponents)) missing.push("sharedComponents");
+    const hasPerModeComponents = input.modeComponents !== undefined || input.divergentComponents !== undefined;
+    if (!hasPerModeComponents) missing.push("modeComponents or divergentComponents");
+    if (!input.equivalenceClassId?.trim()) missing.push("equivalenceClassId");
+    if (missing.length > 0) {
+      throw new Error(
+        `Modal synthesis from sourceDocuments requires explicit ${missing.join(", ")}. `
+        + "Chimera does not assign components to modes or infer an equivalence class from names; "
+        + "supply sharedComponents, modeComponents (or divergentComponents), and equivalenceClassId.",
+      );
+    }
+  }
+
   if (input.sharedComponents) {
     for (const c of input.sharedComponents) {
-      if (!invariantCoreComponents.some((existing) => isEquivalentComponent(existing, c))) {
+      if (!invariantCoreComponents.some((existing) => existing.id === c.id)) {
         invariantCoreComponents.push(c);
       }
     }
@@ -439,32 +455,8 @@ export function synthesizeModalSemanticCore(
         }
       }
     }
-
-    const allComponents = matchedSourceSkills.flatMap((s) => s.components);
-    for (const component of allComponents) {
-      if (component.dimension === "Policies") {
-        const lower = `${component.name} ${component.description} ${component.normative_statement ?? ""}`.toLowerCase();
-        let targetMode = "standard";
-        if (lower.includes("fast") || lower.includes("inline") || lower.includes("quick")) {
-          targetMode = "fast-inline";
-        } else if (
-          lower.includes("strict") ||
-          lower.includes("isolated") ||
-          lower.includes("worktree") ||
-          lower.includes("review")
-        ) {
-          targetMode = "strict-isolated";
-        }
-        if (!modeComponentsMap.has(targetMode)) {
-          modeComponentsMap.set(targetMode, []);
-        }
-        modeComponentsMap.get(targetMode)!.push(component);
-      } else {
-        if (!invariantCoreComponents.some((existing) => isEquivalentComponent(existing, component))) {
-          invariantCoreComponents.push(component);
-        }
-      }
-    }
+    // Source documents contribute evidence and provenance only. Component
+    // placement comes from the explicit shared/per-mode inputs above.
   }
 
   const modes: SubstrateSkillMode[] = input.modes ?? input.customModes ?? [
@@ -716,14 +708,6 @@ function isSkillMatchingIntent(skillSlugOrName: string, targetIntent: string): b
   if (normTarget === "tdd" && (normSkill.includes("tdd") || normSkill.includes("testdriven"))) return true;
   if (normSkill.includes(normTarget) || normTarget.includes(normSkill)) return true;
   return false;
-}
-
-function isEquivalentComponent(a: ComponentDefinition, b: ComponentDefinition): boolean {
-  if (a.dimension !== b.dimension) return false;
-  const normA = a.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const normB = b.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (normA === normB) return true;
-  return a.normative_statement === b.normative_statement;
 }
 
 function normalizeComponentForCanonicalIR(
