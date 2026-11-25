@@ -69,6 +69,20 @@ const seedWorkspace = async (root: string, options: SeedOptions = {}) => {
   }
 };
 
+const seedEmptyWorkspace = async (root: string) => {
+  const graph = EpistemicGraph.open(join(root, ".ariadne"));
+  await graph.init();
+  await graph.addNode("FRAME", "FRAME-1", "Learning frame", {
+    provenance_type: "FACT",
+    statement: "Learning frame",
+  });
+  await graph.addNode("DEC", "DEC-9", "Unproven decision", {
+    provenance_type: "DECIDED",
+    statement: "Replace the parser",
+  });
+  await graph.addEdge("DEC-9", "derived_from", "FRAME-1");
+};
+
 describe("ariadne learning", () => {
   it("exports supported decisions as JSON with canonical evidence and freshness", async () => {
     const root = await mkdtemp(join(tmpdir(), "ariadne-learning-cli-"));
@@ -260,7 +274,7 @@ describe("ariadne learning", () => {
 
     expect(result.code).toBe(0);
     expect(result.stdout).toContain(
-      "Usage: ariadne learning <FRAME-id> [--storage <path>] [--format json]",
+      "Usage: ariadne learning <FRAME-id> [--storage <path>] [--format (json|markdown)]",
     );
   });
 
@@ -277,6 +291,88 @@ describe("ariadne learning", () => {
 
     const badFormat = await invoke(root, ["learning", "FRAME-1", "--format", "yaml"]);
     expect(badFormat.code).not.toBe(0);
-    expect(badFormat.stderr).toContain("--format expects one of json");
+    expect(badFormat.stderr).toContain("--format expects one of json, markdown");
+  });
+
+  it("renders Markdown by default with decision metadata and evidence", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-learning-markdown-"));
+    await seedWorkspace(root);
+
+    const result = await invoke(root, ["learning", "FRAME-1"]);
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("# Ariadne validated learning — FRAME-1");
+    expect(result.stdout).toContain("## DEC-1 — Keep the parser and reject malformed input");
+    expect(result.stdout).toContain("- Scope: parser input validation");
+    expect(result.stdout).toContain("- Status: LOCKED");
+    expect(result.stdout).toContain("- Freshness: current");
+    expect(result.stdout).toContain("- EVD-1 — SUPPORTED · Rung 5 · current");
+
+    const explicit = await invoke(root, ["learning", "FRAME-1", "--format", "markdown"]);
+    expect(explicit.stdout).toBe(result.stdout);
+  });
+
+  it("lists changed source paths and revalidation in a stale lesson", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-learning-markdown-stale-"));
+    await seedWorkspace(root, { content: OTHER });
+
+    const result = await invoke(root, ["learning", "FRAME-1"]);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain("- Freshness: stale");
+    expect(result.stdout).toContain("- Requires revalidation: yes");
+    expect(result.stdout).toContain("  - Changed source: src/parser.ts");
+  });
+
+  it("prints an explicit empty result with the summary and exits 0", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-learning-markdown-empty-"));
+    await seedEmptyWorkspace(root);
+
+    const result = await invoke(root, ["learning", "FRAME-1"]);
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("No validated lessons.");
+    expect(result.stdout).toContain(
+      "Lessons: 0 · Decisions: 1 · Supported: 0 · Under-rung: 0 · Open request: 0 · Unknown coverage: 1",
+    );
+    expect(result.stdout).toContain("Freshness: current 0 · stale 0 · unknown 0");
+  });
+
+  it("reports the same counts in Markdown and JSON", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-learning-markdown-counts-"));
+    await seedWorkspace(root);
+
+    const markdown = await invoke(root, ["learning", "FRAME-1"]);
+    const json = await invoke(root, ["learning", "FRAME-1", "--format", "json"]);
+    const report = JSON.parse(json.stdout) as {
+      lessons: unknown[];
+      summary: {
+        decisions: number;
+        coverage: Record<string, number>;
+        freshness: Record<string, number>;
+      };
+    };
+
+    expect(markdown.stdout).toContain(
+      `Lessons: ${report.lessons.length} · Decisions: ${report.summary.decisions} · ` +
+        `Supported: ${report.summary.coverage.supported} · Under-rung: ${report.summary.coverage.under_rung} · ` +
+        `Open request: ${report.summary.coverage.open_request} · Unknown coverage: ${report.summary.coverage.unknown_coverage}`,
+    );
+    expect(markdown.stdout).toContain(
+      `Freshness: current ${report.summary.freshness.current} · stale ${report.summary.freshness.stale} · unknown ${report.summary.freshness.unknown}`,
+    );
+  });
+
+  it("produces byte-identical Markdown on repeated runs", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-learning-markdown-repeat-"));
+    await seedWorkspace(root);
+
+    const first = await invoke(root, ["learning", "FRAME-1"]);
+    const second = await invoke(root, ["learning", "FRAME-1"]);
+
+    expect(first.code).toBe(0);
+    expect(second.stdout).toBe(first.stdout);
   });
 });
