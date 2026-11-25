@@ -48,6 +48,10 @@ import {
   type SubjectCoverageItem,
 } from "./coverage.js";
 import {
+  readValidatedLearning,
+  type ValidatedLearningReport,
+} from "./learning.js";
+import {
   buildBriefing,
   computeGraphDigest,
   type BriefingOptions,
@@ -95,6 +99,11 @@ export type {
   CoverageSubjectType,
   SubjectCoverageItem,
 } from "./coverage.js";
+export type {
+  LessonEvidence,
+  ValidatedLearningReport,
+  ValidatedLesson,
+} from "./learning.js";
 export type { BriefingDelta, BriefingOptions, BriefingReport } from "./briefing.js";
 export { computeGraphDigest } from "./briefing.js";
 export type {
@@ -1106,6 +1115,20 @@ export class EpistemicGraph {
   async readClaimEvidenceCoverage(frameId: string): Promise<CoverageReport> {
     const graph = await this.materializeForQuery();
     return readClaimEvidenceCoverage(graph, frameId);
+  }
+
+  /**
+   * Validated learning projection for an explicit FRAME root. Exports each
+   * live decision whose coverage is `supported`, with canonical evidence
+   * pointers and source freshness. Pure read-only composite of the coverage
+   * and source-freshness projections; mutates nothing.
+   */
+  async readValidatedLearning(
+    frameId: string,
+    observations: CurrentSourceObservations = {},
+  ): Promise<ValidatedLearningReport> {
+    const graph = await this.materializeForQuery();
+    return readValidatedLearning(graph, frameId, observations);
   }
 
   /**
