@@ -315,6 +315,18 @@ describe("empty-state shared-core protocol acceptance (recorded replay only)", (
     expect(acceptedCore.atom_dispositions[atomRef("workflow-check", "Report", 0)]).toBe("source_only");
 
     const s04Set = await prepareStage(afterS03, "S04", store, { storageRoot }) as Record<string, any>;
+    const conflictResolutions = Object.fromEntries(
+      Object.entries(s04Set.evidence_chunks.conflict_cells as Record<string, string[]>).map(([atom, cells]) => [
+        atom,
+        {
+          conflict_cell_refs: cells,
+          resolution: "precedence",
+          rationale: `Recorded replay gives this mode atom precedence over its conflicting counterpart for shared composition.`,
+          evidence_refs: ["replay-fixture://shared-core-empty-state/submissions/s05-protocol-replay.json"],
+          winning_atom_ref: conflictPair[0],
+        },
+      ]),
+    );
     const bundleByAtom = new Map<string, string>();
     const bundleSpecs: Record<string, any> = {};
     for (const [classId, sharedClass] of Object.entries(acceptedCore.classes) as [string, any][]) {
@@ -358,6 +370,7 @@ describe("empty-state shared-core protocol acceptance (recorded replay only)", (
           },
         },
         capability_contracts: {},
+        conflict_resolutions: conflictResolutions,
       },
     ) as never, store);
     expect(s04Result.stage_status).toBe("advanced");
