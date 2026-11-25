@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, mkdir, readFile, readlink, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
@@ -28,6 +28,7 @@ const framework = {
 const sourceFiles = new Map<string, Buffer>([
   ["README.md", Buffer.from("# Native source\nMUST verify every change.\n")],
   ["scripts/check.sh", Buffer.from("#!/bin/sh\nprintf 'ok\\n'\n")],
+  ["docs/link.md", Buffer.from("../README.md")],
 ]);
 
 const temporaryDirectories: string[] = [];
@@ -46,6 +47,9 @@ describe("reconstruct native verified snapshot reads", () => {
     expect(JSON.parse(result.stdout).data.structural_verdict).toBe("PASS");
     expect(await readFile(join(fixture.outputPath, "README.md"))).toEqual(sourceFiles.get("README.md"));
     expect((await stat(join(fixture.outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
+    const linkPath = join(fixture.outputPath, "docs/link.md");
+    expect((await lstat(linkPath)).isSymbolicLink()).toBe(true);
+    expect(await readlink(linkPath)).toBe("../README.md");
   });
 
   it("rejects a tampered Merkle root with VALIDATION_FAILURE", async () => {
@@ -157,17 +161,18 @@ async function createSealedFixture(): Promise<SealedFixture> {
   await mkdir(sourceRoot, { recursive: true });
 
   const records: SnapshotFileRecord[] = [...sourceFiles.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
+    .sort(([left], [right]) => (left < right ? -1 : 1))
     .map(([path, bytes]) => ({
       path,
       byte_size: bytes.byteLength,
       sha256: createHash("sha256").update(bytes).digest("hex"),
-      git_mode: (path.endsWith(".sh") ? "100755" : "100644") as "100755" | "100644",
+      git_mode: (path === "scripts/check.sh" ? "100755" : path === "docs/link.md" ? "120000" : "100644") as "100755" | "120000" | "100644",
     }));
   for (const [path, bytes] of sourceFiles) {
     const target = join(sourceRoot, path);
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, bytes);
+    if (path === "docs/link.md") await symlink(bytes.toString("utf8"), target);
+    else await writeFile(target, bytes);
   }
   execFileSync("git", ["init", "--quiet", sourceRoot]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Harness Test"]);
