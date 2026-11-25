@@ -12,6 +12,7 @@ export type SnapshotReadFailureKind =
   | "not-sealed"
   | "identity-mismatch"
   | "merkle-mismatch"
+  | "archive-missing"
   | "archive-corrupt";
 
 /** Thrown when a sealed Framework Snapshot fails verification on read. Deterministic: no semantics, no model calls. */
@@ -112,7 +113,7 @@ export async function readVerifiedSnapshotFiles(
   } catch (error) {
     if (error instanceof SnapshotReadError) throw error;
     if (isMissingFile(error)) {
-      throw new SnapshotReadError(`Snapshot archive does not exist: ${options.sourceTarPath}`, "archive-corrupt", { cause: error });
+      throw new SnapshotReadError(`Snapshot archive does not exist: ${options.sourceTarPath}`, "archive-missing", { cause: error });
     }
     throw new SnapshotReadError(
       `Snapshot archive failed verification: ${error instanceof Error ? error.message : String(error)}`,

@@ -97,61 +97,85 @@ describe("sync cache snapshot verification", () => {
       diagnostics: [{ code: "VALIDATION_FAILURE" }],
     });
   });
+
+  it("fails closed with a validation error when the cached manifest identity does not match", async () => {
+    const fixture = await createSyncFixture();
+    const synced = await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot });
+    if (!synced.manifest || !synced.commit_sha) throw new Error("expected a materialized snapshot");
+    await rewriteManifest(fixture, synced.commit_sha, { ...synced.manifest, framework_id: "fmk:someone-else" });
+
+    await expect(
+      syncFrameworkSnapshot({ ...fixture.framework, pinned_commit_sha: synced.commit_sha }, { storageRoot: fixture.storageRoot }),
+    ).rejects.toMatchObject({ name: "SnapshotSyncError", kind: "validation" });
+  });
 });
 
 describe("drift daemon snapshot verification", () => {
-  it("keeps valid drift cycles working and advances the snapshot index", async () => {
+  it("observes remote changes without reading snapshots or publishing IR or a snapshot index", async () => {
     const fixture = await createDaemonFixture();
-    const first = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
-    expect(first.exitCode).toBe(0);
-    expect(await indexCommit(fixture)).toBe(fixture.commitSha);
-
-    await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
-    const second = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
-    const envelope = JSON.parse(second.stdout);
-
-    expect(second.exitCode).toBe(0);
-    expect(envelope.data.cycles[0].evaluation.drift_detected).toBe(true);
-    expect(await indexCommit(fixture)).toBe(fixture.commitSha);
-    await expect(readFile(fixture.irPath(fixture.commitSha), "utf8")).resolves.toContain(fixture.commitSha);
-  });
-
-  it("fails the drift cycle without publishing when the previous snapshot is tampered", async () => {
-    const fixture = await createDaemonFixture();
-    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
-    const previousSha = fixture.commitSha;
-
-    await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
-    const nextSha = fixture.commitSha;
-    await tamperManifestMerkle(fixture, previousSha);
 
     const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
     const envelope = JSON.parse(result.stdout);
 
-    expect(result.exitCode).toBe(1);
-    expect(envelope.data.run_failed_cycles).toBe(1);
-    expect(await indexCommit(fixture)).toBe(previousSha);
-    await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data.cycles[0]).toMatchObject({
+      probe: { last_known_commit_sha: null, remote_commit_sha: fixture.commitSha, has_changed: true },
+      evaluation: null,
+      dispatches: [],
+      auditEntry: { analysis_status: "pending", drift_detected: false, severity: "INFO" },
+    });
+    expect(envelope.data.run_failed_cycles).toBe(0);
+    await expect(readFile(fixture.irPath(fixture.commitSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.snapshotDir(fixture.commitSha), "snapshot-manifest.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.storageRoot, "daemon", "snapshot-index.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  it("fails the drift cycle without publishing when the current snapshot is tampered", async () => {
+  it("does not read or publish a tampered previous source snapshot", async () => {
     const fixture = await createDaemonFixture();
-    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
     const previousSha = fixture.commitSha;
-
+    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
+    await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: previousSha });
+    await tamperManifestMerkle(fixture, previousSha);
     await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
     const nextSha = fixture.commitSha;
-    const synced = await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: nextSha });
-    if (!synced.manifest) throw new Error("expected a materialized snapshot");
+
+    const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
+    const envelope = JSON.parse(result.stdout);
+
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data).toMatchObject({
+      run_failed_cycles: 0,
+      cycles: [{ evaluation: null, probe: { last_known_commit_sha: previousSha, remote_commit_sha: nextSha, has_changed: true } }],
+    });
+    await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.snapshotDir(nextSha), "snapshot-manifest.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.storageRoot, "daemon", "snapshot-index.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("does not read or publish a tampered current source snapshot", async () => {
+    const fixture = await createDaemonFixture();
+    const previousSha = fixture.commitSha;
+    expect((await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root })).exitCode).toBe(0);
+    await commitSkillChange(fixture, "The agent SHOULD verify every change.\n", "weaken verification policy");
+    const nextSha = fixture.commitSha;
+    await syncFrameworkSnapshot(fixture.framework, { storageRoot: fixture.storageRoot, commitSha: nextSha });
     await tamperManifestMerkle(fixture, nextSha);
 
     const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: fixture.root });
     const envelope = JSON.parse(result.stdout);
 
-    expect(result.exitCode).toBe(1);
-    expect(envelope.data.run_failed_cycles).toBe(1);
-    expect(await indexCommit(fixture)).toBe(previousSha);
+    expect(result.exitCode).toBe(0);
+    expect(envelope.data).toMatchObject({
+      run_failed_cycles: 0,
+      cycles: [{ evaluation: null, probe: { last_known_commit_sha: previousSha, remote_commit_sha: nextSha, has_changed: true } }],
+    });
     await expect(readFile(fixture.irPath(nextSha), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(fixture.storageRoot, "daemon", "snapshot-index.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
   });
 });
 
@@ -262,13 +286,6 @@ async function tamperManifestMerkle(fixture: SyncFixture | DaemonFixture, commit
 async function rewriteManifest(fixture: SyncFixture, commitSha: string, manifest: unknown): Promise<void> {
   await makeWritable(fixture.snapshotDir(commitSha));
   await writeFile(join(fixture.snapshotDir(commitSha), "snapshot-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-}
-
-async function indexCommit(fixture: DaemonFixture): Promise<string> {
-  const index = JSON.parse(
-    await readFile(join(fixture.storageRoot, "daemon", "snapshot-index.json"), "utf8"),
-  ) as { targets: Record<string, { commit_sha: string }> };
-  return index.targets["daemon-sync-fixture"]!.commit_sha;
 }
 
 function flipLastHexChar(value: string): string {
