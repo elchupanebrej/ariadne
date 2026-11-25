@@ -14,6 +14,7 @@ import { runInstall } from "./commands/install.js";
 import { runNode } from "./commands/node.js";
 import { runFreshness } from "./commands/freshness.js";
 import { runCoverage } from "./commands/coverage.js";
+import { runLearning } from "./commands/learning.js";
 import { runBriefing } from "./commands/briefing.js";
 import { runDelta } from "./commands/delta.js";
 import { runDoctor } from "./commands/doctor.js";
@@ -80,6 +81,7 @@ export async function runCli(
     if (command === "submit-evidence") return await runSubmitEvidence(args.slice(1), io);
     if (command === "freshness") return await runFreshness(args.slice(1), io);
     if (command === "coverage") return await runCoverage(args.slice(1), io);
+    if (command === "learning") return await runLearning(args.slice(1), io);
     if (command === "briefing") return await runBriefing(args.slice(1), io);
     if (command === "delta") return await runDelta(args.slice(1), io);
     if (command === "doctor") return await runDoctor(args.slice(1), io);

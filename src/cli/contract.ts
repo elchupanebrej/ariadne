@@ -25,6 +25,7 @@ Usage:
   ariadne submit-evidence <artifact-file> [--storage <path>]
   ariadne freshness <FRAME-id> [--storage <path>] [--format json]
   ariadne coverage <FRAME-id> [--format (json|markdown)]
+  ariadne learning <FRAME-id> [--storage <path>] [--format json]
   ariadne briefing <FRAME-id> [--prev-digest <digest>] [--storage <path>] [--format (json|human)]
   ariadne delta <from> [<to>] [--root <FRAME-id>] [--node <id>] [--format (text|json)]
   ariadne doctor [--format (json|human)]
