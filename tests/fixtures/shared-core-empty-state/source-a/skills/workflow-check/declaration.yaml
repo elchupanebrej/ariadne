@@ -1,0 +1,3 @@
+name: workflow-check
+aliases: [review, preflight
+required: true

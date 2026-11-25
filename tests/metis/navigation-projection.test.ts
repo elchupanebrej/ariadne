@@ -1,3 +1,4 @@
+// Downstream navigation regression: consumes a prepared Thread; this cannot count as empty-state synthesis acceptance.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { SkillCatalogCandidateInput } from "../../src/metis/navigation/candidate-catalog.js";
