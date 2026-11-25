@@ -18,7 +18,7 @@ import {
   EntityLineageGraphSchema,
   EntityLineageEventSchema,
   SemanticDiffResultSchema,
-  type AlignmentType,
+  overlapBand,
   type AlignedPairSummary,
   type ComparisonCell,
   type ComparisonDifference,
@@ -214,23 +214,11 @@ function normalizeRequirement(text: string): string {
     .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function hasOpposingRequirements(entityA: ComparisonEntity, entityB: ComparisonEntity): boolean {
-  if (!("normative_statement" in entityA) || !("normative_statement" in entityB)) return false;
-  const baseA = normalizeRequirement(entityA.normative_statement);
-  const baseB = normalizeRequirement(entityB.normative_statement);
-  if (!baseA || !baseB || computeCosineSimilarity(baseA, baseB) < 0.8) return false;
-  const negativeA = /\b(?:must|shall|should)\s+not\b/i.test(entityA.normative_statement);
-  const negativeB = /\b(?:must|shall|should)\s+not\b/i.test(entityB.normative_statement);
-  if (negativeA !== negativeB) return true;
-  const attrsA = entityAttributes(entityA);
-  const attrsB = entityAttributes(entityB);
-  const invariantsA = attrsA?.invariants;
-  const invariantsB = attrsB?.invariants;
-  return Array.isArray(invariantsA) && Array.isArray(invariantsB) && invariantsA.some((left) =>
-    invariantsB.some((right) => typeof left === "string" && typeof right === "string" && left !== right && normalizeRequirement(left) === normalizeRequirement(right) && (/\bnever\b/i.test(left) !== /\bnever\b/i.test(right))),
-  );
-}
-
+/**
+ * Produces deterministic overlap diagnostics for one candidate pair. The result
+ * is evidence for an external LLM judgment, never a semantic alignment label
+ * (ADR-0031). The pair is always returned; nothing is filtered or ranked away.
+ */
 export function generateComparisonCell(
   entityA: ComparisonEntity,
   entityB: ComparisonEntity,
@@ -240,28 +228,16 @@ export function generateComparisonCell(
   const component = compareEntitiesAtComponentLevel(entityA, entityB, docA, docB);
   const structural = compareGraphsAtStructuralLevel(docA, docB, entityA.id, entityB.id);
   const behavioral = compareAtBehavioralLevel(entityA, entityB, docA, docB);
-  const score = clamp(0.4 * component.score + 0.35 * structural.score + 0.25 * behavioral.score);
-  const sourceDimensions = dimensionsFor(entityA, docA);
-  const targetDimensions = dimensionsFor(entityB, docB);
-  const incompatible = hasOpposingRequirements(entityA, entityB);
-  let alignment: AlignmentType;
-  if (incompatible) alignment = "incompatible";
-  else if (score >= 0.98) alignment = "exact";
-  else if (score >= 0.85) alignment = "equivalent";
-  else if (score >= 0.6 && sourceDimensions.length > targetDimensions.length && targetDimensions.every((dimension) => sourceDimensions.includes(dimension))) alignment = "superset";
-  else if (score >= 0.6 && targetDimensions.length > sourceDimensions.length && sourceDimensions.every((dimension) => targetDimensions.includes(dimension))) alignment = "subset";
-  else if (score > 0 && component.basisOverlap.length > 0) alignment = "intersecting";
-  else alignment = score > 0 ? "intersecting" : "disjoint";
+  const diagnosticOverlap = clamp(0.4 * component.score + 0.35 * structural.score + 0.25 * behavioral.score);
   return ComparisonCellSchema.parse({
     source_id: entityA.id,
     target_id: entityB.id,
     level: "composite",
-    similarity_score: score,
-    alignment_type: alignment,
+    diagnostic_overlap: diagnosticOverlap,
     basis_overlap: component.basisOverlap,
-    component_score: component.score,
-    structural_score: structural.score,
-    behavioral_score: behavioral.score,
+    component_overlap: component.score,
+    structural_overlap: structural.score,
+    behavioral_overlap: behavioral.score,
     differences: [...component.differences, ...structural.differences, ...behavioral.differences],
   });
 }
@@ -275,9 +251,14 @@ function createMatrix(
 ): ComparisonMatrix {
   const cells = rows.flatMap((row) => columns.map((column) => generateComparisonCell(row, column, docA, docB)));
   const sortedPairs: AlignedPairSummary[] = cells
-    .filter((cell) => cell.similarity_score > 0)
-    .map((cell) => ({ source_id: cell.source_id, target_id: cell.target_id, score: cell.similarity_score, alignment_type: cell.alignment_type }))
-    .sort((left, right) => right.score - left.score || left.source_id.localeCompare(right.source_id) || left.target_id.localeCompare(right.target_id));
+    .filter((cell) => cell.diagnostic_overlap > 0)
+    .map((cell) => ({
+      source_id: cell.source_id,
+      target_id: cell.target_id,
+      diagnostic_overlap: cell.diagnostic_overlap,
+      overlap_band: overlapBand(cell.diagnostic_overlap),
+    }))
+    .sort((left, right) => right.diagnostic_overlap - left.diagnostic_overlap || left.source_id.localeCompare(right.source_id) || left.target_id.localeCompare(right.target_id));
   const totalPairs = rows.length * columns.length;
   return ComparisonMatrixSchema.parse({
     matrix_id: `comparison:${matrixType}:${docA.framework.id}:${docB.framework.id}`,
@@ -287,9 +268,10 @@ function createMatrix(
     row_ids: rows.map((entity) => entity.id),
     col_ids: columns.map((entity) => entity.id),
     cells,
-    mean_similarity: cells.length === 0 ? 0 : cells.reduce((sum, cell) => sum + cell.similarity_score, 0) / cells.length,
-    density: totalPairs === 0 ? 0 : cells.filter((cell) => cell.similarity_score > 0).length / totalPairs,
-    highest_aligned_pairs: sortedPairs.slice(0, 10),
+    mean_overlap: cells.length === 0 ? 0 : cells.reduce((sum, cell) => sum + cell.diagnostic_overlap, 0) / cells.length,
+    density: totalPairs === 0 ? 0 : cells.filter((cell) => cell.diagnostic_overlap > 0).length / totalPairs,
+    highest_overlap_pairs: sortedPairs.slice(0, 10),
+    judgment_state: "pending-external-llm",
     generated_at: new Date().toISOString(),
   });
 }

@@ -1,6 +1,16 @@
 export { METIS_HELP, runMetisCli, type MetisCliOptions, type MetisCliResult } from "./runner.js";
 export { runAnalyzeCommand, type AnalyzeCommandOptions, type AnalyzeCommandResult } from "./analyze.js";
 export { runCompareCommand, type CompareCommandOptions, type CompareCommandResult } from "./compare.js";
+export { runContinueCommand, type ContinueCommandOptions, type ContinueCommandResult } from "./continue.js";
+export {
+  runCoreContinueCommand,
+  runCorePrepareCommand,
+  runCoreSubmitCommand,
+  type CoreCommandOptions,
+  type CoreCommandResult,
+} from "./core-classification.js";
+export { runPrepareCommand, type PrepareCommandOptions, type PrepareCommandResult } from "./prepare.js";
+export { runSubmitCommand, type SubmitCommandOptions, type SubmitCommandResult } from "./submit.js";
 export { runDaemonCommand, type DaemonCommandOptions, type DaemonCommandResult } from "./daemon.js";
 export { runDiscoverCommand, type DiscoverCommandOptions, type DiscoverCommandResult } from "./discover.js";
 export { runEvalCommand, type EvalCommandOptions, type EvalCommandResult } from "./eval.js";

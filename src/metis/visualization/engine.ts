@@ -7,9 +7,9 @@ import {
   type CanonicalIRDocument,
   type RelationshipKind,
 } from "../metamodel/schema.js";
-import { DRIFT_CATEGORIES, DRIFT_SEVERITIES, ENTITY_LINEAGE_TYPES, MATRIX_TYPES, type CommitTransitionDrift, type ComparisonMatrix, type DriftCategory, type DriftSeverity, type EntityLineageGraph, type EntityLineageType, type MatrixType, type NormativeChangeType, type SemanticDiffResult } from "../comparison/schemas.js";
+import { DRIFT_CATEGORIES, DRIFT_SEVERITIES, ENTITY_LINEAGE_TYPES, MATRIX_TYPES, overlapBand, type CommitTransitionDrift, type ComparisonMatrix, type DriftCategory, type DriftSeverity, type EntityLineageGraph, type EntityLineageType, type MatrixType, type NormativeChangeType, type SemanticDiffResult } from "../comparison/schemas.js";
 import {
-  ALIGNMENT_COLOR_PALETTE,
+  OVERLAP_BAND_COLORS,
   BASIS_COLOR_PALETTE,
   DRIFT_SEVERITY_COLORS,
   DiffAndLineageVisualSchema,
@@ -164,29 +164,29 @@ export function buildMatrixVisualizerView(
       col_id: cell.target_id,
       row_label: displayEntityId(cell.source_id),
       col_label: displayEntityId(cell.target_id),
-      composite_score: cell.similarity_score,
-      component_score: cell.component_score,
-      structural_score: cell.structural_score,
-      behavioral_score: cell.behavioral_score,
-      alignment: cell.alignment_type,
-      color: ALIGNMENT_COLOR_PALETTE[cell.alignment_type],
+      composite_overlap: cell.diagnostic_overlap,
+      component_overlap: cell.component_overlap,
+      structural_overlap: cell.structural_overlap,
+      behavioral_overlap: cell.behavioral_overlap,
+      overlap_band: overlapBand(cell.diagnostic_overlap),
+      color: OVERLAP_BAND_COLORS[overlapBand(cell.diagnostic_overlap)],
       drilldown_summary: {
         basis_overlap: cell.basis_overlap,
         missing_in_target: [...new Set(cell.differences.flatMap((difference) =>
           difference.type === "missing_in_target" && difference.dimension ? [difference.dimension] : []
         ))],
         key_differences: cell.differences.map((difference) => difference.description),
-        trace_alignment_passed: cell.behavioral_score >= 0.5,
+        trace_alignment_passed: cell.behavioral_overlap >= 0.5,
       },
     }));
     return [matrixType, {
       matrix_type: matrixType,
-      title: `${matrixType.replaceAll("_", " ").toUpperCase()} Alignment Heatmap`,
+      title: `${matrixType.replaceAll("_", " ").toUpperCase()} Diagnostic Overlap Heatmap`,
       row_headers: matrix.row_ids,
       col_headers: matrix.col_ids,
       cells,
       density: matrix.density,
-      mean_similarity: matrix.mean_similarity,
+      mean_overlap: matrix.mean_overlap,
     }];
   })) as MatrixVisualizer["matrices"];
 

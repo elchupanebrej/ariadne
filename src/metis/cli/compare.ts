@@ -73,12 +73,16 @@ export async function runCompareCommand(argv: readonly string[], options: Compar
       rows: matrix.row_ids.length,
       columns: matrix.col_ids.length,
       cells: matrix.cells.length,
-      mean_similarity: matrix.mean_similarity,
+      mean_overlap: matrix.mean_overlap,
       density: matrix.density,
+      judgment_state: matrix.judgment_state,
     }));
     const data: Record<string, unknown> = {
       base: { framework_id: base.framework.id, commit_sha: base.framework_version.commit_sha, source: parsed.base },
       target: { framework_id: target.framework.id, commit_sha: target.framework_version.commit_sha, source: parsed.target },
+      // Deterministic diagnostics only. Cross-source meaning is judged by the
+      // external agent through `core-prepare` → `core-submit` → `core-continue`.
+      semantic_judgment: "pending-external-llm",
       summary: {
         matrix_count: matrixSummaries.length,
         drift_count: drift.drift_count,
@@ -93,13 +97,14 @@ export async function runCompareCommand(argv: readonly string[], options: Compar
         secondary_drifts: drift.secondary_drifts,
         is_breaking: drift.is_breaking,
         drift_count: drift.drift_count,
+        judgment_state: "pending-external-llm",
       },
     };
     if (parsed.includeMatrix) data.matrices = Object.values(matrices);
     if (parsed.includeDiff) {
       data.drift = drift;
-      data.semantic_diffs = changedComponentDiffs(base, target);
-      data.lineage_events = lineage.events;
+      data.normative_token_diffs = changedComponentDiffs(base, target);
+      data.lineage_heuristic_events = lineage.events;
       data.lineage_graph = lineage.graph;
     }
 

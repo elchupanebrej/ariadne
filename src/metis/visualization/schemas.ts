@@ -8,8 +8,6 @@ import {
   type RelationshipKind,
 } from "../metamodel/schema.js";
 import {
-  ALIGNMENT_TYPES,
-  AlignmentTypeSchema,
   DRIFT_CATEGORIES,
   DRIFT_SEVERITIES,
   ENTITY_LINEAGE_TYPES,
@@ -22,13 +20,15 @@ import {
   EntityLineageTypeSchema,
   NormativeChangeTypeSchema,
   NormativeModalitySchema,
-  type AlignmentType,
+  OVERLAP_BANDS,
+  OverlapBandSchema,
   type DriftCategory,
   type DriftSeverity,
   type EntityLineageType,
   type MatrixType,
   type NormativeChangeType,
   type NormativeModality,
+  type OverlapBand,
 } from "../comparison/schemas.js";
 
 export const STAGE5_SCHEMA_VERSION = "1.0.0" as const;
@@ -72,14 +72,13 @@ export const RELATIONSHIP_VISUAL_META: Record<RelationshipKind, RelationshipVisu
   derived_from: { stroke: "#A855F7", dasharray: "4 2", category: "lifecycle" },
 };
 
-export const ALIGNMENT_COLOR_PALETTE: Record<AlignmentType, string> = {
-  exact: "#059669",
-  equivalent: "#10B981",
-  superset: "#3B82F6",
-  subset: "#6366F1",
-  intersecting: "#F59E0B",
-  disjoint: "#64748B",
-  incompatible: "#EF4444",
+/** Heat-map colors keyed by the diagnostic overlap band, never by a semantic label. */
+export const OVERLAP_BAND_COLORS: Record<OverlapBand, string> = {
+  "very-high": "#059669",
+  high: "#10B981",
+  moderate: "#F59E0B",
+  low: "#64748B",
+  none: "#94A3B8",
 };
 
 export const DRIFT_SEVERITY_COLORS: Record<DriftSeverity, string> = {
@@ -132,11 +131,11 @@ export const MatrixCellVisualSchema = z.object({
   col_id: z.string(),
   row_label: z.string(),
   col_label: z.string(),
-  composite_score: z.number().min(0).max(1),
-  component_score: z.number().min(0).max(1),
-  structural_score: z.number().min(0).max(1),
-  behavioral_score: z.number().min(0).max(1),
-  alignment: AlignmentTypeSchema,
+  composite_overlap: z.number().min(0).max(1),
+  component_overlap: z.number().min(0).max(1),
+  structural_overlap: z.number().min(0).max(1),
+  behavioral_overlap: z.number().min(0).max(1),
+  overlap_band: OverlapBandSchema,
   color: z.string(),
   drilldown_summary: z.object({
     basis_overlap: z.array(BasisDimensionSchema),
@@ -154,7 +153,7 @@ export const MatrixGridVisualSchema = z.object({
   col_headers: z.array(z.string()),
   cells: z.array(MatrixCellVisualSchema),
   density: z.number().min(0).max(1),
-  mean_similarity: z.number().min(0).max(1),
+  mean_overlap: z.number().min(0).max(1),
 });
 export type MatrixGridVisual = z.infer<typeof MatrixGridVisualSchema>;
 
@@ -313,7 +312,7 @@ export const Stage5AuditReportSchema = z.object({
 export type Stage5AuditReport = z.infer<typeof Stage5AuditReportSchema>;
 
 export {
-  ALIGNMENT_TYPES,
+  OVERLAP_BANDS,
   BASIS_DIMENSIONS,
   DRIFT_CATEGORIES,
   DRIFT_SEVERITIES,

@@ -18,6 +18,12 @@ const METIS_USAGE = `Usage:
     (coordinator WorkSubmission only; legacy judgments stay proposal-only and return pending guidance)
   ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]
   ariadne metis discover --repo <id> [--commit <sha>]
+  ariadne metis prepare --repo <id> [--commit <sha>]
+  ariadne metis submit --repo <id> [--commit <sha>] --judgments <path>
+  ariadne metis continue --repo <id> [--commit <sha>]
+  ariadne metis core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
+  ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
   ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]
   ariadne metis validate --ir <path> [--strict]
@@ -36,6 +42,12 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
   "nav",
   "sync",
   "discover",
+  "prepare",
+  "submit",
+  "continue",
+  "core-prepare",
+  "core-submit",
+  "core-continue",
   "reconstruct-snapshots",
   "analyze",
   "validate",

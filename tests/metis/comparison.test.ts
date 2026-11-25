@@ -73,7 +73,7 @@ describe("comparison matrix API", () => {
       "framework_version_x_framework_version",
     ]);
     expect(matrices.every((matrix) => matrix.cells.length > 0)).toBe(true);
-    expect(matrices.every((matrix) => matrix.cells.every((cell) => cell.similarity_score >= 0 && cell.similarity_score <= 1))).toBe(true);
+    expect(matrices.every((matrix) => matrix.cells.every((cell) => cell.diagnostic_overlap >= 0 && cell.diagnostic_overlap <= 1))).toBe(true);
   });
 });
 
@@ -201,14 +201,65 @@ describe("compare command handler", () => {
       const envelope = JSON.parse(result.stdout) as {
         status: string;
         command: string;
-        data: { matrices: Array<{ matrix_type: string }>; drift: { drift_count: number }; semantic_diffs: unknown[] };
+        data: { matrices: Array<{ matrix_type: string }>; drift: { drift_count: number }; normative_token_diffs: unknown[] };
       };
       expect(result.exitCode).toBe(0);
       expect(envelope.status).toBe("success");
       expect(envelope.command).toBe("compare");
       expect(envelope.data.matrices.map((matrix) => matrix.matrix_type)).toEqual(MATRIX_TYPES);
       expect(envelope.data.drift.drift_count).toBeGreaterThan(0);
-      expect(envelope.data.semantic_diffs.length).toBeGreaterThan(0);
+      expect(envelope.data.normative_token_diffs.length).toBeGreaterThan(0);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("LLM-mediated comparison tool loop (ticket 23)", () => {
+  it("returns deterministic diagnostics with a pending external judgment and no semantic labels", async () => {
+    const root = await mkdtemp(join(tmpdir(), "uah-compare-tool-loop-"));
+    try {
+      const base = makeDocument("loop-base", commitA, "---\nname: check\ndescription: Verify changes\n---\n# Check\nThe agent MUST verify each change.\n");
+      const target = makeDocument("loop-target", commitB, "---\nname: review\ndescription: Review changes\n---\n# Review\nThe agent MUST NOT ship unverified changes.\n");
+      const basePath = join(root, "base.json");
+      const targetPath = join(root, "target.json");
+      await writeFile(basePath, JSON.stringify(base));
+      await writeFile(targetPath, JSON.stringify(target));
+
+      const result = await runCompareCommand(["--base", basePath, "--target", targetPath, "--matrix", "--diff", "--json"], { cwd: root });
+      expect(result.exitCode).toBe(0);
+      const envelope = JSON.parse(result.stdout) as {
+        data: {
+          semantic_judgment: string;
+          matrices: Array<{
+            judgment_state: string;
+            mean_overlap: number;
+            cells: Array<Record<string, unknown>>;
+          }>;
+          normative_token_diffs: unknown[];
+        };
+      };
+
+      // Control returns to the calling agent: every matrix is evidence only and
+      // carries no semantic alignment label or similarity verdict.
+      expect(envelope.data.semantic_judgment).toBe("pending-external-llm");
+      expect(envelope.data.matrices.length).toBe(MATRIX_TYPES.length);
+      for (const matrix of envelope.data.matrices) {
+        expect(matrix.judgment_state).toBe("pending-external-llm");
+        expect(matrix.mean_overlap).toBeGreaterThanOrEqual(0);
+        for (const cell of matrix.cells) {
+          expect(cell).toHaveProperty("diagnostic_overlap");
+          expect(cell).not.toHaveProperty("similarity_score");
+          expect(cell).not.toHaveProperty("alignment_type");
+        }
+      }
+      expect(result.stdout).not.toContain("similarity_score");
+      expect(result.stdout).not.toContain("alignment_type");
+      expect(Array.isArray(envelope.data.normative_token_diffs)).toBe(true);
+
+      // No model path exists on the comparison seam.
+      const modelFlag = await runCompareCommand(["--base", basePath, "--target", targetPath, "--enable-llm", "--json"], { cwd: root });
+      expect(modelFlag.exitCode).toBe(2);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
