@@ -131,8 +131,9 @@ describe("Ariadne Metis quality audit API", () => {
     });
     expect(report.gates.find((gate) => gate.gate_id === "stage3.fidelity")?.checks.map((check) => check.check_id)).toContain("differential_behavioral_reconstruction");
     expect(report.gates.find((gate) => gate.gate_id === "stage6.synthesis")?.checks.map((check) => check.check_id)).toEqual(expect.arrayContaining([
-      "multi_source_conflict_detected_and_resolved",
-      "warning_collision_fail_closed_and_explicit_resolution",
+      "recorded_conflict_requires_external_resolution",
+      "submitted_resolution_applied",
+      "provisional_resolution_blocks_s05",
     ]));
     expect(report.gates.find((gate) => gate.gate_id === "stage7.evaluation")?.checks.map((check) => check.check_id)).toEqual(expect.arrayContaining([
       "ablation_candidates_measured",

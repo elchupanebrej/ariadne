@@ -33,7 +33,6 @@ describe("ariadne metis command integration", () => {
     ["compare", [], "requires --base"],
     ["reconstruct", [], "requires --ir"],
     ["visualize", [], "requires --ir"],
-    ["synthesize", [], "requires --recipe"],
     ["eval", [], "requires --harness"],
     ["daemon", [], "requires --config"],
   ] as const)("dispatches %s and maps missing arguments to exit 2", async (command, args, expectedMessage) => {
@@ -50,12 +49,13 @@ describe("ariadne metis command integration", () => {
     expect(envelope.diagnostics[0]?.message).toContain(expectedMessage);
   });
 
-  it("lists all ten commands in deterministic help and rejects unknown commands with exit 2", async () => {
+  it("lists the deterministic command surface in help and rejects unknown commands with exit 2", async () => {
     const help = await runMetisCli(["--help"]);
     expect(help.exitCode).toBe(0);
-    for (const command of ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "synthesize", "eval", "daemon"]) {
+    for (const command of ["sync", "discover", "analyze", "validate", "compare", "reconstruct", "visualize", "compose", "nav", "eval", "daemon"]) {
       expect(help.stdout).toContain(`ariadne metis ${command}`);
     }
+    expect(help.stdout).not.toContain("ariadne metis synthesize");
 
     const unknown = await runMetisCli(["not-a-command", "--json"]);
     expect(unknown.exitCode).toBe(2);
@@ -157,53 +157,11 @@ describe("ariadne metis command integration", () => {
     expect(visualize.exitCode).toBe(0);
     expect(await readFile(join(visualizedPath, "report.html"), "utf8")).toContain("Metamodel Graph Explorer");
 
-    const recipePath = join(fixture.root, "recipe.json");
-    await writeFile(recipePath, JSON.stringify({
-      recipe_id: "synth:recipe:local-fixture",
-      name: "Local fixture hybrid",
-      description: "A deterministic single-source hybrid for CLI integration coverage.",
-      target_format: "portable-skills",
-      sources: [{ framework_id: fixture.framework.framework_id, commit_sha: fixture.commitSha, namespace_prefix: "fixture", priority_rank: 1 }],
-      objective: "balanced-governance",
-      arbitration_strategy: "conservative-most-restrictive",
-    }));
-    const synthesizedPath = join(fixture.root, "synthesized");
-    const synthesize = await invokeLab(fixture, ["synthesize", "--recipe", recipePath, "--out", synthesizedPath]);
-    expect(synthesize.exitCode).toBe(0);
-    expect(await readFile(join(synthesizedPath, "canonical-ir.json"), "utf8")).toContain('"synthesis"');
-
-    const documentedRecipePath = join(fixture.root, "documented-recipe.yaml");
-    await writeFile(documentedRecipePath, [
-      'name: "hybrid-tdd-secure-harness"',
-      'version: "1.0.0"',
-      "sources:",
-      '  - framework: "example/fixture"',
-      `    commit: "${fixture.commitSha.slice(0, 7)}"`,
-      '    include: ["skill:root"]',
-      "overrides:",
-      "  dimension_defaults:",
-      '    B5_Policies: "STRICTEST_WINS"',
-      'target_export: "portable-skills"',
-      "",
-    ].join("\n"));
-    await rm(join(fixture.storageRoot, "registry.json"));
-    const documentedSynthesisPath = join(fixture.root, "documented-synthesis");
-    const recipeRegistry = new FrameworkRegistry({
-      registry_version: "1.0.0",
-      updated_at: "2026-10-13T00:00:00.000Z",
-      frameworks: [{ ...fixture.framework, repository_url: "https://github.com/example/fixture.git" }],
-    });
-    const documentedSynthesis = await runMetisCli(["synthesize", "--recipe", documentedRecipePath, "--out", documentedSynthesisPath], {
-      cwd: fixture.root,
-      storageRoot: fixture.storageRoot,
-      registry: recipeRegistry,
-    });
-    expect(documentedSynthesis.exitCode).toBe(0);
-    expect(await readFile(join(documentedSynthesisPath, "canonical-ir.json"), "utf8")).toContain('"synthesis"');
-    expect(JSON.parse(await readFile(join(documentedSynthesisPath, "reconstruction-manifest.json"), "utf8"))).toMatchObject({ target_format: "portable-skills" });
+    const retiredSynthesis = await invokeLab(fixture, ["synthesize", "--recipe", join(fixture.root, "recipe.json"), "--out", join(fixture.root, "synthesized")]);
+    expect(retiredSynthesis.exitCode).toBe(2);
 
     const evaluationPath = join(fixture.root, "evaluation.json");
-    const evaluate = await invokeLab(fixture, ["eval", "--harness", join(synthesizedPath, "canonical-ir.json"), "--benchmark", "bench:tdd", "--iterations", "1", "--output", evaluationPath]);
+    const evaluate = await invokeLab(fixture, ["eval", "--harness", irPath, "--benchmark", "bench:tdd", "--iterations", "1", "--output", evaluationPath]);
     expect(evaluate.exitCode).toBe(0);
     expect(await readFile(evaluationPath, "utf8")).toContain('"benchmark_suite": "bench:tdd"');
   });

@@ -24,7 +24,6 @@ const METIS_USAGE = `Usage:
   ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]
   ariadne metis reconstruct --ir <path> --target-format <native|portable-skills> --out <dir> [--behavioral]
   ariadne metis visualize --ir <path> [--matrix-with <ir_b>] [--mode <html|tui|svg|json>] --out <dir>
-  ariadne metis synthesize --recipe <recipe_path> --out <dir>
   ariadne metis eval --harness <path> --benchmark <suite> [--iterations <n>] [--output <path>] [--allow-surrogate]
   ariadne metis daemon --config <config_path> [--poll-interval <sec>] [--once]
   ariadne metis assimilate --repo <id> [--commit <sha>] [--storage-root <path>]
@@ -42,7 +41,6 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
   "compare",
   "reconstruct",
   "visualize",
-  "synthesize",
   "eval",
   "daemon",
   "assimilate",

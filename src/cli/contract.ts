@@ -34,7 +34,7 @@ Usage:
   ariadne viz [--format (dot|svg|mermaid|graphify|interactive|graphify-json)]
   ariadne template (init|apply|list) [options]
   ariadne migrate [--dry-run] [--rollback <id>]
-  ariadne metis (compose|nav|status|resume-assimilation|sync|discover|reconstruct-snapshots|analyze|validate|compare|reconstruct|visualize|synthesize|eval|daemon|verify) [options]
+  ariadne metis (compose|nav|status|resume-assimilation|sync|discover|reconstruct-snapshots|analyze|validate|compare|reconstruct|visualize|eval|daemon|verify) [options]
   ariadne merge-driver <ancestor> <current> <other> <result>
   ariadne merge-resolve [--auto]
   ariadne merge-setup [--hooks]
