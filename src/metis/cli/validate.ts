@@ -220,6 +220,10 @@ async function loadMatchingSourceArchive(
         warnings.push(`No sealed source snapshot is available for ${frameworkId}@${commitSha}; provenance anchors were not re-read`);
         return undefined;
       }
+      if (error.kind === "archive-missing") {
+        warnings.push("The sealed snapshot archive is not available; provenance anchors were not re-read");
+        return undefined;
+      }
       errors.push(error.message);
       return undefined;
     }

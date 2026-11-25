@@ -150,6 +150,17 @@ describe("verified Framework Snapshot read contract", () => {
     })).rejects.toMatchObject({ name: "SnapshotReadError", kind: "manifest-invalid" });
     expect(SnapshotReadError.name).toBe("SnapshotReadError");
   });
+
+  it("separates a missing archive from corrupt archive bytes", async () => {
+    const fixture = await createSealedFixture();
+
+    await expect(readVerifiedSnapshotFiles({
+      manifestPath: fixture.manifestPath,
+      sourceTarPath: join(fixture.snapshotDir, "no-such-source.tar"),
+      expectedFrameworkId: fixture.framework.framework_id,
+      expectedCommitSha: fixture.commitSha,
+    })).rejects.toMatchObject({ name: "SnapshotReadError", kind: "archive-missing" });
+  });
 });
 
 describe("ariadne metis discover snapshot verification", () => {

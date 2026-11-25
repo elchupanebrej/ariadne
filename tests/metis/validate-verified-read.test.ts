@@ -145,6 +145,24 @@ describe("ariadne metis validate strict provenance verification", () => {
     expect(lax.exitCode).toBe(0);
     expect(JSON.parse(lax.stdout).data).toMatchObject({ valid: true, strict: false, provenance_checked: false });
   });
+
+  it("warns instead of failing when the sealed archive is absent", async () => {
+    const fixture = await createAnalyzedFixture();
+    await makeWritable(fixture.snapshotDir);
+    await rm(fixture.sourceTarPath, { force: true });
+
+    const strict = await runValidateCommand(["--ir", fixture.irPath, "--strict"], {
+      cwd: fixture.root,
+      storageRoot: fixture.storageRoot,
+    });
+    const strictEnvelope = JSON.parse(strict.stdout) as {
+      data: { provenance_checked: boolean; warnings: string[] };
+      diagnostics: Array<{ code: string }>;
+    };
+    expect(strictEnvelope.data.provenance_checked).toBe(false);
+    expect(strictEnvelope.data.warnings.join("; ")).toContain("not re-read");
+    expect(strictEnvelope.diagnostics.some((diagnostic) => diagnostic.code === "PROVENANCE_UNVERIFIED")).toBe(true);
+  });
 });
 
 interface AnalyzedFixture {
