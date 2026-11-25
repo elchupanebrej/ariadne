@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { detectGsd, type GsdDetectionOptions } from "./detector.js";
-import { EpistemicGraph } from "../../graph/epistemic-graph.js";
 
 const nodeId = "[0-9A-Za-z_-]+";
 
@@ -143,6 +142,9 @@ export async function emitGsdOperationalNotice(
   const noticeKey = `operational-notice:${normalized.falsifiedId}:${normalized.evidenceId}`;
   const statePath = join(environment.storageRoot, "STATE.yaml");
   let recordMetadata: Record<string, unknown> = {};
+  // Dynamic import keeps the engine -> adapter edge one-way at module load;
+  // the engine imports this adapter to emit its post-invalidation notice.
+  const { EpistemicGraph } = await import("../../graph/epistemic-graph.js");
   const outcome = await EpistemicGraph.open(environment.storageRoot).writeNoticeRecord<
     OperationalNotice,
     OperationalNotice
