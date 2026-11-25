@@ -18,6 +18,7 @@ import {
 import { AriadneError } from "../core/errors.js";
 import { validateGraph } from "./integrity.js";
 import { assertWithinCapacity } from "./capacity.js";
+import { assertNotLegacyWorkspace as assertWorkspaceNotLegacy } from "./legacy.js";
 import {
   buildInfluenceAdjacency,
   propagateInvalidation,
@@ -221,6 +222,16 @@ export class EpistemicGraph {
 
   async init(): Promise<void> {
     await this.#driver.init();
+  }
+
+  /**
+   * Refuse mutation of an unversioned v0 workspace. Delegates to the legacy
+   * guard over this handle's storage root; in-memory handles are never legacy.
+   */
+  async assertNotLegacyWorkspace(): Promise<void> {
+    if (this.#driver instanceof FileSystemStorageDriver) {
+      await assertWorkspaceNotLegacy(this.#driver.root);
+    }
   }
 
   async readEvents(): Promise<GraphEvent[]> {

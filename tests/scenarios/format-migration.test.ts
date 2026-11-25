@@ -9,6 +9,8 @@ import {
   computeFileDigest,
   type MigrationManifest,
 } from "../../src/graph/migration.js";
+// Persistence-subject import: the scenario seeds legacy v0 bytes and checks
+// the guard.
 import { isLegacyWorkspace } from "../../src/graph/legacy.js";
 import { verifyFrame, type FramedRecord } from "../../src/graph/journal.js";
 import { AriadneError } from "../../src/core/errors.js";

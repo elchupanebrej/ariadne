@@ -1,7 +1,6 @@
 import { hasHelp, parseOptions, syntaxError } from "../contract.js";
 import { resolveCliWorkspace, maybeEmitCompactionAdvisory } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 const SUPERSEDE_USAGE = "Usage: ariadne supersede <node-id> --by <decision-id>\n";
 
@@ -31,7 +30,7 @@ export async function runSupersede(
   }
   const { nodeId, decisionId } = parseArgs(args);
   const { environment, graph } = await resolveCliWorkspace(io);
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const result = await graph.supersede(nodeId, decisionId);
 

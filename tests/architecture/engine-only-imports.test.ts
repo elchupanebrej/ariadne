@@ -8,6 +8,7 @@ const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const PROTECTED_FILES = [
   "src/graph/storage.ts",
   "src/graph/storage-driver.ts",
+  "src/graph/legacy.ts",
   "src/graph/index.ts",
 ];
 
@@ -32,6 +33,22 @@ const ALLOWED_IMPORTERS: ReadonlyArray<{ file: string; reason: string }> = [
   {
     file: "tests/graph/storage.test.ts",
     reason: "sanctioned storage test: subject is GraphStorage state validation",
+  },
+  {
+    file: "tests/graph/migration.test.ts",
+    reason: "persistence-subject test: the legacy v0 guard is part of the migration behaviour under test",
+  },
+  {
+    file: "tests/graph/crash-recovery.test.ts",
+    reason: "persistence-subject test: asserts legacy workspaces stay read-only across recovery",
+  },
+  {
+    file: "tests/scenarios/format-migration.test.ts",
+    reason: "persistence-subject test: migration scenario seeds legacy v0 bytes and checks the guard",
+  },
+  {
+    file: "tests/fixtures/legacy-v0.test.ts",
+    reason: "fixture generator: builds legacy v0 workspaces for the migration suites",
   },
 ];
 

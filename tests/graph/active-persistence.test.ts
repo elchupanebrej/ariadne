@@ -70,6 +70,29 @@ describe("hardened persistence active path", () => {
     }
   });
 
+  it("exposes the legacy guard on the engine handle", async () => {
+    const legacyRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-legacy-"));
+    const framedRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-engine-framed-"));
+
+    try {
+      fs.writeFileSync(
+        path.join(legacyRoot, "GRAPH.jsonl"),
+        `${JSON.stringify({ kind: "node", node: { id: "ASM-legacy" } })}\n`,
+        "utf8",
+      );
+
+      await expect(EpistemicGraph.open(legacyRoot).assertNotLegacyWorkspace()).rejects.toMatchObject({
+        code: "MIGRATION_REQUIRED",
+      });
+      await expect(
+        EpistemicGraph.open(framedRoot).assertNotLegacyWorkspace(),
+      ).resolves.toBeUndefined();
+    } finally {
+      fs.rmSync(legacyRoot, { recursive: true, force: true });
+      fs.rmSync(framedRoot, { recursive: true, force: true });
+    }
+  });
+
   it("rejects mixed graph and notice authorities before any append", async () => {
     const storageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ariadne-active-mixed-authorities-"));
 

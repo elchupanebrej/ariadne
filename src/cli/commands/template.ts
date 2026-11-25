@@ -12,7 +12,6 @@ import {
   maybeEmitCompactionAdvisory,
   type CliIO,
 } from "../workspace.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 
 export type TemplateType = "FRAME" | "DIAG" | "LEAN-TASK" | "TRANS";
@@ -188,7 +187,7 @@ async function handleTemplateDiagnose(args: readonly string[], io: CliIO): Promi
     : await resolveExplicitWorkspace(io, storageArg, DIAGNOSE_USAGE);
 
 
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const rawId = parsed.values.get("id");
   let frameId: string;
@@ -302,7 +301,7 @@ async function handleTemplateContradict(args: readonly string[], io: CliIO): Pro
     : await resolveExplicitWorkspace(io, storageArg, CONTRADICT_USAGE);
 
 
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const rawId = parsed.values.get("id");
   let ctrId: string;
@@ -446,7 +445,7 @@ async function handleTemplateTransition(args: readonly string[], io: CliIO): Pro
     : await resolveExplicitWorkspace(io, storageArg, TRANSITION_USAGE);
 
 
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const rawId = parsed.values.get("id");
   let transId: string;

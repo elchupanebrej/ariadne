@@ -8,6 +8,7 @@ import {
   computeFileDigest,
   type MigrationManifest,
 } from "../../src/graph/migration.js";
+// Fixture generator: builds legacy v0 workspaces for the migration suites.
 import { isLegacyWorkspace } from "../../src/graph/legacy.js";
 import { verifyFrame, type FramedRecord } from "../../src/graph/journal.js";
 

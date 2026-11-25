@@ -1,7 +1,6 @@
 import { hasHelp, parseOptions, syntaxError, writeDomainDiagnostic } from "../contract.js";
 import { resolveCliWorkspace, maybeEmitCompactionAdvisory } from "../workspace.js";
 import type { CliIO } from "../workspace.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 const INVALIDATE_USAGE = "Usage: ariadne invalidate <node-id> --by <evidence-id>\n";
 
@@ -39,7 +38,7 @@ export async function runInvalidation(
   }
   const { nodeId, evidenceId } = parseArgs(args);
   const { environment, graph } = await resolveCliWorkspace(io);
-  await assertNotLegacyWorkspace(environment.storageRoot);
+  await graph.assertNotLegacyWorkspace();
 
   const result = await graph.invalidate(nodeId, evidenceId, {
     rootPath: environment.rootPath,

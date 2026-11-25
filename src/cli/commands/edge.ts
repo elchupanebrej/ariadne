@@ -7,7 +7,6 @@ import {
 import { hasHelp } from "../contract.js";
 import { resolveCliWorkspace, maybeEmitCompactionAdvisory, type CliIO } from "../workspace.js";
 import { parseOptions, syntaxError } from "../contract.js";
-import { assertNotLegacyWorkspace } from "../../graph/legacy.js";
 
 type Flags = Map<string, string>;
 
@@ -106,9 +105,9 @@ export async function runEdge(args: readonly string[], io: CliIO): Promise<numbe
     return 0;
   }
 
-  const { environment } = await resolveCliWorkspace(io);
+  const { environment, graph } = await resolveCliWorkspace(io);
   if (command === "add" || command === "remove") {
-    await assertNotLegacyWorkspace(environment.storageRoot);
+    await graph.assertNotLegacyWorkspace();
   }
 
   let result: EpistemicEdge | EpistemicEdge[];
