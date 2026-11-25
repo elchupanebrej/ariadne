@@ -445,15 +445,26 @@ describe("Framework Naming and Documentation Parity Invariants", () => {
       expect(contract).not.toContain("ariadne talos");
 
       const runner = readFileSync(resolve(repoRoot, "src/metis/cli/runner.ts"), "utf8");
-      for (const legacy of ["prepare:", "submit:", "continue:", "basis-prepare", "core-prepare", "roundtrip-prepare", "replay:"]) {
-        expect(runner).not.toContain(`  ${legacy}`);
+      for (const retired of ["  digest:", "  resume-assimilation:", "  talos:"]) {
+        expect(runner).not.toContain(retired);
+      }
+    });
+
+    it("exposes the agent-controlled semantic tool loop instead of invoking models", () => {
+      const runner = readFileSync(resolve(repoRoot, "src/metis/cli/runner.ts"), "utf8");
+      for (const command of ["prepare", "submit", "continue", "basis-prepare", "basis-submit", "basis-continue", "core-prepare", "core-submit", "core-continue"]) {
+        expect(runner).toContain(`command === "${command}"`);
       }
 
       const metisCliIndex = readFileSync(resolve(repoRoot, "src/metis/cli/index.ts"), "utf8");
-      expect(metisCliIndex).not.toContain("./replay.js");
-      for (const module of ["prepare", "basis-audit", "core-classification", "roundtrip-judgment", "replay", "submit", "continue"]) {
-        expect(existsSync(resolve(repoRoot, `src/metis/cli/${module}.ts`)), module).toBe(false);
+      for (const module of ["prepare", "basis-audit", "core-classification", "submit", "continue"]) {
+        expect(metisCliIndex).toContain(`./${module}.js`);
       }
+
+      for (const path of ["src/metis/cli/prepare.ts", "src/metis/cli/submit.ts", "src/metis/cli/continue.ts", "src/metis/cli/basis-audit.ts", "src/metis/cli/core-classification.ts"]) {
+        expect(existsSync(resolve(repoRoot, path)), path).toBe(true);
+      }
+      expect(metisCliIndex).not.toContain("./replay.js");
     });
   });
 

@@ -84,6 +84,15 @@ should treat incomplete ASTs as partial evidence.
 ariadne metis status [--format json|human]
 ariadne metis sync --repo my-framework [--commit <sha>]
 ariadne metis discover --repo my-framework [--commit <sha>]
+ariadne metis prepare --repo my-framework [--commit <sha>]
+ariadne metis submit --repo my-framework [--commit <sha>] --judgments <path>
+ariadne metis continue --repo my-framework [--commit <sha>]
+ariadne metis basis-prepare --repo my-framework [--commit <sha>]
+ariadne metis basis-submit --repo my-framework [--commit <sha>] --judgments <path>
+ariadne metis basis-continue --repo my-framework [--commit <sha>]
+ariadne metis core-prepare --base a --target b [--base-commit <sha>] [--target-commit <sha>]
+ariadne metis core-submit --base a --target b [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
+ariadne metis core-continue --base a --target b [--base-commit <sha>] [--target-commit <sha>]
 ariadne metis analyze --repo my-framework [--commit <sha>] --deterministic-only
 ariadne metis validate --ir .ariadne/metis/ir/<framework-id>/<sha>/canonical.json
 ariadne metis compare --base <ir-a.json> --target <ir-b.json> [--matrix] [--diff]
@@ -117,6 +126,27 @@ ariadne metis compose activate --generation <id> --generation-root <path> --work
 ariadne metis nav catalog (--generation <id> | --candidate-manifest <path>)
 ariadne metis nav route (--generation <id> | --candidate-manifest <path>) --task <json-file>
 ```
+
+### Semantic tool loop
+
+Metis performs deterministic evidence preparation and judgment persistence only. An external
+agent (any vendor) drives the loop: `prepare` returns evidence, provenance, and manifest
+references; the agent's LLM makes every semantic decision; `submit` validates the structured
+judgment and persists it with evidence references, rationale, and uncertainty; `continue`
+reports pending work. No command selects a model provider, reads an API key, or invokes an LLM.
+`--enable-llm` is rejected on these seams.
+
+- `prepare` / `submit` / `continue` — source evidence and canonical decomposition (B1–B9
+  components plus typed relationships).
+- `basis-prepare` / `basis-submit` / `basis-continue` — Semantic Basis review: per-component
+  distinctness and whole-source coverage. Negative, uncertain, or unassessed components stay
+  visible and never report a successful basis.
+- `core-prepare` / `core-submit` / `core-continue` — cross-source comparison evidence and
+  Semantic Core / source-owned Extension classification.
+
+`compare` emits deterministic overlap diagnostics only. Its matrices carry
+`judgment_state: "pending-external-llm"` and never a semantic alignment label; semantic
+comparison comes from the `core-*` loop.
 
 ### Composition and Navigation
 

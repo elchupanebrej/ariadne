@@ -57,7 +57,35 @@ Both original frameworks are reconstructed from the Semantic Core, their respect
 - [ ] Every unclassified source slice remains byte-preserved, source-scoped, provenance-bound, and outside the shared extension pool until classified.
 - [ ] Both original frameworks are reconstructed from the Core, their own Extensions, and retained remainder; deterministic verification confirms source and manifest coverage, provenance integrity, and byte conservation.
 - [ ] Every original skill has an LLM semantic-equivalence judgment against its reconstruction, supported by source references, rationale, and uncertainty. Completion requires every skill to be judged equivalent.
-- [ ] No token-cosine score or heuristic is presented as semantic similarity. The comparator and extraction contracts identify all semantic judgments as external LLM decisions.
+- [x] No token-cosine score or heuristic is presented as semantic similarity. The comparator and extraction contracts identify all semantic judgments as external LLM decisions.
+
+## Comments
+
+### 2026-11-25 — Comparison tool loop restored; live pinned E2E still owned by ticket 34
+
+The agent-controlled tool loop is wired into `ariadne metis`: `prepare` / `submit` / `continue`
+for source evidence and canonical decomposition, `core-prepare` / `core-submit` / `core-continue`
+for cross-source comparison and Semantic Core/Extension classification, and `basis-prepare` /
+`basis-submit` / `basis-continue` for the Semantic Basis audit. Every command is deterministic:
+it returns evidence with provenance, validates revisions/ids/evidence references, persists
+judgments with rationale and uncertainty, and continues. `--enable-llm` is rejected and
+`tests/metis/semantic-loop-boundary.test.ts` guards the CLI against provider SDKs, clients, and
+credential reads.
+
+The comparator no longer presents lexical output as semantics. `compare` emits
+`diagnostic_overlap` scores under matrices marked `judgment_state: "pending-external-llm"`, with
+`semantic_judgment: "pending-external-llm"` on the envelope; the `similarity_score` /
+`alignment_type` vocabulary is removed from the comparison schema and the visualization renders
+numeric overlap bands only. `tests/metis/comparison.test.ts` asserts the diagnostic contract and
+the absence of the old semantic labels.
+
+Only the final acceptance bullet is verified here. The pinned-snapshot manifest, live external
+judgment cycle, reconstruction, and per-skill equivalence bullets require the live run tracked
+by [34-run-live-pinned-snapshot-e2e](34-run-live-pinned-snapshot-e2e.md); the round-trip CLI
+(ticket 32) is still unwired in this checkout, so ticket 23 stays open.
+
+Verification: `npm run typecheck:src` (pass), `npm run test:arch` (pass),
+`npx vitest run tests/metis/comparison.test.ts tests/metis/core-classification.test.ts tests/metis/evidence-preparation.test.ts tests/metis/submit-decomposition.test.ts tests/metis/basis-audit.test.ts tests/metis/visualization.test.ts tests/metis/semantic-loop-boundary.test.ts --testTimeout 30000` (pass).
 
 ## Child Implementation Tickets
 

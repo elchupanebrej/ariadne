@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { analyzeSnapshotFiles } from "../../src/metis/extraction/decomposition.js";
 import {
   BASIS_COLOR_PALETTE,
-  ALIGNMENT_COLOR_PALETTE,
+  OVERLAP_BAND_COLORS,
   DRIFT_CATEGORIES,
   DRIFT_SEVERITY_COLORS,
   ENTITY_LINEAGE_TYPES,
@@ -99,7 +99,7 @@ describe("visualization matrix API", () => {
     for (const matrix of Object.values(view.matrices)) {
       expect(matrix.cells.length).toBeGreaterThan(0);
       for (const cell of matrix.cells) {
-        expect(cell.color).toBe(ALIGNMENT_COLOR_PALETTE[cell.alignment]);
+        expect(cell.color).toBe(OVERLAP_BAND_COLORS[cell.overlap_band]);
         expect(cell.drilldown_summary.basis_overlap).toEqual(expect.any(Array));
         expect(cell.drilldown_summary.key_differences).toEqual(expect.any(Array));
       }
@@ -194,7 +194,7 @@ describe("unified visualization API", () => {
     expect(renderMatrixVisualizerSVG(payload.matrix_visualizer, "skill_x_skill")).toContain("<rect");
     expect(renderDriftTimelineSVG(payload.drift_timeline)).toContain("<svg");
     expect(renderLineageDAGSVG(payload.lineage_diff)).toContain("Entity Lineage DAG");
-    expect(renderTerminalTUI(payload, "matrix_visualizer")).toContain("Mean Similarity:");
+    expect(renderTerminalTUI(payload, "matrix_visualizer")).toContain("Mean Diagnostic Overlap:");
     expect(html).toContain('id="tab-graph"');
     expect(html).toContain('id="tab-matrix"');
     expect(html).toContain('id="tab-timeline"');
@@ -250,7 +250,7 @@ describe("visualize CLI handler", () => {
       expect(tui.stdout).toContain("METAMODEL GRAPH EXPLORER");
       expect(tui.stdout).toContain("HISTORICAL EVOLUTION DRIFT TIMELINE");
       expect(tui.stdout).toContain("SEMANTIC DIFF & LINEAGE DAG VIEWER");
-      expect(await readFile(join(root, "tui", "report.txt"), "utf8")).toContain("Mean Similarity:");
+      expect(await readFile(join(root, "tui", "report.txt"), "utf8")).toContain("Mean Diagnostic Overlap:");
 
       const svgResult = await runVisualizeCommand(["--ir", "before.json", "--matrix-with", "after.json", "--mode", "svg", "--out", "svg"], { cwd: root });
       expect(svgResult.exitCode).toBe(0);
@@ -292,7 +292,7 @@ describe("visualize CLI handler", () => {
       expect(result.exitCode).toBe(0);
       expect(envelope).toMatchObject({ status: "success", command: "visualize", data: { mode: "tui" } });
       expect(envelope.data.terminal_output).toContain("METAMODEL GRAPH EXPLORER");
-      expect(await readFile(join(root, "tui", "report.txt"), "utf8")).toContain("Mean Similarity:");
+      expect(await readFile(join(root, "tui", "report.txt"), "utf8")).toContain("Mean Diagnostic Overlap:");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

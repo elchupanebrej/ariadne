@@ -12,8 +12,13 @@ import { runAnalyzeCommand } from "./analyze.js";
 import type { Tier2Classifier } from "../extraction/decomposition.js";
 import type { DifferentialBehavioralRunner } from "../reconstruction/behavioral-oracle.js";
 import { runCompareCommand } from "./compare.js";
+import { runContinueCommand } from "./continue.js";
+import { runCoreContinueCommand, runCorePrepareCommand, runCoreSubmitCommand } from "./core-classification.js";
 import { runDaemonCommand } from "./daemon.js";
 import { runDiscoverCommand } from "./discover.js";
+import { runBasisContinueCommand, runBasisPrepareCommand, runBasisSubmitCommand } from "./basis-audit.js";
+import { runPrepareCommand } from "./prepare.js";
+import { runSubmitCommand } from "./submit.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
@@ -30,6 +35,15 @@ export const METIS_HELP = `Ariadne Metis 1.0.0
 Usage:
   ariadne metis sync        --repo <id> [--commit <sha>] [--mirror-only]
   ariadne metis discover    --repo <id> [--commit <sha>]
+  ariadne metis prepare     --repo <id> [--commit <sha>]
+  ariadne metis submit      --repo <id> [--commit <sha>] --judgments <path>
+  ariadne metis continue    --repo <id> [--commit <sha>]
+  ariadne metis basis-prepare  --repo <id> [--commit <sha>]
+  ariadne metis basis-submit   --repo <id> [--commit <sha>] --judgments <path>
+  ariadne metis basis-continue --repo <id> [--commit <sha>]
+  ariadne metis core-prepare   --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  ariadne metis core-submit    --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
+  ariadne metis core-continue  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
   ariadne metis analyze     --repo <id> [--commit <sha>] [--deterministic-only]
     Legacy --enable-llm is rejected; submit semantic work via compose prepare/submit.
@@ -52,6 +66,15 @@ Options:
 const COMMAND_HELP: Readonly<Record<string, string>> = {
   sync: "Usage: ariadne metis sync --repo <id> [--commit <sha>] [--mirror-only]",
   discover: "Usage: ariadne metis discover --repo <id> [--commit <sha>]",
+  prepare: "Usage: ariadne metis prepare --repo <id> [--commit <sha>]",
+  submit: "Usage: ariadne metis submit --repo <id> [--commit <sha>] --judgments <path>",
+  continue: "Usage: ariadne metis continue --repo <id> [--commit <sha>]",
+  "basis-prepare": "Usage: ariadne metis basis-prepare --repo <id> [--commit <sha>]",
+  "basis-submit": "Usage: ariadne metis basis-submit --repo <id> [--commit <sha>] --judgments <path>",
+  "basis-continue": "Usage: ariadne metis basis-continue --repo <id> [--commit <sha>]",
+  "core-prepare": "Usage: ariadne metis core-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
+  "core-submit": "Usage: ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
+  "core-continue": "Usage: ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
   "reconstruct-snapshots": "Usage: ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
   analyze: "Usage: ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via ariadne metis compose prepare and ariadne metis compose submit.",
   validate: "Usage: ariadne metis validate --ir <path> [--strict]",
@@ -146,6 +169,15 @@ export async function runMetisCli(
       return successResult(command, startedAt, data);
     }
     if (command === "discover") return await runDiscoverCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "prepare") return await runPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "submit") return await runSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "continue") return await runContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-prepare") return await runBasisPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-submit") return await runBasisSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "basis-continue") return await runBasisContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "core-prepare") return await runCorePrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "core-submit") return await runCoreSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "core-continue") return await runCoreContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "reconstruct-snapshots") return await runReconstructSnapshotsCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });

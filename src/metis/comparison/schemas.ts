@@ -18,9 +18,21 @@ export const MATRIX_TYPES = [
 export type MatrixType = (typeof MATRIX_TYPES)[number];
 export const MatrixTypeSchema = z.enum(MATRIX_TYPES);
 
-export const ALIGNMENT_TYPES = ["exact", "equivalent", "superset", "subset", "intersecting", "disjoint", "incompatible"] as const;
-export type AlignmentType = (typeof ALIGNMENT_TYPES)[number];
-export const AlignmentTypeSchema = z.enum(ALIGNMENT_TYPES);
+/**
+ * Bins for a deterministic overlap number, used only for heat-map rendering.
+ * They describe the number, never a semantic relationship (ADR-0031).
+ */
+export const OVERLAP_BANDS = ["very-high", "high", "moderate", "low", "none"] as const;
+export type OverlapBand = (typeof OVERLAP_BANDS)[number];
+export const OverlapBandSchema = z.enum(OVERLAP_BANDS);
+
+export function overlapBand(score: number): OverlapBand {
+  if (score >= 0.98) return "very-high";
+  if (score >= 0.85) return "high";
+  if (score >= 0.6) return "moderate";
+  if (score > 0) return "low";
+  return "none";
+}
 
 export const NORMATIVE_MODALITIES = ["MUST", "MUST NOT", "SHALL", "SHALL NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", "OPTIONAL"] as const;
 export type NormativeModality = (typeof NORMATIVE_MODALITIES)[number];
@@ -62,30 +74,37 @@ export const ComparisonDifferenceSchema = z.object({
 });
 export type ComparisonDifference = z.infer<typeof ComparisonDifferenceSchema>;
 
+/**
+ * Deterministic overlap diagnostics for one candidate pair. `diagnostic_overlap`
+ * combines dimension, topology, and token signals and is never a semantic
+ * similarity judgment. Semantic labels come only from a submitted external LLM
+ * judgment (see evidence/core-classification).
+ */
 export const ComparisonCellSchema = z.object({
   source_id: z.string(),
   target_id: z.string(),
   level: ComparatorLevelSchema,
-  similarity_score: z.number().min(0).max(1),
-  alignment_type: AlignmentTypeSchema,
+  diagnostic_overlap: z.number().min(0).max(1),
   basis_overlap: z.array(BasisDimensionSchema),
-  component_score: z.number().min(0).max(1),
-  structural_score: z.number().min(0).max(1),
-  behavioral_score: z.number().min(0).max(1),
+  component_overlap: z.number().min(0).max(1),
+  structural_overlap: z.number().min(0).max(1),
+  behavioral_overlap: z.number().min(0).max(1),
   differences: z.array(ComparisonDifferenceSchema),
 });
 export type ComparisonCell = z.infer<typeof ComparisonCellSchema>;
 
 export const AlignedPairSummarySchema = z.object({
-  source_id: z.string(), target_id: z.string(), score: z.number().min(0).max(1), alignment_type: AlignmentTypeSchema,
+  source_id: z.string(), target_id: z.string(), diagnostic_overlap: z.number().min(0).max(1), overlap_band: OverlapBandSchema,
 });
 export type AlignedPairSummary = z.infer<typeof AlignedPairSummarySchema>;
 
 export const ComparisonMatrixSchema = z.object({
   matrix_id: z.string(), matrix_type: MatrixTypeSchema, source_label: z.string(), target_label: z.string(),
   row_ids: z.array(z.string()), col_ids: z.array(z.string()), cells: z.array(ComparisonCellSchema),
-  mean_similarity: z.number().min(0).max(1), density: z.number().min(0).max(1),
-  highest_aligned_pairs: z.array(AlignedPairSummarySchema), generated_at: z.string().datetime({ offset: true }),
+  mean_overlap: z.number().min(0).max(1), density: z.number().min(0).max(1),
+  highest_overlap_pairs: z.array(AlignedPairSummarySchema),
+  judgment_state: z.literal("pending-external-llm"),
+  generated_at: z.string().datetime({ offset: true }),
 });
 export type ComparisonMatrix = z.infer<typeof ComparisonMatrixSchema>;
 

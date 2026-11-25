@@ -43,10 +43,20 @@ describe("audit semantic basis coverage and independence (ticket 29)", () => {
     });
     const review = JSON.parse(
       await readFile(reviewPath(fixture), "utf8"),
-    ) as { components: Array<{ id: string; dimension: string }> };
+    ) as {
+      components: Array<{ id: string; dimension: string; normative_statement: string; provenance: { commit_sha: string; file_path: string } }>;
+      chunks: Array<{ chunk_id: string; source_path: string; content: string; content_hash: string }>;
+      remainder: Array<{ slice_id: string; source_path: string }>;
+    };
     expect(review.components.map((entry) => entry.id).sort()).toEqual(
       [operationId(), policyId()].sort(),
     );
+    // The review packet is self-contained: complete source evidence plus
+    // provenance-bound components, so the external LLM judges from the artifact.
+    expect(review.chunks.map((chunk) => chunk.chunk_id).sort()).toEqual(chunks);
+    expect(review.chunks.every((chunk) => chunk.content.length > 0 && /^[0-9a-f]{64}$/.test(chunk.content_hash))).toBe(true);
+    expect(review.components.every((entry) => entry.provenance.commit_sha === fixture.commitSha && entry.normative_statement.length > 0)).toBe(true);
+    expect(review.remainder.map((slice) => slice.source_path)).toEqual(["notes/freeform.md"]);
 
     await writeJudgments(fixture, buildBasisSubmission(fixture, chunks, [
       {
