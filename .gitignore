@@ -3,7 +3,6 @@ dist/
 .idea/
 .ariadne/backups/
 .ariadne/metis/
-.harness-lab/
 
 # Agent skills: track only repo-owned skills
 .agents/skills/*
