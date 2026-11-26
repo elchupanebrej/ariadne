@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { LEGACY_PROPOSAL_LABELS } from "./proposal-labels.js";
 import { computeCosineSimilarity } from "../comparison/index.js";
 import { EvidenceManifestSchema, type EvidenceManifest } from "../evidence/prepare.js";
 import { PersistedJudgmentsSchema, type PersistedJudgments } from "../evidence/submit.js";
@@ -153,6 +154,7 @@ export async function runCorePrepareCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         base_framework_id: baseFramework.framework_id,
         base_commit_sha: baseCommitSha,
         target_framework_id: targetFramework.framework_id,
@@ -264,6 +266,7 @@ export async function runCoreSubmitCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         persisted_path: judgmentsPath,
         status,
       },
@@ -338,7 +341,7 @@ export async function runCoreContinueCommand(
       basis_version: BASIS_VERSION,
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
-      data: status,
+      data: { ...status, ...LEGACY_PROPOSAL_LABELS },
       diagnostics,
     });
   } catch (error) {

@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { LEGACY_PROPOSAL_LABELS } from "./proposal-labels.js";
 import { EvidenceBundleSchema, EvidenceManifestSchema } from "../evidence/prepare.js";
 import {
   BasisAuditSubmissionError,
@@ -109,6 +110,7 @@ export async function runBasisPrepareCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         framework_id: framework.framework_id,
         commit_sha: commitSha,
         review_path: reviewPath,
@@ -198,6 +200,7 @@ export async function runBasisSubmitCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         audit_path: auditPath,
         accepted_assessments: submission.assessments.length,
         ...status,
@@ -246,6 +249,7 @@ export async function runBasisContinueCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         audit_path: resolveBasisAuditPath(storageRoot, framework.framework_id, commitSha),
         ...status,
       },

@@ -237,6 +237,7 @@ export async function runReconstructSnapshotsCommand(
           artifact_role: "archive_based_candidate_reconstruction",
           accepted: false,
           run_complete: false,
+          synthesis_completion: false,
           proposal_status: "archive_inputs_verified",
           claims: {
             exact_archive_conservation: false,

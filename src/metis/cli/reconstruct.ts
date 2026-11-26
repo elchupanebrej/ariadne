@@ -86,6 +86,7 @@ export async function runReconstructCommand(
 artifact_role: "reconstruction_proposal",
 accepted: false,
 run_complete: false,
+synthesis_completion: false,
 proposal_status: "structurally_checked",
 claims: { accepted_shared_core_executable_realization: false },
 pending_obligations: [
