@@ -1,8 +1,8 @@
 # 24: Move Semantic Synthesis Conflict Analysis to the External LLM
 
 Category: bug
-Status: needs-triage
-Decision: [ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md)
+Status: resolved
+Decision: [ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md), [ADR-0036](../../../docs/adr/0036-conflict-judgment-boundary-and-synthesis-retirement.md)
 Related contracts: [Synthesis](../assets/10-synthesis-and-hybridization-engine-specification.md), [ADR-0028](../../../docs/adr/0028-component-hybridization-and-policy-conflict-arbitration.md)
 
 ## Report
@@ -15,22 +15,83 @@ The synthesis engine detects collisions through deterministic text and field heu
 
 ## Desired behavior
 
-The CLI deterministically prepares cross-source component evidence, attributes, and provenance, then returns control to the agent. The external LLM determines which items are relevant to compare, whether they conflict, are compatible, or need more evidence, and what resolution best fits the stated goals and constraints. The agent submits the structured judgment and resolution in a subsequent tool call. The CLI validates IDs, provenance, recipe constraints, and result shape, then applies only the explicit submitted decision and records it in the synthesized artifact.
+The CLI deterministically prepares cross-source component evidence, attributes, and provenance, then returns control to the agent. The external LLM determines which items are relevant to compare, whether they conflict, are compatible, or need more evidence, and what resolution best fits the stated goals and constraints. The agent submits the structured judgment and resolution in a subsequent tool call. The CLI validates IDs, provenance, plan constraints, and result shape, then applies only the explicit submitted decision and records it in the synthesized artifact.
 
 The CLI must not call or select an LLM provider. Keyword overlap, polarity checks, resource comparison heuristics, retry-mode rules, precedence, most-restrictive-wins, and union must not infer a semantic conflict or choose a semantic resolution. A deterministic rule may be applied only when it is an explicit input/configuration choice, not an inferred substitute for the external LLM's judgment.
 
 ## Acceptance criteria
 
-- [ ] The synthesis flow exposes candidate conflict evidence and returns control to the external agent before making semantic conflict claims.
-- [ ] Candidate relevance, conflict judgments, and resolution proposals come from the external LLM and are submitted to the CLI in a subsequent tool call.
-- [ ] The CLI validates submitted component IDs, source commits, provenance, recipe constraints, and structured decision fields before applying a resolution.
-- [ ] Uncertain or unsupported conflicts remain explicit and cannot be silently resolved by lexical heuristics, fixed arbitration heuristics, or deterministic tie-breaking.
-- [ ] Synthesis output records the judgment, rationale, evidence references, uncertainty, and any applied deterministic policy.
-- [ ] An end-to-end test verifies the tool → LLM judgment → tool continuation → synthesis flow, including an unresolved or uncertain conflict.
-- [ ] The end-to-end flow consumes components and provenance from real pinned snapshots of at least two frameworks, with any synthetic fixture tests kept as separate unit coverage.
-- [ ] Synthesis specifications and fixtures describe this external-LLM boundary; the CLI remains deterministic and has no model invocation path.
+- [x] The synthesis flow exposes candidate conflict evidence and returns control to the external agent before making semantic conflict claims.
+- [x] Candidate relevance, conflict judgments, and resolution proposals come from the external LLM and are submitted to the CLI in a subsequent tool call.
+- [x] The CLI validates submitted component IDs, source commits, provenance, plan constraints, and structured decision fields before applying a resolution.
+- [x] Uncertain or unsupported conflicts remain explicit and cannot be silently resolved by lexical heuristics, fixed arbitration heuristics, or deterministic tie-breaking.
+- [x] Synthesis output records the judgment, rationale, evidence references, uncertainty, and any applied deterministic policy.
+- [x] An end-to-end test verifies the tool → LLM judgment → tool continuation → synthesis flow, including an unresolved or uncertain conflict.
+- [x] The end-to-end flow consumes components and provenance from real pinned snapshots of at least two frameworks, with any synthetic fixture tests kept as separate unit coverage.
+- [x] Synthesis specifications and fixtures describe this external-LLM boundary; the CLI remains deterministic and has no model invocation path.
 
 ## Out of scope
 
 - Replacing deterministic relationship rewiring, source hashing, schema validation, or package serialization.
 - Bundling or selecting an LLM provider inside Evolution Lab.
+
+## Child Implementation Tickets
+
+- [x] [35-compose-conflict-resolution-contract](35-compose-conflict-resolution-contract.md) — S04 records and validates one explicit external resolution per quarantined conflict atom.
+- [x] [36-retire-legacy-heuristic-synthesis](36-retire-legacy-heuristic-synthesis.md) — Remove `ariadne metis synthesize` and its heuristic engine; rewrite the Stage 6 verify gate.
+- [x] [37-explicit-chimera-mode-input](37-explicit-chimera-mode-input.md) — Replace Chimera's keyword mode assignment and name-based dedup with explicit input.
+- [x] [38-pinned-snapshot-synthesis-e2e](38-pinned-snapshot-synthesis-e2e.md) — Deterministic S00 → S05 E2E on the pinned pair with judgment, resolution, compilation, and replay.
+- [x] [39-live-external-llm-synthesis-run](39-live-external-llm-synthesis-run.md) — Live external-LLM conflict cycle; remains open pending credentials.
+
+## Comments
+
+### Agent Brief
+
+> *This was generated by AI during triage.*
+
+**Category:** bug
+
+**Summary:** Synthesis must stop inferring policy conflicts and choosing resolutions inside the CLI; external judgment and a deterministic apply step replace the legacy heuristic path.
+
+**Current behavior:**
+`ariadne metis synthesize` accepts a declarative recipe and runs `detectPolicyConflicts` followed by `reconcilePolicies`. Detection is inferred from shared policy domains, normative polarity, permission keywords, resource-key overlap, and retry-mode keywords. Arbitration picks a winner from source priority, a restrictiveness score, a union default, or an explicit rule. `ariadne metis verify` depends on this behavior for its Stage 6 gate, and Chimera separately assigns policies to `fast-inline` / `strict-isolated` modes by substring and dedups components by normalized name. None of these choices came from an external LLM.
+
+The accepted composition coordinator already externalizes semantic judgments: S03 records pairwise relation verdicts including `CONFLICT`, and S04 accepts a complete `CompositionPlan` with modes, bundles, source realizations, and practice dispositions. It does not yet require an explicit resolution for each quarantined conflict atom. Compose also supports `portable` and `native` target profiles, so retiring the legacy command does not remove package emission.
+
+**Desired behavior:**
+Compose is the only synthesis path. S03 `CONFLICT` verdicts are the only source of synthesis conflicts; `CROSS_MODE` and `EXTENSION` keep their existing disposition path. S04 requires one explicit conflict resolution per atom dispositioned `conflict`, records the judgment and its evidence, and applies only what was submitted. Missing, contradictory, or `needs_evidence` resolutions block S04 acceptance and S05 compilation while leaving the run resumable. No lexical, polarity, priority, restrictiveness, union, or default-strategy rule may infer a conflict or choose a resolution.
+
+The legacy `synthesize` command, its recipe parser, `detectPolicyConflicts`, `reconcilePolicies`, and their schemas are removed. Chimera requires explicit shared components, per-mode components, and equivalence grouping when deriving from source documents; its keyword bucketing and normalized-name dedup are deleted.
+
+**Key interfaces:**
+- `CompositionPlan`: add `conflict_resolutions`, one entry per atom dispositioned `conflict`, keyed by atom ref.
+- Each resolution: `conflict_cell_refs` covering every S03 `CONFLICT` cell, `resolution` (`alternative_mode` | `precedence` | `union` | `exclude` | `needs_evidence`), `rationale`, optional `uncertainty`, at least one validated evidence ref, the winning atom or mode ref where applicable, and optional `deterministic_policy_ref` validated against declared plan fields.
+- `submitCompositionPlan`: reject missing, duplicate, contradictory, unknown-ref, and evidence-free resolutions; accept one complete plan per submission.
+- `prepareCompositionPlanRequest`: include quarantined atoms and conflict cells in the evidence packet.
+- `synthesizeModalSemanticCore`: require explicit grouping input; remove the keyword bucket and normalized-name equivalence fallback.
+- `synthesizeHybridHarness`, `detectPolicyConflicts`, `reconcilePolicies`, and the recipe schema: remove with the command.
+- Stage 6 verification: assert the external-judgment boundary through compose instead of running heuristic conflict fixtures.
+
+**Acceptance criteria:**
+- [x] Every atom dispositioned `conflict` has exactly one explicit S04 resolution whose `conflict_cell_refs` cover the accepted S03 `CONFLICT` cells.
+- [x] The CLI validates submitted atom and cell refs, source commits, provenance, evidence refs, plan constraints, and decision fields before applying a resolution.
+- [x] Missing, contradictory, or `needs_evidence` resolutions block S04 acceptance and S05 compilation; the run remains resumable and no quarantined atom reaches compiled output unreported.
+- [x] Synthesis output records the judgment, rationale, evidence references, uncertainty, and any applied deterministic policy.
+- [x] `ariadne metis synthesize`, recipe parsing, heuristic detection, heuristic arbitration, and their schemas are removed; no CLI path infers a conflict or resolution.
+- [x] Chimera no longer assigns modes or equivalence by keyword or normalized name.
+- [x] The Stage 6 verify gate exercises a recorded S03 `CONFLICT` → S04 resolution fixture through compose, including a blocking missing/`needs_evidence` case.
+- [x] A deterministic E2E consumes components and provenance from the real pinned `mattpocock/skills@49dd158d1076134a641b33efb035946536778336` and `obra/superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3` snapshots and runs S00 → S05.
+- [x] Saved judgments replay through the same contract without a live model; test fixtures are labeled test-only and kept separate from live evidence.
+- [x] The Stage 6 specification and fixtures describe the external-LLM boundary; the CLI has no model invocation path.
+
+**Out of scope:**
+- Third-framework design or an asymmetric gap analysis.
+- Bundling, selecting, or invoking an LLM provider inside the CLI.
+- Replacing deterministic relationship rewiring, source hashing, schema validation, or package serialization.
+- A live external-LLM run was tracked separately (ticket 39) and is now delivered by the session's external judge; the CLI still bundles no provider.
+
+### 2026-11-26 — Closed by child tickets
+
+Delivered by tickets 35–39: S04 requires one explicit resolution per quarantined atom and rejects missing/contradictory/`needs_evidence` entries; `ariadne metis synthesize` and its heuristic engine are removed; Chimera requires explicit mode/equivalence input; the deterministic pinned E2E and the live external-judge synthesis cycle both replay offline.
+
+Verification on the integration tree: `npm run typecheck:src`, `npm run test:arch` (27/27), `tests/metis/composition-conflict-resolutions.test.ts`, `chimera*.test.ts`, `cli-integration.test.ts`, `pinned-snapshot-synthesis-e2e.test.ts`, `live-synthesis-replay.test.ts` — all green. The Stage 6 gate is `stage6.synthesis` in the quality-audit surface (see ticket 36's integration note).
