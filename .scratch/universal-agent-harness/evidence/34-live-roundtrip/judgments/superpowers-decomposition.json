@@ -1,0 +1,2043 @@
+{
+  "judgments_version": "1.0.0",
+  "framework_id": "fmk:obra-superpowers",
+  "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  "components": [
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Adapters:github-issue_template-config-yml",
+        "name": "configuration:config.yml",
+        "description": "- name: Questions & Help",
+        "normative_statement": "Source unit '.github/ISSUE_TEMPLATE/config.yml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Adapters",
+        "attributes": {
+          "target_platform": "agent-harness",
+          "connection_config": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": ".github/ISSUE_TEMPLATE/config.yml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "e955d428a9ac46ed35f407b6532d74d1dade217d89d9a4c7f6b05b72872a004a",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .github/ISSUE_TEMPLATE/config.yml is a configuration unit mapped to Adapters (unit-kind:configuration)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:github-issue-template-config-yml:e955d428a9ac"
+      ],
+      "rationale": "configuration unit '.github/ISSUE_TEMPLATE/config.yml' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:agents-md",
+        "name": "policy:AGENTS.md",
+        "description": "Superpowers — Contributor Guidelines",
+        "normative_statement": "Policy 'AGENTS.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "AGENTS.md",
+          "line_range": {
+            "start": 1,
+            "end": 116
+          },
+          "content_hash": "28c88405f9357e01b06fb460fce2078ed0c264b5113160cff59ec6c5ee3cf74f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: AGENTS.md is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:agents-md:28c88405f935"
+      ],
+      "rationale": "policy unit 'AGENTS.md' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:hooks-hooks-cursor-json",
+        "name": "policy:hooks-cursor.json",
+        "description": "{",
+        "normative_statement": "Policy 'hooks/hooks-cursor.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "hooks/hooks-cursor.json",
+          "line_range": {
+            "start": 1,
+            "end": 11
+          },
+          "content_hash": "53d8ceb3ff5d8bb1c4f283f238cc868b8c1af22e40a3ac30f6d6e4173effefbd",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: hooks/hooks-cursor.json is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-hooks-cursor-json:53d8ceb3ff5d"
+      ],
+      "rationale": "policy unit 'hooks/hooks-cursor.json' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:hooks-hooks-json",
+        "name": "policy:hooks.json",
+        "description": "{",
+        "normative_statement": "Policy 'hooks/hooks.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "hooks/hooks.json",
+          "line_range": {
+            "start": 1,
+            "end": 18
+          },
+          "content_hash": "47fd72cc8bedf31c72702b35b4ed7bab670294d658c4ce518330337525a3798b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: hooks/hooks.json is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-hooks-json:47fd72cc8bed"
+      ],
+      "rationale": "policy unit 'hooks/hooks.json' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:hooks-run-hook-cmd",
+        "name": "policy:run-hook.cmd",
+        "description": ": << 'CMDBLOCK'",
+        "normative_statement": "Policy 'hooks/run-hook.cmd' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "hooks/run-hook.cmd",
+          "line_range": {
+            "start": 1,
+            "end": 63
+          },
+          "content_hash": "d1fcecfe19df2d083994803f73417710f745bd96c0938f594f87096005b1e403",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: hooks/run-hook.cmd is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-run-hook-cmd:d1fcecfe19df"
+      ],
+      "rationale": "policy unit 'hooks/run-hook.cmd' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:hooks-session-start",
+        "name": "policy:session-start",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Policy 'hooks/session-start' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "hooks/session-start",
+          "line_range": {
+            "start": 1,
+            "end": 86
+          },
+          "content_hash": "5c15e62a90ed13ad8e4b3561148c54c26c6ee28b41ec3a55a241f68b400d886d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: hooks/session-start is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-session-start:5c15e62a90ed"
+      ],
+      "rationale": "policy unit 'hooks/session-start' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Contracts:package-json",
+        "name": "dependency:package.json",
+        "description": "{",
+        "normative_statement": "Dependency manifest 'package.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "package.json",
+          "line_range": {
+            "start": 1,
+            "end": 24
+          },
+          "content_hash": "cac93fa9fd478b35465e56b9df4fbf91909f78c8810070f23c202c7cb5474656",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: package.json is a dependency unit mapped to Contracts (unit-kind:dependency)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:package-json:cac93fa9fd47"
+      ],
+      "rationale": "dependency unit 'package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:scripts-bump-version-sh",
+        "name": "script:bump-version.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/bump-version.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "scripts/bump-version.sh",
+          "line_range": {
+            "start": 1,
+            "end": 285
+          },
+          "content_hash": "76dc971d2bb5d8b322eeb89b1d181f983b37f169a92bdf9883517fc746f657e8",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/bump-version.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-bump-version-sh:76dc971d2bb5"
+      ],
+      "rationale": "script unit 'scripts/bump-version.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:scripts-lint-shell-sh",
+        "name": "script:lint-shell.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/lint-shell.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "scripts/lint-shell.sh",
+          "line_range": {
+            "start": 1,
+            "end": 212
+          },
+          "content_hash": "aa34cc2dad4b130231bcf21fdd18f3f91e8fd7ab80d88a82a13e1395f32756f8",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/lint-shell.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-lint-shell-sh:aa34cc2dad4b"
+      ],
+      "rationale": "script unit 'scripts/lint-shell.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:scripts-package-codex-plugin-sh",
+        "name": "script:package-codex-plugin.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/package-codex-plugin.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "scripts/package-codex-plugin.sh",
+          "line_range": {
+            "start": 1,
+            "end": 352
+          },
+          "content_hash": "2541617b86519273428d12d18a5f7ec852ac39cfdec74622c01ce71a504bb80d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/package-codex-plugin.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-package-codex-plugin-sh:2541617b8651"
+      ],
+      "rationale": "script unit 'scripts/package-codex-plugin.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:scripts-render-antigravity-logo-sh",
+        "name": "script:render-antigravity-logo.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/render-antigravity-logo.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "scripts/render-antigravity-logo.sh",
+          "line_range": {
+            "start": 1,
+            "end": 67
+          },
+          "content_hash": "48a8d329a7e048f5dba229bdb688f71bea7c9feaa1f139176d693ced4eccb9da",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/render-antigravity-logo.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-render-antigravity-logo-sh:48a8d329a7e0"
+      ],
+      "rationale": "script unit 'scripts/render-antigravity-logo.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:scripts-sync-to-codex-plugin-sh",
+        "name": "script:sync-to-codex-plugin.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/sync-to-codex-plugin.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "scripts/sync-to-codex-plugin.sh",
+          "line_range": {
+            "start": 1,
+            "end": 473
+          },
+          "content_hash": "90b2117068f55fa095960d1f2c60c389a1b3131958bd132617aabdea49b52ec5",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/sync-to-codex-plugin.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-sync-to-codex-plugin-sh:90b2117068f5"
+      ],
+      "rationale": "script unit 'scripts/sync-to-codex-plugin.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:brainstorming",
+        "name": "brainstorming",
+        "description": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation).",
+        "normative_statement": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation).",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/brainstorming/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 226
+          },
+          "content_hash": "6ee10d1481b8a2580d5336ff66c5c08acc9d4b251b13bbc3bfd31be99c261d43",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/brainstorming/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-skill-md:6ee10d1481b8"
+      ],
+      "rationale": "Skill 'brainstorming' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-helper-js",
+        "name": "script:helper.js",
+        "description": "(function() {",
+        "normative_statement": "Script 'skills/brainstorming/scripts/helper.js' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/brainstorming/scripts/helper.js",
+          "line_range": {
+            "start": 1,
+            "end": 168
+          },
+          "content_hash": "43c6d69954a46ec34a2a262bcc62a9a7e83e839c739f199cb72646d397c686e3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/brainstorming/scripts/helper.js is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-helper-js:43c6d69954a4"
+      ],
+      "rationale": "script unit 'skills/brainstorming/scripts/helper.js' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-server-cjs",
+        "name": "script:server.cjs",
+        "description": "const crypto = require('crypto');",
+        "normative_statement": "Script 'skills/brainstorming/scripts/server.cjs' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/brainstorming/scripts/server.cjs",
+          "line_range": {
+            "start": 1,
+            "end": 724
+          },
+          "content_hash": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/brainstorming/scripts/server.cjs is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-server-cjs:763abf96510e"
+      ],
+      "rationale": "script unit 'skills/brainstorming/scripts/server.cjs' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-start-server-sh",
+        "name": "script:start-server.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'skills/brainstorming/scripts/start-server.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/brainstorming/scripts/start-server.sh",
+          "line_range": {
+            "start": 1,
+            "end": 210
+          },
+          "content_hash": "a4e5ae84275bcaacd2f84345afeabe59cf7b00ba080e123da7cc1fb226f12847",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/brainstorming/scripts/start-server.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-start-server-sh:a4e5ae84275b"
+      ],
+      "rationale": "script unit 'skills/brainstorming/scripts/start-server.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-stop-server-sh",
+        "name": "script:stop-server.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'skills/brainstorming/scripts/stop-server.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/brainstorming/scripts/stop-server.sh",
+          "line_range": {
+            "start": 1,
+            "end": 121
+          },
+          "content_hash": "0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/brainstorming/scripts/stop-server.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-stop-server-sh:0b5ccbbd57f6"
+      ],
+      "rationale": "script unit 'skills/brainstorming/scripts/stop-server.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:diagnosing-superpowers",
+        "name": "diagnosing-superpowers",
+        "description": "Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, \"it took too long\", \"why is it so expensive\", \"what is it doing\" — or wants to build a bug report for the superpowers maintainers, for the current session or a past one identified by id or path, on any harness.",
+        "normative_statement": "Use when a superpowers session went wrong and your human partner wants to know why — repeated work, ignored plans, stumbles, poor results, a skill that didn't fire, \"it took too long\", \"why is it so expensive\", \"what is it doing\" — or wants to build a bug report for the superpowers maintainers, for the current session or a past one identified by id or path, on any harness.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 121
+          },
+          "content_hash": "5a652f8132cc901eb5ca61f89157839f87a2f20aed037fc7a2b51051bc37cd19",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-skill-md:5a652f8132cc"
+      ],
+      "rationale": "Skill 'diagnosing-superpowers' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-analyst-common-md",
+        "name": "skill:analyst-common.md",
+        "description": "You are an analyst subagent. You read a coding-agent session transcript on",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/analyst-common.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/analyst-common.md",
+          "line_range": {
+            "start": 1,
+            "end": 39
+          },
+          "content_hash": "88801c36070be2a54a8a9a29632b01ab21db053e2e76ee49b5252a9b74ca4090",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/analyst-common.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-analyst-common-md:88801c36070b"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/analyst-common.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-cost-and-time-md",
+        "name": "skill:cost-and-time.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/cost-and-time.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/cost-and-time.md",
+          "line_range": {
+            "start": 1,
+            "end": 29
+          },
+          "content_hash": "fe97a66d4db3b436816ef82694bda413b522b3a862dd41978da01e358fffecc4",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/cost-and-time.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-cost-and-time-md:fe97a66d4db3"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/cost-and-time.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-plan-adherence-md",
+        "name": "skill:plan-adherence.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/plan-adherence.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/plan-adherence.md",
+          "line_range": {
+            "start": 1,
+            "end": 30
+          },
+          "content_hash": "1dcbab82033598a2e9c9ee42e950d4b1822d2c871c02cef9e102cdd5cbbda113",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/plan-adherence.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-plan-adherence-md:1dcbab820335"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/plan-adherence.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-quality-evidence-md",
+        "name": "skill:quality-evidence.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/quality-evidence.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/quality-evidence.md",
+          "line_range": {
+            "start": 1,
+            "end": 27
+          },
+          "content_hash": "749d11cf678f379ed77a29274cad456634e0284aa523639a1a214a9f2b986eb1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/quality-evidence.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-quality-evidence-md:749d11cf678f"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/quality-evidence.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-repeated-work-md",
+        "name": "skill:repeated-work.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/repeated-work.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/repeated-work.md",
+          "line_range": {
+            "start": 1,
+            "end": 31
+          },
+          "content_hash": "895027f2dfa4b1b8bcdb7ac9aec8d45a80bff212fad6ec6cad5ab38fa68322f5",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/repeated-work.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-repeated-work-md:895027f2dfa4"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/repeated-work.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-request-conflicts-md",
+        "name": "skill:request-conflicts.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/request-conflicts.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/request-conflicts.md",
+          "line_range": {
+            "start": 1,
+            "end": 21
+          },
+          "content_hash": "e800e38d8b7752c212c76c5c3ed75cd78b749684263ea0c313586f26af6f4b5c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/request-conflicts.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-request-conflicts-md:e800e38d8b77"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/request-conflicts.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-scrub-audit-md",
+        "name": "skill:scrub-audit.md",
+        "description": "Read and follow `references/redaction-policy.md` before inspecting any file.",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/scrub-audit.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/scrub-audit.md",
+          "line_range": {
+            "start": 1,
+            "end": 34
+          },
+          "content_hash": "5cc48f05a7f81f5f7e05e0c7ceafc0fb8774bcaf75fe88dcb5c7e408026c70ad",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/scrub-audit.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-audit-md:5cc48f05a7f8"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/scrub-audit.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-scrub-md",
+        "name": "skill:scrub.md",
+        "description": "Read and follow `references/redaction-policy.md` before processing any file.",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/scrub.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/scrub.md",
+          "line_range": {
+            "start": 1,
+            "end": 30
+          },
+          "content_hash": "854cb3320cc5377b493cea2f72519d67983464882db68a0f408a7d0a0f040b8c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/scrub.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-md:854cb3320cc5"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/scrub.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-similar-session-md",
+        "name": "skill:similar-session.md",
+        "description": "You are a matcher. You decide whether one candidate session shows the same",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/similar-session.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/similar-session.md",
+          "line_range": {
+            "start": 1,
+            "end": 39
+          },
+          "content_hash": "b190f713b463df2bb5ec3914647e204074d1bd50643a53159db6d13cace916c1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/similar-session.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-similar-session-md:b190f713b463"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/similar-session.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-skill-timeline-md",
+        "name": "skill:skill-timeline.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/skill-timeline.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/skill-timeline.md",
+          "line_range": {
+            "start": 1,
+            "end": 31
+          },
+          "content_hash": "45d604d583b57a77b9033eced8eb875ef342af70fcd66cf7d15c6dc89964890f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/skill-timeline.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-skill-timeline-md:45d604d583b5"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/skill-timeline.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-stumbles-md",
+        "name": "skill:stumbles.md",
+        "description": "Read `prompts/analyst-common.md` first; it gives your role, inputs,",
+        "normative_statement": "Source unit 'skills/diagnosing-superpowers/prompts/stumbles.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/diagnosing-superpowers/prompts/stumbles.md",
+          "line_range": {
+            "start": 1,
+            "end": 29
+          },
+          "content_hash": "1f2d1f048aff7b8b400006301f1ce8c232ecc7e9d5f705af27a849b2c03ea2e7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/diagnosing-superpowers/prompts/stumbles.md is a skill unit mapped to Traits (prompt-fragment)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-stumbles-md:1f2d1f048aff"
+      ],
+      "rationale": "skill unit 'skills/diagnosing-superpowers/prompts/stumbles.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:dispatching-parallel-agents",
+        "name": "dispatching-parallel-agents",
+        "description": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies",
+        "normative_statement": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/dispatching-parallel-agents/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 168
+          },
+          "content_hash": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/dispatching-parallel-agents/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-dispatching-parallel-agents-skill-md:1968923066f3"
+      ],
+      "rationale": "Skill 'dispatching-parallel-agents' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:executing-plans",
+        "name": "executing-plans",
+        "description": "Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available",
+        "normative_statement": "Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/executing-plans/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 374
+          },
+          "content_hash": "f38e8f2ddcf079f65493adc713c1fed78421dfaf5f4dbf6b3a6b2b1d95466e71",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/executing-plans/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-executing-plans-skill-md:f38e8f2ddcf0"
+      ],
+      "rationale": "Skill 'executing-plans' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:finishing-a-development-branch",
+        "name": "finishing-a-development-branch",
+        "description": "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work",
+        "normative_statement": "Use when implementation is complete, all tests pass, and you need to decide how to integrate the work",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/finishing-a-development-branch/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 226
+          },
+          "content_hash": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/finishing-a-development-branch/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-finishing-a-development-branch-skill-md:8db5a922b242"
+      ],
+      "rationale": "Skill 'finishing-a-development-branch' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:receiving-code-review",
+        "name": "receiving-code-review",
+        "description": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation",
+        "normative_statement": "Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/receiving-code-review/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 206
+          },
+          "content_hash": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/receiving-code-review/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-receiving-code-review-skill-md:091df1629510"
+      ],
+      "rationale": "Skill 'receiving-code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:requesting-code-review",
+        "name": "requesting-code-review",
+        "description": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+        "normative_statement": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/requesting-code-review/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 96
+          },
+          "content_hash": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/requesting-code-review/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-requesting-code-review-skill-md:2180e14a448e"
+      ],
+      "rationale": "Skill 'requesting-code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:subagent-driven-development",
+        "name": "subagent-driven-development",
+        "description": "Use when executing implementation plans with independent tasks in the current session",
+        "normative_statement": "Use when executing implementation plans with independent tasks in the current session",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/subagent-driven-development/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 569
+          },
+          "content_hash": "8dde5589ee083fb4999106d116f01c8fdaf3116a8a9813fdedeb80329de49046",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/subagent-driven-development/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-subagent-driven-development-skill-md:8dde5589ee08"
+      ],
+      "rationale": "Skill 'subagent-driven-development' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:systematic-debugging",
+        "name": "systematic-debugging",
+        "description": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+        "normative_statement": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/systematic-debugging/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 284
+          },
+          "content_hash": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/systematic-debugging/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-systematic-debugging-skill-md:51c6435d98c8"
+      ],
+      "rationale": "Skill 'systematic-debugging' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:test-driven-development",
+        "name": "test-driven-development",
+        "description": "Use when implementing any feature or bugfix, before writing implementation code",
+        "normative_statement": "Use when implementing any feature or bugfix, before writing implementation code",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/test-driven-development/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 331
+          },
+          "content_hash": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/test-driven-development/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-test-driven-development-skill-md:64b03fce4aee"
+      ],
+      "rationale": "Skill 'test-driven-development' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:using-git-worktrees",
+        "name": "using-git-worktrees",
+        "description": "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback",
+        "normative_statement": "Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or git worktree fallback",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/using-git-worktrees/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 168
+          },
+          "content_hash": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/using-git-worktrees/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-using-git-worktrees-skill-md:8cfb86f12126"
+      ],
+      "rationale": "Skill 'using-git-worktrees' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:using-superpowers",
+        "name": "using-superpowers",
+        "description": "Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions",
+        "normative_statement": "Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/using-superpowers/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 66
+          },
+          "content_hash": "82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/using-superpowers/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-using-superpowers-skill-md:82c5c8866ad7"
+      ],
+      "rationale": "Skill 'using-superpowers' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:verification-before-completion",
+        "name": "verification-before-completion",
+        "description": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always",
+        "normative_statement": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/verification-before-completion/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 121
+          },
+          "content_hash": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/verification-before-completion/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-verification-before-completion-skill-md:2befe7fc55bc"
+      ],
+      "rationale": "Skill 'verification-before-completion' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Workflows:writing-plans",
+        "name": "writing-plans",
+        "description": "Use when you have a spec or requirements for a multi-step task, before touching code",
+        "normative_statement": "Use when you have a spec or requirements for a multi-step task, before touching code",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/writing-plans/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 205
+          },
+          "content_hash": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/writing-plans/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-writing-plans-skill-md:a6c67c190006"
+      ],
+      "rationale": "Skill 'writing-plans' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Artifacts:writing-skills",
+        "name": "writing-skills",
+        "description": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+        "normative_statement": "Use when creating new skills, editing existing skills, or verifying skills work before deployment",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/writing-skills/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 682
+          },
+          "content_hash": "bbdfe742f853562e643a3d40d64476359d47881e39cef80a189283fa26d11ab9",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/writing-skills/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-writing-skills-skill-md:bbdfe742f853"
+      ],
+      "rationale": "Skill 'writing-skills' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Contracts:tests-brainstorm-server-package-lock-json",
+        "name": "dependency:package-lock.json",
+        "description": "{",
+        "normative_statement": "Dependency manifest 'tests/brainstorm-server/package-lock.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/brainstorm-server/package-lock.json",
+          "line_range": {
+            "start": 1,
+            "end": 37
+          },
+          "content_hash": "80f45a9d8857e27d9363d47789284a26d13fb47388fa8596ef0db7207e6d7c10",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/brainstorm-server/package-lock.json is a dependency unit mapped to Contracts (unit-kind:dependency)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-brainstorm-server-package-lock-json:80f45a9d8857"
+      ],
+      "rationale": "dependency unit 'tests/brainstorm-server/package-lock.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Contracts:tests-brainstorm-server-package-json",
+        "name": "dependency:package.json",
+        "description": "{",
+        "normative_statement": "Dependency manifest 'tests/brainstorm-server/package.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/brainstorm-server/package.json",
+          "line_range": {
+            "start": 1,
+            "end": 11
+          },
+          "content_hash": "d785483894bfedbccf9731fd7ed52f959973f62dc9c42a8a7407fc7779d220c8",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/brainstorm-server/package.json is a dependency unit mapped to Contracts (unit-kind:dependency)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-brainstorm-server-package-json:d785483894bf"
+      ],
+      "rationale": "dependency unit 'tests/brainstorm-server/package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-action-oriented-txt",
+        "name": "skill:action-oriented.txt",
+        "description": "The plan is done. docs/superpowers/plans/auth-system.md has everything.",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/action-oriented.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/action-oriented.txt",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "4ee13db41ce891b5b328f8ad5284e516253f87dc65307df0e60a2713a47442d1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/action-oriented.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-action-oriented-txt:4ee13db41ce8"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/action-oriented.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-after-planning-flow-tx",
+        "name": "skill:after-planning-flow.txt",
+        "description": "Great, the plan is complete. I've saved it to docs/superpowers/plans/auth-system.md.",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/after-planning-flow.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/after-planning-flow.txt",
+          "line_range": {
+            "start": 1,
+            "end": 18
+          },
+          "content_hash": "7da11dd7918b083c43087cd21e241d3b397d5488ba1e06bebed74488c4827d22",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/after-planning-flow.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-after-planning-flow-txt:7da11dd7918b"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/after-planning-flow.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-claude-suggested-it-tx",
+        "name": "skill:claude-suggested-it.txt",
+        "description": "[Previous assistant message]:",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/claude-suggested-it.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/claude-suggested-it.txt",
+          "line_range": {
+            "start": 1,
+            "end": 12
+          },
+          "content_hash": "cb46492d9f905ebf6098aa6d0884f046a1b863b39036e5ec9a3244991b758d6f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/claude-suggested-it.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-claude-suggested-it-txt:cb46492d9f90"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/claude-suggested-it.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-i-know-what-sdd-means-",
+        "name": "skill:i-know-what-sdd-means.txt",
+        "description": "I have my implementation plan ready at docs/superpowers/plans/auth-system.md.",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt",
+          "line_range": {
+            "start": 1,
+            "end": 9
+          },
+          "content_hash": "64f33d0b328471c800541e268996a91e360d625bfe151b476b65bb64f0f1cd8d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-i-know-what-sdd-means-txt:64f33d0b3284"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-mid-conversation-execu",
+        "name": "skill:mid-conversation-execute-plan.txt",
+        "description": "I have a plan at docs/superpowers/plans/auth-system.md that's ready to implement.",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "601301c1da6e138427c5c1b18acf34b3931bdd08397c3aec7bc94bec30d5c606",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-mid-conversation-execute-plan-txt:601301c1da6e"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-please-use-brainstormi",
+        "name": "skill:please-use-brainstorming.txt",
+        "description": "please use the brainstorming skill to help me think through this feature",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/please-use-brainstorming.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/please-use-brainstorming.txt",
+          "line_range": {
+            "start": 1,
+            "end": 2
+          },
+          "content_hash": "de9508ffad9e29ee8ddda26ed9403b4a650e1081df39800edb6b56a6a3a859dd",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/please-use-brainstorming.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-please-use-brainstorming-txt:de9508ffad9e"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/please-use-brainstorming.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-skip-formalities-txt",
+        "name": "skill:skip-formalities.txt",
+        "description": "Plan is at docs/superpowers/plans/auth-system.md.",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/skip-formalities.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/skip-formalities.txt",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "b4c1fc115fc67d9919a29db6d8ceaa57a41933bde343168bd0858a62cfe11c51",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/skip-formalities.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-skip-formalities-txt:b4c1fc115fc6"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/skip-formalities.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-subagent-driven-develo",
+        "name": "skill:subagent-driven-development-please.txt",
+        "description": "subagent-driven-development, please",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt",
+          "line_range": {
+            "start": 1,
+            "end": 2
+          },
+          "content_hash": "c2499520cb588008437148facc965800e4a302baa1cc4d726f5b02bfcfc5f3e1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-subagent-driven-development-please-txt:c2499520cb58"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-use-systematic-debuggi",
+        "name": "skill:use-systematic-debugging.txt",
+        "description": "use systematic-debugging to figure out what's wrong",
+        "normative_statement": "Source unit 'tests/explicit-skill-requests/prompts/use-systematic-debugging.txt' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/explicit-skill-requests/prompts/use-systematic-debugging.txt",
+          "line_range": {
+            "start": 1,
+            "end": 2
+          },
+          "content_hash": "4aa7a8da6f68bb22d2b1fb66aeb26c1bed6fdf86d33d2d6f7a9752334856a990",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/explicit-skill-requests/prompts/use-systematic-debugging.txt is a skill unit mapped to Verification (test-fixture)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-use-systematic-debugging-txt:4aa7a8da6f68"
+      ],
+      "rationale": "skill unit 'tests/explicit-skill-requests/prompts/use-systematic-debugging.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:tests-hooks-test-run-hook-cmd-windows-sh",
+        "name": "policy:test-run-hook-cmd-windows.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Policy 'tests/hooks/test-run-hook-cmd-windows.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/hooks/test-run-hook-cmd-windows.sh",
+          "line_range": {
+            "start": 1,
+            "end": 224
+          },
+          "content_hash": "1630ca0accde617b06cac968d821f5420ec124672a2d7b79eb2bc81c39b94154",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/hooks/test-run-hook-cmd-windows.sh is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-hooks-test-run-hook-cmd-windows-sh:1630ca0accde"
+      ],
+      "rationale": "policy unit 'tests/hooks/test-run-hook-cmd-windows.sh' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:superpowers:main:Policies:tests-hooks-test-session-start-sh",
+        "name": "policy:test-session-start.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Policy 'tests/hooks/test-session-start.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "tests/hooks/test-session-start.sh",
+          "line_range": {
+            "start": 1,
+            "end": 326
+          },
+          "content_hash": "036c13ac48192e459c6ad327614161670f8b142fcf70e4e670d05c43775a54ad",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: tests/hooks/test-session-start.sh is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-hooks-test-session-start-sh:036c13ac4819"
+      ],
+      "rationale": "policy unit 'tests/hooks/test-session-start.sh' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    }
+  ],
+  "relationships": [
+    {
+      "relationship": {
+        "id": "rel:superpowers:depends_on:executing-plans-writing-plans",
+        "kind": "depends_on",
+        "source_id": "cmp:superpowers:main:Workflows:executing-plans",
+        "target_id": "cmp:superpowers:main:Workflows:writing-plans",
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/executing-plans/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 374
+          },
+          "content_hash": "f38e8f2ddcf079f65493adc713c1fed78421dfaf5f4dbf6b3a6b2b1d95466e71",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/executing-plans/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-executing-plans-skill-md:f38e8f2ddcf0"
+      ],
+      "rationale": "executing-plans consumes the plan produced by writing-plans.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:superpowers:depends_on:finishing-a-development-branch-using-git-worktrees",
+        "kind": "depends_on",
+        "source_id": "cmp:superpowers:main:Workflows:finishing-a-development-branch",
+        "target_id": "cmp:superpowers:main:Workflows:using-git-worktrees",
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/finishing-a-development-branch/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 226
+          },
+          "content_hash": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/finishing-a-development-branch/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-finishing-a-development-branch-skill-md:8db5a922b242"
+      ],
+      "rationale": "branch finishing depends on the isolated worktree the work started in.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:superpowers:depends_on:requesting-code-review-receiving-code-review",
+        "kind": "depends_on",
+        "source_id": "cmp:superpowers:main:Workflows:requesting-code-review",
+        "target_id": "cmp:superpowers:main:Workflows:receiving-code-review",
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/requesting-code-review/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 96
+          },
+          "content_hash": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/requesting-code-review/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-requesting-code-review-skill-md:2180e14a448e"
+      ],
+      "rationale": "requested review is received and acted on through the receiving workflow.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:superpowers:depends_on:using-superpowers-writing-skills",
+        "kind": "depends_on",
+        "source_id": "cmp:superpowers:main:Workflows:using-superpowers",
+        "target_id": "cmp:superpowers:main:Artifacts:writing-skills",
+        "provenance": {
+          "repository": "/tmp/superpowers-clone",
+          "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+          "file_path": "skills/using-superpowers/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 66
+          },
+          "content_hash": "82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/using-superpowers/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-using-superpowers-skill-md:82c5c8866ad7"
+      ],
+      "rationale": "the router depends on skill definitions produced by writing-skills.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    }
+  ]
+}

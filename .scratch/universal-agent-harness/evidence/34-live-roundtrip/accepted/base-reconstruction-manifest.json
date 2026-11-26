@@ -1,0 +1,3119 @@
+{
+  "manifest_version": "1.0.0",
+  "framework_id": "fmk:mattpocock-skills",
+  "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+  "source_revision": "49dd158d1076134a641b33efb035946536778336",
+  "reconstruction_mode": "from-semantic-core-and-extensions",
+  "core_component_ids": [
+    "cmp:mattpocock-skills:main:Artifacts:writing-for-agents",
+    "cmp:mattpocock-skills:main:Verification:diagnosing-bugs",
+    "cmp:mattpocock-skills:main:Verification:tdd",
+    "cmp:mattpocock-skills:main:Workflows:ask-matt",
+    "cmp:mattpocock-skills:main:Workflows:chief-of-staff",
+    "cmp:mattpocock-skills:main:Workflows:grill-me",
+    "cmp:mattpocock-skills:main:Workflows:implement",
+    "cmp:mattpocock-skills:main:Workflows:implement-spec",
+    "cmp:mattpocock-skills:main:Workflows:wayfinder"
+  ],
+  "extension_component_ids": [
+    "cmp:mattpocock-skills:main:Adapters:changeset-config-json",
+    "cmp:mattpocock-skills:main:Adapters:github-issue_template-config-yml",
+    "cmp:mattpocock-skills:main:Artifacts:claude-handoff",
+    "cmp:mattpocock-skills:main:Artifacts:handoff",
+    "cmp:mattpocock-skills:main:Artifacts:pr",
+    "cmp:mattpocock-skills:main:Artifacts:to-questionnaire",
+    "cmp:mattpocock-skills:main:Artifacts:to-spec",
+    "cmp:mattpocock-skills:main:Artifacts:to-tickets",
+    "cmp:mattpocock-skills:main:Artifacts:writing-beats",
+    "cmp:mattpocock-skills:main:Artifacts:writing-fragments",
+    "cmp:mattpocock-skills:main:Artifacts:writing-shape",
+    "cmp:mattpocock-skills:main:Contracts:codebase-design",
+    "cmp:mattpocock-skills:main:Contracts:domain-modeling",
+    "cmp:mattpocock-skills:main:Contracts:package-json",
+    "cmp:mattpocock-skills:main:Contracts:package-lock-json",
+    "cmp:mattpocock-skills:main:Operations:research",
+    "cmp:mattpocock-skills:main:Operations:scripts-link-skills-sh",
+    "cmp:mattpocock-skills:main:Operations:scripts-list-skills-sh",
+    "cmp:mattpocock-skills:main:Operations:scripts-sync-plugin-version-mjs",
+    "cmp:mattpocock-skills:main:Operations:skills-engineering-diagnosing-bugs-scripts-hitl-loop-templat",
+    "cmp:mattpocock-skills:main:Operations:skills-misc-git-guardrails-claude-code-scripts-block-dangero",
+    "cmp:mattpocock-skills:main:Operations:teach",
+    "cmp:mattpocock-skills:main:Policies:agents-md",
+    "cmp:mattpocock-skills:main:Policies:git-guardrails-claude-code",
+    "cmp:mattpocock-skills:main:Policies:setup-matt-pocock-skills",
+    "cmp:mattpocock-skills:main:Policies:setup-pre-commit",
+    "cmp:mattpocock-skills:main:Policies:setup-ts-deep-modules",
+    "cmp:mattpocock-skills:main:Policies:triage",
+    "cmp:mattpocock-skills:main:Policies:wizard",
+    "cmp:mattpocock-skills:main:Traits:docs-agents-triage-labels-md",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-ask-matt-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-code-review-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-codebase-design-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-diagnosing-bugs-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-domain-modeling-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-grill-with-docs-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-spec-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-improve-codebase-architecture-agents-open",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-pr-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-prototype-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-research-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-retro-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-setup-matt-pocock-skills-agents-openai-ya",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-tdd-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-to-spec-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-to-tickets-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-triage-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-wayfinder-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-engineering-wizard-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-chief-of-staff-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-claude-handoff-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-loop-me-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-beats-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-fragments-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-shape-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-misc-git-guardrails-claude-code-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-misc-migrate-to-shoehorn-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-misc-scaffold-exercises-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-misc-setup-pre-commit-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-grill-me-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-grilling-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-handoff-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-teach-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-to-questionnaire-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-wait-what-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Traits:skills-productivity-writing-for-agents-agents-openai-yaml",
+    "cmp:mattpocock-skills:main:Verification:code-review",
+    "cmp:mattpocock-skills:main:Workflows:github-workflows-needs-info-yml",
+    "cmp:mattpocock-skills:main:Workflows:github-workflows-release-yml",
+    "cmp:mattpocock-skills:main:Workflows:github-workflows-triage-label-yml",
+    "cmp:mattpocock-skills:main:Workflows:grill-with-docs",
+    "cmp:mattpocock-skills:main:Workflows:grilling",
+    "cmp:mattpocock-skills:main:Workflows:improve-codebase-architecture",
+    "cmp:mattpocock-skills:main:Workflows:loop-me",
+    "cmp:mattpocock-skills:main:Workflows:migrate-to-shoehorn",
+    "cmp:mattpocock-skills:main:Workflows:prototype",
+    "cmp:mattpocock-skills:main:Workflows:retro",
+    "cmp:mattpocock-skills:main:Workflows:scaffold-exercises",
+    "cmp:mattpocock-skills:main:Workflows:wait-what"
+  ],
+  "remainder_slice_ids": [
+    "rem:mattpocock-skills:49dd158d:agents-adr-0001-explicit-setup-pointer-only-for-hard-dependencies-md:8f60cf9bf19f",
+    "rem:mattpocock-skills:49dd158d:agents-adr-0002-ship-as-a-claude-code-plugin-md:75216252f259",
+    "rem:mattpocock-skills:49dd158d:agents-install-block-md:1cc0c600e68b",
+    "rem:mattpocock-skills:49dd158d:agents-invocation-md:a8ee3ff9cab8",
+    "rem:mattpocock-skills:49dd158d:agents-writing-docs-md:5ab85d035158",
+    "rem:mattpocock-skills:49dd158d:changelog-md:d1fc00f3751b",
+    "rem:mattpocock-skills:49dd158d:changeset-ask-matt-read-skill-first-md:a9a8434022e8",
+    "rem:mattpocock-skills:49dd158d:changeset-code-review-standards-and-subagents-md:c5fb24a1b485",
+    "rem:mattpocock-skills:49dd158d:changeset-diagnosing-bugs-prove-mutation-md:644051db3932",
+    "rem:mattpocock-skills:49dd158d:changeset-github-tracker-external-pr-list-md:68ee9e72fe62",
+    "rem:mattpocock-skills:49dd158d:changeset-grilling-yes-accepts-recommendation-md:434cfe97ec2d",
+    "rem:mattpocock-skills:49dd158d:changeset-handoff-temp-dir-md:757c5b99ee36",
+    "rem:mattpocock-skills:49dd158d:changeset-implement-skill-tool-wording-md:8c1dd792b7d2",
+    "rem:mattpocock-skills:49dd158d:changeset-implement-ticket-reference-md:16d871f6ef81",
+    "rem:mattpocock-skills:49dd158d:changeset-readme-md:495bd4805f83",
+    "rem:mattpocock-skills:49dd158d:changeset-setup-tracker-fixes-md:e42b94eb34df",
+    "rem:mattpocock-skills:49dd158d:changeset-tdd-seam-tradeoffs-md:403a418164dd",
+    "rem:mattpocock-skills:49dd158d:changeset-teach-quiz-answer-position-md:23998e0c26d9",
+    "rem:mattpocock-skills:49dd158d:changeset-teach-workspace-root-md:444f6b2cf0e3",
+    "rem:mattpocock-skills:49dd158d:changeset-to-tickets-sub-issues-md:004c4f10285f",
+    "rem:mattpocock-skills:49dd158d:changeset-wayfinder-labels-refs-research-prs-md:eb40737504c3",
+    "rem:mattpocock-skills:49dd158d:changeset-wizard-template-fixes-2-md:39b8d00c1601",
+    "rem:mattpocock-skills:49dd158d:changeset-wizard-template-fixes-md:1bd42c9701b0",
+    "rem:mattpocock-skills:49dd158d:claude-md:cd5ad06f3a1f",
+    "rem:mattpocock-skills:49dd158d:claude-plugin-marketplace-json:83e889fed719",
+    "rem:mattpocock-skills:49dd158d:claude-plugin-plugin-json:15a5a7227915",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-ask-matt-md:ecefe252d5e9",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-code-review-md:2c14aa2f8206",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-codebase-design-md:06ae3f8d86a8",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-diagnosing-bugs-md:0d2f5ab04d9c",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-domain-modeling-md:c5bc4c5cc728",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-grill-with-docs-md:b15edc0ac4bb",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-implement-md:8106f9328412",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-implement-spec-md:6778976cfef5",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-improve-codebase-architecture-md:abefc0f2577b",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-pr-md:6ddd7b93d01e",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-prototype-md:339d6ac4917d",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-research-md:9953179696fa",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-resolving-merge-conflicts-md:4b3026554696",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-retro-md:fbe0893f6e95",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-setup-matt-pocock-skills-md:ee9a734b73a5",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-tdd-md:63bc8fe89693",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-to-spec-md:f623ea0bbe94",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-to-tickets-md:e0f2812c8e47",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-triage-md:88cb240a6e3d",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-wayfinder-md:7b123473848d",
+    "rem:mattpocock-skills:49dd158d:docs-engineering-wizard-md:286831fa8675",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-grill-me-md:3ad2294740ad",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-grilling-md:091d40afb668",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-handoff-md:8f372c040ce1",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-teach-md:eccbc2f26a22",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-to-questionnaire-md:0a6de031ecf5",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-wait-what-md:2725483b1ba6",
+    "rem:mattpocock-skills:49dd158d:docs-productivity-writing-for-agents-md:c2f3971e2f4b",
+    "rem:mattpocock-skills:49dd158d:github-issue-template-bug-yml:c80f1a2a403e",
+    "rem:mattpocock-skills:49dd158d:github-issue-template-idea-yml:fe1f9d7efcfd",
+    "rem:mattpocock-skills:49dd158d:gitignore:a7e7370254fc",
+    "rem:mattpocock-skills:49dd158d:glossary-md:4b5291aae26e",
+    "rem:mattpocock-skills:49dd158d:license:0e7ac423bf2c",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-frozen-misc-skills-md:df55c265d366",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-harness-name-collisions-md:d4fae0db1792",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-lazy-load-writing-for-agents-md:632d9a790290",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-mainstream-issue-trackers-only-md:1a0f3c328099",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-native-question-tool-md:24b3780c245e",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-new-skills-md:4c82c95cf84a",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-question-limits-md:a4c7ab33523e",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-setup-skill-verify-mode-md:aba793ba7b34",
+    "rem:mattpocock-skills:49dd158d:out-of-scope-subagent-recursion-md:27f48a714d63",
+    "rem:mattpocock-skills:49dd158d:readme-md:345041d56cf1",
+    "rem:mattpocock-skills:49dd158d:scope-md:4d5c09ef3319",
+    "rem:mattpocock-skills:49dd158d:skills-deprecated-readme-md:8b2009e31b73",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-ask-matt-phase-boundaries-md:a8aa20158609",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-codebase-design-deepening-md:f3dd099ce992",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-codebase-design-design-it-twice-md:52b52e75655a",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-adr-format-md:944c92aa790e",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-glossary-format-md:21dcc40cdec8",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-html-report-md:581e8bb5a521",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-pr-credits-md:a7a087127665",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-prototype-logic-md:f61c7d249e78",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-prototype-ui-md:723211e878ac",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-readme-md:32d9469dda4e",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-domain-md:593a70422186",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-github-md:f0653fe106dd",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-gitlab-md:591a9e705738",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-local-md:7dcda20a2eb4",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-triage-labels-md:ae512af838c7",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-tdd-mocking-md:3ceb807fdf4a",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-tdd-tests-md:859f9e592c18",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-triage-agent-brief-md:7f5f87fed303",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-triage-out-of-scope-md:1fbf9b432130",
+    "rem:mattpocock-skills:49dd158d:skills-engineering-wizard-template-sh:6566f147299b",
+    "rem:mattpocock-skills:49dd158d:skills-in-progress-readme-md:740e1d097748",
+    "rem:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-dependency-cruiser-config-cjs:3c4973bec69f",
+    "rem:mattpocock-skills:49dd158d:skills-misc-readme-md:95f0b467b7f3",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-readme-md:8e39d23dc60e",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-teach-glossary-format-md:9b99859ec284",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-teach-learning-record-format-md:701fa34b6748",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-teach-mission-format-md:8cacbb3c0644",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-teach-resources-format-md:e9cacf34026e",
+    "rem:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-skill-mechanics-md:c768e6307c7c"
+  ],
+  "units": [
+    {
+      "unit_id": "disc:mattpocock-skills:configuration:config",
+      "primary_path": ".changeset/config.json",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Adapters:changeset-config-json"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:configuration:config",
+      "primary_path": ".github/ISSUE_TEMPLATE/config.yml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Adapters:github-issue_template-config-yml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:workflow:needs-info",
+      "primary_path": ".github/workflows/needs-info.yml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-needs-info-yml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:workflow:release",
+      "primary_path": ".github/workflows/release.yml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-release-yml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:workflow:triage-label",
+      "primary_path": ".github/workflows/triage-label.yml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-triage-label-yml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:policy:agents",
+      "primary_path": "AGENTS.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:agents-md"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:triage-labels",
+      "primary_path": "docs/agents/triage-labels.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:docs-agents-triage-labels-md"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:dependency:package-lock",
+      "primary_path": "package-lock.json",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:package-lock-json"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:dependency:package",
+      "primary_path": "package.json",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:package-json"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:script:link-skills",
+      "primary_path": "scripts/link-skills.sh",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-link-skills-sh"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:script:list-skills",
+      "primary_path": "scripts/list-skills.sh",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-list-skills-sh"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:script:sync-plugin-version",
+      "primary_path": "scripts/sync-plugin-version.mjs",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-sync-plugin-version-mjs"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:ask-matt",
+      "primary_path": "skills/engineering/ask-matt/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:ask-matt"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/ask-matt/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-ask-matt-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:code-review",
+      "primary_path": "skills/engineering/code-review/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:code-review"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/code-review/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-code-review-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:codebase-design",
+      "primary_path": "skills/engineering/codebase-design/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:codebase-design"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/codebase-design/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-codebase-design-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:diagnosing-bugs",
+      "primary_path": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:diagnosing-bugs"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-diagnosing-bugs-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:script:hitl-loop.template",
+      "primary_path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:skills-engineering-diagnosing-bugs-scripts-hitl-loop-templat"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:domain-modeling",
+      "primary_path": "skills/engineering/domain-modeling/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:domain-modeling"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/domain-modeling/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-domain-modeling-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:grill-with-docs",
+      "primary_path": "skills/engineering/grill-with-docs/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grill-with-docs"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/grill-with-docs/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-grill-with-docs-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:implement-spec",
+      "primary_path": "skills/engineering/implement-spec/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:implement-spec"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/implement-spec/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-spec-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:implement",
+      "primary_path": "skills/engineering/implement/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:implement"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/implement/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:improve-codebase-architecture",
+      "primary_path": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:improve-codebase-architecture"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-improve-codebase-architecture-agents-open"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:pr",
+      "primary_path": "skills/engineering/pr/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:pr"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/pr/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-pr-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:prototype",
+      "primary_path": "skills/engineering/prototype/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:prototype"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/prototype/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-prototype-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:research",
+      "primary_path": "skills/engineering/research/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:research"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/research/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-research-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:retro",
+      "primary_path": "skills/engineering/retro/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:retro"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/retro/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-retro-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:setup-matt-pocock-skills",
+      "primary_path": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-matt-pocock-skills"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-setup-matt-pocock-skills-agents-openai-ya"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:tdd",
+      "primary_path": "skills/engineering/tdd/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:tdd"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/tdd/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-tdd-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:to-spec",
+      "primary_path": "skills/engineering/to-spec/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-spec"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/to-spec/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-to-spec-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:to-tickets",
+      "primary_path": "skills/engineering/to-tickets/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-tickets"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/to-tickets/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-to-tickets-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:triage",
+      "primary_path": "skills/engineering/triage/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:triage"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/triage/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-triage-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:wayfinder",
+      "primary_path": "skills/engineering/wayfinder/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:wayfinder"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/wayfinder/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-wayfinder-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:wizard",
+      "primary_path": "skills/engineering/wizard/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:wizard"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/engineering/wizard/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-wizard-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:chief-of-staff",
+      "primary_path": "skills/in-progress/chief-of-staff/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:chief-of-staff"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/chief-of-staff/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-chief-of-staff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:claude-handoff",
+      "primary_path": "skills/in-progress/claude-handoff/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:claude-handoff"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/claude-handoff/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-claude-handoff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:loop-me",
+      "primary_path": "skills/in-progress/loop-me/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:loop-me"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/loop-me/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-loop-me-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:setup-ts-deep-modules",
+      "primary_path": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-ts-deep-modules"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/setup-ts-deep-modules/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:writing-beats",
+      "primary_path": "skills/in-progress/writing-beats/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-beats"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/writing-beats/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-beats-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:writing-fragments",
+      "primary_path": "skills/in-progress/writing-fragments/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-fragments"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/writing-fragments/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-fragments-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:writing-shape",
+      "primary_path": "skills/in-progress/writing-shape/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-shape"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/in-progress/writing-shape/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-shape-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:git-guardrails-claude-code",
+      "primary_path": "skills/misc/git-guardrails-claude-code/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:git-guardrails-claude-code"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/misc/git-guardrails-claude-code/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-git-guardrails-claude-code-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:script:block-dangerous-git",
+      "primary_path": "skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:skills-misc-git-guardrails-claude-code-scripts-block-dangero"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:migrate-to-shoehorn",
+      "primary_path": "skills/misc/migrate-to-shoehorn/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:migrate-to-shoehorn"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/misc/migrate-to-shoehorn/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-migrate-to-shoehorn-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:scaffold-exercises",
+      "primary_path": "skills/misc/scaffold-exercises/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:scaffold-exercises"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/misc/scaffold-exercises/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-scaffold-exercises-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:setup-pre-commit",
+      "primary_path": "skills/misc/setup-pre-commit/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-pre-commit"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/misc/setup-pre-commit/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-setup-pre-commit-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:grill-me",
+      "primary_path": "skills/productivity/grill-me/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grill-me"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/grill-me/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-grill-me-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:grilling",
+      "primary_path": "skills/productivity/grilling/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grilling"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/grilling/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-grilling-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:handoff",
+      "primary_path": "skills/productivity/handoff/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:handoff"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/handoff/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-handoff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:teach",
+      "primary_path": "skills/productivity/teach/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:teach"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/teach/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-teach-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:to-questionnaire",
+      "primary_path": "skills/productivity/to-questionnaire/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-questionnaire"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/to-questionnaire/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-to-questionnaire-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:wait-what",
+      "primary_path": "skills/productivity/wait-what/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:wait-what"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/wait-what/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-wait-what-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:skill:writing-for-agents",
+      "primary_path": "skills/productivity/writing-for-agents/SKILL.md",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-for-agents"
+      ],
+      "remainder_slice_ids": []
+    },
+    {
+      "unit_id": "disc:mattpocock-skills:agent_definition:openai",
+      "primary_path": "skills/productivity/writing-for-agents/agents/openai.yaml",
+      "associated_paths": [],
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-writing-for-agents-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": []
+    }
+  ],
+  "files": [
+    {
+      "path": ".agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md",
+      "byte_size": 1154,
+      "content_hash": "8f60cf9bf19f1ee8cc09a15c2e06e1d7a9cb51f79d9a273dd9b20b8a2a494f80",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:agents-adr-0001-explicit-setup-pointer-only-for-hard-dependencies-md:8f60cf9bf19f"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".agents/adr/0002-ship-as-a-claude-code-plugin.md",
+      "byte_size": 6562,
+      "content_hash": "75216252f259880e7121b75bab2b8d9a571dcbd0bc4dafcc014232c73e295fd4",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:agents-adr-0002-ship-as-a-claude-code-plugin-md:75216252f259"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".agents/install-block.md",
+      "byte_size": 5258,
+      "content_hash": "1cc0c600e68b745613c2d9b0b348c28da28b53e16bd99301c8e5c586ff0dfdc9",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:agents-install-block-md:1cc0c600e68b"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".agents/invocation.md",
+      "byte_size": 3850,
+      "content_hash": "a8ee3ff9cab8fe247c5de4312320117c001df548960970a2769856349ec09402",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:agents-invocation-md:a8ee3ff9cab8"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".agents/writing-docs.md",
+      "byte_size": 12953,
+      "content_hash": "5ab85d0351589f5d9bc3b05b3735d7cbe342b75cf2fb5dc6b489e6099566bfd0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:agents-writing-docs-md:5ab85d035158"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/README.md",
+      "byte_size": 512,
+      "content_hash": "495bd4805f8362853bce99689c1cd75db8c475dfa38930619d2e197d7554db27",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-readme-md:495bd4805f83"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/ask-matt-read-skill-first.md",
+      "byte_size": 196,
+      "content_hash": "a9a8434022e8ba4334c41f80f8f01a04f4a6cd19b8f9b9415f6ab67922979e08",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-ask-matt-read-skill-first-md:a9a8434022e8"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/code-review-standards-and-subagents.md",
+      "byte_size": 368,
+      "content_hash": "c5fb24a1b485436d13a67513d4386705d6a2191685d1e71d521c3083b1157de4",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-code-review-standards-and-subagents-md:c5fb24a1b485"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/config.json",
+      "byte_size": 380,
+      "content_hash": "61717b21675ba9d99f0fc363253ead2716895a4c043c779727d8c685d48684e8",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Adapters:changeset-config-json"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/diagnosing-bugs-prove-mutation.md",
+      "byte_size": 232,
+      "content_hash": "644051db39329181784bd1e403520b32c3e5e0a04f9421ae21dc2f52e33a4f08",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-diagnosing-bugs-prove-mutation-md:644051db3932"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/github-tracker-external-pr-list.md",
+      "byte_size": 236,
+      "content_hash": "68ee9e72fe623788e5f43dafaa8ba7fee68369ac994f1404fe6dbd9381f0caf6",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-github-tracker-external-pr-list-md:68ee9e72fe62"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/grilling-yes-accepts-recommendation.md",
+      "byte_size": 155,
+      "content_hash": "434cfe97ec2d4dbe2ca7ab004c55a46a8db6ee08228299161ad24b5e186422af",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-grilling-yes-accepts-recommendation-md:434cfe97ec2d"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/handoff-temp-dir.md",
+      "byte_size": 166,
+      "content_hash": "757c5b99ee36b11040294daa37bda957e7ebe30e1fa0c5114dc5bcfa561ac55a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-handoff-temp-dir-md:757c5b99ee36"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/implement-skill-tool-wording.md",
+      "byte_size": 148,
+      "content_hash": "8c1dd792b7d2880778fe21d2e921db657cb206293fdd01c1f8069c379c60a5c1",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-implement-skill-tool-wording-md:8c1dd792b7d2"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/implement-ticket-reference.md",
+      "byte_size": 190,
+      "content_hash": "16d871f6ef8194ce116cc1685b06374affa38cde41ab9c5a7eb3691f9ebe0b07",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-implement-ticket-reference-md:16d871f6ef81"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/setup-tracker-fixes.md",
+      "byte_size": 384,
+      "content_hash": "e42b94eb34df86c315f91a4164b3ae132398a142eb2c56b9f4482d1c2b0244ac",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-setup-tracker-fixes-md:e42b94eb34df"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/tdd-seam-tradeoffs.md",
+      "byte_size": 181,
+      "content_hash": "403a418164dd58068949b26e0fd0d32bf40e5082334e127e540783159cb04f33",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-tdd-seam-tradeoffs-md:403a418164dd"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/teach-quiz-answer-position.md",
+      "byte_size": 105,
+      "content_hash": "23998e0c26d91a7c0fab1b20f3504af1d131ff56117493b4739aa676afd5732a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-teach-quiz-answer-position-md:23998e0c26d9"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/teach-workspace-root.md",
+      "byte_size": 126,
+      "content_hash": "444f6b2cf0e39057200ad91260bac553bd41a954ca47aa7014e6b11520c3a801",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-teach-workspace-root-md:444f6b2cf0e3"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/to-tickets-sub-issues.md",
+      "byte_size": 342,
+      "content_hash": "004c4f10285ffcd6e6c80509046ca50057a8791e1701dfaf60b6385ce4a28a41",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-to-tickets-sub-issues-md:004c4f10285f"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/wayfinder-labels-refs-research-prs.md",
+      "byte_size": 315,
+      "content_hash": "eb40737504c340c3795b6cc9854282f680b65b4ff8771812c3316c54100cf915",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-wayfinder-labels-refs-research-prs-md:eb40737504c3"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/wizard-template-fixes-2.md",
+      "byte_size": 397,
+      "content_hash": "39b8d00c160176be980e5796964199dbdc94d264a23e9b838c29e9d1b775ae77",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-wizard-template-fixes-2-md:39b8d00c1601"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".changeset/wizard-template-fixes.md",
+      "byte_size": 454,
+      "content_hash": "1bd42c9701b035d9e658325eb0cc1ad2ec3fdf7145af287e7fa702ecb86b1e99",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changeset-wizard-template-fixes-md:1bd42c9701b0"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "byte_size": 605,
+      "content_hash": "83e889fed719fc92dc17a4accc69beed7d6c28bc87ec064b515a90a030f72e13",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:claude-plugin-marketplace-json:83e889fed719"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "byte_size": 1690,
+      "content_hash": "15a5a7227915917856ea019ad82584ee877309b5bc3cabfb86b83b7e2cc6e238",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:claude-plugin-plugin-json:15a5a7227915"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "byte_size": 1455,
+      "content_hash": "c80f1a2a403e9df89be8d2ae705f72d4b2234e7d9faa14d2f43dd9081205e735",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:github-issue-template-bug-yml:c80f1a2a403e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "byte_size": 254,
+      "content_hash": "28bccadc3e34198eb01e7cd368db628b7b528a69f11a86e6d08577e969e56a99",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Adapters:github-issue_template-config-yml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/idea.yml",
+      "byte_size": 1585,
+      "content_hash": "fe1f9d7efcfd0062e467bf4783787f53bf6e01322c89c226ff2048abcd3f9bd0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:github-issue-template-idea-yml:fe1f9d7efcfd"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/workflows/needs-info.yml",
+      "byte_size": 1362,
+      "content_hash": "d1f57c0e864694e66f319bf9c3d7096a019b47bcf4d59fe5e747074c429a2f67",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-needs-info-yml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "byte_size": 780,
+      "content_hash": "73ce81a83de90d93a63272dae7e1a3ff8d57dc2f8e99424694289dc7174eec46",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-release-yml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/workflows/triage-label.yml",
+      "byte_size": 547,
+      "content_hash": "d17784874e9b37e7e90743f5fa019ecd3a9b31e0623a4014a2aa68782eef330e",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:github-workflows-triage-label-yml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "byte_size": 21,
+      "content_hash": "a7e7370254fc919ab78ddf61e0e3763b80ea7ade18863c6650c329da44b8ec7b",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:gitignore:a7e7370254fc"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/frozen-misc-skills.md",
+      "byte_size": 1384,
+      "content_hash": "df55c265d366a5365437c8402bfc6376f0095b4d2d0d9772abaae4dfb731db4e",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-frozen-misc-skills-md:df55c265d366"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/harness-name-collisions.md",
+      "byte_size": 1606,
+      "content_hash": "d4fae0db17921efb822edcad7af449c700a62beea3a4f3193d73655817580b2c",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-harness-name-collisions-md:d4fae0db1792"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/lazy-load-writing-for-agents.md",
+      "byte_size": 740,
+      "content_hash": "632d9a790290c4eaec5a4d972e2a157994abd7f4bf940a81406177bb55fde811",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-lazy-load-writing-for-agents-md:632d9a790290"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/mainstream-issue-trackers-only.md",
+      "byte_size": 1977,
+      "content_hash": "1a0f3c328099efb3810186fb347a29170e93d4c098ec0b19a376fbc9de36f790",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-mainstream-issue-trackers-only-md:1a0f3c328099"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/native-question-tool.md",
+      "byte_size": 1674,
+      "content_hash": "24b3780c245e514c6fc8a015cbe701a35b8dae0b65f91518c27631cd1843b9fc",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-native-question-tool-md:24b3780c245e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/new-skills.md",
+      "byte_size": 1539,
+      "content_hash": "4c82c95cf84ae340a09513db8764848c2e144f94d183ae0407e90eba44c8c52f",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-new-skills-md:4c82c95cf84a"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/question-limits.md",
+      "byte_size": 1259,
+      "content_hash": "a4c7ab33523e8f88b75be6549f657cf086b86d77be48b87d48276311e368cc9d",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-question-limits-md:a4c7ab33523e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/setup-skill-verify-mode.md",
+      "byte_size": 1125,
+      "content_hash": "aba793ba7b3457fd75e7c2560ec0e98e75a051ecfc5f91f73f16fc97475919bd",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-setup-skill-verify-mode-md:aba793ba7b34"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": ".out-of-scope/subagent-recursion.md",
+      "byte_size": 1137,
+      "content_hash": "27f48a714d63e1a0f5e6ed827855ba45183622429f8ece30036de15573b170cc",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:out-of-scope-subagent-recursion-md:27f48a714d63"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "AGENTS.md",
+      "byte_size": 9,
+      "content_hash": "6ebdb617a8104a7756d0cf36578ab01103dc9f07e4dc6feb751296b9c402faf7",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:agents-md"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "120000"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "byte_size": 55476,
+      "content_hash": "d1fc00f3751b6ef35935251dd461fb126381631be277aec1d21edd485b4ae89a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:changelog-md:d1fc00f3751b"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "CLAUDE.md",
+      "byte_size": 3957,
+      "content_hash": "cd5ad06f3a1f8aa7548e749b12e85f6c2bc4d3911e25853eea3d4324ad742dcb",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:claude-md:cd5ad06f3a1f"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "byte_size": 1768,
+      "content_hash": "4b5291aae26ee0cca5ee31c20b4652d3988a063b2348ed48a751ce9c660a5614",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:glossary-md:4b5291aae26e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "LICENSE",
+      "byte_size": 1068,
+      "content_hash": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:license:0e7ac423bf2c"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "byte_size": 16461,
+      "content_hash": "345041d56cf1411b6b3ca1cc54014d26c563890f817f4cb9e2cb193dcd771a3e",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:readme-md:345041d56cf1"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "SCOPE.md",
+      "byte_size": 2348,
+      "content_hash": "4d5c09ef33193d9db3dac2e6e11e5d6b1abcfe08135d20c8a6d9cd3b0d6ed866",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:scope-md:4d5c09ef3319"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/agents/triage-labels.md",
+      "byte_size": 1085,
+      "content_hash": "a44f6ede99c2f01e969685d7b33e53d47386d74d6a365adedb8a42c3b329bcce",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:docs-agents-triage-labels-md"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/ask-matt.md",
+      "byte_size": 11204,
+      "content_hash": "ecefe252d5e91a079350d564ebd0a3c3ea8c4dc3274bebb332f3ce5223757bfa",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-ask-matt-md:ecefe252d5e9"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/code-review.md",
+      "byte_size": 10996,
+      "content_hash": "2c14aa2f82064132ee3a5ab16cf3ccb0bc5679801b1e3dcdf4e33b4b738c9330",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-code-review-md:2c14aa2f8206"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/codebase-design.md",
+      "byte_size": 12196,
+      "content_hash": "06ae3f8d86a89d0a6cf98d36c36605564c6e219aebe5214aa37b476337573f3d",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-codebase-design-md:06ae3f8d86a8"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/diagnosing-bugs.md",
+      "byte_size": 10767,
+      "content_hash": "0d2f5ab04d9c2af36168ab43e30ac63e3156b732c0a445b5b5ddd81d3f98ead0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-diagnosing-bugs-md:0d2f5ab04d9c"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/domain-modeling.md",
+      "byte_size": 10572,
+      "content_hash": "c5bc4c5cc72814ab242e4a7bc411d44938ec758eba2fcb66a1fb4ebd7f048b37",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-domain-modeling-md:c5bc4c5cc728"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/grill-with-docs.md",
+      "byte_size": 9857,
+      "content_hash": "b15edc0ac4bb4bc2b4cb6f32307d03255108ed282290b10ea83ed9170bbc2181",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-grill-with-docs-md:b15edc0ac4bb"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/implement-spec.md",
+      "byte_size": 9764,
+      "content_hash": "6778976cfef5fccf6a4b8974f32517e119dd18fe0bbd00f233f13fa1f00194b7",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-implement-spec-md:6778976cfef5"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/implement.md",
+      "byte_size": 10258,
+      "content_hash": "8106f9328412a97f4cad3fad9ff4ccf61e609e9a3d384407c78a4ac6e02609f0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-implement-md:8106f9328412"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/improve-codebase-architecture.md",
+      "byte_size": 11764,
+      "content_hash": "abefc0f2577bbc7cdf586581993f2025b0dc8284f2c2371aa308de567cf5eea8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-improve-codebase-architecture-md:abefc0f2577b"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/pr.md",
+      "byte_size": 8079,
+      "content_hash": "6ddd7b93d01efc16dfb4e28106f8f75b02b61f3049c22cb39117209549acb226",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-pr-md:6ddd7b93d01e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/prototype.md",
+      "byte_size": 9516,
+      "content_hash": "339d6ac4917d1c129860788d6d6aad308299996c3ee034646055d4c91e9df6b5",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-prototype-md:339d6ac4917d"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/research.md",
+      "byte_size": 9356,
+      "content_hash": "9953179696fa5d4e8ea82aaf900aaa08d84ce2a43b0a3f87213a73bb9bc60c40",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-research-md:9953179696fa"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/resolving-merge-conflicts.md",
+      "byte_size": 5486,
+      "content_hash": "4b302655469683cdfc5e130ea4d4d2341ececd91525e28ee9d3fc9cb566a46c8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-resolving-merge-conflicts-md:4b3026554696"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/retro.md",
+      "byte_size": 8828,
+      "content_hash": "fbe0893f6e95e6110a18a22246dbfb940f1a0ee9a1c804dce883546c9ef899f8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-retro-md:fbe0893f6e95"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/setup-matt-pocock-skills.md",
+      "byte_size": 9132,
+      "content_hash": "ee9a734b73a5c0cd851904fd073255248af7889ca8cb03b33f9207bf211227b6",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-setup-matt-pocock-skills-md:ee9a734b73a5"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/tdd.md",
+      "byte_size": 10363,
+      "content_hash": "63bc8fe89693efa68ca0859398155c761f031af1fdbc4419d498b78d9cc2cdc9",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-tdd-md:63bc8fe89693"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/to-spec.md",
+      "byte_size": 8502,
+      "content_hash": "f623ea0bbe94e9b314657dd0c9da4c4b7dbb71830cba78af7c2bb70ca79ffa90",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-to-spec-md:f623ea0bbe94"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/to-tickets.md",
+      "byte_size": 10896,
+      "content_hash": "e0f2812c8e47c5951a0efd2715062ed93a4f47e2bfce47cf20960e2ffbb6e72a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-to-tickets-md:e0f2812c8e47"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/triage.md",
+      "byte_size": 12893,
+      "content_hash": "88cb240a6e3d9961732d1b537b8a4fc402d938db7ce1d91425be32ee5d67fdba",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-triage-md:88cb240a6e3d"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/wayfinder.md",
+      "byte_size": 15582,
+      "content_hash": "7b123473848da896714e3bd3dbea6fe02341c40c186cb7c9c1f0b3735a12c376",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-wayfinder-md:7b123473848d"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/engineering/wizard.md",
+      "byte_size": 9571,
+      "content_hash": "286831fa86754efd12b94899be87fe8223ed607882e0c37580dab852db8dc5a3",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-engineering-wizard-md:286831fa8675"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/grill-me.md",
+      "byte_size": 6581,
+      "content_hash": "3ad2294740ad7de999cbaa1e99badd8b2b1461359639749dea379bfc8b6341dc",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-grill-me-md:3ad2294740ad"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/grilling.md",
+      "byte_size": 10243,
+      "content_hash": "091d40afb66804d1b7f7e65745ee4b911edddc18d76faf9e9ba9f210f0570bb8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-grilling-md:091d40afb668"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/handoff.md",
+      "byte_size": 8794,
+      "content_hash": "8f372c040ce1c785eb1894d5ce2468df29956ed9fb353ac3e0b79449d87bb9a7",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-handoff-md:8f372c040ce1"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/teach.md",
+      "byte_size": 12422,
+      "content_hash": "eccbc2f26a22a71f330b21701eeddd6b6fd4534fb09b5cd8ffdc30cff7e6bda7",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-teach-md:eccbc2f26a22"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/to-questionnaire.md",
+      "byte_size": 7815,
+      "content_hash": "0a6de031ecf541cc0b84433ed6658f18a3de45042857841e4e0f78fd846ac23a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-to-questionnaire-md:0a6de031ecf5"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/wait-what.md",
+      "byte_size": 3611,
+      "content_hash": "2725483b1ba687fe31e2178e89d265a7ea34e51c88aeef9b6b6f35bfe0339fa8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-wait-what-md:2725483b1ba6"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/productivity/writing-for-agents.md",
+      "byte_size": 7699,
+      "content_hash": "c2f3971e2f4bc1c901c59f5dbbb9343276e601f618bee1d40b1927afe3678365",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:docs-productivity-writing-for-agents-md:c2f3971e2f4b"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "package-lock.json",
+      "byte_size": 49290,
+      "content_hash": "b89967d44b654ceb7b9fcc7e0d6c3f74fb110bb96eb66c65bac14099c729338d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:package-lock-json"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "package.json",
+      "byte_size": 597,
+      "content_hash": "95475078ea00a7d064fed8e296ca6c18022240a0d826d8e63ae8401f2b148d6f",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:package-json"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/link-skills.sh",
+      "byte_size": 2240,
+      "content_hash": "ae1ce5404a1eb90c1e80f6b6ecf101ed05e4efbc5ef62d6d83f896a9377b3878",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-link-skills-sh"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/list-skills.sh",
+      "byte_size": 168,
+      "content_hash": "9968c1b679e2a08a8e3204f6e72afeea3b51df50299faec12a4c8eed6bcf2f6a",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-list-skills-sh"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/sync-plugin-version.mjs",
+      "byte_size": 1429,
+      "content_hash": "1ef892ec79e2f41ffe4c4d051f0e29d70401219499b6a11e717e5db337d78984",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:scripts-sync-plugin-version-mjs"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/deprecated/README.md",
+      "byte_size": 160,
+      "content_hash": "8b2009e31b7353f318a4321901b1141377e4d395f092934bacde7e9c5b070e26",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-deprecated-readme-md:8b2009e31b73"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/README.md",
+      "byte_size": 4287,
+      "content_hash": "32d9469dda4e6103d952909cb83e657b7bec01bc582b6be4cec3b493f66920fd",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-readme-md:32d9469dda4e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
+      "byte_size": 4249,
+      "content_hash": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-ask-matt-phase-boundaries-md:a8aa20158609"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/ask-matt/SKILL.md",
+      "byte_size": 12594,
+      "content_hash": "1371f5ce005de0992a44b137748bfb960a56948aa9871b405fe9d90b24332e3c",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:ask-matt"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/ask-matt/agents/openai.yaml",
+      "byte_size": 137,
+      "content_hash": "bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-ask-matt-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/code-review/SKILL.md",
+      "byte_size": 6670,
+      "content_hash": "09eb147f793e4647949edd32dbad278f0554dfb56e0d46b699cd4c2c55bf0357",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:code-review"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/code-review/agents/openai.yaml",
+      "byte_size": 100,
+      "content_hash": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-code-review-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/codebase-design/DEEPENING.md",
+      "byte_size": 2553,
+      "content_hash": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-codebase-design-deepening-md:f3dd099ce992"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/codebase-design/DESIGN-IT-TWICE.md",
+      "byte_size": 2665,
+      "content_hash": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-codebase-design-design-it-twice-md:52b52e75655a"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/codebase-design/SKILL.md",
+      "byte_size": 6446,
+      "content_hash": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:codebase-design"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/codebase-design/agents/openai.yaml",
+      "byte_size": 102,
+      "content_hash": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-codebase-design-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "byte_size": 8664,
+      "content_hash": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:diagnosing-bugs"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
+      "byte_size": 103,
+      "content_hash": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-diagnosing-bugs-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+      "byte_size": 1316,
+      "content_hash": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:skills-engineering-diagnosing-bugs-scripts-hitl-loop-templat"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/domain-modeling/ADR-FORMAT.md",
+      "byte_size": 2733,
+      "content_hash": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-adr-format-md:944c92aa790e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/domain-modeling/GLOSSARY-FORMAT.md",
+      "byte_size": 2300,
+      "content_hash": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-glossary-format-md:21dcc40cdec8"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/domain-modeling/SKILL.md",
+      "byte_size": 3346,
+      "content_hash": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Contracts:domain-modeling"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/domain-modeling/agents/openai.yaml",
+      "byte_size": 101,
+      "content_hash": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-domain-modeling-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/grill-with-docs/SKILL.md",
+      "byte_size": 247,
+      "content_hash": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grill-with-docs"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/grill-with-docs/agents/openai.yaml",
+      "byte_size": 145,
+      "content_hash": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-grill-with-docs-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/implement-spec/SKILL.md",
+      "byte_size": 2780,
+      "content_hash": "7a22dd2e60b8fcece478ced9d2533582adf3520d695acd3ab715341535c9e56d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:implement-spec"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/implement-spec/agents/openai.yaml",
+      "byte_size": 168,
+      "content_hash": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-spec-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/implement/SKILL.md",
+      "byte_size": 622,
+      "content_hash": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:implement"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/implement/agents/openai.yaml",
+      "byte_size": 139,
+      "content_hash": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/improve-codebase-architecture/HTML-REPORT.md",
+      "byte_size": 6641,
+      "content_hash": "581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-html-report-md:581e8bb5a521"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "byte_size": 6000,
+      "content_hash": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:improve-codebase-architecture"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
+      "byte_size": 166,
+      "content_hash": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-improve-codebase-architecture-agents-open"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/pr/CREDITS.md",
+      "byte_size": 604,
+      "content_hash": "a7a087127665d7298a72280ef6e19c41ad8404523712a788c8dc3ab414bc2497",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-pr-credits-md:a7a087127665"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/pr/SKILL.md",
+      "byte_size": 4169,
+      "content_hash": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:pr"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/pr/agents/openai.yaml",
+      "byte_size": 93,
+      "content_hash": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-pr-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/prototype/LOGIC.md",
+      "byte_size": 6036,
+      "content_hash": "f61c7d249e786a79ef289018901c348271e1798dd0b0bc5607b5c6f4d4a01ab9",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-prototype-logic-md:f61c7d249e78"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/prototype/SKILL.md",
+      "byte_size": 2931,
+      "content_hash": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:prototype"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/prototype/UI.md",
+      "byte_size": 6913,
+      "content_hash": "723211e878acbc7b6ff09755263f3295cde724ba902ff0064da41eed51d45ad3",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-prototype-ui-md:723211e878ac"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/prototype/agents/openai.yaml",
+      "byte_size": 100,
+      "content_hash": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-prototype-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/research/SKILL.md",
+      "byte_size": 794,
+      "content_hash": "985569f15739c713d6784887c3d186d4ef9ac85bec5ad9c068d25bf0739928e4",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:research"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/research/agents/openai.yaml",
+      "byte_size": 94,
+      "content_hash": "9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-research-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/retro/SKILL.md",
+      "byte_size": 4369,
+      "content_hash": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:retro"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/retro/agents/openai.yaml",
+      "byte_size": 146,
+      "content_hash": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-retro-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "byte_size": 6978,
+      "content_hash": "f148858ffb7f63c03c06fca06e6fdb1d91a35c6b293244b8fdfacd5f4cc028c4",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-matt-pocock-skills"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
+      "byte_size": 152,
+      "content_hash": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-setup-matt-pocock-skills-agents-openai-ya"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/domain.md",
+      "byte_size": 2042,
+      "content_hash": "593a7042218689f1d24df89df14eaf0a20e19e0d0a7d479a01947ac78f0784b9",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-domain-md:593a70422186"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
+      "byte_size": 4117,
+      "content_hash": "f0653fe106dd8ee7b33be27bd7fe3104b40555896cb45f61997aed20467020c3",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-github-md:f0653fe106dd"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md",
+      "byte_size": 3816,
+      "content_hash": "591a9e7057382aaccdfbed3f7ea3f2ad07e0cd29f012d18b82ee4e485fd81e24",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-gitlab-md:591a9e705738"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
+      "byte_size": 1810,
+      "content_hash": "7dcda20a2eb4bdc89b95d1143423c0691309921cadae3132e6424f371030506e",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-issue-tracker-local-md:7dcda20a2eb4"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/setup-matt-pocock-skills/triage-labels.md",
+      "byte_size": 1057,
+      "content_hash": "ae512af838c78b8750471c42cd2b20fa32319553e61d84c9a23d171b40ce14aa",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-triage-labels-md:ae512af838c7"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/tdd/SKILL.md",
+      "byte_size": 3629,
+      "content_hash": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Verification:tdd"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/tdd/agents/openai.yaml",
+      "byte_size": 87,
+      "content_hash": "ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-tdd-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/tdd/mocking.md",
+      "byte_size": 1481,
+      "content_hash": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-tdd-mocking-md:3ceb807fdf4a"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/tdd/tests.md",
+      "byte_size": 2214,
+      "content_hash": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-tdd-tests-md:859f9e592c18"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/to-spec/SKILL.md",
+      "byte_size": 3043,
+      "content_hash": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-spec"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/to-spec/agents/openai.yaml",
+      "byte_size": 135,
+      "content_hash": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-to-spec-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/to-tickets/SKILL.md",
+      "byte_size": 5812,
+      "content_hash": "56ec23c5b2782785d4e65bff9e315b6d3aeb4ef977c174a219e99489fada1995",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-tickets"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/to-tickets/agents/openai.yaml",
+      "byte_size": 146,
+      "content_hash": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-to-tickets-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/triage/AGENT-BRIEF.md",
+      "byte_size": 7942,
+      "content_hash": "7f5f87fed3033df1b06e083c480f3e847b1fbb0647746b8a4c6a50f9f26ef44f",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-triage-agent-brief-md:7f5f87fed303"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/triage/OUT-OF-SCOPE.md",
+      "byte_size": 4667,
+      "content_hash": "1fbf9b432130c6380aa65813b55553cfda150309b27c595e183f8e335b8a190d",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-triage-out-of-scope-md:1fbf9b432130"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/triage/SKILL.md",
+      "byte_size": 6558,
+      "content_hash": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:triage"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/triage/agents/openai.yaml",
+      "byte_size": 135,
+      "content_hash": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-triage-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/wayfinder/SKILL.md",
+      "byte_size": 12380,
+      "content_hash": "9be7b478c389605a24517d27752f278933588da97a1b5921b165f455edf4c5b7",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:wayfinder"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/wayfinder/agents/openai.yaml",
+      "byte_size": 144,
+      "content_hash": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-wayfinder-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/wizard/SKILL.md",
+      "byte_size": 4123,
+      "content_hash": "bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:wizard"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/wizard/agents/openai.yaml",
+      "byte_size": 96,
+      "content_hash": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-engineering-wizard-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/engineering/wizard/template.sh",
+      "byte_size": 9498,
+      "content_hash": "6566f147299bc6f1d941e64591ed04385416d543e11f96f564c7228f5018d0ed",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-engineering-wizard-template-sh:6566f147299b"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/README.md",
+      "byte_size": 1676,
+      "content_hash": "740e1d097748d68ebc00cb98de7b2dadbbac0e714af37a0d6a251819c0073584",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-in-progress-readme-md:740e1d097748"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/chief-of-staff/SKILL.md",
+      "byte_size": 2112,
+      "content_hash": "6cc6e47ab5022f3e45e5be0fedbb0f6e645f4f0190d6b0c51c7cd60c2d7c1d98",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:chief-of-staff"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/chief-of-staff/agents/openai.yaml",
+      "byte_size": 184,
+      "content_hash": "c0f68ed9da6977adc97a791be3bb0830d301b2d27f9c635d92d6f325bffefb83",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-chief-of-staff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/claude-handoff/SKILL.md",
+      "byte_size": 1424,
+      "content_hash": "79357a18425d66d4c24048bedf83dceb79d3bba356f38014950f764a7fab4026",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:claude-handoff"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/claude-handoff/agents/openai.yaml",
+      "byte_size": 141,
+      "content_hash": "2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-claude-handoff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/loop-me/SKILL.md",
+      "byte_size": 2522,
+      "content_hash": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:loop-me"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/loop-me/agents/openai.yaml",
+      "byte_size": 140,
+      "content_hash": "b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-loop-me-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+      "byte_size": 7546,
+      "content_hash": "29acca66ac99d4532e2a6f0370d8125d7cba1e87c9ac66573203c75189d3e6c7",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-ts-deep-modules"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/setup-ts-deep-modules/agents/openai.yaml",
+      "byte_size": 149,
+      "content_hash": "159f680217d50747702620c05fd65734a152185b3219a8ca5ee4630878a354fa",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs",
+      "byte_size": 3712,
+      "content_hash": "3c4973bec69f73b2117654abf9e666a7c28665b213be20e6d39869e29842428e",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-dependency-cruiser-config-cjs:3c4973bec69f"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-beats/SKILL.md",
+      "byte_size": 4855,
+      "content_hash": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-beats"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-beats/agents/openai.yaml",
+      "byte_size": 142,
+      "content_hash": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-beats-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-fragments/SKILL.md",
+      "byte_size": 3558,
+      "content_hash": "298b0edd23df229183630de592ed8aa4289233560f2040691f6eb77caeaad4ea",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-fragments"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-fragments/agents/openai.yaml",
+      "byte_size": 140,
+      "content_hash": "81167f25ee8ea1bb4b4958f12b6702ea972ad31b05e03ec91e39fa4bae0c2641",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-fragments-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-shape/SKILL.md",
+      "byte_size": 5922,
+      "content_hash": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-shape"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/in-progress/writing-shape/agents/openai.yaml",
+      "byte_size": 144,
+      "content_hash": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-shape-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/README.md",
+      "byte_size": 684,
+      "content_hash": "95f0b467b7f3a2bb27421c6536f35392b6846f5ad26b44ab7df00380ed02edf0",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-misc-readme-md:95f0b467b7f3"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/git-guardrails-claude-code/SKILL.md",
+      "byte_size": 2313,
+      "content_hash": "69b291d655626a01602b998a1836fcb93c058ede68dfafddfd71e87f17074764",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:git-guardrails-claude-code"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/git-guardrails-claude-code/agents/openai.yaml",
+      "byte_size": 112,
+      "content_hash": "d53cd783fc0ac208dec9a4c267989284384785aab6422dccdaed42f9e40243ec",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-git-guardrails-claude-code-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
+      "byte_size": 507,
+      "content_hash": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:skills-misc-git-guardrails-claude-code-scripts-block-dangero"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/misc/migrate-to-shoehorn/SKILL.md",
+      "byte_size": 2795,
+      "content_hash": "de4da4c11d924fac79c924b2ee3d2db4a5cb98386eb490a599119463d036ae72",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:migrate-to-shoehorn"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/migrate-to-shoehorn/agents/openai.yaml",
+      "byte_size": 110,
+      "content_hash": "395c2db852e66a199f1cd07f7ed92d66cb6f0787460c5475926f1a5e778b699d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-migrate-to-shoehorn-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/scaffold-exercises/SKILL.md",
+      "byte_size": 3589,
+      "content_hash": "75f5c9d771606fb9762f16522efc954df11c324f87148d8ff069bce166257de9",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:scaffold-exercises"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/scaffold-exercises/agents/openai.yaml",
+      "byte_size": 108,
+      "content_hash": "525b33913340bea7947ad2de17f2a7c5fb94be543345fe80ae753b9a44ba601d",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-scaffold-exercises-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/setup-pre-commit/SKILL.md",
+      "byte_size": 2258,
+      "content_hash": "c9819d7f1e3b198064edc1faa3154224ed67395e9f07f5d3cea4b67cf0a11a98",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Policies:setup-pre-commit"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/misc/setup-pre-commit/agents/openai.yaml",
+      "byte_size": 99,
+      "content_hash": "acf41db398c5c43afe504008bb7d615a97b6498b0f1f6c5b2395254c0bfb57d1",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-misc-setup-pre-commit-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/README.md",
+      "byte_size": 1481,
+      "content_hash": "8e39d23dc60e4b3e433ea17f0ed79510c73873a2779e9852920c9791a217efc8",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-readme-md:8e39d23dc60e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/grill-me/SKILL.md",
+      "byte_size": 157,
+      "content_hash": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grill-me"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/grill-me/agents/openai.yaml",
+      "byte_size": 137,
+      "content_hash": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-grill-me-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/grilling/SKILL.md",
+      "byte_size": 2049,
+      "content_hash": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:grilling"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/grilling/agents/openai.yaml",
+      "byte_size": 113,
+      "content_hash": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-grilling-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/handoff/SKILL.md",
+      "byte_size": 940,
+      "content_hash": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:handoff"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/handoff/agents/openai.yaml",
+      "byte_size": 141,
+      "content_hash": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-handoff-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/GLOSSARY-FORMAT.md",
+      "byte_size": 2122,
+      "content_hash": "9b99859ec28437668130d8f2ce5a342938970f8a1ed4fd38c3eab4f4b5fff210",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-teach-glossary-format-md:9b99859ec284"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/LEARNING-RECORD-FORMAT.md",
+      "byte_size": 2747,
+      "content_hash": "701fa34b6748aa89e6c960ffb815257f481a7d77fb2900f9028f7edf3fdd6052",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-teach-learning-record-format-md:701fa34b6748"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/MISSION-FORMAT.md",
+      "byte_size": 1540,
+      "content_hash": "8cacbb3c0644d3ae0ea4965564797099401a6930a23f7cf462918576587f2418",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-teach-mission-format-md:8cacbb3c0644"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/RESOURCES-FORMAT.md",
+      "byte_size": 1924,
+      "content_hash": "e9cacf34026e11a8d1c8f9de88abe5bcbf654f4ebdb25cae8c0de0d5f48f44ec",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-teach-resources-format-md:e9cacf34026e"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/SKILL.md",
+      "byte_size": 9733,
+      "content_hash": "550482c2d674b085c9043b87bfdc14a8f2ec453c736119e7fcbb1e9332bffeba",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Operations:teach"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/teach/agents/openai.yaml",
+      "byte_size": 139,
+      "content_hash": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-teach-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/to-questionnaire/SKILL.md",
+      "byte_size": 2904,
+      "content_hash": "b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:to-questionnaire"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/to-questionnaire/agents/openai.yaml",
+      "byte_size": 166,
+      "content_hash": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-to-questionnaire-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/wait-what/SKILL.md",
+      "byte_size": 396,
+      "content_hash": "d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Workflows:wait-what"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/wait-what/agents/openai.yaml",
+      "byte_size": 158,
+      "content_hash": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-wait-what-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
+      "byte_size": 2629,
+      "content_hash": "c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059",
+      "content_encoding": "utf8",
+      "component_ids": [],
+      "remainder_slice_ids": [
+        "rem:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-skill-mechanics-md:c768e6307c7c"
+      ],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/writing-for-agents/SKILL.md",
+      "byte_size": 10886,
+      "content_hash": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Artifacts:writing-for-agents"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/productivity/writing-for-agents/agents/openai.yaml",
+      "byte_size": 102,
+      "content_hash": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b",
+      "content_encoding": "utf8",
+      "component_ids": [
+        "cmp:mattpocock-skills:main:Traits:skills-productivity-writing-for-agents-agents-openai-yaml"
+      ],
+      "remainder_slice_ids": [],
+      "git_mode": "100644"
+    }
+  ],
+  "integrity": {
+    "source_revision_verified": true,
+    "provenance_verified": true,
+    "scope_complete": true,
+    "remainder_byte_conservation": true,
+    "missing_component_ids": [],
+    "duplicate_component_ids": [],
+    "semantic_equivalence_claimed": false,
+    "verified_at": "2026-11-26T05:26:51.840Z"
+  },
+  "total_bytes": 735198,
+  "generated_at": "2026-11-26T05:26:51.842Z"
+}

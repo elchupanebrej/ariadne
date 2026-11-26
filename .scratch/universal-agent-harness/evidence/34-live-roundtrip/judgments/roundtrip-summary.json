@@ -1,0 +1,329 @@
+{
+  "total_skills": 53,
+  "confident": 53,
+  "uncertain": 0,
+  "negative": 0,
+  "base_skills": 38,
+  "target_skills": 15,
+  "byte_identical_pairs": 53,
+  "skills": [
+    {
+      "unit": "disc:mattpocock-skills:skill:ask-matt",
+      "name": "ask-matt",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:chief-of-staff",
+      "name": "chief-of-staff",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:claude-handoff",
+      "name": "claude-handoff",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:code-review",
+      "name": "code-review",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:codebase-design",
+      "name": "codebase-design",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:diagnosing-bugs",
+      "name": "diagnosing-bugs",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:domain-modeling",
+      "name": "domain-modeling",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:git-guardrails-claude-code",
+      "name": "git-guardrails-claude-code",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:grill-me",
+      "name": "grill-me",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:grill-with-docs",
+      "name": "grill-with-docs",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:grilling",
+      "name": "grilling",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:handoff",
+      "name": "handoff",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:implement",
+      "name": "implement",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:implement-spec",
+      "name": "implement-spec",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:improve-codebase-architecture",
+      "name": "improve-codebase-architecture",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:loop-me",
+      "name": "loop-me",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:migrate-to-shoehorn",
+      "name": "migrate-to-shoehorn",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:pr",
+      "name": "pr",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:prototype",
+      "name": "prototype",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:research",
+      "name": "research",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:retro",
+      "name": "retro",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:scaffold-exercises",
+      "name": "scaffold-exercises",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:setup-matt-pocock-skills",
+      "name": "setup-matt-pocock-skills",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:setup-pre-commit",
+      "name": "setup-pre-commit",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:setup-ts-deep-modules",
+      "name": "setup-ts-deep-modules",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:tdd",
+      "name": "tdd",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:teach",
+      "name": "teach",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:to-questionnaire",
+      "name": "to-questionnaire",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:to-spec",
+      "name": "to-spec",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:to-tickets",
+      "name": "to-tickets",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:triage",
+      "name": "triage",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:wait-what",
+      "name": "wait-what",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:wayfinder",
+      "name": "wayfinder",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:wizard",
+      "name": "wizard",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:writing-beats",
+      "name": "writing-beats",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:writing-for-agents",
+      "name": "writing-for-agents",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:writing-fragments",
+      "name": "writing-fragments",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:mattpocock-skills:skill:writing-shape",
+      "name": "writing-shape",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:brainstorming",
+      "name": "brainstorming",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:diagnosing-superpowers",
+      "name": "diagnosing-superpowers",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:dispatching-parallel-agents",
+      "name": "dispatching-parallel-agents",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:executing-plans",
+      "name": "executing-plans",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:finishing-a-development-branch",
+      "name": "finishing-a-development-branch",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:receiving-code-review",
+      "name": "receiving-code-review",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:requesting-code-review",
+      "name": "requesting-code-review",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:subagent-driven-development",
+      "name": "subagent-driven-development",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:systematic-debugging",
+      "name": "systematic-debugging",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:test-driven-development",
+      "name": "test-driven-development",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:using-git-worktrees",
+      "name": "using-git-worktrees",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:using-superpowers",
+      "name": "using-superpowers",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:verification-before-completion",
+      "name": "verification-before-completion",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:writing-plans",
+      "name": "writing-plans",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    },
+    {
+      "unit": "disc:superpowers:skill:writing-skills",
+      "name": "writing-skills",
+      "verdict": "confident",
+      "uncertainty": 0.02
+    }
+  ]
+}

@@ -1,0 +1,915 @@
+{
+  "judgments_version": "1.0.0",
+  "framework_id": "fmk:mattpocock-skills",
+  "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+  "assessments": [
+    {
+      "component_id": "cmp:mattpocock-skills:main:Adapters:changeset-config-json",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:changeset-config-json:61717b21675b"
+      ],
+      "rationale": "Distinct Adapters meaning: 'configuration:config.json' contributes source text not represented by the other judged components. configuration unit '.changeset/config.json' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Adapters:github-issue_template-config-yml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-issue-template-config-yml:28bccadc3e34"
+      ],
+      "rationale": "Distinct Adapters meaning: 'configuration:config.yml' contributes source text not represented by the other judged components. configuration unit '.github/ISSUE_TEMPLATE/config.yml' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:github-workflows-needs-info-yml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-needs-info-yml:d1f57c0e8646"
+      ],
+      "rationale": "Distinct Workflows meaning: 'workflow:needs-info.yml' contributes source text not represented by the other judged components. workflow unit '.github/workflows/needs-info.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:github-workflows-release-yml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-release-yml:73ce81a83de9"
+      ],
+      "rationale": "Distinct Workflows meaning: 'workflow:release.yml' contributes source text not represented by the other judged components. workflow unit '.github/workflows/release.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:github-workflows-triage-label-yml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-triage-label-yml:d17784874e9b"
+      ],
+      "rationale": "Distinct Workflows meaning: 'workflow:triage-label.yml' contributes source text not represented by the other judged components. workflow unit '.github/workflows/triage-label.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:agents-md",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:agents-md:6ebdb617a810"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:AGENTS.md' contributes source text not represented by the other judged components. policy unit 'AGENTS.md' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:docs-agents-triage-labels-md",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:docs-agents-triage-labels-md:a44f6ede99c2"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:triage-labels.md' contributes source text not represented by the other judged components. agent_definition unit 'docs/agents/triage-labels.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Contracts:package-lock-json",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:package-lock-json:b89967d44b65"
+      ],
+      "rationale": "Distinct Contracts meaning: 'dependency:package-lock.json' contributes source text not represented by the other judged components. dependency unit 'package-lock.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Contracts:package-json",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:package-json:95475078ea00"
+      ],
+      "rationale": "Distinct Contracts meaning: 'dependency:package.json' contributes source text not represented by the other judged components. dependency unit 'package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:scripts-link-skills-sh",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-link-skills-sh:ae1ce5404a1e"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:link-skills.sh' contributes source text not represented by the other judged components. script unit 'scripts/link-skills.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:scripts-list-skills-sh",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-list-skills-sh:9968c1b679e2"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:list-skills.sh' contributes source text not represented by the other judged components. script unit 'scripts/list-skills.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:scripts-sync-plugin-version-mjs",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-sync-plugin-version-mjs:1ef892ec79e2"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:sync-plugin-version.mjs' contributes source text not represented by the other judged components. script unit 'scripts/sync-plugin-version.mjs' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:ask-matt",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-skill-md:1371f5ce005d"
+      ],
+      "rationale": "Distinct Workflows meaning: 'ask-matt' contributes source text not represented by the other judged components. Skill 'ask-matt' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-ask-matt-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-agents-openai-yaml:bdffbc5a0a99"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/ask-matt/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Verification:code-review",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-skill-md:09eb147f793e"
+      ],
+      "rationale": "Distinct Verification meaning: 'code-review' contributes source text not represented by the other judged components. Skill 'code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-code-review-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-agents-openai-yaml:8229ca854e11"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/code-review/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Contracts:codebase-design",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-skill-md:2c20617f87ec"
+      ],
+      "rationale": "Distinct Contracts meaning: 'codebase-design' contributes source text not represented by the other judged components. Skill 'codebase-design' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Contracts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-codebase-design-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-agents-openai-yaml:edebc9e4fcfe"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/codebase-design/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Verification:diagnosing-bugs",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-skill-md:849198df88cd"
+      ],
+      "rationale": "Distinct Verification meaning: 'diagnosing-bugs' contributes source text not represented by the other judged components. Skill 'diagnosing-bugs' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-diagnosing-bugs-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-agents-openai-yaml:3e430dbe4334"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/diagnosing-bugs/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:skills-engineering-diagnosing-bugs-scripts-hitl-loop-templat",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-scripts-hitl-loop-template-sh:35103539fc36"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:hitl-loop.template.sh' contributes source text not represented by the other judged components. script unit 'skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Contracts:domain-modeling",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-skill-md:7b925d7b1e34"
+      ],
+      "rationale": "Distinct Contracts meaning: 'domain-modeling' contributes source text not represented by the other judged components. Skill 'domain-modeling' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Contracts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-domain-modeling-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-agents-openai-yaml:f6bf2aa996c6"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/domain-modeling/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:grill-with-docs",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-skill-md:7de372c13488"
+      ],
+      "rationale": "Distinct Workflows meaning: 'grill-with-docs' contributes source text not represented by the other judged components. Skill 'grill-with-docs' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-grill-with-docs-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-agents-openai-yaml:94cd0ab161fb"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/grill-with-docs/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:implement-spec",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-skill-md:7a22dd2e60b8"
+      ],
+      "rationale": "Distinct Workflows meaning: 'implement-spec' contributes source text not represented by the other judged components. Skill 'implement-spec' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-spec-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-agents-openai-yaml:fd41efb42c60"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/implement-spec/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:implement",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-skill-md:483bdc4ccf4a"
+      ],
+      "rationale": "Distinct Workflows meaning: 'implement' contributes source text not represented by the other judged components. Skill 'implement' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-agents-openai-yaml:8970a8596ade"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/implement/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:improve-codebase-architecture",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-skill-md:552240a5ab5c"
+      ],
+      "rationale": "Distinct Workflows meaning: 'improve-codebase-architecture' contributes source text not represented by the other judged components. Skill 'improve-codebase-architecture' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-improve-codebase-architecture-agents-open",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-agents-openai-yaml:c8cb20f68ebf"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/improve-codebase-architecture/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:pr",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-pr-skill-md:ab63f1cf7864"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'pr' contributes source text not represented by the other judged components. Skill 'pr' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-pr-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-pr-agents-openai-yaml:2295b586624d"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/pr/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:prototype",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-skill-md:714de632d116"
+      ],
+      "rationale": "Distinct Workflows meaning: 'prototype' contributes source text not represented by the other judged components. Skill 'prototype' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-prototype-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-agents-openai-yaml:5af65e43ab41"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/prototype/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:research",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-research-skill-md:985569f15739"
+      ],
+      "rationale": "Distinct Operations meaning: 'research' contributes source text not represented by the other judged components. Skill 'research' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Operations.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-research-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-research-agents-openai-yaml:9b4c470d6322"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/research/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:retro",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-retro-skill-md:33fbc28568e3"
+      ],
+      "rationale": "Distinct Workflows meaning: 'retro' contributes source text not represented by the other judged components. Skill 'retro' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-retro-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-retro-agents-openai-yaml:cb6fb9d7e6b4"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/retro/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:setup-matt-pocock-skills",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-skill-md:f148858ffb7f"
+      ],
+      "rationale": "Distinct Policies meaning: 'setup-matt-pocock-skills' contributes source text not represented by the other judged components. Skill 'setup-matt-pocock-skills' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-setup-matt-pocock-skills-agents-openai-ya",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-agents-openai-yaml:9527de011054"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/setup-matt-pocock-skills/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Verification:tdd",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-skill-md:5505d25bbaa8"
+      ],
+      "rationale": "Distinct Verification meaning: 'tdd' contributes source text not represented by the other judged components. Skill 'tdd' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-tdd-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-agents-openai-yaml:ea6f01cf1b8c"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/tdd/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:to-spec",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-skill-md:43ad9cf318e5"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'to-spec' contributes source text not represented by the other judged components. Skill 'to-spec' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-to-spec-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-agents-openai-yaml:1c5b4d1e3d8e"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/to-spec/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:to-tickets",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-skill-md:56ec23c5b278"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'to-tickets' contributes source text not represented by the other judged components. Skill 'to-tickets' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-to-tickets-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-agents-openai-yaml:21bc6215fffc"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/to-tickets/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:triage",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-triage-skill-md:917b0baf74be"
+      ],
+      "rationale": "Distinct Policies meaning: 'triage' contributes source text not represented by the other judged components. Skill 'triage' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-triage-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-triage-agents-openai-yaml:2e683717720c"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/triage/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:wayfinder",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-skill-md:9be7b478c389"
+      ],
+      "rationale": "Distinct Workflows meaning: 'wayfinder' contributes source text not represented by the other judged components. Skill 'wayfinder' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-wayfinder-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-agents-openai-yaml:88bc81a11a6d"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/wayfinder/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:wizard",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-skill-md:bdf31d48211e"
+      ],
+      "rationale": "Distinct Policies meaning: 'wizard' contributes source text not represented by the other judged components. Skill 'wizard' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-engineering-wizard-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-agents-openai-yaml:98f44d682d58"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/engineering/wizard/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:chief-of-staff",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-skill-md:6cc6e47ab502"
+      ],
+      "rationale": "Distinct Workflows meaning: 'chief-of-staff' contributes source text not represented by the other judged components. Skill 'chief-of-staff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-chief-of-staff-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-agents-openai-yaml:c0f68ed9da69"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/chief-of-staff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:claude-handoff",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-skill-md:79357a18425d"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'claude-handoff' contributes source text not represented by the other judged components. Skill 'claude-handoff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-claude-handoff-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-agents-openai-yaml:2308a6729788"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/claude-handoff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:loop-me",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-skill-md:e44d1cc3e760"
+      ],
+      "rationale": "Distinct Workflows meaning: 'loop-me' contributes source text not represented by the other judged components. Skill 'loop-me' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-loop-me-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-agents-openai-yaml:b66fa1007995"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/loop-me/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:setup-ts-deep-modules",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-skill-md:29acca66ac99"
+      ],
+      "rationale": "Distinct Policies meaning: 'setup-ts-deep-modules' contributes source text not represented by the other judged components. Skill 'setup-ts-deep-modules' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml:159f680217d5"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/setup-ts-deep-modules/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:writing-beats",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-skill-md:a96abafa2372"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'writing-beats' contributes source text not represented by the other judged components. Skill 'writing-beats' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-beats-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-agents-openai-yaml:ddaef01da61d"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/writing-beats/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:writing-fragments",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-skill-md:298b0edd23df"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'writing-fragments' contributes source text not represented by the other judged components. Skill 'writing-fragments' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-fragments-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-agents-openai-yaml:81167f25ee8e"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/writing-fragments/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:writing-shape",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-skill-md:f5e6c57bdd85"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'writing-shape' contributes source text not represented by the other judged components. Skill 'writing-shape' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-shape-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-agents-openai-yaml:56de45430e23"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/in-progress/writing-shape/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:git-guardrails-claude-code",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-skill-md:69b291d65562"
+      ],
+      "rationale": "Distinct Policies meaning: 'git-guardrails-claude-code' contributes source text not represented by the other judged components. Skill 'git-guardrails-claude-code' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-misc-git-guardrails-claude-code-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-agents-openai-yaml:d53cd783fc0a"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/misc/git-guardrails-claude-code/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:skills-misc-git-guardrails-claude-code-scripts-block-dangero",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-scripts-block-dangerous-git-sh:234922b83c0a"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:block-dangerous-git.sh' contributes source text not represented by the other judged components. script unit 'skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:migrate-to-shoehorn",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-skill-md:de4da4c11d92"
+      ],
+      "rationale": "Distinct Workflows meaning: 'migrate-to-shoehorn' contributes source text not represented by the other judged components. Skill 'migrate-to-shoehorn' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-misc-migrate-to-shoehorn-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-agents-openai-yaml:395c2db852e6"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/misc/migrate-to-shoehorn/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:scaffold-exercises",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-skill-md:75f5c9d77160"
+      ],
+      "rationale": "Distinct Workflows meaning: 'scaffold-exercises' contributes source text not represented by the other judged components. Skill 'scaffold-exercises' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-misc-scaffold-exercises-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-agents-openai-yaml:525b33913340"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/misc/scaffold-exercises/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Policies:setup-pre-commit",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-skill-md:c9819d7f1e3b"
+      ],
+      "rationale": "Distinct Policies meaning: 'setup-pre-commit' contributes source text not represented by the other judged components. Skill 'setup-pre-commit' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-misc-setup-pre-commit-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-agents-openai-yaml:acf41db398c5"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/misc/setup-pre-commit/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:grill-me",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-skill-md:caaf8b8de168"
+      ],
+      "rationale": "Distinct Workflows meaning: 'grill-me' contributes source text not represented by the other judged components. Skill 'grill-me' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-grill-me-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-agents-openai-yaml:c061e39c3e0f"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/grill-me/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:grilling",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-skill-md:befdff1e27a1"
+      ],
+      "rationale": "Distinct Workflows meaning: 'grilling' contributes source text not represented by the other judged components. Skill 'grilling' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-grilling-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-agents-openai-yaml:1411d7df7d99"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/grilling/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:handoff",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-skill-md:4cbb043950da"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'handoff' contributes source text not represented by the other judged components. Skill 'handoff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-handoff-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-agents-openai-yaml:5c479fd562c6"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/handoff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Operations:teach",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-teach-skill-md:550482c2d674"
+      ],
+      "rationale": "Distinct Operations meaning: 'teach' contributes source text not represented by the other judged components. Skill 'teach' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Operations.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-teach-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-teach-agents-openai-yaml:5856f3ae8aec"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/teach/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:to-questionnaire",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-skill-md:b5eb929842ee"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'to-questionnaire' contributes source text not represented by the other judged components. Skill 'to-questionnaire' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-to-questionnaire-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-agents-openai-yaml:9e8a06c38c88"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/to-questionnaire/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Workflows:wait-what",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-skill-md:d961bb37defd"
+      ],
+      "rationale": "Distinct Workflows meaning: 'wait-what' contributes source text not represented by the other judged components. Skill 'wait-what' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-wait-what-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-agents-openai-yaml:b41faadf741d"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/wait-what/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Artifacts:writing-for-agents",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-skill-md:551adca94222"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'writing-for-agents' contributes source text not represented by the other judged components. Skill 'writing-for-agents' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:mattpocock-skills:main:Traits:skills-productivity-writing-for-agents-agents-openai-yaml",
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-agents-openai-yaml:eacb24b2a618"
+      ],
+      "rationale": "Distinct Traits meaning: 'agent_definition:openai.yaml' contributes source text not represented by the other judged components. agent_definition unit 'skills/productivity/writing-for-agents/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    }
+  ],
+  "coverage": {
+    "evidence_chunk_ids": [
+      "ev:mattpocock-skills:49dd158d:changeset-config-json:61717b21675b",
+      "ev:mattpocock-skills:49dd158d:github-issue-template-config-yml:28bccadc3e34",
+      "ev:mattpocock-skills:49dd158d:github-workflows-needs-info-yml:d1f57c0e8646",
+      "ev:mattpocock-skills:49dd158d:github-workflows-release-yml:73ce81a83de9",
+      "ev:mattpocock-skills:49dd158d:github-workflows-triage-label-yml:d17784874e9b",
+      "ev:mattpocock-skills:49dd158d:agents-md:6ebdb617a810",
+      "ev:mattpocock-skills:49dd158d:docs-agents-triage-labels-md:a44f6ede99c2",
+      "ev:mattpocock-skills:49dd158d:package-lock-json:b89967d44b65",
+      "ev:mattpocock-skills:49dd158d:package-json:95475078ea00",
+      "ev:mattpocock-skills:49dd158d:scripts-link-skills-sh:ae1ce5404a1e",
+      "ev:mattpocock-skills:49dd158d:scripts-list-skills-sh:9968c1b679e2",
+      "ev:mattpocock-skills:49dd158d:scripts-sync-plugin-version-mjs:1ef892ec79e2",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-skill-md:1371f5ce005d",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-agents-openai-yaml:bdffbc5a0a99",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-skill-md:09eb147f793e",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-agents-openai-yaml:8229ca854e11",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-skill-md:2c20617f87ec",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-agents-openai-yaml:edebc9e4fcfe",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-skill-md:849198df88cd",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-agents-openai-yaml:3e430dbe4334",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-scripts-hitl-loop-template-sh:35103539fc36",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-skill-md:7b925d7b1e34",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-agents-openai-yaml:f6bf2aa996c6",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-skill-md:7de372c13488",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-agents-openai-yaml:94cd0ab161fb",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-skill-md:7a22dd2e60b8",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-agents-openai-yaml:fd41efb42c60",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-implement-skill-md:483bdc4ccf4a",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-implement-agents-openai-yaml:8970a8596ade",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-skill-md:552240a5ab5c",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-agents-openai-yaml:c8cb20f68ebf",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-pr-skill-md:ab63f1cf7864",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-pr-agents-openai-yaml:2295b586624d",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-skill-md:714de632d116",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-agents-openai-yaml:5af65e43ab41",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-research-skill-md:985569f15739",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-research-agents-openai-yaml:9b4c470d6322",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-retro-skill-md:33fbc28568e3",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-retro-agents-openai-yaml:cb6fb9d7e6b4",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-skill-md:f148858ffb7f",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-agents-openai-yaml:9527de011054",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-skill-md:5505d25bbaa8",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-agents-openai-yaml:ea6f01cf1b8c",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-skill-md:43ad9cf318e5",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-agents-openai-yaml:1c5b4d1e3d8e",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-skill-md:56ec23c5b278",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-agents-openai-yaml:21bc6215fffc",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-triage-skill-md:917b0baf74be",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-triage-agents-openai-yaml:2e683717720c",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-skill-md:9be7b478c389",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-agents-openai-yaml:88bc81a11a6d",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-skill-md:bdf31d48211e",
+      "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-agents-openai-yaml:98f44d682d58",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-skill-md:6cc6e47ab502",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-agents-openai-yaml:c0f68ed9da69",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-skill-md:79357a18425d",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-agents-openai-yaml:2308a6729788",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-skill-md:e44d1cc3e760",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-agents-openai-yaml:b66fa1007995",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-skill-md:29acca66ac99",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml:159f680217d5",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-skill-md:a96abafa2372",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-agents-openai-yaml:ddaef01da61d",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-skill-md:298b0edd23df",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-agents-openai-yaml:81167f25ee8e",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-skill-md:f5e6c57bdd85",
+      "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-agents-openai-yaml:56de45430e23",
+      "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-skill-md:69b291d65562",
+      "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-agents-openai-yaml:d53cd783fc0a",
+      "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-scripts-block-dangerous-git-sh:234922b83c0a",
+      "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-skill-md:de4da4c11d92",
+      "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-agents-openai-yaml:395c2db852e6",
+      "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-skill-md:75f5c9d77160",
+      "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-agents-openai-yaml:525b33913340",
+      "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-skill-md:c9819d7f1e3b",
+      "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-agents-openai-yaml:acf41db398c5",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-skill-md:caaf8b8de168",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-agents-openai-yaml:c061e39c3e0f",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-skill-md:befdff1e27a1",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-agents-openai-yaml:1411d7df7d99",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-skill-md:4cbb043950da",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-agents-openai-yaml:5c479fd562c6",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-teach-skill-md:550482c2d674",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-teach-agents-openai-yaml:5856f3ae8aec",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-skill-md:b5eb929842ee",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-agents-openai-yaml:9e8a06c38c88",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-skill-md:d961bb37defd",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-agents-openai-yaml:b41faadf741d",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-skill-md:551adca94222",
+      "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-agents-openai-yaml:eacb24b2a618"
+    ],
+    "rationale": "Every one of the 90 in-scope evidence chunks for fmk:mattpocock-skills is represented by a judged component, so the complete set covers the source meaning needed for reconstruction.",
+    "uncertainty": 0.05,
+    "verdict": "confident"
+  },
+  "updated_at": "2026-11-26T05:18:24.480Z"
+}

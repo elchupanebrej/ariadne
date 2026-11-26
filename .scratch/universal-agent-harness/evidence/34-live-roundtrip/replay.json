@@ -1,0 +1,70 @@
+{
+  "schema": "ariadne.live-roundtrip-replay/1",
+  "fixture_scope": "live-external-judgment",
+  "date": "2026-11-26",
+  "source_commits": {
+    "fmk:mattpocock-skills": "49dd158d1076134a641b33efb035946536778336",
+    "fmk:obra-superpowers": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+  },
+  "judgment_files": {
+    "base_decomposition": "judgments/mattpocock-skills-decomposition.json",
+    "target_decomposition": "judgments/superpowers-decomposition.json",
+    "base_basis": "judgments/mattpocock-skills-basis.json",
+    "target_basis": "judgments/superpowers-basis.json",
+    "core": "judgments/core-classification.json",
+    "roundtrip": "judgments/roundtrip-judgments.json"
+  },
+  "expected": {
+    "manifest": {
+      "base": {
+        "tracked_file_count": 190,
+        "chunk_count": 90,
+        "remainder_slices": 100
+      },
+      "target": {
+        "tracked_file_count": 238,
+        "chunk_count": 55,
+        "remainder_slices": 183
+      }
+    },
+    "canonical_components": {
+      "base_count": 90,
+      "target_count": 55,
+      "base_relationship_count": 8,
+      "target_relationship_count": 4
+    },
+    "semantic_basis": {
+      "base_successful": true,
+      "target_successful": true
+    },
+    "semantic_core_and_extensions": {
+      "core_equivalences_count": 9,
+      "base_extensions_count": 81,
+      "target_extensions_count": 46,
+      "shared_pool_count": 127
+    },
+    "reconstruction": {
+      "base": {
+        "file_count": 190,
+        "unit_count": 90,
+        "remainder_slice_count": 100,
+        "integrity": "verified"
+      },
+      "target": {
+        "file_count": 238,
+        "unit_count": 55,
+        "remainder_slice_count": 183,
+        "integrity": "verified"
+      }
+    },
+    "roundtrip": {
+      "complete": true,
+      "base_skill_count": 38,
+      "target_skill_count": 15,
+      "total_skills": 53,
+      "equivalent_count": 53,
+      "uncertain": 0,
+      "negative": 0
+    }
+  }
+}

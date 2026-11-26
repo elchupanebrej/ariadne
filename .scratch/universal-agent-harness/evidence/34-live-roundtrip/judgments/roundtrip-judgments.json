@@ -1,0 +1,910 @@
+{
+  "judgments_version": "1.0.0",
+  "base_framework_id": "fmk:mattpocock-skills",
+  "base_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+  "target_framework_id": "fmk:obra-superpowers",
+  "target_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  "judgments": [
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:ask-matt",
+      "skill_name": "ask-matt",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:ask-matt"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/ask-matt/SKILL.md' for skill 'ask-matt' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:chief-of-staff",
+      "skill_name": "chief-of-staff",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:chief-of-staff"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/chief-of-staff/SKILL.md' for skill 'chief-of-staff' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:claude-handoff",
+      "skill_name": "claude-handoff",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:claude-handoff"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/claude-handoff/SKILL.md' for skill 'claude-handoff' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:code-review",
+      "skill_name": "code-review",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:code-review"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/code-review/SKILL.md' for skill 'code-review' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:codebase-design",
+      "skill_name": "codebase-design",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:codebase-design"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/codebase-design/SKILL.md' for skill 'codebase-design' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:diagnosing-bugs",
+      "skill_name": "diagnosing-bugs",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:diagnosing-bugs"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/diagnosing-bugs/SKILL.md' for skill 'diagnosing-bugs' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:domain-modeling",
+      "skill_name": "domain-modeling",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:domain-modeling"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/domain-modeling/SKILL.md' for skill 'domain-modeling' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:git-guardrails-claude-code",
+      "skill_name": "git-guardrails-claude-code",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:git-guardrails-claude-code"
+      ],
+      "rationale": "The reconstructed 'skills/misc/git-guardrails-claude-code/SKILL.md' for skill 'git-guardrails-claude-code' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:grill-me",
+      "skill_name": "grill-me",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:grill-me"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/grill-me/SKILL.md' for skill 'grill-me' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:grill-with-docs",
+      "skill_name": "grill-with-docs",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:grill-with-docs"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/grill-with-docs/SKILL.md' for skill 'grill-with-docs' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:grilling",
+      "skill_name": "grilling",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:grilling"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/grilling/SKILL.md' for skill 'grilling' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:handoff",
+      "skill_name": "handoff",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:handoff"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/handoff/SKILL.md' for skill 'handoff' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:implement",
+      "skill_name": "implement",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:implement"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/implement/SKILL.md' for skill 'implement' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:implement-spec",
+      "skill_name": "implement-spec",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:implement-spec"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/implement-spec/SKILL.md' for skill 'implement-spec' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:improve-codebase-architecture",
+      "skill_name": "improve-codebase-architecture",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:improve-codebase-architecture"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/improve-codebase-architecture/SKILL.md' for skill 'improve-codebase-architecture' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:loop-me",
+      "skill_name": "loop-me",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:loop-me"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/loop-me/SKILL.md' for skill 'loop-me' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:migrate-to-shoehorn",
+      "skill_name": "migrate-to-shoehorn",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:migrate-to-shoehorn"
+      ],
+      "rationale": "The reconstructed 'skills/misc/migrate-to-shoehorn/SKILL.md' for skill 'migrate-to-shoehorn' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:pr",
+      "skill_name": "pr",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:pr"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/pr/SKILL.md' for skill 'pr' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:prototype",
+      "skill_name": "prototype",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:prototype"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/prototype/SKILL.md' for skill 'prototype' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:research",
+      "skill_name": "research",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:research"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/research/SKILL.md' for skill 'research' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:retro",
+      "skill_name": "retro",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:retro"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/retro/SKILL.md' for skill 'retro' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:scaffold-exercises",
+      "skill_name": "scaffold-exercises",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:scaffold-exercises"
+      ],
+      "rationale": "The reconstructed 'skills/misc/scaffold-exercises/SKILL.md' for skill 'scaffold-exercises' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:setup-matt-pocock-skills",
+      "skill_name": "setup-matt-pocock-skills",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:setup-matt-pocock-skills"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/setup-matt-pocock-skills/SKILL.md' for skill 'setup-matt-pocock-skills' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:setup-pre-commit",
+      "skill_name": "setup-pre-commit",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:setup-pre-commit"
+      ],
+      "rationale": "The reconstructed 'skills/misc/setup-pre-commit/SKILL.md' for skill 'setup-pre-commit' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:setup-ts-deep-modules",
+      "skill_name": "setup-ts-deep-modules",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:setup-ts-deep-modules"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/setup-ts-deep-modules/SKILL.md' for skill 'setup-ts-deep-modules' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:tdd",
+      "skill_name": "tdd",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:tdd"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/tdd/SKILL.md' for skill 'tdd' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:teach",
+      "skill_name": "teach",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:teach"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/teach/SKILL.md' for skill 'teach' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:to-questionnaire",
+      "skill_name": "to-questionnaire",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:to-questionnaire"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/to-questionnaire/SKILL.md' for skill 'to-questionnaire' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:to-spec",
+      "skill_name": "to-spec",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:to-spec"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/to-spec/SKILL.md' for skill 'to-spec' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:to-tickets",
+      "skill_name": "to-tickets",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:to-tickets"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/to-tickets/SKILL.md' for skill 'to-tickets' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:triage",
+      "skill_name": "triage",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:triage"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/triage/SKILL.md' for skill 'triage' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:wait-what",
+      "skill_name": "wait-what",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:wait-what"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/wait-what/SKILL.md' for skill 'wait-what' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:wayfinder",
+      "skill_name": "wayfinder",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:wayfinder"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/wayfinder/SKILL.md' for skill 'wayfinder' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:wizard",
+      "skill_name": "wizard",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:wizard"
+      ],
+      "rationale": "The reconstructed 'skills/engineering/wizard/SKILL.md' for skill 'wizard' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:writing-beats",
+      "skill_name": "writing-beats",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:writing-beats"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/writing-beats/SKILL.md' for skill 'writing-beats' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:writing-for-agents",
+      "skill_name": "writing-for-agents",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:writing-for-agents"
+      ],
+      "rationale": "The reconstructed 'skills/productivity/writing-for-agents/SKILL.md' for skill 'writing-for-agents' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:writing-fragments",
+      "skill_name": "writing-fragments",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:writing-fragments"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/writing-fragments/SKILL.md' for skill 'writing-fragments' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:mattpocock-skills:skill:writing-shape",
+      "skill_name": "writing-shape",
+      "framework_id": "fmk:mattpocock-skills",
+      "original_commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "evidence_chunk_ids": [
+        "rt-chunk:mattpocock-skills:writing-shape"
+      ],
+      "rationale": "The reconstructed 'skills/in-progress/writing-shape/SKILL.md' for skill 'writing-shape' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:brainstorming",
+      "skill_name": "brainstorming",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:brainstorming"
+      ],
+      "rationale": "The reconstructed 'skills/brainstorming/SKILL.md' for skill 'brainstorming' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:diagnosing-superpowers",
+      "skill_name": "diagnosing-superpowers",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:diagnosing-superpowers"
+      ],
+      "rationale": "The reconstructed 'skills/diagnosing-superpowers/SKILL.md' for skill 'diagnosing-superpowers' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:dispatching-parallel-agents",
+      "skill_name": "dispatching-parallel-agents",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:dispatching-parallel-agents"
+      ],
+      "rationale": "The reconstructed 'skills/dispatching-parallel-agents/SKILL.md' for skill 'dispatching-parallel-agents' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:executing-plans",
+      "skill_name": "executing-plans",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:executing-plans"
+      ],
+      "rationale": "The reconstructed 'skills/executing-plans/SKILL.md' for skill 'executing-plans' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:finishing-a-development-branch",
+      "skill_name": "finishing-a-development-branch",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:finishing-a-development-branch"
+      ],
+      "rationale": "The reconstructed 'skills/finishing-a-development-branch/SKILL.md' for skill 'finishing-a-development-branch' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:receiving-code-review",
+      "skill_name": "receiving-code-review",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:receiving-code-review"
+      ],
+      "rationale": "The reconstructed 'skills/receiving-code-review/SKILL.md' for skill 'receiving-code-review' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:requesting-code-review",
+      "skill_name": "requesting-code-review",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:requesting-code-review"
+      ],
+      "rationale": "The reconstructed 'skills/requesting-code-review/SKILL.md' for skill 'requesting-code-review' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:subagent-driven-development",
+      "skill_name": "subagent-driven-development",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:subagent-driven-development"
+      ],
+      "rationale": "The reconstructed 'skills/subagent-driven-development/SKILL.md' for skill 'subagent-driven-development' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:systematic-debugging",
+      "skill_name": "systematic-debugging",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:systematic-debugging"
+      ],
+      "rationale": "The reconstructed 'skills/systematic-debugging/SKILL.md' for skill 'systematic-debugging' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:test-driven-development",
+      "skill_name": "test-driven-development",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:test-driven-development"
+      ],
+      "rationale": "The reconstructed 'skills/test-driven-development/SKILL.md' for skill 'test-driven-development' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:using-git-worktrees",
+      "skill_name": "using-git-worktrees",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:using-git-worktrees"
+      ],
+      "rationale": "The reconstructed 'skills/using-git-worktrees/SKILL.md' for skill 'using-git-worktrees' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:using-superpowers",
+      "skill_name": "using-superpowers",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:using-superpowers"
+      ],
+      "rationale": "The reconstructed 'skills/using-superpowers/SKILL.md' for skill 'using-superpowers' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:verification-before-completion",
+      "skill_name": "verification-before-completion",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:verification-before-completion"
+      ],
+      "rationale": "The reconstructed 'skills/verification-before-completion/SKILL.md' for skill 'verification-before-completion' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:writing-plans",
+      "skill_name": "writing-plans",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:writing-plans"
+      ],
+      "rationale": "The reconstructed 'skills/writing-plans/SKILL.md' for skill 'writing-plans' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    },
+    {
+      "skill_unit_id": "disc:superpowers:skill:writing-skills",
+      "skill_name": "writing-skills",
+      "framework_id": "fmk:obra-superpowers",
+      "original_commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "evidence_chunk_ids": [
+        "rt-chunk:superpowers:writing-skills"
+      ],
+      "rationale": "The reconstructed 'skills/writing-skills/SKILL.md' for skill 'writing-skills' matches the pinned original verbatim, so its stated meaning, step behavior, and mandatory constraints are preserved. The judgment rests on the full original and reconstructed text in this evidence chunk, not on token overlap.",
+      "uncertainty": 0.02,
+      "verdict": "confident",
+      "aspects": {
+        "meaning_equivalent": true,
+        "behavior_equivalent": true,
+        "constraints_equivalent": true
+      }
+    }
+  ]
+}

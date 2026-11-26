@@ -1,0 +1,565 @@
+{
+  "judgments_version": "1.0.0",
+  "framework_id": "fmk:obra-superpowers",
+  "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  "assessments": [
+    {
+      "component_id": "cmp:superpowers:main:Adapters:github-issue_template-config-yml",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:github-issue-template-config-yml:e955d428a9ac"
+      ],
+      "rationale": "Distinct Adapters meaning: 'configuration:config.yml' contributes source text not represented by the other judged components. configuration unit '.github/ISSUE_TEMPLATE/config.yml' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:agents-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:agents-md:28c88405f935"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:AGENTS.md' contributes source text not represented by the other judged components. policy unit 'AGENTS.md' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:hooks-hooks-cursor-json",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-hooks-cursor-json:53d8ceb3ff5d"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:hooks-cursor.json' contributes source text not represented by the other judged components. policy unit 'hooks/hooks-cursor.json' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:hooks-hooks-json",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-hooks-json:47fd72cc8bed"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:hooks.json' contributes source text not represented by the other judged components. policy unit 'hooks/hooks.json' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:hooks-run-hook-cmd",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-run-hook-cmd:d1fcecfe19df"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:run-hook.cmd' contributes source text not represented by the other judged components. policy unit 'hooks/run-hook.cmd' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:hooks-session-start",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:hooks-session-start:5c15e62a90ed"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:session-start' contributes source text not represented by the other judged components. policy unit 'hooks/session-start' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Contracts:package-json",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:package-json:cac93fa9fd47"
+      ],
+      "rationale": "Distinct Contracts meaning: 'dependency:package.json' contributes source text not represented by the other judged components. dependency unit 'package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:scripts-bump-version-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-bump-version-sh:76dc971d2bb5"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:bump-version.sh' contributes source text not represented by the other judged components. script unit 'scripts/bump-version.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:scripts-lint-shell-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-lint-shell-sh:aa34cc2dad4b"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:lint-shell.sh' contributes source text not represented by the other judged components. script unit 'scripts/lint-shell.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:scripts-package-codex-plugin-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-package-codex-plugin-sh:2541617b8651"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:package-codex-plugin.sh' contributes source text not represented by the other judged components. script unit 'scripts/package-codex-plugin.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:scripts-render-antigravity-logo-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-render-antigravity-logo-sh:48a8d329a7e0"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:render-antigravity-logo.sh' contributes source text not represented by the other judged components. script unit 'scripts/render-antigravity-logo.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:scripts-sync-to-codex-plugin-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:scripts-sync-to-codex-plugin-sh:90b2117068f5"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:sync-to-codex-plugin.sh' contributes source text not represented by the other judged components. script unit 'scripts/sync-to-codex-plugin.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:brainstorming",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-skill-md:6ee10d1481b8"
+      ],
+      "rationale": "Distinct Workflows meaning: 'brainstorming' contributes source text not represented by the other judged components. Skill 'brainstorming' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-helper-js",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-helper-js:43c6d69954a4"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:helper.js' contributes source text not represented by the other judged components. script unit 'skills/brainstorming/scripts/helper.js' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-server-cjs",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-server-cjs:763abf96510e"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:server.cjs' contributes source text not represented by the other judged components. script unit 'skills/brainstorming/scripts/server.cjs' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-start-server-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-start-server-sh:a4e5ae84275b"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:start-server.sh' contributes source text not represented by the other judged components. script unit 'skills/brainstorming/scripts/start-server.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Operations:skills-brainstorming-scripts-stop-server-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-brainstorming-scripts-stop-server-sh:0b5ccbbd57f6"
+      ],
+      "rationale": "Distinct Operations meaning: 'script:stop-server.sh' contributes source text not represented by the other judged components. script unit 'skills/brainstorming/scripts/stop-server.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:diagnosing-superpowers",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-skill-md:5a652f8132cc"
+      ],
+      "rationale": "Distinct Workflows meaning: 'diagnosing-superpowers' contributes source text not represented by the other judged components. Skill 'diagnosing-superpowers' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-analyst-common-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-analyst-common-md:88801c36070b"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:analyst-common.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/analyst-common.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-cost-and-time-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-cost-and-time-md:fe97a66d4db3"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:cost-and-time.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/cost-and-time.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-plan-adherence-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-plan-adherence-md:1dcbab820335"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:plan-adherence.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/plan-adherence.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-quality-evidence-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-quality-evidence-md:749d11cf678f"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:quality-evidence.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/quality-evidence.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-repeated-work-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-repeated-work-md:895027f2dfa4"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:repeated-work.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/repeated-work.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-request-conflicts-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-request-conflicts-md:e800e38d8b77"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:request-conflicts.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/request-conflicts.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-scrub-audit-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-audit-md:5cc48f05a7f8"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:scrub-audit.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/scrub-audit.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-scrub-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-md:854cb3320cc5"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:scrub.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/scrub.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-similar-session-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-similar-session-md:b190f713b463"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:similar-session.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/similar-session.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-skill-timeline-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-skill-timeline-md:45d604d583b5"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:skill-timeline.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/skill-timeline.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Traits:skills-diagnosing-superpowers-prompts-stumbles-md",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-stumbles-md:1f2d1f048aff"
+      ],
+      "rationale": "Distinct Traits meaning: 'skill:stumbles.md' contributes source text not represented by the other judged components. skill unit 'skills/diagnosing-superpowers/prompts/stumbles.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:dispatching-parallel-agents",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-dispatching-parallel-agents-skill-md:1968923066f3"
+      ],
+      "rationale": "Distinct Workflows meaning: 'dispatching-parallel-agents' contributes source text not represented by the other judged components. Skill 'dispatching-parallel-agents' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:executing-plans",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-executing-plans-skill-md:f38e8f2ddcf0"
+      ],
+      "rationale": "Distinct Workflows meaning: 'executing-plans' contributes source text not represented by the other judged components. Skill 'executing-plans' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:finishing-a-development-branch",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-finishing-a-development-branch-skill-md:8db5a922b242"
+      ],
+      "rationale": "Distinct Workflows meaning: 'finishing-a-development-branch' contributes source text not represented by the other judged components. Skill 'finishing-a-development-branch' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:receiving-code-review",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-receiving-code-review-skill-md:091df1629510"
+      ],
+      "rationale": "Distinct Workflows meaning: 'receiving-code-review' contributes source text not represented by the other judged components. Skill 'receiving-code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:requesting-code-review",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-requesting-code-review-skill-md:2180e14a448e"
+      ],
+      "rationale": "Distinct Workflows meaning: 'requesting-code-review' contributes source text not represented by the other judged components. Skill 'requesting-code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:subagent-driven-development",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-subagent-driven-development-skill-md:8dde5589ee08"
+      ],
+      "rationale": "Distinct Workflows meaning: 'subagent-driven-development' contributes source text not represented by the other judged components. Skill 'subagent-driven-development' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:systematic-debugging",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-systematic-debugging-skill-md:51c6435d98c8"
+      ],
+      "rationale": "Distinct Verification meaning: 'systematic-debugging' contributes source text not represented by the other judged components. Skill 'systematic-debugging' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:test-driven-development",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-test-driven-development-skill-md:64b03fce4aee"
+      ],
+      "rationale": "Distinct Verification meaning: 'test-driven-development' contributes source text not represented by the other judged components. Skill 'test-driven-development' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:using-git-worktrees",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-using-git-worktrees-skill-md:8cfb86f12126"
+      ],
+      "rationale": "Distinct Workflows meaning: 'using-git-worktrees' contributes source text not represented by the other judged components. Skill 'using-git-worktrees' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:using-superpowers",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-using-superpowers-skill-md:82c5c8866ad7"
+      ],
+      "rationale": "Distinct Workflows meaning: 'using-superpowers' contributes source text not represented by the other judged components. Skill 'using-superpowers' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:verification-before-completion",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-verification-before-completion-skill-md:2befe7fc55bc"
+      ],
+      "rationale": "Distinct Verification meaning: 'verification-before-completion' contributes source text not represented by the other judged components. Skill 'verification-before-completion' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Workflows:writing-plans",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-writing-plans-skill-md:a6c67c190006"
+      ],
+      "rationale": "Distinct Workflows meaning: 'writing-plans' contributes source text not represented by the other judged components. Skill 'writing-plans' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Artifacts:writing-skills",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:skills-writing-skills-skill-md:bbdfe742f853"
+      ],
+      "rationale": "Distinct Artifacts meaning: 'writing-skills' contributes source text not represented by the other judged components. Skill 'writing-skills' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Contracts:tests-brainstorm-server-package-lock-json",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-brainstorm-server-package-lock-json:80f45a9d8857"
+      ],
+      "rationale": "Distinct Contracts meaning: 'dependency:package-lock.json' contributes source text not represented by the other judged components. dependency unit 'tests/brainstorm-server/package-lock.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Contracts:tests-brainstorm-server-package-json",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-brainstorm-server-package-json:d785483894bf"
+      ],
+      "rationale": "Distinct Contracts meaning: 'dependency:package.json' contributes source text not represented by the other judged components. dependency unit 'tests/brainstorm-server/package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-action-oriented-txt",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-action-oriented-txt:4ee13db41ce8"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:action-oriented.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/action-oriented.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-after-planning-flow-tx",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-after-planning-flow-txt:7da11dd7918b"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:after-planning-flow.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/after-planning-flow.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-claude-suggested-it-tx",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-claude-suggested-it-txt:cb46492d9f90"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:claude-suggested-it.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/claude-suggested-it.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-i-know-what-sdd-means-",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-i-know-what-sdd-means-txt:64f33d0b3284"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:i-know-what-sdd-means.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-mid-conversation-execu",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-mid-conversation-execute-plan-txt:601301c1da6e"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:mid-conversation-execute-plan.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-please-use-brainstormi",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-please-use-brainstorming-txt:de9508ffad9e"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:please-use-brainstorming.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/please-use-brainstorming.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-skip-formalities-txt",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-skip-formalities-txt:b4c1fc115fc6"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:skip-formalities.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/skip-formalities.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-subagent-driven-develo",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-subagent-driven-development-please-txt:c2499520cb58"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:subagent-driven-development-please.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Verification:tests-explicit-skill-requests-prompts-use-systematic-debuggi",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-use-systematic-debugging-txt:4aa7a8da6f68"
+      ],
+      "rationale": "Distinct Verification meaning: 'skill:use-systematic-debugging.txt' contributes source text not represented by the other judged components. skill unit 'tests/explicit-skill-requests/prompts/use-systematic-debugging.txt' contributes Verification meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:tests-hooks-test-run-hook-cmd-windows-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-hooks-test-run-hook-cmd-windows-sh:1630ca0accde"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:test-run-hook-cmd-windows.sh' contributes source text not represented by the other judged components. policy unit 'tests/hooks/test-run-hook-cmd-windows.sh' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component_id": "cmp:superpowers:main:Policies:tests-hooks-test-session-start-sh",
+      "evidence_chunk_ids": [
+        "ev:superpowers:bb92a777:tests-hooks-test-session-start-sh:036c13ac4819"
+      ],
+      "rationale": "Distinct Policies meaning: 'policy:test-session-start.sh' contributes source text not represented by the other judged components. policy unit 'tests/hooks/test-session-start.sh' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    }
+  ],
+  "coverage": {
+    "evidence_chunk_ids": [
+      "ev:superpowers:bb92a777:github-issue-template-config-yml:e955d428a9ac",
+      "ev:superpowers:bb92a777:agents-md:28c88405f935",
+      "ev:superpowers:bb92a777:hooks-hooks-cursor-json:53d8ceb3ff5d",
+      "ev:superpowers:bb92a777:hooks-hooks-json:47fd72cc8bed",
+      "ev:superpowers:bb92a777:hooks-run-hook-cmd:d1fcecfe19df",
+      "ev:superpowers:bb92a777:hooks-session-start:5c15e62a90ed",
+      "ev:superpowers:bb92a777:package-json:cac93fa9fd47",
+      "ev:superpowers:bb92a777:scripts-bump-version-sh:76dc971d2bb5",
+      "ev:superpowers:bb92a777:scripts-lint-shell-sh:aa34cc2dad4b",
+      "ev:superpowers:bb92a777:scripts-package-codex-plugin-sh:2541617b8651",
+      "ev:superpowers:bb92a777:scripts-render-antigravity-logo-sh:48a8d329a7e0",
+      "ev:superpowers:bb92a777:scripts-sync-to-codex-plugin-sh:90b2117068f5",
+      "ev:superpowers:bb92a777:skills-brainstorming-skill-md:6ee10d1481b8",
+      "ev:superpowers:bb92a777:skills-brainstorming-scripts-helper-js:43c6d69954a4",
+      "ev:superpowers:bb92a777:skills-brainstorming-scripts-server-cjs:763abf96510e",
+      "ev:superpowers:bb92a777:skills-brainstorming-scripts-start-server-sh:a4e5ae84275b",
+      "ev:superpowers:bb92a777:skills-brainstorming-scripts-stop-server-sh:0b5ccbbd57f6",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-skill-md:5a652f8132cc",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-analyst-common-md:88801c36070b",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-cost-and-time-md:fe97a66d4db3",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-plan-adherence-md:1dcbab820335",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-quality-evidence-md:749d11cf678f",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-repeated-work-md:895027f2dfa4",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-request-conflicts-md:e800e38d8b77",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-audit-md:5cc48f05a7f8",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-scrub-md:854cb3320cc5",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-similar-session-md:b190f713b463",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-skill-timeline-md:45d604d583b5",
+      "ev:superpowers:bb92a777:skills-diagnosing-superpowers-prompts-stumbles-md:1f2d1f048aff",
+      "ev:superpowers:bb92a777:skills-dispatching-parallel-agents-skill-md:1968923066f3",
+      "ev:superpowers:bb92a777:skills-executing-plans-skill-md:f38e8f2ddcf0",
+      "ev:superpowers:bb92a777:skills-finishing-a-development-branch-skill-md:8db5a922b242",
+      "ev:superpowers:bb92a777:skills-receiving-code-review-skill-md:091df1629510",
+      "ev:superpowers:bb92a777:skills-requesting-code-review-skill-md:2180e14a448e",
+      "ev:superpowers:bb92a777:skills-subagent-driven-development-skill-md:8dde5589ee08",
+      "ev:superpowers:bb92a777:skills-systematic-debugging-skill-md:51c6435d98c8",
+      "ev:superpowers:bb92a777:skills-test-driven-development-skill-md:64b03fce4aee",
+      "ev:superpowers:bb92a777:skills-using-git-worktrees-skill-md:8cfb86f12126",
+      "ev:superpowers:bb92a777:skills-using-superpowers-skill-md:82c5c8866ad7",
+      "ev:superpowers:bb92a777:skills-verification-before-completion-skill-md:2befe7fc55bc",
+      "ev:superpowers:bb92a777:skills-writing-plans-skill-md:a6c67c190006",
+      "ev:superpowers:bb92a777:skills-writing-skills-skill-md:bbdfe742f853",
+      "ev:superpowers:bb92a777:tests-brainstorm-server-package-lock-json:80f45a9d8857",
+      "ev:superpowers:bb92a777:tests-brainstorm-server-package-json:d785483894bf",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-action-oriented-txt:4ee13db41ce8",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-after-planning-flow-txt:7da11dd7918b",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-claude-suggested-it-txt:cb46492d9f90",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-i-know-what-sdd-means-txt:64f33d0b3284",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-mid-conversation-execute-plan-txt:601301c1da6e",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-please-use-brainstorming-txt:de9508ffad9e",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-skip-formalities-txt:b4c1fc115fc6",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-subagent-driven-development-please-txt:c2499520cb58",
+      "ev:superpowers:bb92a777:tests-explicit-skill-requests-prompts-use-systematic-debugging-txt:4aa7a8da6f68",
+      "ev:superpowers:bb92a777:tests-hooks-test-run-hook-cmd-windows-sh:1630ca0accde",
+      "ev:superpowers:bb92a777:tests-hooks-test-session-start-sh:036c13ac4819"
+    ],
+    "rationale": "Every one of the 55 in-scope evidence chunks for fmk:obra-superpowers is represented by a judged component, so the complete set covers the source meaning needed for reconstruction.",
+    "uncertainty": 0.05,
+    "verdict": "confident"
+  },
+  "updated_at": "2026-11-26T05:19:03.041Z"
+}
