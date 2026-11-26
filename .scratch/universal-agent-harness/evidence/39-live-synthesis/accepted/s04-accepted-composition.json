@@ -1,0 +1,1344 @@
+{
+  "composition_ref": "comp:run-d208bb4e564d2ff5:1795650219759",
+  "created_at": "2026-11-25T23:43:39.750Z",
+  "plan": {
+    "bundle_specs": {
+      "bundle:live:conflict-modes": {
+        "asset_refs": [],
+        "atom_instance_refs": [
+          "atom:skill:mattpocock-skills:tdd:core",
+          "atom:skill:superpowers:test-driven-development:core",
+          "atom:skill:mattpocock-skills:implement-spec:core",
+          "atom:skill:superpowers:subagent-driven-development:core",
+          "atom:skill:superpowers:executing-plans:core"
+        ],
+        "bundle_ref": "bundle:live:conflict-modes",
+        "capability_metadata": {
+          "description": "Mode-separated conflict policies from the live pinned-pair synthesis run",
+          "task_type": "composition"
+        },
+        "dependencies": [],
+        "entry_operation": "executeSelectedMode",
+        "single_responsibility_claim": "Explicit mode-separated policies for every judged conflict in the pinned synthesis pair",
+        "typed_contracts": {
+          "inputs": {
+            "selected_mode": "string"
+          },
+          "outputs": {
+            "applied_policies": "string[]"
+          }
+        }
+      }
+    },
+    "capability_contracts": {},
+    "conflict_resolutions": {
+      "atom:skill:mattpocock-skills:implement-spec:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core",
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+        ],
+        "rationale": "Keep Matt's orchestration as the parallel-worktree mode so isolated implementer subagents remain available without overriding the sequential controller mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "Parallelism is safe only when each implementer keeps its own worktree and branch.",
+        "winning_mode_ref": "mode:parallel-worktree-implementers"
+      },
+      "atom:skill:mattpocock-skills:tdd:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+        ],
+        "rationale": "Keep Matt's TDD policy as the review-stage-refactor mode so refactoring remains a review responsibility instead of re-entering the red-green loop.",
+        "resolution": "alternative_mode",
+        "uncertainty": "Teams that prefer in-loop refactoring should select the other TDD mode.",
+        "winning_mode_ref": "mode:tdd-review-refactor"
+      },
+      "atom:skill:superpowers:executing-plans:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md",
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' inline execution as the inline-plan mode so its no-subagent-per-task policy remains available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "This mode gives up fresh per-task contexts.",
+        "winning_mode_ref": "mode:inline-plan-execution"
+      },
+      "atom:skill:superpowers:subagent-driven-development:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' controller-led orchestration as the sequential-subagent mode so its no-parallel-implementers policy remains available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "This mode trades throughput for a simpler shared ledger.",
+        "winning_mode_ref": "mode:sequential-subagent-controller"
+      },
+      "atom:skill:superpowers:test-driven-development:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' TDD policy as the refactor-in-loop mode so the Iron Law and its refactor step remain available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "The review-stage TDD mode is the declared default for this composition.",
+        "winning_mode_ref": "mode:tdd-refactor-in-loop"
+      }
+    },
+    "core_ref": "core:run-d208bb4e564d2ff5:1795650219476",
+    "created_at": "2026-11-25T23:43:39.750Z",
+    "modes": {
+      "mode:inline-plan-execution": {
+        "body": "Execute the plan inline task by task with no implementer subagent per task and one fresh whole-branch review at the end.",
+        "is_default": false,
+        "mode_name": "inline-plan-execution",
+        "mode_ref": "mode:inline-plan-execution",
+        "predicate": {
+          "field": "execution_strategy",
+          "kind": "equals",
+          "value": "inline"
+        },
+        "typed_parameters": {}
+      },
+      "mode:parallel-worktree-implementers": {
+        "body": "Dispatch implementer subagents in the background on independent tickets, each in its own worktree, and merge through the integration branch.",
+        "is_default": false,
+        "mode_name": "parallel-worktree-implementers",
+        "mode_ref": "mode:parallel-worktree-implementers",
+        "predicate": {
+          "field": "execution_strategy",
+          "kind": "equals",
+          "value": "parallel-worktrees"
+        },
+        "typed_parameters": {}
+      },
+      "mode:sequential-subagent-controller": {
+        "body": "Run one controller-led implementer sequence with a shared ledger, never dispatching multiple implementation subagents in parallel.",
+        "is_default": false,
+        "mode_name": "sequential-subagent-controller",
+        "mode_ref": "mode:sequential-subagent-controller",
+        "predicate": {
+          "field": "execution_strategy",
+          "kind": "equals",
+          "value": "sequential-subagents"
+        },
+        "typed_parameters": {}
+      },
+      "mode:tdd-refactor-in-loop": {
+        "body": "Run the full red-green-refactor loop and keep every production change behind a failing test, preserving Superpowers' Iron Law.",
+        "is_default": false,
+        "mode_name": "tdd-refactor-in-loop",
+        "mode_ref": "mode:tdd-refactor-in-loop",
+        "predicate": {
+          "field": "tdd_refactor_stage",
+          "kind": "equals",
+          "value": "loop"
+        },
+        "typed_parameters": {}
+      },
+      "mode:tdd-review-refactor": {
+        "body": "Run red-green implementation slices and move refactoring into the review stage, preserving Matt's seam-confirmation rule.",
+        "is_default": true,
+        "mode_name": "tdd-review-refactor",
+        "mode_ref": "mode:tdd-review-refactor",
+        "predicate": {
+          "field": "tdd_refactor_stage",
+          "kind": "equals",
+          "value": "review"
+        },
+        "typed_parameters": {}
+      }
+    },
+    "plan_ref": "plan:run-d208bb4e564d2ff5:1795650219751",
+    "practice_dispositions": {},
+    "source_realizations": {
+      "skill:mattpocock-skills:ask-matt": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:ask-matt:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:ask-matt",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:chief-of-staff": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:chief-of-staff:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:chief-of-staff",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:claude-handoff": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:claude-handoff:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:claude-handoff",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:code-review": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:code-review:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:code-review",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:codebase-design": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:codebase-design:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:codebase-design",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:diagnosing-bugs": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:diagnosing-bugs:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:diagnosing-bugs",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:domain-modeling": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:domain-modeling:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:domain-modeling",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:git-guardrails-claude-code": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:git-guardrails-claude-code",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:grill-me": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:grill-me:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:grill-me",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:grill-with-docs": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:grill-with-docs:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:grill-with-docs",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:grilling": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:grilling:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:grilling",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:handoff": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:handoff:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:handoff",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:implement": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:implement:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:implement",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:implement-spec": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:implement-spec:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:implement-spec",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:improve-codebase-architecture": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:improve-codebase-architecture:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:improve-codebase-architecture",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:loop-me": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:loop-me:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:loop-me",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:migrate-to-shoehorn": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:migrate-to-shoehorn",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:pr": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:pr:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:pr",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:prototype": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:prototype:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:prototype",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:research": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:research:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:research",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:retro": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:retro:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:retro",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:scaffold-exercises": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:scaffold-exercises:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:scaffold-exercises",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:setup-matt-pocock-skills": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:setup-matt-pocock-skills",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:setup-pre-commit": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:setup-pre-commit:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:setup-pre-commit",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:setup-ts-deep-modules": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:setup-ts-deep-modules",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:tdd": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:tdd:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:tdd-review-refactor"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:tdd-review-refactor"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:tdd",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:teach": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:teach:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:teach",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:to-questionnaire": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:to-questionnaire:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:to-questionnaire",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:to-spec": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:to-spec:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:to-spec",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:to-tickets": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:to-tickets:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:to-tickets",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:triage": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:triage:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:triage",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:wait-what": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:wait-what:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:wait-what",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:wayfinder": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:wayfinder:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:wayfinder",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:wizard": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:wizard:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:wizard",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:writing-beats": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:writing-beats:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:writing-beats",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:writing-for-agents": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:writing-for-agents:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:writing-for-agents",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:writing-fragments": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:writing-fragments:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:writing-fragments",
+        "target_profile": "portable"
+      },
+      "skill:mattpocock-skills:writing-shape": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:mattpocock-skills:writing-shape:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:parallel-worktree-implementers"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:parallel-worktree-implementers"
+            }
+          }
+        ],
+        "source_skill_id": "skill:mattpocock-skills:writing-shape",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:brainstorming": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:brainstorming:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:brainstorming",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:diagnosing-superpowers": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:diagnosing-superpowers:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:diagnosing-superpowers",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:dispatching-parallel-agents": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:dispatching-parallel-agents:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:dispatching-parallel-agents",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:executing-plans": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:executing-plans:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:executing-plans",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:finishing-a-development-branch": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:finishing-a-development-branch:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:finishing-a-development-branch",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:receiving-code-review": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:receiving-code-review:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:receiving-code-review",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:requesting-code-review": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:requesting-code-review:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:requesting-code-review",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:subagent-driven-development": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:subagent-driven-development:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:subagent-driven-development",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:systematic-debugging": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:systematic-debugging:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:systematic-debugging",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:test-driven-development": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:test-driven-development:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:tdd-refactor-in-loop"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:tdd-refactor-in-loop"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:test-driven-development",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:using-git-worktrees": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:using-git-worktrees:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:using-git-worktrees",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:using-superpowers": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:using-superpowers:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:using-superpowers",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:verification-before-completion": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:verification-before-completion:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:verification-before-completion",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:writing-plans": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:writing-plans:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:writing-plans",
+        "target_profile": "portable"
+      },
+      "skill:superpowers:writing-skills": {
+        "context_mappings": {
+          "env": "context.env"
+        },
+        "covered_obligations": [
+          "ob:skill:superpowers:writing-skills:req_01"
+        ],
+        "delta_refs": [],
+        "mode_bindings": {
+          "active_mode": "mode:sequential-subagent-controller"
+        },
+        "ordered_bundle_instances": [
+          {
+            "bundle_ref": "bundle:live:conflict-modes",
+            "mode_bindings": {
+              "mode": "mode:sequential-subagent-controller"
+            }
+          }
+        ],
+        "source_skill_id": "skill:superpowers:writing-skills",
+        "target_profile": "portable"
+      }
+    }
+  },
+  "plan_root": "f6dbf51d91f2f210105a68dd68776ef0419f28eeb90f29ed6732c258b4fb3ee5"
+}

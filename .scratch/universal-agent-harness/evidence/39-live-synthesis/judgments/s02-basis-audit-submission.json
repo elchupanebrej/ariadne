@@ -1,0 +1,1270 @@
+{
+  "request_id": "8331d0aeef17c2e805616efd64c8f96d74b5aa0d6802ee8a15075a4c4f12a222",
+  "run_id": "run-d208bb4e564d2ff5",
+  "run_revision": "rev-002",
+  "kind": "basis-audit",
+  "submitter_id": "agent:live-external-judge-39",
+  "verdicts": {
+    "atom:skill:mattpocock-skills:ask-matt:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:ask-matt:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:ask-matt:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:ask-matt:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:chief-of-staff:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:chief-of-staff:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:chief-of-staff:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:chief-of-staff:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:claude-handoff:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:claude-handoff:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:claude-handoff:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:claude-handoff:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:code-review:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:code-review:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:code-review:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:code-review:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:codebase-design:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:codebase-design:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:codebase-design:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:codebase-design:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:diagnosing-bugs:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:diagnosing-bugs:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:diagnosing-bugs:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:diagnosing-bugs:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:domain-modeling:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:domain-modeling:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:domain-modeling:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:domain-modeling:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:git-guardrails-claude-code:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:git-guardrails-claude-code:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:git-guardrails-claude-code:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:git-guardrails-claude-code:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:grill-me:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:grill-me:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:grill-me:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:grill-me:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:grill-with-docs:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:grill-with-docs:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:grill-with-docs:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:grill-with-docs:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:grilling:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:grilling:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:grilling:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:grilling:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:handoff:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:handoff:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:handoff:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:handoff:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:implement-spec:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:implement-spec:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:implement-spec:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:implement-spec:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:implement:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:implement:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:implement:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:implement:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:improve-codebase-architecture:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:improve-codebase-architecture:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:improve-codebase-architecture:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:improve-codebase-architecture:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:loop-me:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:loop-me:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:loop-me:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:loop-me:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:migrate-to-shoehorn:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:migrate-to-shoehorn:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:migrate-to-shoehorn:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:migrate-to-shoehorn:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:pr:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:pr:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:pr:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:pr:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:prototype:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:prototype:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:prototype:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:prototype:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:research:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:research:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:research:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:research:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:retro:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:retro:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:retro:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:retro:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:scaffold-exercises:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:scaffold-exercises:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:scaffold-exercises:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:scaffold-exercises:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:setup-matt-pocock-skills:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:setup-matt-pocock-skills:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:setup-matt-pocock-skills:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:setup-matt-pocock-skills:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:setup-pre-commit:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:setup-pre-commit:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:setup-pre-commit:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:setup-pre-commit:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:setup-ts-deep-modules:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:setup-ts-deep-modules:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:setup-ts-deep-modules:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:setup-ts-deep-modules:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:tdd:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:tdd:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:tdd:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:tdd:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:teach:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:teach:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:teach:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:teach:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:to-questionnaire:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:to-questionnaire:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:to-questionnaire:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:to-questionnaire:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:to-spec:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:to-spec:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:to-spec:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:to-spec:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:to-tickets:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:to-tickets:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:to-tickets:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:to-tickets:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:triage:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:triage:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:triage:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:triage:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:wait-what:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:wait-what:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:wait-what:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:wait-what:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:wayfinder:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:wayfinder:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:wayfinder:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:wayfinder:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:wizard:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:wizard:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:wizard:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:wizard:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:writing-beats:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:writing-beats:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:writing-beats:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:writing-beats:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:writing-for-agents:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:writing-for-agents:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:writing-for-agents:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:writing-for-agents:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:writing-fragments:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:writing-fragments:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:writing-fragments:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:writing-fragments:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:mattpocock-skills:writing-shape:core": {
+      "atom_ref": "atom:skill:mattpocock-skills:writing-shape:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:mattpocock-skills:writing-shape:core",
+      "removal_witness": "Omitting atom:skill:mattpocock-skills:writing-shape:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:brainstorming:core": {
+      "atom_ref": "atom:skill:superpowers:brainstorming:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:brainstorming:core",
+      "removal_witness": "Omitting atom:skill:superpowers:brainstorming:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:diagnosing-superpowers:core": {
+      "atom_ref": "atom:skill:superpowers:diagnosing-superpowers:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:diagnosing-superpowers:core",
+      "removal_witness": "Omitting atom:skill:superpowers:diagnosing-superpowers:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:dispatching-parallel-agents:core": {
+      "atom_ref": "atom:skill:superpowers:dispatching-parallel-agents:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:dispatching-parallel-agents:core",
+      "removal_witness": "Omitting atom:skill:superpowers:dispatching-parallel-agents:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:executing-plans:core": {
+      "atom_ref": "atom:skill:superpowers:executing-plans:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:executing-plans:core",
+      "removal_witness": "Omitting atom:skill:superpowers:executing-plans:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:finishing-a-development-branch:core": {
+      "atom_ref": "atom:skill:superpowers:finishing-a-development-branch:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:finishing-a-development-branch:core",
+      "removal_witness": "Omitting atom:skill:superpowers:finishing-a-development-branch:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:receiving-code-review:core": {
+      "atom_ref": "atom:skill:superpowers:receiving-code-review:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:receiving-code-review:core",
+      "removal_witness": "Omitting atom:skill:superpowers:receiving-code-review:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:requesting-code-review:core": {
+      "atom_ref": "atom:skill:superpowers:requesting-code-review:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:requesting-code-review:core",
+      "removal_witness": "Omitting atom:skill:superpowers:requesting-code-review:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:subagent-driven-development:core": {
+      "atom_ref": "atom:skill:superpowers:subagent-driven-development:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:subagent-driven-development:core",
+      "removal_witness": "Omitting atom:skill:superpowers:subagent-driven-development:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:systematic-debugging:core": {
+      "atom_ref": "atom:skill:superpowers:systematic-debugging:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:systematic-debugging:core",
+      "removal_witness": "Omitting atom:skill:superpowers:systematic-debugging:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:test-driven-development:core": {
+      "atom_ref": "atom:skill:superpowers:test-driven-development:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:test-driven-development:core",
+      "removal_witness": "Omitting atom:skill:superpowers:test-driven-development:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:using-git-worktrees:core": {
+      "atom_ref": "atom:skill:superpowers:using-git-worktrees:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:using-git-worktrees:core",
+      "removal_witness": "Omitting atom:skill:superpowers:using-git-worktrees:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:using-superpowers:core": {
+      "atom_ref": "atom:skill:superpowers:using-superpowers:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:using-superpowers:core",
+      "removal_witness": "Omitting atom:skill:superpowers:using-superpowers:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:verification-before-completion:core": {
+      "atom_ref": "atom:skill:superpowers:verification-before-completion:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:verification-before-completion:core",
+      "removal_witness": "Omitting atom:skill:superpowers:verification-before-completion:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:writing-plans:core": {
+      "atom_ref": "atom:skill:superpowers:writing-plans:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:writing-plans:core",
+      "removal_witness": "Omitting atom:skill:superpowers:writing-plans:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "atom:skill:superpowers:writing-skills:core": {
+      "atom_ref": "atom:skill:superpowers:writing-skills:core",
+      "atomicity_judgment": "accepted",
+      "responsibility_rationale": "Sole cohesive authority for the behavior stated by atom:skill:superpowers:writing-skills:core",
+      "removal_witness": "Omitting atom:skill:superpowers:writing-skills:core removes the behavior its source skill prescribes and cannot be reconstructed from another atom.",
+      "within_source_independence": {
+        "is_independent": true
+      }
+    },
+    "ob:skill:mattpocock-skills:ask-matt:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:ask-matt:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:ask-matt:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:chief-of-staff:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:chief-of-staff:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:chief-of-staff:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:claude-handoff:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:claude-handoff:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:claude-handoff:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:code-review:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:code-review:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:code-review:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:codebase-design:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:codebase-design:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:codebase-design:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:diagnosing-bugs:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:diagnosing-bugs:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:diagnosing-bugs:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:domain-modeling:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:domain-modeling:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:domain-modeling:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:git-guardrails-claude-code:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:grill-me:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:grill-me:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:grill-me:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:grill-with-docs:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:grill-with-docs:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:grill-with-docs:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:grilling:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:grilling:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:grilling:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:handoff:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:handoff:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:handoff:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:implement-spec:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:implement-spec:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:implement-spec:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:implement:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:implement:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:implement:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:improve-codebase-architecture:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:improve-codebase-architecture:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:improve-codebase-architecture:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:loop-me:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:loop-me:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:loop-me:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:migrate-to-shoehorn:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:pr:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:pr:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:pr:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:prototype:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:prototype:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:prototype:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:research:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:research:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:research:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:retro:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:retro:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:retro:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:scaffold-exercises:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:scaffold-exercises:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:scaffold-exercises:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:setup-matt-pocock-skills:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:setup-pre-commit:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:setup-pre-commit:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:setup-pre-commit:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:setup-ts-deep-modules:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:tdd:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:tdd:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:tdd:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:teach:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:teach:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:teach:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:to-questionnaire:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:to-questionnaire:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:to-questionnaire:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:to-spec:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:to-spec:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:to-spec:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:to-tickets:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:to-tickets:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:to-tickets:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:triage:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:triage:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:triage:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:wait-what:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:wait-what:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:wait-what:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:wayfinder:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:wayfinder:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:wayfinder:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:wizard:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:wizard:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:wizard:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:writing-beats:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:writing-beats:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:writing-beats:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:writing-for-agents:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:writing-for-agents:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:writing-for-agents:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:writing-fragments:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:writing-fragments:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:writing-fragments:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:mattpocock-skills:writing-shape:req_01": {
+      "obligation_ref": "ob:skill:mattpocock-skills:writing-shape:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:mattpocock-skills:writing-shape:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:brainstorming:req_01": {
+      "obligation_ref": "ob:skill:superpowers:brainstorming:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:brainstorming:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:diagnosing-superpowers:req_01": {
+      "obligation_ref": "ob:skill:superpowers:diagnosing-superpowers:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:diagnosing-superpowers:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:dispatching-parallel-agents:req_01": {
+      "obligation_ref": "ob:skill:superpowers:dispatching-parallel-agents:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:dispatching-parallel-agents:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:executing-plans:req_01": {
+      "obligation_ref": "ob:skill:superpowers:executing-plans:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:executing-plans:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:finishing-a-development-branch:req_01": {
+      "obligation_ref": "ob:skill:superpowers:finishing-a-development-branch:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:finishing-a-development-branch:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:receiving-code-review:req_01": {
+      "obligation_ref": "ob:skill:superpowers:receiving-code-review:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:receiving-code-review:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:requesting-code-review:req_01": {
+      "obligation_ref": "ob:skill:superpowers:requesting-code-review:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:requesting-code-review:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:subagent-driven-development:req_01": {
+      "obligation_ref": "ob:skill:superpowers:subagent-driven-development:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:subagent-driven-development:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:systematic-debugging:req_01": {
+      "obligation_ref": "ob:skill:superpowers:systematic-debugging:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:systematic-debugging:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:test-driven-development:req_01": {
+      "obligation_ref": "ob:skill:superpowers:test-driven-development:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:test-driven-development:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:using-git-worktrees:req_01": {
+      "obligation_ref": "ob:skill:superpowers:using-git-worktrees:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:using-git-worktrees:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:using-superpowers:req_01": {
+      "obligation_ref": "ob:skill:superpowers:using-superpowers:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:using-superpowers:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:verification-before-completion:req_01": {
+      "obligation_ref": "ob:skill:superpowers:verification-before-completion:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:verification-before-completion:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:writing-plans:req_01": {
+      "obligation_ref": "ob:skill:superpowers:writing-plans:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:writing-plans:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "ob:skill:superpowers:writing-skills:req_01": {
+      "obligation_ref": "ob:skill:superpowers:writing-skills:req_01",
+      "coverage_judgment": "covered",
+      "covering_atom_refs": [
+        "atom:skill:superpowers:writing-skills:core"
+      ],
+      "disposition": "covered_by_atom"
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/README.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/README.md",
+      "source_unit_sha256": "495bd4805f8362853bce99689c1cd75db8c475dfa38930619d2e197d7554db27",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/ask-matt-read-skill-first.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/ask-matt-read-skill-first.md",
+      "source_unit_sha256": "a9a8434022e8ba4334c41f80f8f01a04f4a6cd19b8f9b9415f6ab67922979e08",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/code-review-standards-and-subagents.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/code-review-standards-and-subagents.md",
+      "source_unit_sha256": "c5fb24a1b485436d13a67513d4386705d6a2191685d1e71d521c3083b1157de4",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/config.json": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/config.json",
+      "source_unit_sha256": "61717b21675ba9d99f0fc363253ead2716895a4c043c779727d8c685d48684e8",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/diagnosing-bugs-prove-mutation.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/diagnosing-bugs-prove-mutation.md",
+      "source_unit_sha256": "644051db39329181784bd1e403520b32c3e5e0a04f9421ae21dc2f52e33a4f08",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/github-tracker-external-pr-list.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/github-tracker-external-pr-list.md",
+      "source_unit_sha256": "68ee9e72fe623788e5f43dafaa8ba7fee68369ac994f1404fe6dbd9381f0caf6",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/grilling-yes-accepts-recommendation.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/grilling-yes-accepts-recommendation.md",
+      "source_unit_sha256": "434cfe97ec2d4dbe2ca7ab004c55a46a8db6ee08228299161ad24b5e186422af",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/handoff-temp-dir.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/handoff-temp-dir.md",
+      "source_unit_sha256": "757c5b99ee36b11040294daa37bda957e7ebe30e1fa0c5114dc5bcfa561ac55a",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/implement-skill-tool-wording.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/implement-skill-tool-wording.md",
+      "source_unit_sha256": "8c1dd792b7d2880778fe21d2e921db657cb206293fdd01c1f8069c379c60a5c1",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/implement-ticket-reference.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/implement-ticket-reference.md",
+      "source_unit_sha256": "16d871f6ef8194ce116cc1685b06374affa38cde41ab9c5a7eb3691f9ebe0b07",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/setup-tracker-fixes.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/setup-tracker-fixes.md",
+      "source_unit_sha256": "e42b94eb34df86c315f91a4164b3ae132398a142eb2c56b9f4482d1c2b0244ac",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/tdd-seam-tradeoffs.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/tdd-seam-tradeoffs.md",
+      "source_unit_sha256": "403a418164dd58068949b26e0fd0d32bf40e5082334e127e540783159cb04f33",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/teach-quiz-answer-position.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/teach-quiz-answer-position.md",
+      "source_unit_sha256": "23998e0c26d91a7c0fab1b20f3504af1d131ff56117493b4739aa676afd5732a",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/teach-workspace-root.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/teach-workspace-root.md",
+      "source_unit_sha256": "444f6b2cf0e39057200ad91260bac553bd41a954ca47aa7014e6b11520c3a801",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/to-tickets-sub-issues.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/to-tickets-sub-issues.md",
+      "source_unit_sha256": "004c4f10285ffcd6e6c80509046ca50057a8791e1701dfaf60b6385ce4a28a41",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/wayfinder-labels-refs-research-prs.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/wayfinder-labels-refs-research-prs.md",
+      "source_unit_sha256": "eb40737504c340c3795b6cc9854282f680b65b4ff8771812c3316c54100cf915",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/wizard-template-fixes-2.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/wizard-template-fixes-2.md",
+      "source_unit_sha256": "39b8d00c160176be980e5796964199dbdc94d264a23e9b838c29e9d1b775ae77",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:.changeset/wizard-template-fixes.md": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:.changeset/wizard-template-fixes.md",
+      "source_unit_sha256": "1bd42c9701b035d9e658325eb0cc1ad2ec3fdf7145af287e7fa702ecb86b1e99",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:package.json": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:package.json",
+      "source_unit_sha256": "95475078ea00a7d064fed8e296ca6c18022240a0d826d8e63ae8401f2b148d6f",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+      "source_unit_sha256": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:mattpocock-skills:skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh": {
+      "source_unit_ref": "source_unit:fmk:mattpocock-skills:skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
+      "source_unit_sha256": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:package.json": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:package.json",
+      "source_unit_sha256": "cac93fa9fd478b35465e56b9df4fbf91909f78c8810070f23c202c7cb5474656",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/frame-template.html": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/frame-template.html",
+      "source_unit_sha256": "6a8a4e58bd6a44b904e2e3c57de774481d909204597e1498de53f1b2fecc4c4e",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/helper.js": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/helper.js",
+      "source_unit_sha256": "43c6d69954a46ec34a2a262bcc62a9a7e83e839c739f199cb72646d397c686e3",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/server.cjs": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/server.cjs",
+      "source_unit_sha256": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/start-server.sh": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/start-server.sh",
+      "source_unit_sha256": "a4e5ae84275bcaacd2f84345afeabe59cf7b00ba080e123da7cc1fb226f12847",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/stop-server.sh": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/brainstorming/scripts/stop-server.sh",
+      "source_unit_sha256": "0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/context-safety.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/context-safety.md",
+      "source_unit_sha256": "e6be2bd3495f454d4bedee9484d728d245d1fa656e11fc4ceec5693c16e4730a",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/github-issues.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/github-issues.md",
+      "source_unit_sha256": "a656f5e15b21c7a200c39c038f5ede74b9d6ea3ceeb90f39af7e930c8d8424d6",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/redaction-policy.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/redaction-policy.md",
+      "source_unit_sha256": "96b16f47074838fe2d7e609577d6f8b0ad460f8378b281a3f96ee23cb5a08bde",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/session-discovery.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/diagnosing-superpowers/references/session-discovery.md",
+      "source_unit_sha256": "6d1dced083e5d978448a78df298cf515531b0eb39b2854a4a2afbffeb69a7435",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/executing-plans/scripts/task-done": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/executing-plans/scripts/task-done",
+      "source_unit_sha256": "d0d4f2397c85a4426443ea955e699ef12568b41b408ec6122d4ec2433ee3a5f6",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/executing-plans/scripts/task-start": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/executing-plans/scripts/task-start",
+      "source_unit_sha256": "f833693c8fce3700fc9f841562d80f8015cd40f652c168a3405ac3e46947a1fe",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/review-package": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/review-package",
+      "source_unit_sha256": "f9275175b2276b1d5fdb1bae0bedaadd2a950659b7c6f311ea37ff85e1861b1f",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/sdd-workspace": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/sdd-workspace",
+      "source_unit_sha256": "4fd9770e7a49b6bde488c0e92bac1b3bd01fcbdaf8f06b6c4efbe3a1abd99f86",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/task-brief": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/subagent-driven-development/scripts/task-brief",
+      "source_unit_sha256": "cc563538e09abf719b34ddf4b2fa7a65cf3b301729039dbfa923cb060f729146",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/antigravity-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/antigravity-tools.md",
+      "source_unit_sha256": "4880f6de3da4e32f9659ebe7a72b9e0ebfff04e028c2ed96173f86d0387a04c0",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/claude-code-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/claude-code-tools.md",
+      "source_unit_sha256": "21479a3fee27448cab8748a3b5687e53bb257883bda9c070426f9a1ab5cebf1b",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/codex-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/codex-tools.md",
+      "source_unit_sha256": "1a38ad9b188c393052f58d95657a1c35ea6aafc8b5a27f198f3922912f70bbe7",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/gemini-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/gemini-tools.md",
+      "source_unit_sha256": "62b9157bcb0ee3c6784e3d0da0798ddfa5872f9e0c34bea48f3079dabea71965",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/hermes-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/hermes-tools.md",
+      "source_unit_sha256": "e2185c976a3c87503910e05e2aea58cc89bc8e569bb624b93df9958ac47a9190",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/muse-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/muse-tools.md",
+      "source_unit_sha256": "5a1da5c575fe18456ca71cd47ebfd8a38c745f8d82a67fe64d5b83080000eeb3",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/pi-tools.md": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:skills/using-superpowers/references/pi-tools.md",
+      "source_unit_sha256": "703dbc83d23ecab9c6f388460c38abc482e9dee2fe6772a8c7a255152ad3a4d5",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned support_asset payload is conserved byte-for-byte and carries no independent normative semantics."
+    },
+    "source_unit:fmk:obra-superpowers:tests/brainstorm-server/package.json": {
+      "source_unit_ref": "source_unit:fmk:obra-superpowers:tests/brainstorm-server/package.json",
+      "source_unit_sha256": "d785483894bfedbccf9731fd7ed52f959973f62dc9c42a8a7407fc7779d220c8",
+      "disposition": "non_normative",
+      "atom_refs": [],
+      "obligation_refs": [],
+      "rationale": "Pinned config payload is conserved byte-for-byte and carries no independent normative semantics."
+    }
+  },
+  "rationale": "Live basis audit: every pinned skill atom is independently responsible, every obligation covered, and every non-skill unit explicitly conserved",
+  "evidence_refs": [
+    "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+    "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md",
+    "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+    "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+    "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+  ]
+}

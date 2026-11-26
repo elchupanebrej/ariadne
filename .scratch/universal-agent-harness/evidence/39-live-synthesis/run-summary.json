@@ -1,0 +1,41 @@
+{
+  "run_id": "run-d208bb4e564d2ff5",
+  "final_run_revision": "rev-008",
+  "final_stage": "S05",
+  "final_status": "advanced",
+  "next_request_stage": "S06",
+  "conflicts": [
+    "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core",
+    "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core",
+    "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+  ],
+  "conflict_atoms": [
+    "atom:skill:mattpocock-skills:implement-spec:core",
+    "atom:skill:mattpocock-skills:tdd:core",
+    "atom:skill:superpowers:executing-plans:core",
+    "atom:skill:superpowers:subagent-driven-development:core",
+    "atom:skill:superpowers:test-driven-development:core"
+  ],
+  "stage_roots": {
+    "S00": "93fc0688c3be17075cb499dad4cd598387882924dae388267cb0e2477bf61211",
+    "S01": "84ee2dd0f11c3ed211f10da645669a57416c34c9ebb0c38b1a0d4d5cbf60763d",
+    "S01_accumulated": "522c71b1e778fbdcfc0ade842f8695a86e6a9f43eb34241db048123dad26d966",
+    "S01_request": "e197ac9736756829676b6ec7948f6798f7806ca42dd2b62fd02e9ece893ed751",
+    "S02": "1f6c95f409e7c1881ec2c76c1dcc86829df6599d39bc5b1150c7f822f130b57f",
+    "S02_accumulated": "51fe585109e840d592275badf00f25ae4ae623719e8dd0e9c90a7b4562d767cf",
+    "S02_request": "238e1071ab72bd08bea16982ba4fb85a9b339c644a6fe610fb63490292509bf2",
+    "S03": "0cf2bff608bfc8930f6ed129053ffbdb1376b0dd38935d5516811f0340813b07",
+    "S03_accumulated": "994652309e06a0d1eed4a7b79d1152d7a96225125d0c4529d539952178e323fd",
+    "S03_request": "871ec119390e166a16d9e14b3ad7c2f02e58181a341fa3bb33fc8d9ac59c388e",
+    "S03_scope": "764adf9306fd4679494ed0c23e2ca28268988903a4a21b4e9a5e5708f106f0cb",
+    "S04": "c0c7a85264fb96453b10d38a083d65efc21c40375d146fc9024e1409417989c5",
+    "S04_acceptance": "bf90be80f0575a047152e10a7fbf86eb347419e9d133d55daa464142f255b81a",
+    "S04_plan": "f6dbf51d91f2f210105a68dd68776ef0419f28eeb90f29ed6732c258b4fb3ee5",
+    "S04_request": "632476f13898b3acabb1f707b89690eb14437fdae3a199cbd648699747cd3e6a",
+    "S04_submission": "cb903d8f98790a2b11bcf084efcbd539be4ce1d4205c78510975b9ce99088fbd",
+    "S05_bundles": "650e98591bce78395d1571f67ff296c0ed2c2e8d8362592f2cb349cdbb4948ea",
+    "submission_a23ca51be95c9610d4dc08c14a29c3a51d331e282ce03a418eae101fa19d8a36": "e2f435672624d9da8ed2b8318b8ce0b4b5131a3ee2cb10a23dd45de2b5ea681b",
+    "S05_realizations": "efd5d18ae0cc532c8b9656fe7b467d0a875eadadfc3cf9728d702fe940c4c9df",
+    "S05": "efd5d18ae0cc532c8b9656fe7b467d0a875eadadfc3cf9728d702fe940c4c9df"
+  }
+}
