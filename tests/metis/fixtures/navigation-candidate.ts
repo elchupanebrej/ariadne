@@ -374,6 +374,7 @@ function bundleArtifactSet(
     output_memberships: [],
     dependency_identities: dependencyIdentities,
     load_identities: {},
+    conflict_judgments: {},
     structural_checks: {},
     created_at: NOW,
   };
