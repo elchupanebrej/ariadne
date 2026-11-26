@@ -459,7 +459,7 @@ const WorkflowThreadSchema = z.object({
 }).strict();
 
 const MetricThresholdSchema = z.object({ min: z.number().optional(), max: z.number().optional(), unit: z.string().min(1) }).strict();
-const ConfidenceStoppingRuleSchema = z.object({ rule_name: z.string().min(1), min_samples: z.number().int().positive(), max_samples: z.number().int().positive(), target_precision: z.number().positive().optional() }).strict();
+const ConfidenceStoppingRuleSchema = z.object({ rule_name: z.string().min(1), min_samples: z.number().int().positive(), max_samples: z.number().int().positive(), target_precision: z.number().nonnegative().optional() }).strict();
 const TrialPlanTaskSchema = z.object({ task_id: z.string().min(1), task_digest: DigestSchema, fixture_digest: DigestSchema, checker_digest: DigestSchema, rubric_digest: DigestSchema }).strict();
 const ApplicabilitySchema = z.object({ subject_ref: ObjectRefSchema, applicable: z.boolean(), rationale: z.string().optional() }).strict();
 const WorkflowTrialPlanSchema = z.object({
