@@ -1,6 +1,6 @@
 # 27: Verify a held-out framework, revision updates and rollback
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 25-verify-empty-state-end-to-end
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#3-stage-transitions)
@@ -14,7 +14,7 @@ Use an independent third overlap corpus and source additions/deletions to prove 
 
 - [x] Run a held-out overlapping synthetic or independently pinned third framework through the same public process with no corpus-specific algorithm, source-priority rule or pre-authored shared route.
 - [x] Verify new shared memberships, independent extensions and complete comparison/set audits while preserving original source-specific obligations and unrelated accepted definitions.
-- [ ] Exercise revision updates adding/deleting skills/assets and changing source applicability or a shared body; show exact dependent invalidation, reopened set completeness and explicit rebase.
+- [x] Exercise revision updates adding/deleting skills/assets and changing source applicability or a shared body; show exact dependent invalidation, reopened set completeness and explicit rebase.
 - [x] One-shot and resumed updated inputs reproduce the same complete membership/artifact closure, retaining still-used common definitions and removing only obsolete source memberships.
 - [x] Use a non-overlapping control corpus that truthfully reports no shared classes and does not claim successful shared-core factoring merely because import/projection works.
 - [x] Verify concurrent stale activation is rejected and guarded rollback restores the prior complete approved generation without losing immutable evidence or unmanaged namespace entries.
@@ -53,5 +53,30 @@ Commands:
 - `npx vitest run tests/metis/held-out-framework.test.ts --testTimeout 400000` -> 4 passed.
 - `npx vitest run tests/metis/generation-activation.test.ts -t "rejects competing activators" --testTimeout 600000` -> 1 passed.
 - `npx vitest run tests/metis/composition-invalidation.test.ts --testTimeout 60000` -> 14 passed.
+- `npm run typecheck:src` -> passed.
+- `npm run test:arch` -> 4 files, 27 tests passed.
+
+### 2026-11-26: shared-body closure and explicit rebase
+
+Closed criterion 3 in `tests/metis/held-out-framework.test.ts` (now 6 tests):
+
+- The source-revision update now adds and removes an asset as well as skills; the report's
+  `source_inventory_changes` records the asset paths alongside the added/removed skill IDs.
+- A changed shared-body test invalidates the held-out run at its accepted S04 shared body via
+  `invalidateRootAndDependents`: S04/S05/S05_bundles/S05_realizations are marked invalidated while
+  S00-S03 stay accepted, old bundle/realization bytes remain readable for audit, and
+  `replaceStageRoot` refuses to reattach either old root (`Invalidated result`). Reopened S04
+  composition work is then prepared from the still-valid accepted S03 core.
+- An explicit `rebaseComposition` of the held-out run to `generation:held-out-pinned-1` produces a
+  distinct run, records `from_run_id/from_run_revision/to_base_generation`, invalidates the old S03
+  and S05 roots, reuses S01/S02, reopens S03 relation-scope obligations, supersedes the old run and
+  rejects submissions to the superseded run as well as a stale-revision rebase attempt. The rebased
+  run stays unapproved/inactive.
+
+All assertions use the production coordinator/activation authority and recorded protocol replay only;
+no live semantic or host-execution claim is made.
+
+Commands:
+- `npx vitest run tests/metis/held-out-framework.test.ts --testTimeout 600000` -> 6 passed.
 - `npm run typecheck:src` -> passed.
 - `npm run test:arch` -> 4 files, 27 tests passed.

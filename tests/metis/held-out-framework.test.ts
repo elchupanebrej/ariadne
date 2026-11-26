@@ -7,11 +7,14 @@ import {
   continueComposition,
   getCompositionStatus,
   prepareStage,
+  rebaseComposition,
   startComposition,
   submitStage,
   updateCompositionSources,
 } from "../../src/metis/composition/coordinator.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
+import { invalidateRootAndDependents } from "../../src/metis/composition/invalidation.js";
+import { replaceStageRoot } from "../../src/metis/composition/invalidation.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
 import { createTrustedEvidenceRevocationRegistry } from "../../src/metis/composition/trial-receipts.js";
 import { canonicalSerialize } from "../../src/metis/composition/canonical-serialization.js";
@@ -397,6 +400,7 @@ describe("held-out framework and source updates (Ticket 27)", () => {
     });
     const initial = await createSource(root, storageRoot, "update-moving", {
       "skills/obsolete/SKILL.md": skillContent("obsolete", ["An obsolete behavior that will be removed."]),
+      "skills/obsolete/assets/checklist.md": "- [ ] obsolete checklist entry\n",
     });
     const firstRun = await driveS05(root, store, storageRoot, [stable.registration, initial.registration]);
     expect(Object.keys(firstRun.realizations.realizations).length).toBe(2);
@@ -404,6 +408,7 @@ describe("held-out framework and source updates (Ticket 27)", () => {
     const changed = await createSource(root, storageRoot, "update-moving", {
       "skills/review/SKILL.md": skillContent("review", [SHARED_REVIEW]),
       "skills/added/SKILL.md": skillContent("added", ["A newly added behavior that requires fresh acceptance."]),
+      "skills/added/assets/new-checklist.md": "- [ ] new asset\n",
     });
     const report = await updateCompositionSources(firstRun.status, [stable.registration, changed.registration], store, {
       expected_run_revision: firstRun.status.run_revision,
@@ -415,6 +420,7 @@ describe("held-out framework and source updates (Ticket 27)", () => {
     expect(report.invalidated_root_keys).toEqual(expect.arrayContaining(["S01", "S02", "S03", "S04", "S05"]));
     expect(Object.keys(report.preserved_skill_verdict_refs).some((key) => key.includes("update-stable"))).toBe(true);
     expect(report.reopened_obligations.some((obligation) => obligation.scope_key.includes("added"))).toBe(true);
+    expect(report.source_inventory_changes.some((change) => change.path.includes("assets/"))).toBe(true);
     expect(report.status.next_request?.stage).toBe("S01");
     expect(report.status.approval_state).toBe("unapproved");
     expect(report.status.activation_state).toBe("inactive");
@@ -436,6 +442,105 @@ describe("held-out framework and source updates (Ticket 27)", () => {
     expect(resumed.realizations.source_memberships).toEqual(oneShot.realizations.source_memberships);
     expect(resumed.realizations.provenance).toEqual(oneShot.realizations.provenance);
     expect(resumed.realizations.output_memberships).toEqual(oneShot.realizations.output_memberships);
+  });
+
+  it("invalidates the exact shared-body closure and refuses to relabel stale accepted evidence", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-held-out-body-"));
+    roots.push(root);
+    const storageRoot = join(root, "storage");
+    const store = new FileAnalysisArtifactStore(join(root, "analysis"));
+    const left = await createSource(root, storageRoot, "body-left", {
+      "skills/review/SKILL.md": skillContent("review", [SHARED_REVIEW]),
+    });
+    const right = await createSource(root, storageRoot, "body-right", {
+      "skills/review/SKILL.md": skillContent("review", [SHARED_REVIEW]),
+    });
+    const run = await driveS05(root, store, storageRoot, [left.registration, right.registration]);
+    const oldS04 = run.status.stage_roots.S04!;
+    const oldBundles = run.status.stage_roots.S05_bundles!;
+    const oldRealizations = run.status.stage_roots.S05_realizations!;
+    const oldBundleBytes = await store.getJson<Record<string, unknown>>(oldBundles);
+
+    const invalidation = invalidateRootAndDependents(run.status, "S04", "composition:shared-body-changed");
+    expect(invalidation.invalidated_root_keys).toEqual(expect.arrayContaining(["S04", "S05", "S05_bundles", "S05_realizations"]));
+    expect(invalidation.preserved_root_keys).toEqual(expect.arrayContaining(["S00", "S01", "S02", "S03"]));
+    expect(run.status.stage_roots.S04).toBeUndefined();
+    expect(run.status.stage_roots.S05_bundles).toBeUndefined();
+    expect(run.status.stage_roots.S05_realizations).toBeUndefined();
+    expect(run.status.invalidated_results?.some((entry) => entry.result_ref === oldBundles)).toBe(true);
+    expect(run.status.invalidated_results?.some((entry) => entry.result_ref === oldRealizations)).toBe(true);
+
+    // Old immutable bytes remain retained for audit, but cannot be reattached as current.
+    expect(await store.getJson<Record<string, unknown>>(oldBundles)).toEqual(oldBundleBytes);
+    expect(() => replaceStageRoot(run.status, "S04", oldS04)).toThrow(/Invalidated result/);
+    expect(() => replaceStageRoot(run.status, "S05_bundles", oldBundles)).toThrow(/Invalidated result/);
+
+    // Reopened composition work is prepared from the still-valid S03 accepted core.
+    const reopened = await prepareStage(run.status, "S04", store, { storageRoot });
+    expect(reopened.request.kind).toBe("composition");
+    expect(reopened.request.stage).toBe("S04");
+    expect(run.status.approval_state).toBe("unapproved");
+    expect(run.status.activation_state).toBe("inactive");
+  });
+
+  it("rebases the held-out run explicitly to a new pinned base and rejects stale submissions", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ariadne-held-out-rebase-"));
+    roots.push(root);
+    const storageRoot = join(root, "storage");
+    const store = new FileAnalysisArtifactStore(join(root, "analysis"));
+    const left = await createSource(root, storageRoot, "rebase-left", {
+      "skills/review/SKILL.md": skillContent("review", [SHARED_REVIEW]),
+    });
+    const right = await createSource(root, storageRoot, "rebase-right", {
+      "skills/review/SKILL.md": skillContent("review", [SHARED_REVIEW]),
+    });
+    const run = await driveS05(root, store, storageRoot, [left.registration, right.registration]);
+    const oldStatus = await getCompositionStatus(run.status.run_id, store);
+    const oldS03 = oldStatus.stage_roots.S03!;
+    const oldBundles = oldStatus.stage_roots.S05_bundles!;
+
+    const rebased = await rebaseComposition(oldStatus, {
+      expected_run_revision: oldStatus.run_revision,
+      base_generation: "generation:held-out-pinned-1",
+      storageRoot,
+    }, store);
+    expect(rebased.run_id).not.toBe(oldStatus.run_id);
+    expect(rebased.base_generation).toBe("generation:held-out-pinned-1");
+    expect(rebased.rebase).toMatchObject({
+      from_run_id: oldStatus.run_id,
+      from_run_revision: oldStatus.run_revision,
+      to_base_generation: "generation:held-out-pinned-1",
+      requires_revision_binding: true,
+    });
+    expect(rebased.rebase!.invalidated_refs).toEqual(expect.arrayContaining([oldBundles, oldS03]));
+    expect(rebased.rebase!.reused_refs.length).toBeGreaterThan(0);
+    expect(rebased.stage_roots.S01).toBe(oldStatus.stage_roots.S01);
+    expect(rebased.stage_roots.S02).toBe(oldStatus.stage_roots.S02);
+    expect(rebased.stage_roots.S03).toBeUndefined();
+    expect(rebased.stage_roots.S05_bundles).toBeUndefined();
+    expect(rebased.next_request?.stage).toBe("S03");
+    expect(rebased.pending_obligations.some((obligation) => obligation.stage === "S03")).toBe(true);
+    expect(rebased.approval_state).toBe("unapproved");
+    expect(rebased.activation_state).toBe("inactive");
+
+    const superseded = await getCompositionStatus(oldStatus.run_id, store);
+    expect(superseded.superseded_by).toBe(rebased.run_id);
+    await expect(submitStage(superseded, {
+      request_id: "request:stale-after-rebase",
+      run_id: superseded.run_id,
+      run_revision: superseded.run_revision,
+      kind: "atomization",
+      submitter_id: "fixture:held-out:stale",
+      verdicts: {},
+      rationale: "stale held-out submission after explicit rebase",
+      evidence_refs: [],
+    }, store)).rejects.toThrow(/superseded by/);
+    await expect(rebaseComposition(rebased, {
+      expected_run_revision: "rev-999",
+      base_generation: "generation:held-out-pinned-2",
+      storageRoot,
+    }, store)).rejects.toThrow(/does not match the supplied run snapshot/);
+    expect((await getCompositionStatus(rebased.run_id, store)).base_generation).toBe("generation:held-out-pinned-1");
   });
 
   it("rolls back to a prior approved generation without losing immutable evidence or unmanaged namespace entries", async () => {
