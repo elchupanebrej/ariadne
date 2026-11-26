@@ -1042,14 +1042,15 @@ async function driveAcceptedS10(
   root: string,
   store: FileAnalysisArtifactStore,
   status: RunStatus,
+  existingSkillSlugs: string[] = [],
 ): Promise<{ status: RunStatus; candidateRoot: string; manifestPath: string; opened: Awaited<ReturnType<typeof openCandidateManifest>> }> {
   const candidate = await compileAcceptedNavigationCandidate(status.run_id, store, {
     overlay: {
       overlay_id: "fixture-overlay",
       namespace: ".agents/skills",
-      passthrough_membership_digest: computePassthroughSkillSlugsDigest([]),
+      passthrough_membership_digest: computePassthroughSkillSlugsDigest(existingSkillSlugs),
     },
-    existing_skill_slugs: [],
+    existing_skill_slugs: existingSkillSlugs,
   });
   const candidateRoot = join(root, "candidate");
   await writeNavigationOutputs(candidateRoot, candidate.outputs);
@@ -1060,7 +1061,7 @@ async function driveAcceptedS10(
     candidate.provenance.run_revision,
     opened.manifest,
     store,
-    { existing_skill_slugs: [] },
+    { existing_skill_slugs: existingSkillSlugs },
   );
   const policied = await updateCompositionApprovalPolicy(status.run_id, APPROVAL_POLICY, store, {
     expected_run_revision: published.status.run_revision,
@@ -1229,15 +1230,19 @@ export interface ApprovedGenerationFixture {
 }
 
 /** Builds a recorded-replay accepted S00–S10 run ready for sealing. */
-export async function prepareSealableGeneration(root: string): Promise<SealableGenerationFixture> {
+export async function prepareSealableGeneration(
+  root: string,
+  options: { existingSkillSlugs?: string[]; s05Status?: RunStatus } = {},
+): Promise<SealableGenerationFixture> {
+  const existingSkillSlugs = options.existingSkillSlugs ?? [];
   const snapshotRoot = join(root, "snapshot-storage");
   const store = new FileAnalysisArtifactStore(join(root, "analysis"));
-  const s05 = await driveAcceptedS05(root, store, snapshotRoot);
+  const s05 = options.s05Status ?? await driveAcceptedS05(root, store, snapshotRoot);
   const s06 = await driveAcceptedS06(root, store, s05);
   const s07 = await driveAcceptedS07(store, s06.status);
   const s08 = await driveAcceptedS08(store, s07.status);
   const s09 = await driveAcceptedS09(store, s08, s07.candidates, s07.practice);
-  const s10 = await driveAcceptedS10(root, store, s09);
+  const s10 = await driveAcceptedS10(root, store, s09, existingSkillSlugs);
   const finalStatus = await getCompositionStatus(s10.status.run_id, store);
   const pilot = await buildHostPilot(store, s10.opened);
   const report = await describeCompletion(s10.status.run_id, store);
@@ -1260,7 +1265,7 @@ export async function prepareSealableGeneration(root: string): Promise<SealableG
     generation_root: join(root, "generations"),
     host_pilot: pilot.pilot,
     completion_evidence: completionEvidence,
-    passthrough_skill_slugs: [],
+    passthrough_skill_slugs: existingSkillSlugs,
   };
   return {
     root,

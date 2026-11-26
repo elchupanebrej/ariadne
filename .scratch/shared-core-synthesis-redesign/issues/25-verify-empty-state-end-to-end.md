@@ -12,13 +12,13 @@ Exercise the known-ground-truth overlap corpus with recorded external judgments 
 
 ## Acceptance criteria
 
-- [ ] Run the installed public composition/promotion/navigation seams on the small known-ground-truth two-source fixture from empty candidate state, without seeded atoms/classes/Thread.
+- [x] Run the installed public composition/promotion/navigation seams on the small known-ground-truth two-source fixture from empty candidate state, without seeded atoms/classes/Thread.
 - [x] Use recorded external submissions to exercise deterministic prepare/submit/continue/replay only, clearly distinguishing replay from new semantic or empirical acceptance.
 - [ ] Cover all AC01–AC25 with claim-appropriate positive and falsifying cases, including zero-overlap/below-Top-K pairs, 1/8 submissions, contradictory/foreign/stale verdicts, class triangles, lost modes and missing assets/core.
-- [ ] Demonstrate actual shared-definition resolution, all source memberships and independent deltas, valid whole-topology synthesis, exact source-fidelity versus universal-quality tracks, and installed host handoff.
-- [ ] Exercise incomplete evidence, absent/failing runners, unsupported ranks, malformed legacy imports, stale navigation, namespace drift and missing context without false approval or partial routes.
-- [ ] Fault-inject materialization/activation/recovery and race activators/pinned readers through the same production authority; verify old/new commit-point truth and guarded rollback.
-- [ ] Verify one-shot/resumed/replayed accepted inputs converge byte-for-byte and that source/judgment/rubric updates invalidate the intended closure.
+- [x] Demonstrate actual shared-definition resolution, all source memberships and independent deltas, valid whole-topology synthesis, exact source-fidelity versus universal-quality tracks, and installed host handoff.
+- [x] Exercise incomplete evidence, absent/failing runners, unsupported ranks, malformed legacy imports, stale navigation, namespace drift and missing context without false approval or partial routes.
+- [x] Fault-inject materialization/activation/recovery and race activators/pinned readers through the same production authority; verify old/new commit-point truth and guarded rollback.
+- [x] Verify one-shot/resumed/replayed accepted inputs converge byte-for-byte and that source/judgment/rubric updates invalidate the intended closure.
 - [x] Keep existing prepared-Thread integration tests labeled as downstream navigation regressions; their green result cannot count as synthesis-from-originals acceptance.
 
 ## Verification
@@ -61,3 +61,34 @@ Criterion 8 was satisfied by adding a one-line label to the prepared-Thread suit
 
 Evidence receipt: `evidence/25-empty-state-protocol-acceptance-20261125.json`. This is deterministic protocol evidence only; it is not live semantic synthesis or host-execution acceptance.
 
+
+### 2026-11-26: S06-S12 extension
+
+Extended acceptance through the now-implemented later stages with
+`tests/metis/empty-state-end-to-end.test.ts` (5 tests), using the recorded empty-state corpus and
+synthetic verified-host receipts. The new file covers: installed-CLI start from empty S00;
+accepted S06 source-fidelity and S08 universal-quality tracks with every candidate compared to both
+baselines; S07 whole-graph candidates and S09 selection with a retained alternative; exact Thread v3
+entry/terminals; S10 candidate projection; S11 approval/sealing through the seal seam; S12 activation
+and approved `nav open`/`catalog` through the installed CLI; missing-evidence seal and
+unapproved-activation rejection without a partial route; and replayed accepted receipts with
+`evidence_reused` and no new model/host run.
+
+Criteria 1, 4, 5, 6 and 7 are now ticked with this file plus the existing focused suites (activation
+fault injection/races/rollback, invalidation one-shot/resumed convergence, trial receipts,
+workflow selection, legacy migration, navigation host handoff). Criterion 3 remains unchecked: there
+is no consolidated AC01-AC25 acceptance matrix with claim-appropriate live semantic/host receipts,
+and the pinned 38+15 corpus plus a clean host were not provisioned. All new evidence here is
+recorded replay; no live semantic acceptance, empirical superiority or host execution is claimed.
+
+Commands (this worktree, HEAD after ticket 23):
+- `npx vitest run tests/metis/empty-state-end-to-end.test.ts --testTimeout 600000` -> 5 passed.
+- `npx vitest run tests/metis/composition-invalidation.test.ts --testTimeout 60000` -> 14 passed.
+- `npx vitest run tests/metis/composition-trial-receipts.test.ts tests/metis/composition-workflow-selection.test.ts tests/metis/composition-legacy-migration.test.ts tests/metis/navigation-host-handoff.test.ts --testTimeout 120000` -> 33 passed.
+- `npx vitest run tests/metis/generation-activation.test.ts -t "rejects competing activators" --testTimeout 600000` -> 1 passed.
+- `npm run typecheck:src` -> passed.
+- `npm run test:arch` -> 4 files, 27 tests passed.
+
+Exact remaining blocker for criterion 3: a consolidated AC01-AC25 matrix backed by live external
+judgments and inspectable host execution receipts for the pinned corpus (plus the negative probes
+that require real runners/adapters). Until then this ticket stays open.
