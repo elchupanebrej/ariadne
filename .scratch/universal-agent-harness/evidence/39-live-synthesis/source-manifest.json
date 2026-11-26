@@ -1,0 +1,71 @@
+{
+  "fixture_scope": "live-external-judgment",
+  "compose_request": {
+    "sources": [
+      {
+        "framework_id": "fmk:mattpocock-skills",
+        "framework_slug": "mattpocock-skills",
+        "commit_sha": "49dd158d1076134a641b33efb035946536778336"
+      },
+      {
+        "framework_id": "fmk:obra-superpowers",
+        "framework_slug": "superpowers",
+        "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+        "registered_aliases": [
+          "superpowers"
+        ]
+      }
+    ],
+    "base_generation": "empty",
+    "out_dir": "/home/elchupanebrej/.local/share/opencode/worktree/4f6e95/uah-38/.scratch/universal-agent-harness/evidence/39-live-synthesis/work",
+    "hard_invariants": [
+      "inv:mode-separated-conflict-policies"
+    ],
+    "task_domain": "agentic-software-engineering",
+    "target_profiles": [
+      "portable"
+    ]
+  },
+  "sources": [
+    {
+      "archive_digest": "0cab18dc9ea629c70f1cc02feb68957a885fe7d904ee4904f91f697f04079c56",
+      "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "discovery_config_version": "1.0.0",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "manifest_digest": "16d4976ffbc63370285761147e4266687f69fa178630a686eff665dc014e0bb4",
+      "registered_aliases": [],
+      "repository_locator": "https://github.com/mattpocock/skills.git",
+      "snapshot_digest": "70a917a76b9c0f04122d994a07116ff3dec4d1364767da39b7b0493924dd6edb",
+      "tree_hash": "3ce485319972aae46dec0c2ac34cf4a7f28f7414"
+    },
+    {
+      "archive_digest": "acb9befd5a5f42f1143470e9849ff352da80f90d62f4fd8016bc6bba28e5822e",
+      "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "discovery_config_version": "1.0.0",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "manifest_digest": "1b8d2c542d07b483f3cd4156ff4957fd8fe883b828f89c43e92d592f9737ea46",
+      "registered_aliases": [
+        "superpowers"
+      ],
+      "repository_locator": "/tmp/superpowers-clone",
+      "snapshot_digest": "db25a1f8fbd22f42cfd04c55fbdadbdfa109ae93c8ee2c1b2b9eeb5052fc1366",
+      "tree_hash": "4ac675daa3415bc836f707c7e60237ac7b66c7d5"
+    }
+  ],
+  "inventories": {
+    "fmk:mattpocock-skills": {
+      "framework_id": "fmk:mattpocock-skills",
+      "skills_count": 38,
+      "total_files": 190,
+      "snapshot_inventory_root": "a242ae6cf369ce39eb257898c08d66134a0b1a7fdb392bd4cb78fa8d59c3183f"
+    },
+    "fmk:obra-superpowers": {
+      "framework_id": "fmk:obra-superpowers",
+      "skills_count": 15,
+      "total_files": 238,
+      "snapshot_inventory_root": "67b85db7a50db140af82a15ef380cd2ac6343114c6db17e2ca52b6466d8904be"
+    }
+  }
+}

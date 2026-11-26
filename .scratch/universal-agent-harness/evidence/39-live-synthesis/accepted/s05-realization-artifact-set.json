@@ -1,0 +1,2246 @@
+{
+  "artifact_set_ref": "artifact-set:realizations:9660f337da2c5e46462502753d3ec543c9f439443b5d16074f138b9bbfc9fd1d",
+  "stage": "S05",
+  "stage_input_root": "c0c7a85264fb96453b10d38a083d65efc21c40375d146fc9024e1409417989c5",
+  "bundle_set_root": "650e98591bce78395d1571f67ff296c0ed2c2e8d8362592f2cb349cdbb4948ea",
+  "generator_version": "1.0.0",
+  "realizations": {
+    "skill:mattpocock-skills:ask-matt": {
+      "source_skill_id": "skill:mattpocock-skills:ask-matt",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "ask-matt",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/ask-matt/SKILL.md",
+      "facade_content": "---\nname: \"ask-matt\"\ndescription: \"Portable realization of skill:mattpocock-skills:ask-matt\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:ask-matt\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:ask-matt:req_01\"]\n---\n\n# ask-matt\n\nPortable source realization for `skill:mattpocock-skills:ask-matt` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:ask-matt:req_01"
+      ],
+      "content_hash": "5267a6c34c82d792dd505df0856dc64f513bc1050239778ed7362f4cfd3b49e2",
+      "byte_length": 1320
+    },
+    "skill:mattpocock-skills:chief-of-staff": {
+      "source_skill_id": "skill:mattpocock-skills:chief-of-staff",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "chief-of-staff",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/chief-of-staff/SKILL.md",
+      "facade_content": "---\nname: \"chief-of-staff\"\ndescription: \"Portable realization of skill:mattpocock-skills:chief-of-staff\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:chief-of-staff\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:chief-of-staff:req_01\"]\n---\n\n# chief-of-staff\n\nPortable source realization for `skill:mattpocock-skills:chief-of-staff` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:chief-of-staff:req_01"
+      ],
+      "content_hash": "1e2ef4b45ca82b49a110a5ff0951ce332d2fb4367978a17cad1063acaefda0c5",
+      "byte_length": 1380
+    },
+    "skill:mattpocock-skills:claude-handoff": {
+      "source_skill_id": "skill:mattpocock-skills:claude-handoff",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "claude-handoff",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/claude-handoff/SKILL.md",
+      "facade_content": "---\nname: \"claude-handoff\"\ndescription: \"Portable realization of skill:mattpocock-skills:claude-handoff\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:claude-handoff\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:claude-handoff:req_01\"]\n---\n\n# claude-handoff\n\nPortable source realization for `skill:mattpocock-skills:claude-handoff` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:claude-handoff:req_01"
+      ],
+      "content_hash": "ac4c1410e1edbeaa34789df47489391a31a7530d37c1b54f097399fef2ba7a57",
+      "byte_length": 1380
+    },
+    "skill:mattpocock-skills:code-review": {
+      "source_skill_id": "skill:mattpocock-skills:code-review",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "code-review",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/code-review/SKILL.md",
+      "facade_content": "---\nname: \"code-review\"\ndescription: \"Portable realization of skill:mattpocock-skills:code-review\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:code-review\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:code-review:req_01\"]\n---\n\n# code-review\n\nPortable source realization for `skill:mattpocock-skills:code-review` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:code-review:req_01"
+      ],
+      "content_hash": "26898710ffe55dd5bee59d37b08f6ca4f1ba34eb5a8b5d634b3a3c657f8da6ce",
+      "byte_length": 1350
+    },
+    "skill:mattpocock-skills:codebase-design": {
+      "source_skill_id": "skill:mattpocock-skills:codebase-design",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "codebase-design",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/codebase-design/SKILL.md",
+      "facade_content": "---\nname: \"codebase-design\"\ndescription: \"Portable realization of skill:mattpocock-skills:codebase-design\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:codebase-design\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:codebase-design:req_01\"]\n---\n\n# codebase-design\n\nPortable source realization for `skill:mattpocock-skills:codebase-design` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:codebase-design:req_01"
+      ],
+      "content_hash": "61142348642cac6368df011287778d42132e34dea21c4aec1f6114ff545c0cfc",
+      "byte_length": 1390
+    },
+    "skill:mattpocock-skills:diagnosing-bugs": {
+      "source_skill_id": "skill:mattpocock-skills:diagnosing-bugs",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "diagnosing-bugs",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/diagnosing-bugs/SKILL.md",
+      "facade_content": "---\nname: \"diagnosing-bugs\"\ndescription: \"Portable realization of skill:mattpocock-skills:diagnosing-bugs\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:diagnosing-bugs\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:diagnosing-bugs:req_01\"]\n---\n\n# diagnosing-bugs\n\nPortable source realization for `skill:mattpocock-skills:diagnosing-bugs` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:diagnosing-bugs:req_01"
+      ],
+      "content_hash": "dbc081527379f7749b75b527cb3dcf90c7d2bdc4f1ee2646fe8b797d82898779",
+      "byte_length": 1390
+    },
+    "skill:mattpocock-skills:domain-modeling": {
+      "source_skill_id": "skill:mattpocock-skills:domain-modeling",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "domain-modeling",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/domain-modeling/SKILL.md",
+      "facade_content": "---\nname: \"domain-modeling\"\ndescription: \"Portable realization of skill:mattpocock-skills:domain-modeling\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:domain-modeling\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:domain-modeling:req_01\"]\n---\n\n# domain-modeling\n\nPortable source realization for `skill:mattpocock-skills:domain-modeling` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:domain-modeling:req_01"
+      ],
+      "content_hash": "bfb9e2c3a1588a45e87f0add13df26a6a2cec78e30a12eb5de54b39537093612",
+      "byte_length": 1390
+    },
+    "skill:mattpocock-skills:git-guardrails-claude-code": {
+      "source_skill_id": "skill:mattpocock-skills:git-guardrails-claude-code",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "git-guardrails-claude-code",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/git-guardrails-claude-code/SKILL.md",
+      "facade_content": "---\nname: \"git-guardrails-claude-code\"\ndescription: \"Portable realization of skill:mattpocock-skills:git-guardrails-claude-code\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:git-guardrails-claude-code\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01\"]\n---\n\n# git-guardrails-claude-code\n\nPortable source realization for `skill:mattpocock-skills:git-guardrails-claude-code` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01"
+      ],
+      "content_hash": "37e105c5eb86c0852b9e1f66b53b67c9ebcf4342741347c19052e71ef1a86e4d",
+      "byte_length": 1500
+    },
+    "skill:mattpocock-skills:grill-me": {
+      "source_skill_id": "skill:mattpocock-skills:grill-me",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "grill-me",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/grill-me/SKILL.md",
+      "facade_content": "---\nname: \"grill-me\"\ndescription: \"Portable realization of skill:mattpocock-skills:grill-me\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:grill-me\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:grill-me:req_01\"]\n---\n\n# grill-me\n\nPortable source realization for `skill:mattpocock-skills:grill-me` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grill-me:req_01"
+      ],
+      "content_hash": "4822f1ac745f096fcf838b733702e754a8eae26ef26e001fdf6ee6c3556b6596",
+      "byte_length": 1320
+    },
+    "skill:mattpocock-skills:grill-with-docs": {
+      "source_skill_id": "skill:mattpocock-skills:grill-with-docs",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "grill-with-docs",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/grill-with-docs/SKILL.md",
+      "facade_content": "---\nname: \"grill-with-docs\"\ndescription: \"Portable realization of skill:mattpocock-skills:grill-with-docs\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:grill-with-docs\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:grill-with-docs:req_01\"]\n---\n\n# grill-with-docs\n\nPortable source realization for `skill:mattpocock-skills:grill-with-docs` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grill-with-docs:req_01"
+      ],
+      "content_hash": "45543911fbb00bfb8d29a7075c06d90498a06773bf43aa0ca260c0d2120c11a5",
+      "byte_length": 1390
+    },
+    "skill:mattpocock-skills:grilling": {
+      "source_skill_id": "skill:mattpocock-skills:grilling",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "grilling",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/grilling/SKILL.md",
+      "facade_content": "---\nname: \"grilling\"\ndescription: \"Portable realization of skill:mattpocock-skills:grilling\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:grilling\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:grilling:req_01\"]\n---\n\n# grilling\n\nPortable source realization for `skill:mattpocock-skills:grilling` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grilling:req_01"
+      ],
+      "content_hash": "1cff21b57657efdd9e19ef68c18b0173c7c7fd7de6e28fdf22c99ef4838f029b",
+      "byte_length": 1320
+    },
+    "skill:mattpocock-skills:handoff": {
+      "source_skill_id": "skill:mattpocock-skills:handoff",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "handoff",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/handoff/SKILL.md",
+      "facade_content": "---\nname: \"handoff\"\ndescription: \"Portable realization of skill:mattpocock-skills:handoff\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:handoff\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:handoff:req_01\"]\n---\n\n# handoff\n\nPortable source realization for `skill:mattpocock-skills:handoff` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:handoff:req_01"
+      ],
+      "content_hash": "5747dd0b88a14a066c1037063f300ecab1c5e37b349ea51f06280578e4c1d299",
+      "byte_length": 1310
+    },
+    "skill:mattpocock-skills:implement": {
+      "source_skill_id": "skill:mattpocock-skills:implement",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "implement",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/implement/SKILL.md",
+      "facade_content": "---\nname: \"implement\"\ndescription: \"Portable realization of skill:mattpocock-skills:implement\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:implement\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:implement:req_01\"]\n---\n\n# implement\n\nPortable source realization for `skill:mattpocock-skills:implement` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:implement:req_01"
+      ],
+      "content_hash": "0bd7b78d2afc9ca0e3ced77e26c809ce6a2bcbc081d70f233e6e14fbc88b3b94",
+      "byte_length": 1330
+    },
+    "skill:mattpocock-skills:implement-spec": {
+      "source_skill_id": "skill:mattpocock-skills:implement-spec",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "implement-spec",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/implement-spec/SKILL.md",
+      "facade_content": "---\nname: \"implement-spec\"\ndescription: \"Portable realization of skill:mattpocock-skills:implement-spec\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:implement-spec\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:implement-spec:req_01\"]\n---\n\n# implement-spec\n\nPortable source realization for `skill:mattpocock-skills:implement-spec` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:implement-spec:req_01"
+      ],
+      "content_hash": "fb88652c5cf476fb30497bbaac5407a0ad5345852152af1a604b183cb4f2caf2",
+      "byte_length": 1380
+    },
+    "skill:mattpocock-skills:improve-codebase-architecture": {
+      "source_skill_id": "skill:mattpocock-skills:improve-codebase-architecture",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "improve-codebase-architecture",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/improve-codebase-architecture/SKILL.md",
+      "facade_content": "---\nname: \"improve-codebase-architecture\"\ndescription: \"Portable realization of skill:mattpocock-skills:improve-codebase-architecture\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:improve-codebase-architecture\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:improve-codebase-architecture:req_01\"]\n---\n\n# improve-codebase-architecture\n\nPortable source realization for `skill:mattpocock-skills:improve-codebase-architecture` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:improve-codebase-architecture:req_01"
+      ],
+      "content_hash": "defd960524b179e3961af45c953069d38fda837ec29ea032aa3493cde6cb855c",
+      "byte_length": 1530
+    },
+    "skill:mattpocock-skills:loop-me": {
+      "source_skill_id": "skill:mattpocock-skills:loop-me",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "loop-me",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/loop-me/SKILL.md",
+      "facade_content": "---\nname: \"loop-me\"\ndescription: \"Portable realization of skill:mattpocock-skills:loop-me\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:loop-me\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:loop-me:req_01\"]\n---\n\n# loop-me\n\nPortable source realization for `skill:mattpocock-skills:loop-me` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:loop-me:req_01"
+      ],
+      "content_hash": "c17641fecfc13bbf0e88b1e341e412f50d24f2c8949c226f0640c3da595fc557",
+      "byte_length": 1310
+    },
+    "skill:mattpocock-skills:migrate-to-shoehorn": {
+      "source_skill_id": "skill:mattpocock-skills:migrate-to-shoehorn",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "migrate-to-shoehorn",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/migrate-to-shoehorn/SKILL.md",
+      "facade_content": "---\nname: \"migrate-to-shoehorn\"\ndescription: \"Portable realization of skill:mattpocock-skills:migrate-to-shoehorn\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:migrate-to-shoehorn\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01\"]\n---\n\n# migrate-to-shoehorn\n\nPortable source realization for `skill:mattpocock-skills:migrate-to-shoehorn` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01"
+      ],
+      "content_hash": "e9e5def162023e7493c5a3787a382727fa43cc15251e82eb2ada82da4d31d165",
+      "byte_length": 1430
+    },
+    "skill:mattpocock-skills:pr": {
+      "source_skill_id": "skill:mattpocock-skills:pr",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "pr",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/pr/SKILL.md",
+      "facade_content": "---\nname: \"pr\"\ndescription: \"Portable realization of skill:mattpocock-skills:pr\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:pr\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:pr:req_01\"]\n---\n\n# pr\n\nPortable source realization for `skill:mattpocock-skills:pr` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:pr:req_01"
+      ],
+      "content_hash": "fb359f250648075b61bf1bc56b74aafb492b34ead86ca908650775e4d343c638",
+      "byte_length": 1260
+    },
+    "skill:mattpocock-skills:prototype": {
+      "source_skill_id": "skill:mattpocock-skills:prototype",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "prototype",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/prototype/SKILL.md",
+      "facade_content": "---\nname: \"prototype\"\ndescription: \"Portable realization of skill:mattpocock-skills:prototype\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:prototype\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:prototype:req_01\"]\n---\n\n# prototype\n\nPortable source realization for `skill:mattpocock-skills:prototype` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:prototype:req_01"
+      ],
+      "content_hash": "51c94853a1f6c4e5cd754681747ac9323af99c96ca04794d6d4e5eb28a8131be",
+      "byte_length": 1330
+    },
+    "skill:mattpocock-skills:research": {
+      "source_skill_id": "skill:mattpocock-skills:research",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "research",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/research/SKILL.md",
+      "facade_content": "---\nname: \"research\"\ndescription: \"Portable realization of skill:mattpocock-skills:research\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:research\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:research:req_01\"]\n---\n\n# research\n\nPortable source realization for `skill:mattpocock-skills:research` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:research:req_01"
+      ],
+      "content_hash": "2ffa0a9fd3843945bdf2e0e8223a3f6e2ca60825c01a941f8c4d1b27226256b4",
+      "byte_length": 1320
+    },
+    "skill:mattpocock-skills:retro": {
+      "source_skill_id": "skill:mattpocock-skills:retro",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "retro",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/retro/SKILL.md",
+      "facade_content": "---\nname: \"retro\"\ndescription: \"Portable realization of skill:mattpocock-skills:retro\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:retro\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:retro:req_01\"]\n---\n\n# retro\n\nPortable source realization for `skill:mattpocock-skills:retro` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:retro:req_01"
+      ],
+      "content_hash": "005a206419036951d9f551d745f11bcb344357f0741b1a83bdeae1f42e717a3b",
+      "byte_length": 1290
+    },
+    "skill:mattpocock-skills:scaffold-exercises": {
+      "source_skill_id": "skill:mattpocock-skills:scaffold-exercises",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "scaffold-exercises",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/scaffold-exercises/SKILL.md",
+      "facade_content": "---\nname: \"scaffold-exercises\"\ndescription: \"Portable realization of skill:mattpocock-skills:scaffold-exercises\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:scaffold-exercises\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:scaffold-exercises:req_01\"]\n---\n\n# scaffold-exercises\n\nPortable source realization for `skill:mattpocock-skills:scaffold-exercises` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:scaffold-exercises:req_01"
+      ],
+      "content_hash": "7cd7370e5b358896481490e1ef664cc382374446cc8b141fea5370a84eeff83b",
+      "byte_length": 1420
+    },
+    "skill:mattpocock-skills:setup-matt-pocock-skills": {
+      "source_skill_id": "skill:mattpocock-skills:setup-matt-pocock-skills",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "setup-matt-pocock-skills",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/setup-matt-pocock-skills/SKILL.md",
+      "facade_content": "---\nname: \"setup-matt-pocock-skills\"\ndescription: \"Portable realization of skill:mattpocock-skills:setup-matt-pocock-skills\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:setup-matt-pocock-skills\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01\"]\n---\n\n# setup-matt-pocock-skills\n\nPortable source realization for `skill:mattpocock-skills:setup-matt-pocock-skills` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01"
+      ],
+      "content_hash": "2a2c5769628007ec98261e78605e8b1b3a69c965d771447d33ed597c02c40c04",
+      "byte_length": 1480
+    },
+    "skill:mattpocock-skills:setup-pre-commit": {
+      "source_skill_id": "skill:mattpocock-skills:setup-pre-commit",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "setup-pre-commit",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/setup-pre-commit/SKILL.md",
+      "facade_content": "---\nname: \"setup-pre-commit\"\ndescription: \"Portable realization of skill:mattpocock-skills:setup-pre-commit\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:setup-pre-commit\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:setup-pre-commit:req_01\"]\n---\n\n# setup-pre-commit\n\nPortable source realization for `skill:mattpocock-skills:setup-pre-commit` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-pre-commit:req_01"
+      ],
+      "content_hash": "761b1306eb4de9cc7a9aa972e0e4f0d0a6c8dd3eb543b4d4a7c9cd13b9d19f7c",
+      "byte_length": 1400
+    },
+    "skill:mattpocock-skills:setup-ts-deep-modules": {
+      "source_skill_id": "skill:mattpocock-skills:setup-ts-deep-modules",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "setup-ts-deep-modules",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/setup-ts-deep-modules/SKILL.md",
+      "facade_content": "---\nname: \"setup-ts-deep-modules\"\ndescription: \"Portable realization of skill:mattpocock-skills:setup-ts-deep-modules\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:setup-ts-deep-modules\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01\"]\n---\n\n# setup-ts-deep-modules\n\nPortable source realization for `skill:mattpocock-skills:setup-ts-deep-modules` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01"
+      ],
+      "content_hash": "afb31fa1e87701bdd5df2ae148f769cf740695273ada26b501d44a03dbe5fd60",
+      "byte_length": 1450
+    },
+    "skill:mattpocock-skills:tdd": {
+      "source_skill_id": "skill:mattpocock-skills:tdd",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "tdd",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/tdd/SKILL.md",
+      "facade_content": "---\nname: \"tdd\"\ndescription: \"Portable realization of skill:mattpocock-skills:tdd\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:tdd\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:tdd-review-refactor\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:tdd:req_01\"]\n---\n\n# tdd\n\nPortable source realization for `skill:mattpocock-skills:tdd` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:tdd-review-refactor`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:tdd-review-refactor"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:tdd:req_01"
+      ],
+      "content_hash": "86f40302f0a8fe0d3c96a6c558936ab4994727db02cadc4afbf806aa732d9dd5",
+      "byte_length": 1237
+    },
+    "skill:mattpocock-skills:teach": {
+      "source_skill_id": "skill:mattpocock-skills:teach",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "teach",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/teach/SKILL.md",
+      "facade_content": "---\nname: \"teach\"\ndescription: \"Portable realization of skill:mattpocock-skills:teach\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:teach\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:teach:req_01\"]\n---\n\n# teach\n\nPortable source realization for `skill:mattpocock-skills:teach` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:teach:req_01"
+      ],
+      "content_hash": "e764769f4fc6f35f6cf5622a835a28bdc9ce0473f94553b1ab76888bdf9c4c68",
+      "byte_length": 1290
+    },
+    "skill:mattpocock-skills:to-questionnaire": {
+      "source_skill_id": "skill:mattpocock-skills:to-questionnaire",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "to-questionnaire",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/to-questionnaire/SKILL.md",
+      "facade_content": "---\nname: \"to-questionnaire\"\ndescription: \"Portable realization of skill:mattpocock-skills:to-questionnaire\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:to-questionnaire\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:to-questionnaire:req_01\"]\n---\n\n# to-questionnaire\n\nPortable source realization for `skill:mattpocock-skills:to-questionnaire` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-questionnaire:req_01"
+      ],
+      "content_hash": "529414dabdbdf94b4667fe49d065641e29e63d3c59fc3a3e0ca22623a8b4a60c",
+      "byte_length": 1400
+    },
+    "skill:mattpocock-skills:to-spec": {
+      "source_skill_id": "skill:mattpocock-skills:to-spec",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "to-spec",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/to-spec/SKILL.md",
+      "facade_content": "---\nname: \"to-spec\"\ndescription: \"Portable realization of skill:mattpocock-skills:to-spec\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:to-spec\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:to-spec:req_01\"]\n---\n\n# to-spec\n\nPortable source realization for `skill:mattpocock-skills:to-spec` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-spec:req_01"
+      ],
+      "content_hash": "e16311436bdf93a3e607d17bce2e444f043b8904aa3b6b68fc7a88c9fd9f637b",
+      "byte_length": 1310
+    },
+    "skill:mattpocock-skills:to-tickets": {
+      "source_skill_id": "skill:mattpocock-skills:to-tickets",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "to-tickets",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/to-tickets/SKILL.md",
+      "facade_content": "---\nname: \"to-tickets\"\ndescription: \"Portable realization of skill:mattpocock-skills:to-tickets\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:to-tickets\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:to-tickets:req_01\"]\n---\n\n# to-tickets\n\nPortable source realization for `skill:mattpocock-skills:to-tickets` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-tickets:req_01"
+      ],
+      "content_hash": "7c32b80e9ca63cf7875788c1e9f6fa9fb897733cb6f5d055c22bdb7b3a2aa314",
+      "byte_length": 1340
+    },
+    "skill:mattpocock-skills:triage": {
+      "source_skill_id": "skill:mattpocock-skills:triage",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "triage",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/triage/SKILL.md",
+      "facade_content": "---\nname: \"triage\"\ndescription: \"Portable realization of skill:mattpocock-skills:triage\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:triage\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:triage:req_01\"]\n---\n\n# triage\n\nPortable source realization for `skill:mattpocock-skills:triage` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:triage:req_01"
+      ],
+      "content_hash": "0157a9b280d785405754cc709cab7786c53dee8266a3133eddc0f5c003e45669",
+      "byte_length": 1300
+    },
+    "skill:mattpocock-skills:wait-what": {
+      "source_skill_id": "skill:mattpocock-skills:wait-what",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "wait-what",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/wait-what/SKILL.md",
+      "facade_content": "---\nname: \"wait-what\"\ndescription: \"Portable realization of skill:mattpocock-skills:wait-what\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:wait-what\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:wait-what:req_01\"]\n---\n\n# wait-what\n\nPortable source realization for `skill:mattpocock-skills:wait-what` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wait-what:req_01"
+      ],
+      "content_hash": "99f06c56a505fe814599daad101c8afd804faf109c21bef3cea3b7875c807205",
+      "byte_length": 1330
+    },
+    "skill:mattpocock-skills:wayfinder": {
+      "source_skill_id": "skill:mattpocock-skills:wayfinder",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "wayfinder",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/wayfinder/SKILL.md",
+      "facade_content": "---\nname: \"wayfinder\"\ndescription: \"Portable realization of skill:mattpocock-skills:wayfinder\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:wayfinder\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:wayfinder:req_01\"]\n---\n\n# wayfinder\n\nPortable source realization for `skill:mattpocock-skills:wayfinder` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wayfinder:req_01"
+      ],
+      "content_hash": "e2d7e1f2b12cc4b6447777746db51ed2bf7893d4973609fde1dbe38173b4d12e",
+      "byte_length": 1330
+    },
+    "skill:mattpocock-skills:wizard": {
+      "source_skill_id": "skill:mattpocock-skills:wizard",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "wizard",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/wizard/SKILL.md",
+      "facade_content": "---\nname: \"wizard\"\ndescription: \"Portable realization of skill:mattpocock-skills:wizard\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:wizard\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:wizard:req_01\"]\n---\n\n# wizard\n\nPortable source realization for `skill:mattpocock-skills:wizard` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wizard:req_01"
+      ],
+      "content_hash": "87c361b021c253a8bea9d356eed6922a7943ffd40603845204c8ec9a4c8ebc96",
+      "byte_length": 1300
+    },
+    "skill:mattpocock-skills:writing-beats": {
+      "source_skill_id": "skill:mattpocock-skills:writing-beats",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "writing-beats",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/writing-beats/SKILL.md",
+      "facade_content": "---\nname: \"writing-beats\"\ndescription: \"Portable realization of skill:mattpocock-skills:writing-beats\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:writing-beats\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:writing-beats:req_01\"]\n---\n\n# writing-beats\n\nPortable source realization for `skill:mattpocock-skills:writing-beats` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-beats:req_01"
+      ],
+      "content_hash": "7cea8628f4083932b537bda1fbf65042b940613204125306b165cf124eb72dac",
+      "byte_length": 1370
+    },
+    "skill:mattpocock-skills:writing-for-agents": {
+      "source_skill_id": "skill:mattpocock-skills:writing-for-agents",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "writing-for-agents",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/writing-for-agents/SKILL.md",
+      "facade_content": "---\nname: \"writing-for-agents\"\ndescription: \"Portable realization of skill:mattpocock-skills:writing-for-agents\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:writing-for-agents\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:writing-for-agents:req_01\"]\n---\n\n# writing-for-agents\n\nPortable source realization for `skill:mattpocock-skills:writing-for-agents` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-for-agents:req_01"
+      ],
+      "content_hash": "40c6600f275ca9f36c4c8ddfc8355001b65db87e1d2ce53f87fb343455c0340c",
+      "byte_length": 1420
+    },
+    "skill:mattpocock-skills:writing-fragments": {
+      "source_skill_id": "skill:mattpocock-skills:writing-fragments",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "writing-fragments",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/writing-fragments/SKILL.md",
+      "facade_content": "---\nname: \"writing-fragments\"\ndescription: \"Portable realization of skill:mattpocock-skills:writing-fragments\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:writing-fragments\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:writing-fragments:req_01\"]\n---\n\n# writing-fragments\n\nPortable source realization for `skill:mattpocock-skills:writing-fragments` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-fragments:req_01"
+      ],
+      "content_hash": "b3154deaee0b2a8fccfceb94e323fa5db92ddbaace7ddc7e00a6cf9678bf5db6",
+      "byte_length": 1410
+    },
+    "skill:mattpocock-skills:writing-shape": {
+      "source_skill_id": "skill:mattpocock-skills:writing-shape",
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "skill_name": "writing-shape",
+      "facade_relative_path": "source-realizations/mattpocock-skills/portable/writing-shape/SKILL.md",
+      "facade_content": "---\nname: \"writing-shape\"\ndescription: \"Portable realization of skill:mattpocock-skills:writing-shape\"\nframework_id: \"fmk:mattpocock-skills\"\nsource_skill_id: \"skill:mattpocock-skills:writing-shape\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:parallel-worktree-implementers\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:mattpocock-skills:writing-shape:req_01\"]\n---\n\n# writing-shape\n\nPortable source realization for `skill:mattpocock-skills:writing-shape` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:parallel-worktree-implementers`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:parallel-worktree-implementers"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-shape:req_01"
+      ],
+      "content_hash": "844f0ab78757433491876403919d96fbba25d4cb47c49596c4c2b80487b4a641",
+      "byte_length": 1370
+    },
+    "skill:superpowers:brainstorming": {
+      "source_skill_id": "skill:superpowers:brainstorming",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "brainstorming",
+      "facade_relative_path": "source-realizations/superpowers/portable/brainstorming/SKILL.md",
+      "facade_content": "---\nname: \"brainstorming\"\ndescription: \"Portable realization of skill:superpowers:brainstorming\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:brainstorming\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:brainstorming:req_01\"]\n---\n\n# brainstorming\n\nPortable source realization for `skill:superpowers:brainstorming` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:brainstorming:req_01"
+      ],
+      "content_hash": "6dafb570948ddc925f5411ae61ff4d2b438e6196c9d7302037393c9d25f23060",
+      "byte_length": 1320
+    },
+    "skill:superpowers:diagnosing-superpowers": {
+      "source_skill_id": "skill:superpowers:diagnosing-superpowers",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "diagnosing-superpowers",
+      "facade_relative_path": "source-realizations/superpowers/portable/diagnosing-superpowers/SKILL.md",
+      "facade_content": "---\nname: \"diagnosing-superpowers\"\ndescription: \"Portable realization of skill:superpowers:diagnosing-superpowers\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:diagnosing-superpowers\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:diagnosing-superpowers:req_01\"]\n---\n\n# diagnosing-superpowers\n\nPortable source realization for `skill:superpowers:diagnosing-superpowers` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:diagnosing-superpowers:req_01"
+      ],
+      "content_hash": "593695bb0feff571527e0cb71a5b9ee1d297c298f6c984616f82563e1456b3b6",
+      "byte_length": 1410
+    },
+    "skill:superpowers:dispatching-parallel-agents": {
+      "source_skill_id": "skill:superpowers:dispatching-parallel-agents",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "dispatching-parallel-agents",
+      "facade_relative_path": "source-realizations/superpowers/portable/dispatching-parallel-agents/SKILL.md",
+      "facade_content": "---\nname: \"dispatching-parallel-agents\"\ndescription: \"Portable realization of skill:superpowers:dispatching-parallel-agents\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:dispatching-parallel-agents\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:dispatching-parallel-agents:req_01\"]\n---\n\n# dispatching-parallel-agents\n\nPortable source realization for `skill:superpowers:dispatching-parallel-agents` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:dispatching-parallel-agents:req_01"
+      ],
+      "content_hash": "30466bb390569cbac7f1839e9ac059240c9212f70492d38adf375dabf97e6317",
+      "byte_length": 1460
+    },
+    "skill:superpowers:executing-plans": {
+      "source_skill_id": "skill:superpowers:executing-plans",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "executing-plans",
+      "facade_relative_path": "source-realizations/superpowers/portable/executing-plans/SKILL.md",
+      "facade_content": "---\nname: \"executing-plans\"\ndescription: \"Portable realization of skill:superpowers:executing-plans\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:executing-plans\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:executing-plans:req_01\"]\n---\n\n# executing-plans\n\nPortable source realization for `skill:superpowers:executing-plans` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:executing-plans:req_01"
+      ],
+      "content_hash": "a0fd85a745d1aef8e769071aec06c27612ba66c697c866d1248aff59ac7cbcb3",
+      "byte_length": 1340
+    },
+    "skill:superpowers:finishing-a-development-branch": {
+      "source_skill_id": "skill:superpowers:finishing-a-development-branch",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "finishing-a-development-branch",
+      "facade_relative_path": "source-realizations/superpowers/portable/finishing-a-development-branch/SKILL.md",
+      "facade_content": "---\nname: \"finishing-a-development-branch\"\ndescription: \"Portable realization of skill:superpowers:finishing-a-development-branch\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:finishing-a-development-branch\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:finishing-a-development-branch:req_01\"]\n---\n\n# finishing-a-development-branch\n\nPortable source realization for `skill:superpowers:finishing-a-development-branch` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:finishing-a-development-branch:req_01"
+      ],
+      "content_hash": "edd64ecfedba66d0285f2290af48500ab90e9d5ad8e9b1c62bcd70a2a15a5cbe",
+      "byte_length": 1490
+    },
+    "skill:superpowers:receiving-code-review": {
+      "source_skill_id": "skill:superpowers:receiving-code-review",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "receiving-code-review",
+      "facade_relative_path": "source-realizations/superpowers/portable/receiving-code-review/SKILL.md",
+      "facade_content": "---\nname: \"receiving-code-review\"\ndescription: \"Portable realization of skill:superpowers:receiving-code-review\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:receiving-code-review\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:receiving-code-review:req_01\"]\n---\n\n# receiving-code-review\n\nPortable source realization for `skill:superpowers:receiving-code-review` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:receiving-code-review:req_01"
+      ],
+      "content_hash": "c9538c3219fe99874d3ad9fec2d1421149a12ace1bae43ff585fdbed8ebb665c",
+      "byte_length": 1400
+    },
+    "skill:superpowers:requesting-code-review": {
+      "source_skill_id": "skill:superpowers:requesting-code-review",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "requesting-code-review",
+      "facade_relative_path": "source-realizations/superpowers/portable/requesting-code-review/SKILL.md",
+      "facade_content": "---\nname: \"requesting-code-review\"\ndescription: \"Portable realization of skill:superpowers:requesting-code-review\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:requesting-code-review\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:requesting-code-review:req_01\"]\n---\n\n# requesting-code-review\n\nPortable source realization for `skill:superpowers:requesting-code-review` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:requesting-code-review:req_01"
+      ],
+      "content_hash": "9b9de27c8db0579cc6bd801b448a6f112095f15d1ef1b718f3e0ed9f0c9817cc",
+      "byte_length": 1410
+    },
+    "skill:superpowers:subagent-driven-development": {
+      "source_skill_id": "skill:superpowers:subagent-driven-development",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "subagent-driven-development",
+      "facade_relative_path": "source-realizations/superpowers/portable/subagent-driven-development/SKILL.md",
+      "facade_content": "---\nname: \"subagent-driven-development\"\ndescription: \"Portable realization of skill:superpowers:subagent-driven-development\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:subagent-driven-development\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:subagent-driven-development:req_01\"]\n---\n\n# subagent-driven-development\n\nPortable source realization for `skill:superpowers:subagent-driven-development` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:subagent-driven-development:req_01"
+      ],
+      "content_hash": "ae4dd1488cede44abb96531eaa98cc7cd73a004f9af1a2f7f2ba6d4960e8873a",
+      "byte_length": 1460
+    },
+    "skill:superpowers:systematic-debugging": {
+      "source_skill_id": "skill:superpowers:systematic-debugging",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "systematic-debugging",
+      "facade_relative_path": "source-realizations/superpowers/portable/systematic-debugging/SKILL.md",
+      "facade_content": "---\nname: \"systematic-debugging\"\ndescription: \"Portable realization of skill:superpowers:systematic-debugging\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:systematic-debugging\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:systematic-debugging:req_01\"]\n---\n\n# systematic-debugging\n\nPortable source realization for `skill:superpowers:systematic-debugging` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:systematic-debugging:req_01"
+      ],
+      "content_hash": "a71042261bff7995ddccbe3518e79ff33f915ed2ebcb20c49f37fe02589916bb",
+      "byte_length": 1390
+    },
+    "skill:superpowers:test-driven-development": {
+      "source_skill_id": "skill:superpowers:test-driven-development",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "test-driven-development",
+      "facade_relative_path": "source-realizations/superpowers/portable/test-driven-development/SKILL.md",
+      "facade_content": "---\nname: \"test-driven-development\"\ndescription: \"Portable realization of skill:superpowers:test-driven-development\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:test-driven-development\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:tdd-refactor-in-loop\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:test-driven-development:req_01\"]\n---\n\n# test-driven-development\n\nPortable source realization for `skill:superpowers:test-driven-development` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:tdd-refactor-in-loop`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:tdd-refactor-in-loop"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:test-driven-development:req_01"
+      ],
+      "content_hash": "cc9ea74c55cc9e43ee36799d949656849e55953bc95105bc9e841acb175f9ed5",
+      "byte_length": 1390
+    },
+    "skill:superpowers:using-git-worktrees": {
+      "source_skill_id": "skill:superpowers:using-git-worktrees",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "using-git-worktrees",
+      "facade_relative_path": "source-realizations/superpowers/portable/using-git-worktrees/SKILL.md",
+      "facade_content": "---\nname: \"using-git-worktrees\"\ndescription: \"Portable realization of skill:superpowers:using-git-worktrees\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:using-git-worktrees\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:using-git-worktrees:req_01\"]\n---\n\n# using-git-worktrees\n\nPortable source realization for `skill:superpowers:using-git-worktrees` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:using-git-worktrees:req_01"
+      ],
+      "content_hash": "e6d3215f528c7d46a3f69baf67d937aa23d0920ac288b340c335c43e9f17304e",
+      "byte_length": 1380
+    },
+    "skill:superpowers:using-superpowers": {
+      "source_skill_id": "skill:superpowers:using-superpowers",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "using-superpowers",
+      "facade_relative_path": "source-realizations/superpowers/portable/using-superpowers/SKILL.md",
+      "facade_content": "---\nname: \"using-superpowers\"\ndescription: \"Portable realization of skill:superpowers:using-superpowers\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:using-superpowers\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:using-superpowers:req_01\"]\n---\n\n# using-superpowers\n\nPortable source realization for `skill:superpowers:using-superpowers` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:using-superpowers:req_01"
+      ],
+      "content_hash": "a9f18d1e628980663112168ef133a8866aa573d843e6d2f0f06fa4fcad669183",
+      "byte_length": 1360
+    },
+    "skill:superpowers:verification-before-completion": {
+      "source_skill_id": "skill:superpowers:verification-before-completion",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "verification-before-completion",
+      "facade_relative_path": "source-realizations/superpowers/portable/verification-before-completion/SKILL.md",
+      "facade_content": "---\nname: \"verification-before-completion\"\ndescription: \"Portable realization of skill:superpowers:verification-before-completion\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:verification-before-completion\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:verification-before-completion:req_01\"]\n---\n\n# verification-before-completion\n\nPortable source realization for `skill:superpowers:verification-before-completion` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:verification-before-completion:req_01"
+      ],
+      "content_hash": "533658fd212e0823d6a12f0e42a06571cbb397bcea6910b5fd692de594792a27",
+      "byte_length": 1490
+    },
+    "skill:superpowers:writing-plans": {
+      "source_skill_id": "skill:superpowers:writing-plans",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "writing-plans",
+      "facade_relative_path": "source-realizations/superpowers/portable/writing-plans/SKILL.md",
+      "facade_content": "---\nname: \"writing-plans\"\ndescription: \"Portable realization of skill:superpowers:writing-plans\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:writing-plans\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:writing-plans:req_01\"]\n---\n\n# writing-plans\n\nPortable source realization for `skill:superpowers:writing-plans` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:writing-plans:req_01"
+      ],
+      "content_hash": "b7228b809bf1347c4d3a8fffebf4bb8806b2ed042ca29ed1633c23b66285a321",
+      "byte_length": 1320
+    },
+    "skill:superpowers:writing-skills": {
+      "source_skill_id": "skill:superpowers:writing-skills",
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "skill_name": "writing-skills",
+      "facade_relative_path": "source-realizations/superpowers/portable/writing-skills/SKILL.md",
+      "facade_content": "---\nname: \"writing-skills\"\ndescription: \"Portable realization of skill:superpowers:writing-skills\"\nframework_id: \"fmk:obra-superpowers\"\nsource_skill_id: \"skill:superpowers:writing-skills\"\ntarget_profile: \"portable\"\nbundle_references: [\"bundle:live:conflict-modes\"]\nmode_bindings: {\"active_mode\":\"mode:sequential-subagent-controller\"}\ncontext_mappings: {\"env\":\"context.env\"}\naliases: []\ncovered_obligations: [\"ob:skill:superpowers:writing-skills:req_01\"]\n---\n\n# writing-skills\n\nPortable source realization for `skill:superpowers:writing-skills` across the shared composition core.\n\n## Invocation Recipe\n1. **Bundle `bundle:live:conflict-modes`**: Mode `mode:sequential-subagent-controller`\n\n## Bound Context\n{\n  \"env\": \"context.env\"\n}\n",
+      "target_profile": "portable",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "mode_bindings": {
+        "active_mode": "mode:sequential-subagent-controller"
+      },
+      "delta_refs": [],
+      "context_mappings": {
+        "env": "context.env"
+      },
+      "aliases": [],
+      "covered_obligations": [
+        "ob:skill:superpowers:writing-skills:req_01"
+      ],
+      "content_hash": "1bb201117ab5f76b0cd2b7556f93e31f19aff611cbbe596fe6a45bc12545424a",
+      "byte_length": 1330
+    }
+  },
+  "source_memberships": {
+    "fmk:mattpocock-skills": [
+      "skill:mattpocock-skills:ask-matt",
+      "skill:mattpocock-skills:chief-of-staff",
+      "skill:mattpocock-skills:claude-handoff",
+      "skill:mattpocock-skills:code-review",
+      "skill:mattpocock-skills:codebase-design",
+      "skill:mattpocock-skills:diagnosing-bugs",
+      "skill:mattpocock-skills:domain-modeling",
+      "skill:mattpocock-skills:git-guardrails-claude-code",
+      "skill:mattpocock-skills:grill-me",
+      "skill:mattpocock-skills:grill-with-docs",
+      "skill:mattpocock-skills:grilling",
+      "skill:mattpocock-skills:handoff",
+      "skill:mattpocock-skills:implement",
+      "skill:mattpocock-skills:implement-spec",
+      "skill:mattpocock-skills:improve-codebase-architecture",
+      "skill:mattpocock-skills:loop-me",
+      "skill:mattpocock-skills:migrate-to-shoehorn",
+      "skill:mattpocock-skills:pr",
+      "skill:mattpocock-skills:prototype",
+      "skill:mattpocock-skills:research",
+      "skill:mattpocock-skills:retro",
+      "skill:mattpocock-skills:scaffold-exercises",
+      "skill:mattpocock-skills:setup-matt-pocock-skills",
+      "skill:mattpocock-skills:setup-pre-commit",
+      "skill:mattpocock-skills:setup-ts-deep-modules",
+      "skill:mattpocock-skills:tdd",
+      "skill:mattpocock-skills:teach",
+      "skill:mattpocock-skills:to-questionnaire",
+      "skill:mattpocock-skills:to-spec",
+      "skill:mattpocock-skills:to-tickets",
+      "skill:mattpocock-skills:triage",
+      "skill:mattpocock-skills:wait-what",
+      "skill:mattpocock-skills:wayfinder",
+      "skill:mattpocock-skills:wizard",
+      "skill:mattpocock-skills:writing-beats",
+      "skill:mattpocock-skills:writing-for-agents",
+      "skill:mattpocock-skills:writing-fragments",
+      "skill:mattpocock-skills:writing-shape"
+    ],
+    "fmk:obra-superpowers": [
+      "skill:superpowers:brainstorming",
+      "skill:superpowers:diagnosing-superpowers",
+      "skill:superpowers:dispatching-parallel-agents",
+      "skill:superpowers:executing-plans",
+      "skill:superpowers:finishing-a-development-branch",
+      "skill:superpowers:receiving-code-review",
+      "skill:superpowers:requesting-code-review",
+      "skill:superpowers:subagent-driven-development",
+      "skill:superpowers:systematic-debugging",
+      "skill:superpowers:test-driven-development",
+      "skill:superpowers:using-git-worktrees",
+      "skill:superpowers:using-superpowers",
+      "skill:superpowers:verification-before-completion",
+      "skill:superpowers:writing-plans",
+      "skill:superpowers:writing-skills"
+    ]
+  },
+  "provenance": {
+    "skill:mattpocock-skills:ask-matt": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:ask-matt",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:ask-matt:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:chief-of-staff": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:chief-of-staff",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:chief-of-staff:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:claude-handoff": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:claude-handoff",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:claude-handoff:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:code-review": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:code-review",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:code-review:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:codebase-design": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:codebase-design",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:codebase-design:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:diagnosing-bugs": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:diagnosing-bugs",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:diagnosing-bugs:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:domain-modeling": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:domain-modeling",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:domain-modeling:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:git-guardrails-claude-code": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:git-guardrails-claude-code",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:git-guardrails-claude-code:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:grill-me": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:grill-me",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grill-me:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:grill-with-docs": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:grill-with-docs",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grill-with-docs:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:grilling": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:grilling",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:grilling:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:handoff": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:handoff",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:handoff:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:implement": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:implement",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:implement:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:implement-spec": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:implement-spec",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:implement-spec:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:improve-codebase-architecture": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:improve-codebase-architecture",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:improve-codebase-architecture:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:loop-me": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:loop-me",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:loop-me:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:migrate-to-shoehorn": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:migrate-to-shoehorn",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:migrate-to-shoehorn:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:pr": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:pr",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:pr:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:prototype": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:prototype",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:prototype:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:research": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:research",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:research:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:retro": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:retro",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:retro:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:scaffold-exercises": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:scaffold-exercises",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:scaffold-exercises:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:setup-matt-pocock-skills": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:setup-matt-pocock-skills",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-matt-pocock-skills:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:setup-pre-commit": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:setup-pre-commit",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-pre-commit:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:setup-ts-deep-modules": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:setup-ts-deep-modules",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:setup-ts-deep-modules:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:tdd": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:tdd",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:tdd:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:teach": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:teach",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:teach:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:to-questionnaire": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:to-questionnaire",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-questionnaire:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:to-spec": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:to-spec",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-spec:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:to-tickets": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:to-tickets",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:to-tickets:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:triage": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:triage",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:triage:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:wait-what": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:wait-what",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wait-what:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:wayfinder": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:wayfinder",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wayfinder:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:wizard": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:wizard",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:wizard:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:writing-beats": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:writing-beats",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-beats:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:writing-for-agents": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:writing-for-agents",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-for-agents:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:writing-fragments": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:writing-fragments",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-fragments:req_01"
+      ]
+    },
+    "skill:mattpocock-skills:writing-shape": {
+      "source_commit": "49dd158d1076134a641b33efb035946536778336",
+      "source_skill_id": "skill:mattpocock-skills:writing-shape",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:mattpocock-skills:writing-shape:req_01"
+      ]
+    },
+    "skill:superpowers:brainstorming": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:brainstorming",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:brainstorming:req_01"
+      ]
+    },
+    "skill:superpowers:diagnosing-superpowers": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:diagnosing-superpowers",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:diagnosing-superpowers:req_01"
+      ]
+    },
+    "skill:superpowers:dispatching-parallel-agents": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:dispatching-parallel-agents",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:dispatching-parallel-agents:req_01"
+      ]
+    },
+    "skill:superpowers:executing-plans": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:executing-plans",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:executing-plans:req_01"
+      ]
+    },
+    "skill:superpowers:finishing-a-development-branch": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:finishing-a-development-branch",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:finishing-a-development-branch:req_01"
+      ]
+    },
+    "skill:superpowers:receiving-code-review": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:receiving-code-review",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:receiving-code-review:req_01"
+      ]
+    },
+    "skill:superpowers:requesting-code-review": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:requesting-code-review",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:requesting-code-review:req_01"
+      ]
+    },
+    "skill:superpowers:subagent-driven-development": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:subagent-driven-development",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:subagent-driven-development:req_01"
+      ]
+    },
+    "skill:superpowers:systematic-debugging": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:systematic-debugging",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:systematic-debugging:req_01"
+      ]
+    },
+    "skill:superpowers:test-driven-development": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:test-driven-development",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:test-driven-development:req_01"
+      ]
+    },
+    "skill:superpowers:using-git-worktrees": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:using-git-worktrees",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:using-git-worktrees:req_01"
+      ]
+    },
+    "skill:superpowers:using-superpowers": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:using-superpowers",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:using-superpowers:req_01"
+      ]
+    },
+    "skill:superpowers:verification-before-completion": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:verification-before-completion",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:verification-before-completion:req_01"
+      ]
+    },
+    "skill:superpowers:writing-plans": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:writing-plans",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:writing-plans:req_01"
+      ]
+    },
+    "skill:superpowers:writing-skills": {
+      "source_commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "source_skill_id": "skill:superpowers:writing-skills",
+      "bundle_refs": [
+        "bundle:live:conflict-modes"
+      ],
+      "covered_obligations": [
+        "ob:skill:superpowers:writing-skills:req_01"
+      ]
+    }
+  },
+  "output_memberships": [
+    {
+      "source_skill_id": "skill:mattpocock-skills:ask-matt",
+      "path": "source-realizations/mattpocock-skills/portable/ask-matt/SKILL.md",
+      "content_hash": "5267a6c34c82d792dd505df0856dc64f513bc1050239778ed7362f4cfd3b49e2",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:chief-of-staff",
+      "path": "source-realizations/mattpocock-skills/portable/chief-of-staff/SKILL.md",
+      "content_hash": "1e2ef4b45ca82b49a110a5ff0951ce332d2fb4367978a17cad1063acaefda0c5",
+      "byte_length": 1380
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:claude-handoff",
+      "path": "source-realizations/mattpocock-skills/portable/claude-handoff/SKILL.md",
+      "content_hash": "ac4c1410e1edbeaa34789df47489391a31a7530d37c1b54f097399fef2ba7a57",
+      "byte_length": 1380
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:code-review",
+      "path": "source-realizations/mattpocock-skills/portable/code-review/SKILL.md",
+      "content_hash": "26898710ffe55dd5bee59d37b08f6ca4f1ba34eb5a8b5d634b3a3c657f8da6ce",
+      "byte_length": 1350
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:codebase-design",
+      "path": "source-realizations/mattpocock-skills/portable/codebase-design/SKILL.md",
+      "content_hash": "61142348642cac6368df011287778d42132e34dea21c4aec1f6114ff545c0cfc",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:diagnosing-bugs",
+      "path": "source-realizations/mattpocock-skills/portable/diagnosing-bugs/SKILL.md",
+      "content_hash": "dbc081527379f7749b75b527cb3dcf90c7d2bdc4f1ee2646fe8b797d82898779",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:domain-modeling",
+      "path": "source-realizations/mattpocock-skills/portable/domain-modeling/SKILL.md",
+      "content_hash": "bfb9e2c3a1588a45e87f0add13df26a6a2cec78e30a12eb5de54b39537093612",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:git-guardrails-claude-code",
+      "path": "source-realizations/mattpocock-skills/portable/git-guardrails-claude-code/SKILL.md",
+      "content_hash": "37e105c5eb86c0852b9e1f66b53b67c9ebcf4342741347c19052e71ef1a86e4d",
+      "byte_length": 1500
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:grill-me",
+      "path": "source-realizations/mattpocock-skills/portable/grill-me/SKILL.md",
+      "content_hash": "4822f1ac745f096fcf838b733702e754a8eae26ef26e001fdf6ee6c3556b6596",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:grill-with-docs",
+      "path": "source-realizations/mattpocock-skills/portable/grill-with-docs/SKILL.md",
+      "content_hash": "45543911fbb00bfb8d29a7075c06d90498a06773bf43aa0ca260c0d2120c11a5",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:grilling",
+      "path": "source-realizations/mattpocock-skills/portable/grilling/SKILL.md",
+      "content_hash": "1cff21b57657efdd9e19ef68c18b0173c7c7fd7de6e28fdf22c99ef4838f029b",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:handoff",
+      "path": "source-realizations/mattpocock-skills/portable/handoff/SKILL.md",
+      "content_hash": "5747dd0b88a14a066c1037063f300ecab1c5e37b349ea51f06280578e4c1d299",
+      "byte_length": 1310
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:implement-spec",
+      "path": "source-realizations/mattpocock-skills/portable/implement-spec/SKILL.md",
+      "content_hash": "fb88652c5cf476fb30497bbaac5407a0ad5345852152af1a604b183cb4f2caf2",
+      "byte_length": 1380
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:implement",
+      "path": "source-realizations/mattpocock-skills/portable/implement/SKILL.md",
+      "content_hash": "0bd7b78d2afc9ca0e3ced77e26c809ce6a2bcbc081d70f233e6e14fbc88b3b94",
+      "byte_length": 1330
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:improve-codebase-architecture",
+      "path": "source-realizations/mattpocock-skills/portable/improve-codebase-architecture/SKILL.md",
+      "content_hash": "defd960524b179e3961af45c953069d38fda837ec29ea032aa3493cde6cb855c",
+      "byte_length": 1530
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:loop-me",
+      "path": "source-realizations/mattpocock-skills/portable/loop-me/SKILL.md",
+      "content_hash": "c17641fecfc13bbf0e88b1e341e412f50d24f2c8949c226f0640c3da595fc557",
+      "byte_length": 1310
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:migrate-to-shoehorn",
+      "path": "source-realizations/mattpocock-skills/portable/migrate-to-shoehorn/SKILL.md",
+      "content_hash": "e9e5def162023e7493c5a3787a382727fa43cc15251e82eb2ada82da4d31d165",
+      "byte_length": 1430
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:pr",
+      "path": "source-realizations/mattpocock-skills/portable/pr/SKILL.md",
+      "content_hash": "fb359f250648075b61bf1bc56b74aafb492b34ead86ca908650775e4d343c638",
+      "byte_length": 1260
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:prototype",
+      "path": "source-realizations/mattpocock-skills/portable/prototype/SKILL.md",
+      "content_hash": "51c94853a1f6c4e5cd754681747ac9323af99c96ca04794d6d4e5eb28a8131be",
+      "byte_length": 1330
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:research",
+      "path": "source-realizations/mattpocock-skills/portable/research/SKILL.md",
+      "content_hash": "2ffa0a9fd3843945bdf2e0e8223a3f6e2ca60825c01a941f8c4d1b27226256b4",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:retro",
+      "path": "source-realizations/mattpocock-skills/portable/retro/SKILL.md",
+      "content_hash": "005a206419036951d9f551d745f11bcb344357f0741b1a83bdeae1f42e717a3b",
+      "byte_length": 1290
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:scaffold-exercises",
+      "path": "source-realizations/mattpocock-skills/portable/scaffold-exercises/SKILL.md",
+      "content_hash": "7cd7370e5b358896481490e1ef664cc382374446cc8b141fea5370a84eeff83b",
+      "byte_length": 1420
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:setup-matt-pocock-skills",
+      "path": "source-realizations/mattpocock-skills/portable/setup-matt-pocock-skills/SKILL.md",
+      "content_hash": "2a2c5769628007ec98261e78605e8b1b3a69c965d771447d33ed597c02c40c04",
+      "byte_length": 1480
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:setup-pre-commit",
+      "path": "source-realizations/mattpocock-skills/portable/setup-pre-commit/SKILL.md",
+      "content_hash": "761b1306eb4de9cc7a9aa972e0e4f0d0a6c8dd3eb543b4d4a7c9cd13b9d19f7c",
+      "byte_length": 1400
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:setup-ts-deep-modules",
+      "path": "source-realizations/mattpocock-skills/portable/setup-ts-deep-modules/SKILL.md",
+      "content_hash": "afb31fa1e87701bdd5df2ae148f769cf740695273ada26b501d44a03dbe5fd60",
+      "byte_length": 1450
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:tdd",
+      "path": "source-realizations/mattpocock-skills/portable/tdd/SKILL.md",
+      "content_hash": "86f40302f0a8fe0d3c96a6c558936ab4994727db02cadc4afbf806aa732d9dd5",
+      "byte_length": 1237
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:teach",
+      "path": "source-realizations/mattpocock-skills/portable/teach/SKILL.md",
+      "content_hash": "e764769f4fc6f35f6cf5622a835a28bdc9ce0473f94553b1ab76888bdf9c4c68",
+      "byte_length": 1290
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:to-questionnaire",
+      "path": "source-realizations/mattpocock-skills/portable/to-questionnaire/SKILL.md",
+      "content_hash": "529414dabdbdf94b4667fe49d065641e29e63d3c59fc3a3e0ca22623a8b4a60c",
+      "byte_length": 1400
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:to-spec",
+      "path": "source-realizations/mattpocock-skills/portable/to-spec/SKILL.md",
+      "content_hash": "e16311436bdf93a3e607d17bce2e444f043b8904aa3b6b68fc7a88c9fd9f637b",
+      "byte_length": 1310
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:to-tickets",
+      "path": "source-realizations/mattpocock-skills/portable/to-tickets/SKILL.md",
+      "content_hash": "7c32b80e9ca63cf7875788c1e9f6fa9fb897733cb6f5d055c22bdb7b3a2aa314",
+      "byte_length": 1340
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:triage",
+      "path": "source-realizations/mattpocock-skills/portable/triage/SKILL.md",
+      "content_hash": "0157a9b280d785405754cc709cab7786c53dee8266a3133eddc0f5c003e45669",
+      "byte_length": 1300
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:wait-what",
+      "path": "source-realizations/mattpocock-skills/portable/wait-what/SKILL.md",
+      "content_hash": "99f06c56a505fe814599daad101c8afd804faf109c21bef3cea3b7875c807205",
+      "byte_length": 1330
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:wayfinder",
+      "path": "source-realizations/mattpocock-skills/portable/wayfinder/SKILL.md",
+      "content_hash": "e2d7e1f2b12cc4b6447777746db51ed2bf7893d4973609fde1dbe38173b4d12e",
+      "byte_length": 1330
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:wizard",
+      "path": "source-realizations/mattpocock-skills/portable/wizard/SKILL.md",
+      "content_hash": "87c361b021c253a8bea9d356eed6922a7943ffd40603845204c8ec9a4c8ebc96",
+      "byte_length": 1300
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:writing-beats",
+      "path": "source-realizations/mattpocock-skills/portable/writing-beats/SKILL.md",
+      "content_hash": "7cea8628f4083932b537bda1fbf65042b940613204125306b165cf124eb72dac",
+      "byte_length": 1370
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:writing-for-agents",
+      "path": "source-realizations/mattpocock-skills/portable/writing-for-agents/SKILL.md",
+      "content_hash": "40c6600f275ca9f36c4c8ddfc8355001b65db87e1d2ce53f87fb343455c0340c",
+      "byte_length": 1420
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:writing-fragments",
+      "path": "source-realizations/mattpocock-skills/portable/writing-fragments/SKILL.md",
+      "content_hash": "b3154deaee0b2a8fccfceb94e323fa5db92ddbaace7ddc7e00a6cf9678bf5db6",
+      "byte_length": 1410
+    },
+    {
+      "source_skill_id": "skill:mattpocock-skills:writing-shape",
+      "path": "source-realizations/mattpocock-skills/portable/writing-shape/SKILL.md",
+      "content_hash": "844f0ab78757433491876403919d96fbba25d4cb47c49596c4c2b80487b4a641",
+      "byte_length": 1370
+    },
+    {
+      "source_skill_id": "skill:superpowers:brainstorming",
+      "path": "source-realizations/superpowers/portable/brainstorming/SKILL.md",
+      "content_hash": "6dafb570948ddc925f5411ae61ff4d2b438e6196c9d7302037393c9d25f23060",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:superpowers:diagnosing-superpowers",
+      "path": "source-realizations/superpowers/portable/diagnosing-superpowers/SKILL.md",
+      "content_hash": "593695bb0feff571527e0cb71a5b9ee1d297c298f6c984616f82563e1456b3b6",
+      "byte_length": 1410
+    },
+    {
+      "source_skill_id": "skill:superpowers:dispatching-parallel-agents",
+      "path": "source-realizations/superpowers/portable/dispatching-parallel-agents/SKILL.md",
+      "content_hash": "30466bb390569cbac7f1839e9ac059240c9212f70492d38adf375dabf97e6317",
+      "byte_length": 1460
+    },
+    {
+      "source_skill_id": "skill:superpowers:executing-plans",
+      "path": "source-realizations/superpowers/portable/executing-plans/SKILL.md",
+      "content_hash": "a0fd85a745d1aef8e769071aec06c27612ba66c697c866d1248aff59ac7cbcb3",
+      "byte_length": 1340
+    },
+    {
+      "source_skill_id": "skill:superpowers:finishing-a-development-branch",
+      "path": "source-realizations/superpowers/portable/finishing-a-development-branch/SKILL.md",
+      "content_hash": "edd64ecfedba66d0285f2290af48500ab90e9d5ad8e9b1c62bcd70a2a15a5cbe",
+      "byte_length": 1490
+    },
+    {
+      "source_skill_id": "skill:superpowers:receiving-code-review",
+      "path": "source-realizations/superpowers/portable/receiving-code-review/SKILL.md",
+      "content_hash": "c9538c3219fe99874d3ad9fec2d1421149a12ace1bae43ff585fdbed8ebb665c",
+      "byte_length": 1400
+    },
+    {
+      "source_skill_id": "skill:superpowers:requesting-code-review",
+      "path": "source-realizations/superpowers/portable/requesting-code-review/SKILL.md",
+      "content_hash": "9b9de27c8db0579cc6bd801b448a6f112095f15d1ef1b718f3e0ed9f0c9817cc",
+      "byte_length": 1410
+    },
+    {
+      "source_skill_id": "skill:superpowers:subagent-driven-development",
+      "path": "source-realizations/superpowers/portable/subagent-driven-development/SKILL.md",
+      "content_hash": "ae4dd1488cede44abb96531eaa98cc7cd73a004f9af1a2f7f2ba6d4960e8873a",
+      "byte_length": 1460
+    },
+    {
+      "source_skill_id": "skill:superpowers:systematic-debugging",
+      "path": "source-realizations/superpowers/portable/systematic-debugging/SKILL.md",
+      "content_hash": "a71042261bff7995ddccbe3518e79ff33f915ed2ebcb20c49f37fe02589916bb",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:superpowers:test-driven-development",
+      "path": "source-realizations/superpowers/portable/test-driven-development/SKILL.md",
+      "content_hash": "cc9ea74c55cc9e43ee36799d949656849e55953bc95105bc9e841acb175f9ed5",
+      "byte_length": 1390
+    },
+    {
+      "source_skill_id": "skill:superpowers:using-git-worktrees",
+      "path": "source-realizations/superpowers/portable/using-git-worktrees/SKILL.md",
+      "content_hash": "e6d3215f528c7d46a3f69baf67d937aa23d0920ac288b340c335c43e9f17304e",
+      "byte_length": 1380
+    },
+    {
+      "source_skill_id": "skill:superpowers:using-superpowers",
+      "path": "source-realizations/superpowers/portable/using-superpowers/SKILL.md",
+      "content_hash": "a9f18d1e628980663112168ef133a8866aa573d843e6d2f0f06fa4fcad669183",
+      "byte_length": 1360
+    },
+    {
+      "source_skill_id": "skill:superpowers:verification-before-completion",
+      "path": "source-realizations/superpowers/portable/verification-before-completion/SKILL.md",
+      "content_hash": "533658fd212e0823d6a12f0e42a06571cbb397bcea6910b5fd692de594792a27",
+      "byte_length": 1490
+    },
+    {
+      "source_skill_id": "skill:superpowers:writing-plans",
+      "path": "source-realizations/superpowers/portable/writing-plans/SKILL.md",
+      "content_hash": "b7228b809bf1347c4d3a8fffebf4bb8806b2ed042ca29ed1633c23b66285a321",
+      "byte_length": 1320
+    },
+    {
+      "source_skill_id": "skill:superpowers:writing-skills",
+      "path": "source-realizations/superpowers/portable/writing-skills/SKILL.md",
+      "content_hash": "1bb201117ab5f76b0cd2b7556f93e31f19aff611cbbe596fe6a45bc12545424a",
+      "byte_length": 1330
+    }
+  ],
+  "created_at": "2026-11-25T23:43:39.750Z"
+}

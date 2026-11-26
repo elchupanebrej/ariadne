@@ -1,0 +1,245 @@
+{
+  "schema": "ariadne.live-synthesis-replay/1",
+  "fixture_scope": "live-external-judgment",
+  "source_commits": {
+    "fmk:mattpocock-skills": "49dd158d1076134a641b33efb035946536778336",
+    "fmk:obra-superpowers": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+  },
+  "hard_invariants": [
+    "inv:mode-separated-conflict-policies"
+  ],
+  "judgment_files": {
+    "s01": "judgments/s01-atomization-submission.json",
+    "s02": "judgments/s02-basis-audit-submission.json",
+    "s03_relations": "judgments/s03-relations-submission.json",
+    "s03_shared_core": "judgments/s03-shared-core-submission.json",
+    "s04": "judgments/s04-composition-submission.json"
+  },
+  "s03_conflict_cells": {
+    "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core": {
+      "atoms": [
+        "atom:skill:mattpocock-skills:tdd:core",
+        "atom:skill:superpowers:test-driven-development:core"
+      ],
+      "rationale": "Both atoms prescribe test-driven development, but they disagree on whether refactoring belongs inside the red-green loop. Matt's skill moves refactoring to the review stage and requires pre-agreed seams; Superpowers' skill places REFACTOR inside the loop and forbids skipping the test gate.",
+      "uncertainty": "The disagreement is procedural and only material when both TDD skills are active in one mode; mode separation removes it.",
+      "source_witnesses": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+      ]
+    },
+    "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core": {
+      "atoms": [
+        "atom:skill:mattpocock-skills:implement-spec:core",
+        "atom:skill:superpowers:subagent-driven-development:core"
+      ],
+      "rationale": "Matt's implement-spec skill requires background implementer subagents with maximum concurrency, each in its own worktree. Superpowers' subagent-driven-development skill forbids dispatching multiple implementation subagents in parallel and expects one controller-led sequence with a shared ledger.",
+      "uncertainty": "Matt's per-worktree isolation may mitigate the shared-workspace conflict Superpowers warns about; the conflict is about the stated orchestration policy, not an observed failure.",
+      "source_witnesses": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md"
+      ]
+    },
+    "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core": {
+      "atoms": [
+        "atom:skill:mattpocock-skills:implement-spec:core",
+        "atom:skill:superpowers:executing-plans:core"
+      ],
+      "rationale": "Matt's implement-spec skill mandates implementer and merger subagents per ticket on an integration branch. Superpowers' executing-plans skill explicitly runs the plan inline with no implementer subagent per task and no reviewer per task.",
+      "uncertainty": "Either policy is selectable by user preference in isolation; they conflict only when composed in one execution mode.",
+      "source_witnesses": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+      ]
+    }
+  },
+  "expected": {
+    "conflict_judgments": {
+      "atom:skill:mattpocock-skills:implement-spec:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core",
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+        ],
+        "rationale": "Keep Matt's orchestration as the parallel-worktree mode so isolated implementer subagents remain available without overriding the sequential controller mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "Parallelism is safe only when each implementer keeps its own worktree and branch.",
+        "winning_mode_ref": "mode:parallel-worktree-implementers"
+      },
+      "atom:skill:mattpocock-skills:tdd:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+        ],
+        "rationale": "Keep Matt's TDD policy as the review-stage-refactor mode so refactoring remains a review responsibility instead of re-entering the red-green loop.",
+        "resolution": "alternative_mode",
+        "uncertainty": "Teams that prefer in-loop refactoring should select the other TDD mode.",
+        "winning_mode_ref": "mode:tdd-review-refactor"
+      },
+      "atom:skill:superpowers:executing-plans:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md",
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' inline execution as the inline-plan mode so its no-subagent-per-task policy remains available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "This mode gives up fresh per-task contexts.",
+        "winning_mode_ref": "mode:inline-plan-execution"
+      },
+      "atom:skill:superpowers:subagent-driven-development:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' controller-led orchestration as the sequential-subagent mode so its no-parallel-implementers policy remains available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "This mode trades throughput for a simpler shared ledger.",
+        "winning_mode_ref": "mode:sequential-subagent-controller"
+      },
+      "atom:skill:superpowers:test-driven-development:core": {
+        "conflict_cell_refs": [
+          "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+        ],
+        "deterministic_policy_ref": "inv:mode-separated-conflict-policies",
+        "evidence_refs": [
+          "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+          "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+        ],
+        "rationale": "Keep Superpowers' TDD policy as the refactor-in-loop mode so the Iron Law and its refactor step remain available as an explicit mode.",
+        "resolution": "alternative_mode",
+        "uncertainty": "The review-stage TDD mode is the declared default for this composition.",
+        "winning_mode_ref": "mode:tdd-refactor-in-loop"
+      }
+    },
+    "bundle_load_identities": {
+      "bundle:live:conflict-modes": "2b56791c8fb591ac0b05b5a27b41ac7fce853d51b23ed2f524ecbf2762798c52"
+    },
+    "realization_content_hashes": {
+      "skill:mattpocock-skills:ask-matt": "5267a6c34c82d792dd505df0856dc64f513bc1050239778ed7362f4cfd3b49e2",
+      "skill:mattpocock-skills:chief-of-staff": "1e2ef4b45ca82b49a110a5ff0951ce332d2fb4367978a17cad1063acaefda0c5",
+      "skill:mattpocock-skills:claude-handoff": "ac4c1410e1edbeaa34789df47489391a31a7530d37c1b54f097399fef2ba7a57",
+      "skill:mattpocock-skills:code-review": "26898710ffe55dd5bee59d37b08f6ca4f1ba34eb5a8b5d634b3a3c657f8da6ce",
+      "skill:mattpocock-skills:codebase-design": "61142348642cac6368df011287778d42132e34dea21c4aec1f6114ff545c0cfc",
+      "skill:mattpocock-skills:diagnosing-bugs": "dbc081527379f7749b75b527cb3dcf90c7d2bdc4f1ee2646fe8b797d82898779",
+      "skill:mattpocock-skills:domain-modeling": "bfb9e2c3a1588a45e87f0add13df26a6a2cec78e30a12eb5de54b39537093612",
+      "skill:mattpocock-skills:git-guardrails-claude-code": "37e105c5eb86c0852b9e1f66b53b67c9ebcf4342741347c19052e71ef1a86e4d",
+      "skill:mattpocock-skills:grill-me": "4822f1ac745f096fcf838b733702e754a8eae26ef26e001fdf6ee6c3556b6596",
+      "skill:mattpocock-skills:grill-with-docs": "45543911fbb00bfb8d29a7075c06d90498a06773bf43aa0ca260c0d2120c11a5",
+      "skill:mattpocock-skills:grilling": "1cff21b57657efdd9e19ef68c18b0173c7c7fd7de6e28fdf22c99ef4838f029b",
+      "skill:mattpocock-skills:handoff": "5747dd0b88a14a066c1037063f300ecab1c5e37b349ea51f06280578e4c1d299",
+      "skill:mattpocock-skills:implement": "0bd7b78d2afc9ca0e3ced77e26c809ce6a2bcbc081d70f233e6e14fbc88b3b94",
+      "skill:mattpocock-skills:implement-spec": "fb88652c5cf476fb30497bbaac5407a0ad5345852152af1a604b183cb4f2caf2",
+      "skill:mattpocock-skills:improve-codebase-architecture": "defd960524b179e3961af45c953069d38fda837ec29ea032aa3493cde6cb855c",
+      "skill:mattpocock-skills:loop-me": "c17641fecfc13bbf0e88b1e341e412f50d24f2c8949c226f0640c3da595fc557",
+      "skill:mattpocock-skills:migrate-to-shoehorn": "e9e5def162023e7493c5a3787a382727fa43cc15251e82eb2ada82da4d31d165",
+      "skill:mattpocock-skills:pr": "fb359f250648075b61bf1bc56b74aafb492b34ead86ca908650775e4d343c638",
+      "skill:mattpocock-skills:prototype": "51c94853a1f6c4e5cd754681747ac9323af99c96ca04794d6d4e5eb28a8131be",
+      "skill:mattpocock-skills:research": "2ffa0a9fd3843945bdf2e0e8223a3f6e2ca60825c01a941f8c4d1b27226256b4",
+      "skill:mattpocock-skills:retro": "005a206419036951d9f551d745f11bcb344357f0741b1a83bdeae1f42e717a3b",
+      "skill:mattpocock-skills:scaffold-exercises": "7cd7370e5b358896481490e1ef664cc382374446cc8b141fea5370a84eeff83b",
+      "skill:mattpocock-skills:setup-matt-pocock-skills": "2a2c5769628007ec98261e78605e8b1b3a69c965d771447d33ed597c02c40c04",
+      "skill:mattpocock-skills:setup-pre-commit": "761b1306eb4de9cc7a9aa972e0e4f0d0a6c8dd3eb543b4d4a7c9cd13b9d19f7c",
+      "skill:mattpocock-skills:setup-ts-deep-modules": "afb31fa1e87701bdd5df2ae148f769cf740695273ada26b501d44a03dbe5fd60",
+      "skill:mattpocock-skills:tdd": "86f40302f0a8fe0d3c96a6c558936ab4994727db02cadc4afbf806aa732d9dd5",
+      "skill:mattpocock-skills:teach": "e764769f4fc6f35f6cf5622a835a28bdc9ce0473f94553b1ab76888bdf9c4c68",
+      "skill:mattpocock-skills:to-questionnaire": "529414dabdbdf94b4667fe49d065641e29e63d3c59fc3a3e0ca22623a8b4a60c",
+      "skill:mattpocock-skills:to-spec": "e16311436bdf93a3e607d17bce2e444f043b8904aa3b6b68fc7a88c9fd9f637b",
+      "skill:mattpocock-skills:to-tickets": "7c32b80e9ca63cf7875788c1e9f6fa9fb897733cb6f5d055c22bdb7b3a2aa314",
+      "skill:mattpocock-skills:triage": "0157a9b280d785405754cc709cab7786c53dee8266a3133eddc0f5c003e45669",
+      "skill:mattpocock-skills:wait-what": "99f06c56a505fe814599daad101c8afd804faf109c21bef3cea3b7875c807205",
+      "skill:mattpocock-skills:wayfinder": "e2d7e1f2b12cc4b6447777746db51ed2bf7893d4973609fde1dbe38173b4d12e",
+      "skill:mattpocock-skills:wizard": "87c361b021c253a8bea9d356eed6922a7943ffd40603845204c8ec9a4c8ebc96",
+      "skill:mattpocock-skills:writing-beats": "7cea8628f4083932b537bda1fbf65042b940613204125306b165cf124eb72dac",
+      "skill:mattpocock-skills:writing-for-agents": "40c6600f275ca9f36c4c8ddfc8355001b65db87e1d2ce53f87fb343455c0340c",
+      "skill:mattpocock-skills:writing-fragments": "b3154deaee0b2a8fccfceb94e323fa5db92ddbaace7ddc7e00a6cf9678bf5db6",
+      "skill:mattpocock-skills:writing-shape": "844f0ab78757433491876403919d96fbba25d4cb47c49596c4c2b80487b4a641",
+      "skill:superpowers:brainstorming": "6dafb570948ddc925f5411ae61ff4d2b438e6196c9d7302037393c9d25f23060",
+      "skill:superpowers:diagnosing-superpowers": "593695bb0feff571527e0cb71a5b9ee1d297c298f6c984616f82563e1456b3b6",
+      "skill:superpowers:dispatching-parallel-agents": "30466bb390569cbac7f1839e9ac059240c9212f70492d38adf375dabf97e6317",
+      "skill:superpowers:executing-plans": "a0fd85a745d1aef8e769071aec06c27612ba66c697c866d1248aff59ac7cbcb3",
+      "skill:superpowers:finishing-a-development-branch": "edd64ecfedba66d0285f2290af48500ab90e9d5ad8e9b1c62bcd70a2a15a5cbe",
+      "skill:superpowers:receiving-code-review": "c9538c3219fe99874d3ad9fec2d1421149a12ace1bae43ff585fdbed8ebb665c",
+      "skill:superpowers:requesting-code-review": "9b9de27c8db0579cc6bd801b448a6f112095f15d1ef1b718f3e0ed9f0c9817cc",
+      "skill:superpowers:subagent-driven-development": "ae4dd1488cede44abb96531eaa98cc7cd73a004f9af1a2f7f2ba6d4960e8873a",
+      "skill:superpowers:systematic-debugging": "a71042261bff7995ddccbe3518e79ff33f915ed2ebcb20c49f37fe02589916bb",
+      "skill:superpowers:test-driven-development": "cc9ea74c55cc9e43ee36799d949656849e55953bc95105bc9e841acb175f9ed5",
+      "skill:superpowers:using-git-worktrees": "e6d3215f528c7d46a3f69baf67d937aa23d0920ac288b340c335c43e9f17304e",
+      "skill:superpowers:using-superpowers": "a9f18d1e628980663112168ef133a8866aa573d843e6d2f0f06fa4fcad669183",
+      "skill:superpowers:verification-before-completion": "533658fd212e0823d6a12f0e42a06571cbb397bcea6910b5fd692de594792a27",
+      "skill:superpowers:writing-plans": "b7228b809bf1347c4d3a8fffebf4bb8806b2ed042ca29ed1633c23b66285a321",
+      "skill:superpowers:writing-skills": "1bb201117ab5f76b0cd2b7556f93e31f19aff611cbbe596fe6a45bc12545424a"
+    },
+    "source_provenance": {
+      "skill:mattpocock-skills:ask-matt": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:chief-of-staff": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:claude-handoff": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:code-review": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:codebase-design": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:diagnosing-bugs": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:domain-modeling": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:git-guardrails-claude-code": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:grill-me": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:grill-with-docs": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:grilling": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:handoff": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:implement": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:implement-spec": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:improve-codebase-architecture": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:loop-me": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:migrate-to-shoehorn": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:pr": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:prototype": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:research": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:retro": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:scaffold-exercises": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:setup-matt-pocock-skills": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:setup-pre-commit": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:setup-ts-deep-modules": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:tdd": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:teach": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:to-questionnaire": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:to-spec": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:to-tickets": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:triage": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:wait-what": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:wayfinder": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:wizard": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:writing-beats": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:writing-for-agents": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:writing-fragments": "49dd158d1076134a641b33efb035946536778336",
+      "skill:mattpocock-skills:writing-shape": "49dd158d1076134a641b33efb035946536778336",
+      "skill:superpowers:brainstorming": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:diagnosing-superpowers": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:dispatching-parallel-agents": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:executing-plans": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:finishing-a-development-branch": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:receiving-code-review": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:requesting-code-review": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:subagent-driven-development": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:systematic-debugging": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:test-driven-development": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:using-git-worktrees": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:using-superpowers": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:verification-before-completion": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:writing-plans": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "skill:superpowers:writing-skills": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+    }
+  }
+}

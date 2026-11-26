@@ -1,0 +1,119 @@
+{
+  "fixture_scope": "live-external-judgment",
+  "judge": "external agent (DeepSeek V4.1 Flash) in this session; CLI made no model call",
+  "conflicts": [
+    {
+      "cell_ref": "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core",
+      "atoms": [
+        "atom:skill:mattpocock-skills:tdd:core",
+        "atom:skill:superpowers:test-driven-development:core"
+      ],
+      "rationale": "Both atoms prescribe test-driven development, but they disagree on whether refactoring belongs inside the red-green loop. Matt's skill moves refactoring to the review stage and requires pre-agreed seams; Superpowers' skill places REFACTOR inside the loop and forbids skipping the test gate.",
+      "uncertainty": "The disagreement is procedural and only material when both TDD skills are active in one mode; mode separation removes it.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+      ]
+    },
+    {
+      "cell_ref": "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core",
+      "atoms": [
+        "atom:skill:mattpocock-skills:implement-spec:core",
+        "atom:skill:superpowers:subagent-driven-development:core"
+      ],
+      "rationale": "Matt's implement-spec skill requires background implementer subagents with maximum concurrency, each in its own worktree. Superpowers' subagent-driven-development skill forbids dispatching multiple implementation subagents in parallel and expects one controller-led sequence with a shared ledger.",
+      "uncertainty": "Matt's per-worktree isolation may mitigate the shared-workspace conflict Superpowers warns about; the conflict is about the stated orchestration policy, not an observed failure.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md"
+      ]
+    },
+    {
+      "cell_ref": "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core",
+      "atoms": [
+        "atom:skill:mattpocock-skills:implement-spec:core",
+        "atom:skill:superpowers:executing-plans:core"
+      ],
+      "rationale": "Matt's implement-spec skill mandates implementer and merger subagents per ticket on an integration branch. Superpowers' executing-plans skill explicitly runs the plan inline with no implementer subagent per task and no reviewer per task.",
+      "uncertainty": "Either policy is selectable by user preference in isolation; they conflict only when composed in one execution mode.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+      ]
+    }
+  ],
+  "resolutions": {
+    "atom:skill:mattpocock-skills:tdd:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+      ],
+      "resolution": "alternative_mode",
+      "rationale": "Keep Matt's TDD policy as the review-stage-refactor mode so refactoring remains a review responsibility instead of re-entering the red-green loop.",
+      "uncertainty": "Teams that prefer in-loop refactoring should select the other TDD mode.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+      ],
+      "winning_mode_ref": "mode:tdd-review-refactor",
+      "deterministic_policy_ref": "inv:mode-separated-conflict-policies"
+    },
+    "atom:skill:superpowers:test-driven-development:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:tdd:core::atom:skill:superpowers:test-driven-development:core"
+      ],
+      "resolution": "alternative_mode",
+      "rationale": "Keep Superpowers' TDD policy as the refactor-in-loop mode so the Iron Law and its refactor step remain available as an explicit mode.",
+      "uncertainty": "The review-stage TDD mode is the declared default for this composition.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/tdd/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/test-driven-development/SKILL.md"
+      ],
+      "winning_mode_ref": "mode:tdd-refactor-in-loop",
+      "deterministic_policy_ref": "inv:mode-separated-conflict-policies"
+    },
+    "atom:skill:mattpocock-skills:implement-spec:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core",
+        "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+      ],
+      "resolution": "alternative_mode",
+      "rationale": "Keep Matt's orchestration as the parallel-worktree mode so isolated implementer subagents remain available without overriding the sequential controller mode.",
+      "uncertainty": "Parallelism is safe only when each implementer keeps its own worktree and branch.",
+      "evidence_refs": [
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md"
+      ],
+      "winning_mode_ref": "mode:parallel-worktree-implementers",
+      "deterministic_policy_ref": "inv:mode-separated-conflict-policies"
+    },
+    "atom:skill:superpowers:subagent-driven-development:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:subagent-driven-development:core"
+      ],
+      "resolution": "alternative_mode",
+      "rationale": "Keep Superpowers' controller-led orchestration as the sequential-subagent mode so its no-parallel-implementers policy remains available as an explicit mode.",
+      "uncertainty": "This mode trades throughput for a simpler shared ledger.",
+      "evidence_refs": [
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/subagent-driven-development/SKILL.md",
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+      ],
+      "winning_mode_ref": "mode:sequential-subagent-controller",
+      "deterministic_policy_ref": "inv:mode-separated-conflict-policies"
+    },
+    "atom:skill:superpowers:executing-plans:core": {
+      "conflict_cell_refs": [
+        "cell:atom:skill:mattpocock-skills:implement-spec:core::atom:skill:superpowers:executing-plans:core"
+      ],
+      "resolution": "alternative_mode",
+      "rationale": "Keep Superpowers' inline execution as the inline-plan mode so its no-subagent-per-task policy remains available as an explicit mode.",
+      "uncertainty": "This mode gives up fresh per-task contexts.",
+      "evidence_refs": [
+        "src:superpowers@bb92a77741419a4ab5f06e711a283343f1ada0c3:skills/executing-plans/SKILL.md",
+        "src:mattpocock-skills@49dd158d1076134a641b33efb035946536778336:skills/engineering/implement-spec/SKILL.md"
+      ],
+      "winning_mode_ref": "mode:inline-plan-execution",
+      "deterministic_policy_ref": "inv:mode-separated-conflict-policies"
+    }
+  }
+}
