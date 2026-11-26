@@ -1434,7 +1434,9 @@ function observationValue(
     return metric ? { key, value: metric.value, uncertainty: 0 } : undefined;
   }
   const item = cell.qualitative_receipt?.item_verdicts[dimension.key];
-  if (!item) return undefined;
+  // An inconclusive verdict is not a measured value: it cannot contribute to a
+  // Pareto outcome, so the dimension stays explicitly inconclusive instead.
+  if (!item || item.verdict === "inconclusive") return undefined;
   return { key, value: item.score, uncertainty: cell.qualitative_receipt?.uncertainty ?? 1 };
 }
 
