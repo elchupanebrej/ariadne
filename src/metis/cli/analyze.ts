@@ -90,6 +90,7 @@ const canonical = CanonicalIRDocumentSchema.parse(result.document);
 artifact_role: "analysis_proposal",
 accepted: false,
 run_complete: false,
+synthesis_completion: false,
 proposal_status: "structurally_checked",
 pending_obligations: ["External semantic judgments must be submitted through the composition coordinator."],
         framework_id: framework.framework_id,

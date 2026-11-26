@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { LEGACY_PROPOSAL_LABELS } from "./proposal-labels.js";
 import { discoverUnits } from "../extraction/discovery.js";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
@@ -112,6 +113,7 @@ export async function runPrepareCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         framework_id: framework.framework_id,
         commit_sha: commitSha,
         evidence_path: evidencePath,

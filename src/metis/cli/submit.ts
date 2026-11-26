@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { LEGACY_PROPOSAL_LABELS } from "./proposal-labels.js";
 import { EvidenceBundleSchema, EvidenceManifestSchema } from "../evidence/prepare.js";
 import {
   JudgmentSubmissionError,
@@ -142,6 +143,7 @@ export async function runSubmitCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         judgments_path: judgmentsPath,
         accepted_components: submission.components.length,
         accepted_relationships: submission.relationships.length,

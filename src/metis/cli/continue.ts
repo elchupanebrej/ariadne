@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
+import { LEGACY_PROPOSAL_LABELS } from "./proposal-labels.js";
 import { EvidenceManifestSchema } from "../evidence/prepare.js";
 import { PersistedJudgmentsSchema, describeDecompositionStatus } from "../evidence/submit.js";
 import {
@@ -106,6 +107,7 @@ export async function runContinueCommand(
       analyzer_version: ANALYZER_VERSION,
       execution_time_ms: Math.max(0, Date.now() - startedAt),
       data: {
+        ...LEGACY_PROPOSAL_LABELS,
         judgments_path: resolveJudgmentsPath(storageRoot, framework.framework_id, commitSha),
         ...status,
       },
