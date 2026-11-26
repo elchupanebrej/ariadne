@@ -1,6 +1,6 @@
 # Spec: Semantic Core Decomposition and Round-Trip E2E
 
-Status: ready-for-agent
+Status: resolved
 Implementation issue: [Issue 23 — LLM-mediated semantic comparison tool loop](23-llm-mediated-semantic-comparison-tool-loop.md)
 Related decisions: [ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md), [ADR-0032](../../../docs/adr/0032-semantic-independence-of-canonical-components.md)
 
@@ -73,3 +73,9 @@ Reconstruct each original framework from the Semantic Core, that framework's Ext
 - The broader Evolution Lab specification and issue 23 carry the same agreed scope.
 - Repository inspection found no runnable Evolution Lab CLI entrypoint or Evolution Lab implementation under src in this checkout, despite older implementation issues being marked resolved. Treat their completion notes as prior planning history and verify the actual implementation surface before relying on it.
 - After both original frameworks pass the round-trip, return to Ariadne for the separate gap-analysis and third-framework decisions.
+
+## Comments
+
+### 2026-11-26 — Resolved
+
+The implementation surface now exists under `src/metis/**` and the live round-trip ran over both pinned snapshots: 145 chunks judged by the external agent, 145 components, 12 relationships, both basis audits successful, 9 core equivalences and 127 extensions, both reconstructions verified, 53/53 skills confidently equivalent. Ticket 23 (tool loop), 29 (basis audit) and 34 (live E2E) carry the evidence; the earlier note about a missing CLI entrypoint is historical.
