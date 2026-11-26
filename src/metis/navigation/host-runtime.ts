@@ -871,10 +871,15 @@ export function candidateNextResponse(opened: OpenedCandidateManifest, requestVa
     };
   }
   if (request.last_result) {
-    if (!currentStep) {
+    // A terminal occurrence is already marked complete by history replay, so its
+    // own result must still be verified before completion is reported.
+    const verificationStep = currentStep ?? (replayed.plans.length === 0
+      ? route.steps.find((step) => step.step_id === request.last_result!.occurrence_id)
+      : undefined);
+    if (!verificationStep) {
       return { status: "invalid_result", generation_id: opened.generation_id, task_digest: taskDigest, offending_refs: [request.last_result.occurrence_id], recovery_guidance: ["The selected route is already terminal"] };
     }
-    const offending = verifyStepResult(opened, task, matchingPlan, currentStep, request.last_result, replayed.context_bindings);
+    const offending = verifyStepResult(opened, task, matchingPlan, verificationStep, request.last_result, replayed.context_bindings);
     if (offending.length > 0) {
       return { status: "invalid_result", generation_id: opened.generation_id, task_digest: taskDigest, offending_refs: offending, recovery_guidance: ["Reload the exact bundle and submit an occurrence-specific result with required outputs and receipts"] };
     }
