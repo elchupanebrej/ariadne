@@ -16,7 +16,6 @@ import {
   type ExecutionReceipt,
   type HostConfig,
   type QualitativeReceipt,
-  type TrialPlan,
 } from "../../src/metis/composition/trial-receipts.js";
 import {
   WORKFLOW_QUALITY_DIMENSIONS,
@@ -24,6 +23,7 @@ import {
   freezeWorkflowTrialPlan,
   type QualityComparisonSet,
   type WorkflowQualityDimensionPolicy,
+  type WorkflowTrialPlan,
 } from "../../src/metis/composition/workflow-selection.js";
 import {
   compileWorkflowCandidateArtifact,
@@ -32,7 +32,7 @@ import {
   type WorkflowCandidateSet,
   type WorkflowProposalInput,
 } from "../../src/metis/composition/workflow-proposals.js";
-import type { RunStatus, WorkSubmission } from "../../src/metis/composition/types.js";
+import type { ObjectRef, RunStatus, WorkSubmission } from "../../src/metis/composition/types.js";
 
 const ALPHA_ATOM = "atom:alpha:core";
 const ALPHA_OBLIGATION = "ob:alpha:req";
@@ -197,8 +197,8 @@ const QUALITY_DIMENSIONS: WorkflowQualityDimensionPolicy[] = [
 
 function freezePlan(
   candidate: WorkflowCandidateSet["candidates"][number],
-  baselineRef: { kind: string; id: string; revision: string },
-): TrialPlan {
+  baselineRef: ObjectRef,
+): WorkflowTrialPlan {
   return freezeWorkflowTrialPlan({
     track: "universal-quality",
     claim_refs: ["clm:universal-workflow-quality"],
@@ -232,7 +232,7 @@ function freezePlan(
 
 function executionReceipt(
   request: ReturnType<typeof deriveTrialRequests>[number],
-  plan: TrialPlan,
+  plan: WorkflowTrialPlan,
   scores: Scores,
   artifacts: { trace: string; checker: string },
 ): ExecutionReceipt {
@@ -266,7 +266,7 @@ function executionReceipt(
 
 function qualitativeReceipt(
   request: ReturnType<typeof deriveTrialRequests>[number],
-  plan: TrialPlan,
+  plan: WorkflowTrialPlan,
   scores: Scores,
   candidate: CandidateScenario | undefined,
   artifacts: { trace: string; checker: string },
@@ -331,11 +331,11 @@ async function seedS09(store: FileAnalysisArtifactStore, scenario: Scenario): Pr
   inputRoots.S07 = await store.putJson(candidateSet, "ariadne.workflow.candidate-set");
 
   const sources = [sourceRevision("fmk:alpha", "alpha"), sourceRevision("fmk:beta", "beta")];
-  const baselines = sources.map((source) => ({
+  const baselines: Array<{ framework_id: string; ref: ObjectRef }> = sources.map((source) => ({
     framework_id: source.framework_id,
     ref: { kind: "OriginalFrameworkArchiveBaseline", id: source.framework_id, revision: source.archive_digest },
   }));
-  const plans: TrialPlan[] = [];
+  const plans: WorkflowTrialPlan[] = [];
   const executions: ExecutionReceipt[] = [];
   const qualitative: QualitativeReceipt[] = [];
   for (const candidate of candidates) {
