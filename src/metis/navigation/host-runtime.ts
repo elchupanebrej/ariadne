@@ -148,7 +148,8 @@ async function readCandidateFile(root: string, path: string): Promise<Buffer> {
 /** Opens and revalidates an explicit, isolated candidate root on every CLI call. */
 export async function openCandidateManifest(manifestPathValue: string, cwd = process.cwd()): Promise<OpenedCandidateManifest> {
   const requestedPath = isAbsolute(manifestPathValue) ? resolve(manifestPathValue) : resolve(cwd, manifestPathValue);
-  const rootGuess = resolve(dirname(requestedPath), "..", "..");
+  // The manifest lives at <root>/.ariadne/metis/navigation/, so the isolated root is three levels up.
+  const rootGuess = resolve(dirname(requestedPath), "..", "..", "..");
   let root: string;
   let manifestPath: string;
   try {
