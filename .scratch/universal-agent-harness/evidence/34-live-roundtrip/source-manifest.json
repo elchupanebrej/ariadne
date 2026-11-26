@@ -1,0 +1,378 @@
+{
+  "fixture_scope": "live-external-judgment",
+  "bundle": "34-live-roundtrip",
+  "live_judge": "external session model (DeepSeek V4.1 Flash); CLI invoked no model",
+  "sources": [
+    {
+      "framework_id": "fmk:mattpocock-skills",
+      "framework_slug": "mattpocock-skills",
+      "repository_url": "https://github.com/mattpocock/skills.git",
+      "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+      "snapshot_digest": "d67f4320aa6df6c32891600ecc5b8d0eced5139655d09f33286987a269d5e157",
+      "snapshot_manifest_digest": "ed9a6b15245465e31acffde62207a2ce52fb5be00d0a6c8f077bbe48ee2955b5",
+      "evidence_sha256": "886fcefc0dacbe98df449ee098bfed83226ea1246bee7006a388fe5676d4e955",
+      "tracked_files": 190,
+      "units": 90,
+      "evidence_chunks": 90,
+      "remainder_slices": 100,
+      "skill_definitions": 38
+    },
+    {
+      "framework_id": "fmk:obra-superpowers",
+      "framework_slug": "superpowers",
+      "repository_url": "/tmp/superpowers-clone",
+      "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+      "snapshot_digest": "73583ea8235872526381dcc3871028193a2b625418ed5d0561ce39b0f4d04653",
+      "snapshot_manifest_digest": "f3daab96948033c86eac7eab2bbdd9732386c56f04eccbc955eace2b4bf0810f",
+      "evidence_sha256": "20b84e4e8a150c26a897833ed3e0673c363415efbc1f1f86486beb3e375f0050",
+      "tracked_files": 238,
+      "units": 55,
+      "evidence_chunks": 55,
+      "remainder_slices": 183,
+      "skill_definitions": 15
+    }
+  ],
+  "inventories": {
+    "fmk:mattpocock-skills": {
+      "tracked_files": 190,
+      "units": 90,
+      "kinds": {
+        "configuration": 2,
+        "workflow": 3,
+        "policy": 1,
+        "agent_definition": 39,
+        "dependency": 2,
+        "script": 5,
+        "skill": 38
+      },
+      "evidence_chunks": 90,
+      "remainder_slices": 100,
+      "skill_definitions": [
+        {
+          "name": "ask-matt",
+          "path": "skills/engineering/ask-matt/SKILL.md"
+        },
+        {
+          "name": "code-review",
+          "path": "skills/engineering/code-review/SKILL.md"
+        },
+        {
+          "name": "codebase-design",
+          "path": "skills/engineering/codebase-design/SKILL.md"
+        },
+        {
+          "name": "diagnosing-bugs",
+          "path": "skills/engineering/diagnosing-bugs/SKILL.md"
+        },
+        {
+          "name": "domain-modeling",
+          "path": "skills/engineering/domain-modeling/SKILL.md"
+        },
+        {
+          "name": "grill-with-docs",
+          "path": "skills/engineering/grill-with-docs/SKILL.md"
+        },
+        {
+          "name": "implement-spec",
+          "path": "skills/engineering/implement-spec/SKILL.md"
+        },
+        {
+          "name": "implement",
+          "path": "skills/engineering/implement/SKILL.md"
+        },
+        {
+          "name": "improve-codebase-architecture",
+          "path": "skills/engineering/improve-codebase-architecture/SKILL.md"
+        },
+        {
+          "name": "pr",
+          "path": "skills/engineering/pr/SKILL.md"
+        },
+        {
+          "name": "prototype",
+          "path": "skills/engineering/prototype/SKILL.md"
+        },
+        {
+          "name": "research",
+          "path": "skills/engineering/research/SKILL.md"
+        },
+        {
+          "name": "retro",
+          "path": "skills/engineering/retro/SKILL.md"
+        },
+        {
+          "name": "setup-matt-pocock-skills",
+          "path": "skills/engineering/setup-matt-pocock-skills/SKILL.md"
+        },
+        {
+          "name": "tdd",
+          "path": "skills/engineering/tdd/SKILL.md"
+        },
+        {
+          "name": "to-spec",
+          "path": "skills/engineering/to-spec/SKILL.md"
+        },
+        {
+          "name": "to-tickets",
+          "path": "skills/engineering/to-tickets/SKILL.md"
+        },
+        {
+          "name": "triage",
+          "path": "skills/engineering/triage/SKILL.md"
+        },
+        {
+          "name": "wayfinder",
+          "path": "skills/engineering/wayfinder/SKILL.md"
+        },
+        {
+          "name": "wizard",
+          "path": "skills/engineering/wizard/SKILL.md"
+        },
+        {
+          "name": "chief-of-staff",
+          "path": "skills/in-progress/chief-of-staff/SKILL.md"
+        },
+        {
+          "name": "claude-handoff",
+          "path": "skills/in-progress/claude-handoff/SKILL.md"
+        },
+        {
+          "name": "loop-me",
+          "path": "skills/in-progress/loop-me/SKILL.md"
+        },
+        {
+          "name": "setup-ts-deep-modules",
+          "path": "skills/in-progress/setup-ts-deep-modules/SKILL.md"
+        },
+        {
+          "name": "writing-beats",
+          "path": "skills/in-progress/writing-beats/SKILL.md"
+        },
+        {
+          "name": "writing-fragments",
+          "path": "skills/in-progress/writing-fragments/SKILL.md"
+        },
+        {
+          "name": "writing-shape",
+          "path": "skills/in-progress/writing-shape/SKILL.md"
+        },
+        {
+          "name": "git-guardrails-claude-code",
+          "path": "skills/misc/git-guardrails-claude-code/SKILL.md"
+        },
+        {
+          "name": "migrate-to-shoehorn",
+          "path": "skills/misc/migrate-to-shoehorn/SKILL.md"
+        },
+        {
+          "name": "scaffold-exercises",
+          "path": "skills/misc/scaffold-exercises/SKILL.md"
+        },
+        {
+          "name": "setup-pre-commit",
+          "path": "skills/misc/setup-pre-commit/SKILL.md"
+        },
+        {
+          "name": "grill-me",
+          "path": "skills/productivity/grill-me/SKILL.md"
+        },
+        {
+          "name": "grilling",
+          "path": "skills/productivity/grilling/SKILL.md"
+        },
+        {
+          "name": "handoff",
+          "path": "skills/productivity/handoff/SKILL.md"
+        },
+        {
+          "name": "teach",
+          "path": "skills/productivity/teach/SKILL.md"
+        },
+        {
+          "name": "to-questionnaire",
+          "path": "skills/productivity/to-questionnaire/SKILL.md"
+        },
+        {
+          "name": "wait-what",
+          "path": "skills/productivity/wait-what/SKILL.md"
+        },
+        {
+          "name": "writing-for-agents",
+          "path": "skills/productivity/writing-for-agents/SKILL.md"
+        }
+      ]
+    },
+    "fmk:obra-superpowers": {
+      "tracked_files": 238,
+      "units": 55,
+      "kinds": {
+        "configuration": 1,
+        "policy": 7,
+        "dependency": 3,
+        "script": 9,
+        "skill": 35
+      },
+      "evidence_chunks": 55,
+      "remainder_slices": 183,
+      "skill_definitions": [
+        {
+          "name": "brainstorming",
+          "path": "skills/brainstorming/SKILL.md"
+        },
+        {
+          "name": "diagnosing-superpowers",
+          "path": "skills/diagnosing-superpowers/SKILL.md"
+        },
+        {
+          "name": "dispatching-parallel-agents",
+          "path": "skills/dispatching-parallel-agents/SKILL.md"
+        },
+        {
+          "name": "executing-plans",
+          "path": "skills/executing-plans/SKILL.md"
+        },
+        {
+          "name": "finishing-a-development-branch",
+          "path": "skills/finishing-a-development-branch/SKILL.md"
+        },
+        {
+          "name": "receiving-code-review",
+          "path": "skills/receiving-code-review/SKILL.md"
+        },
+        {
+          "name": "requesting-code-review",
+          "path": "skills/requesting-code-review/SKILL.md"
+        },
+        {
+          "name": "subagent-driven-development",
+          "path": "skills/subagent-driven-development/SKILL.md"
+        },
+        {
+          "name": "systematic-debugging",
+          "path": "skills/systematic-debugging/SKILL.md"
+        },
+        {
+          "name": "test-driven-development",
+          "path": "skills/test-driven-development/SKILL.md"
+        },
+        {
+          "name": "using-git-worktrees",
+          "path": "skills/using-git-worktrees/SKILL.md"
+        },
+        {
+          "name": "using-superpowers",
+          "path": "skills/using-superpowers/SKILL.md"
+        },
+        {
+          "name": "verification-before-completion",
+          "path": "skills/verification-before-completion/SKILL.md"
+        },
+        {
+          "name": "writing-plans",
+          "path": "skills/writing-plans/SKILL.md"
+        },
+        {
+          "name": "writing-skills",
+          "path": "skills/writing-skills/SKILL.md"
+        }
+      ]
+    }
+  },
+  "exclusions": [
+    {
+      "path": "skills/diagnosing-superpowers/prompts/analyst-common.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/cost-and-time.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/plan-adherence.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/quality-evidence.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/repeated-work.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/request-conflicts.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/scrub-audit.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/scrub.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/similar-session.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/skill-timeline.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/stumbles.md",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/action-oriented.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/after-planning-flow.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/claude-suggested-it.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/please-use-brainstorming.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/skip-formalities.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/use-systematic-debugging.txt",
+      "reason": "Prompt fragment or test fixture discovered as a skill unit; decomposed as a non-skill component and excluded from per-skill round-trip judgment because it is not a standalone SKILL.md definition."
+    }
+  ],
+  "scope_policy": {
+    "skill_definition": "A standalone skill is a SKILL.md file. Prompt fragments, reference files, test fixtures, scripts, configuration, and dependencies are decomposed as non-skill units and conserved as components or remainder.",
+    "per_skill_roundtrip": "Every SKILL.md unit in both pinned snapshots receives a per-skill equivalence judgment.",
+    "dimension_policy": {
+      "skill": "Each standalone SKILL.md is judged as one atomic normative unit and mapped to exactly one B1-B9 dimension from its pinned text. The live mapping was re-judged this session and cross-checked against the saved ticket-39 S01 atomization submission.",
+      "agent_definition": "Traits",
+      "configuration": "Adapters",
+      "dependency": "Contracts",
+      "policy": "Policies",
+      "script": "Operations",
+      "workflow": "Workflows",
+      "prompt_fragment": "Traits",
+      "test_fixture": "Verification"
+    }
+  }
+}

@@ -20,6 +20,8 @@ import { runBasisContinueCommand, runBasisPrepareCommand, runBasisSubmitCommand 
 import { runPrepareCommand } from "./prepare.js";
 import { runSubmitCommand } from "./submit.js";
 import { runReconstructSnapshotsCommand } from "./reconstruct-snapshots.js";
+import { runRoundtripContinueCommand, runRoundtripPrepareCommand, runRoundtripSubmitCommand } from "./roundtrip-judgment.js";
+import { runReplayCommand } from "./replay.js";
 import { runEvalCommand } from "./eval.js";
 import { runReconstructCommand } from "./reconstruct.js";
 import { runValidateCommand } from "./validate.js";
@@ -44,6 +46,10 @@ Usage:
   ariadne metis core-submit    --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
   ariadne metis core-continue  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
+  ariadne metis roundtrip-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--reconstruction-dir <dir>]
+  ariadne metis roundtrip-submit  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
+  ariadne metis roundtrip-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  ariadne metis replay      --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments-dir <dir> [--out <dir>]
   ariadne metis analyze     --repo <id> [--commit <sha>] [--deterministic-only]
     Legacy --enable-llm is rejected; submit semantic work via compose prepare/submit.
   ariadne metis validate    --ir <path> [--strict]
@@ -74,6 +80,10 @@ const COMMAND_HELP: Readonly<Record<string, string>> = {
   "core-submit": "Usage: ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
   "core-continue": "Usage: ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
   "reconstruct-snapshots": "Usage: ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]",
+  "roundtrip-prepare": "Usage: ariadne metis roundtrip-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--reconstruction-dir <dir>]",
+  "roundtrip-submit": "Usage: ariadne metis roundtrip-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>",
+  "roundtrip-continue": "Usage: ariadne metis roundtrip-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]",
+  replay: "Usage: ariadne metis replay --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments-dir <dir> [--out <dir>]",
   analyze: "Usage: ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]\nLegacy --enable-llm is rejected; submit semantic work via ariadne metis compose prepare and ariadne metis compose submit.",
   validate: "Usage: ariadne metis validate --ir <path> [--strict]",
   compare: "Usage: ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]",
@@ -176,6 +186,10 @@ export async function runMetisCli(
     if (command === "core-submit") return await runCoreSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "core-continue") return await runCoreContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "reconstruct-snapshots") return await runReconstructSnapshotsCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "roundtrip-prepare") return await runRoundtripPrepareCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "roundtrip-submit") return await runRoundtripSubmitCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "roundtrip-continue") return await runRoundtripContinueCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
+    if (command === "replay") return await runReplayCommand(commandArgs, { cwd, storageRoot, registry: options.registry });
     if (command === "analyze") return await runAnalyzeCommand(commandArgs, { cwd, storageRoot, registry: options.registry, tier2Classifier: options.tier2Classifier });
     if (command === "validate") return await runValidateCommand(commandArgs, { cwd, storageRoot });
     if (command === "compare") return await runCompareCommand(commandArgs, { cwd });

@@ -1,0 +1,62 @@
+{
+  "run": "34-live-roundtrip",
+  "date": "2026-11-26",
+  "live_judge": "external session model (DeepSeek V4.1 Flash)",
+  "cli_model_invocations": 0,
+  "provider_credentials_used": 0,
+  "pair": "mattpocock-skills_49dd158d--obra-superpowers_bb92a777",
+  "sources": [
+    {
+      "framework_id": "fmk:mattpocock-skills",
+      "commit_sha": "49dd158d1076134a641b33efb035946536778336"
+    },
+    {
+      "framework_id": "fmk:obra-superpowers",
+      "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+    }
+  ],
+  "decomposition": {
+    "base_components": 90,
+    "target_components": 55,
+    "base_relationships": 8,
+    "target_relationships": 4
+  },
+  "semantic_basis": {
+    "base": {
+      "successful": true,
+      "components": 90
+    },
+    "target": {
+      "successful": true,
+      "components": 55
+    }
+  },
+  "semantic_core": {
+    "equivalences": 9,
+    "base_extensions": 81,
+    "target_extensions": 46
+  },
+  "reconstruction": {
+    "base": {
+      "files": 190,
+      "units": 90,
+      "remainder_slices": 100,
+      "integrity": "verified"
+    },
+    "target": {
+      "files": 238,
+      "units": 55,
+      "remainder_slices": 183,
+      "integrity": "verified"
+    }
+  },
+  "roundtrip": {
+    "base_skills": 38,
+    "target_skills": 15,
+    "total": 53,
+    "confident": 53,
+    "uncertain": 0,
+    "negative": 0,
+    "successful": true
+  }
+}

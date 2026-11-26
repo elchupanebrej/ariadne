@@ -1,0 +1,3319 @@
+{
+  "judgments_version": "1.0.0",
+  "framework_id": "fmk:mattpocock-skills",
+  "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+  "components": [
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Adapters:changeset-config-json",
+        "name": "configuration:config.json",
+        "description": "{",
+        "normative_statement": "Source unit '.changeset/config.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Adapters",
+        "attributes": {
+          "target_platform": "agent-harness",
+          "connection_config": {}
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": ".changeset/config.json",
+          "line_range": {
+            "start": 1,
+            "end": 16
+          },
+          "content_hash": "61717b21675ba9d99f0fc363253ead2716895a4c043c779727d8c685d48684e8",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .changeset/config.json is a configuration unit mapped to Adapters (unit-kind:configuration)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:changeset-config-json:61717b21675b"
+      ],
+      "rationale": "configuration unit '.changeset/config.json' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Adapters:github-issue_template-config-yml",
+        "name": "configuration:config.yml",
+        "description": "- name: Questions and discussion",
+        "normative_statement": "Source unit '.github/ISSUE_TEMPLATE/config.yml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Adapters",
+        "attributes": {
+          "target_platform": "agent-harness",
+          "connection_config": {}
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": ".github/ISSUE_TEMPLATE/config.yml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "28bccadc3e34198eb01e7cd368db628b7b528a69f11a86e6d08577e969e56a99",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .github/ISSUE_TEMPLATE/config.yml is a configuration unit mapped to Adapters (unit-kind:configuration)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-issue-template-config-yml:28bccadc3e34"
+      ],
+      "rationale": "configuration unit '.github/ISSUE_TEMPLATE/config.yml' contributes Adapters meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:github-workflows-needs-info-yml",
+        "name": "workflow:needs-info.yml",
+        "description": "Closes issues labelled `needs-info` after 14 days with no reply.",
+        "normative_statement": "Workflow configuration '.github/workflows/needs-info.yml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": ".github/workflows/needs-info.yml",
+          "line_range": {
+            "start": 1,
+            "end": 39
+          },
+          "content_hash": "d1f57c0e864694e66f319bf9c3d7096a019b47bcf4d59fe5e747074c429a2f67",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .github/workflows/needs-info.yml is a workflow unit mapped to Workflows (unit-kind:workflow)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-needs-info-yml:d1f57c0e8646"
+      ],
+      "rationale": "workflow unit '.github/workflows/needs-info.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:github-workflows-release-yml",
+        "name": "workflow:release.yml",
+        "description": "- main",
+        "normative_statement": "Workflow configuration '.github/workflows/release.yml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": ".github/workflows/release.yml",
+          "line_range": {
+            "start": 1,
+            "end": 38
+          },
+          "content_hash": "73ce81a83de90d93a63272dae7e1a3ff8d57dc2f8e99424694289dc7174eec46",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .github/workflows/release.yml is a workflow unit mapped to Workflows (unit-kind:workflow)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-release-yml:73ce81a83de9"
+      ],
+      "rationale": "workflow unit '.github/workflows/release.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:github-workflows-triage-label-yml",
+        "name": "workflow:triage-label.yml",
+        "description": "Every new issue gets `needs-triage`, so nothing skips the queue.",
+        "normative_statement": "Workflow configuration '.github/workflows/triage-label.yml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": ".github/workflows/triage-label.yml",
+          "line_range": {
+            "start": 1,
+            "end": 24
+          },
+          "content_hash": "d17784874e9b37e7e90743f5fa019ecd3a9b31e0623a4014a2aa68782eef330e",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: .github/workflows/triage-label.yml is a workflow unit mapped to Workflows (unit-kind:workflow)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:github-workflows-triage-label-yml:d17784874e9b"
+      ],
+      "rationale": "workflow unit '.github/workflows/triage-label.yml' contributes Workflows meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:agents-md",
+        "name": "policy:AGENTS.md",
+        "description": "CLAUDE.md",
+        "normative_statement": "Policy 'AGENTS.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "AGENTS.md",
+          "line_range": {
+            "start": 1,
+            "end": 1
+          },
+          "content_hash": "6ebdb617a8104a7756d0cf36578ab01103dc9f07e4dc6feb751296b9c402faf7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: AGENTS.md is a policy unit mapped to Policies (unit-kind:policy)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:agents-md:6ebdb617a810"
+      ],
+      "rationale": "policy unit 'AGENTS.md' contributes Policies meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:docs-agents-triage-labels-md",
+        "name": "agent_definition:triage-labels.md",
+        "description": "Triage Labels",
+        "normative_statement": "Agent definition 'docs/agents/triage-labels.md' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "docs/agents/triage-labels.md",
+          "line_range": {
+            "start": 1,
+            "end": 16
+          },
+          "content_hash": "a44f6ede99c2f01e969685d7b33e53d47386d74d6a365adedb8a42c3b329bcce",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: docs/agents/triage-labels.md is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:docs-agents-triage-labels-md:a44f6ede99c2"
+      ],
+      "rationale": "agent_definition unit 'docs/agents/triage-labels.md' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Contracts:package-lock-json",
+        "name": "dependency:package-lock.json",
+        "description": "{",
+        "normative_statement": "Dependency manifest 'package-lock.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "package-lock.json",
+          "line_range": {
+            "start": 1,
+            "end": 1386
+          },
+          "content_hash": "b89967d44b654ceb7b9fcc7e0d6c3f74fb110bb96eb66c65bac14099c729338d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: package-lock.json is a dependency unit mapped to Contracts (unit-kind:dependency)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:package-lock-json:b89967d44b65"
+      ],
+      "rationale": "dependency unit 'package-lock.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Contracts:package-json",
+        "name": "dependency:package.json",
+        "description": "{",
+        "normative_statement": "Dependency manifest 'package.json' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "package.json",
+          "line_range": {
+            "start": 1,
+            "end": 22
+          },
+          "content_hash": "95475078ea00a7d064fed8e296ca6c18022240a0d826d8e63ae8401f2b148d6f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: package.json is a dependency unit mapped to Contracts (unit-kind:dependency)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:package-json:95475078ea00"
+      ],
+      "rationale": "dependency unit 'package.json' contributes Contracts meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:scripts-link-skills-sh",
+        "name": "script:link-skills.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/link-skills.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "scripts/link-skills.sh",
+          "line_range": {
+            "start": 1,
+            "end": 63
+          },
+          "content_hash": "ae1ce5404a1eb90c1e80f6b6ecf101ed05e4efbc5ef62d6d83f896a9377b3878",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/link-skills.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-link-skills-sh:ae1ce5404a1e"
+      ],
+      "rationale": "script unit 'scripts/link-skills.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:scripts-list-skills-sh",
+        "name": "script:list-skills.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'scripts/list-skills.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "scripts/list-skills.sh",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "9968c1b679e2a08a8e3204f6e72afeea3b51df50299faec12a4c8eed6bcf2f6a",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/list-skills.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-list-skills-sh:9968c1b679e2"
+      ],
+      "rationale": "script unit 'scripts/list-skills.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:scripts-sync-plugin-version-mjs",
+        "name": "script:sync-plugin-version.mjs",
+        "description": "!/usr/bin/env node",
+        "normative_statement": "Script 'scripts/sync-plugin-version.mjs' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "scripts/sync-plugin-version.mjs",
+          "line_range": {
+            "start": 1,
+            "end": 42
+          },
+          "content_hash": "1ef892ec79e2f41ffe4c4d051f0e29d70401219499b6a11e717e5db337d78984",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: scripts/sync-plugin-version.mjs is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:scripts-sync-plugin-version-mjs:1ef892ec79e2"
+      ],
+      "rationale": "script unit 'scripts/sync-plugin-version.mjs' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:ask-matt",
+        "name": "ask-matt",
+        "description": "Ask which skill or flow fits your situation. A router over the skills in this repo.",
+        "normative_statement": "Ask which skill or flow fits your situation. A router over the skills in this repo.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/ask-matt/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 98
+          },
+          "content_hash": "1371f5ce005de0992a44b137748bfb960a56948aa9871b405fe9d90b24332e3c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/ask-matt/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-skill-md:1371f5ce005d"
+      ],
+      "rationale": "Skill 'ask-matt' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-ask-matt-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/ask-matt/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/ask-matt/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/ask-matt/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "bdffbc5a0a99ed1b6ef3253d251d755fd18162b9845972e380007f844b09b05c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/ask-matt/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-ask-matt-agents-openai-yaml:bdffbc5a0a99"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/ask-matt/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Verification:code-review",
+        "name": "code-review",
+        "description": "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \\\"review since X\\\".",
+        "normative_statement": "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\".",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/code-review/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 90
+          },
+          "content_hash": "09eb147f793e4647949edd32dbad278f0554dfb56e0d46b699cd4c2c55bf0357",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/code-review/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-skill-md:09eb147f793e"
+      ],
+      "rationale": "Skill 'code-review' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-code-review-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/code-review/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/code-review/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/code-review/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/code-review/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-agents-openai-yaml:8229ca854e11"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/code-review/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Contracts:codebase-design",
+        "name": "codebase-design",
+        "description": "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.",
+        "normative_statement": "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/codebase-design/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 115
+          },
+          "content_hash": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/codebase-design/SKILL.md is a skill unit mapped to Contracts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-skill-md:2c20617f87ec"
+      ],
+      "rationale": "Skill 'codebase-design' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Contracts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-codebase-design-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/codebase-design/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/codebase-design/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/codebase-design/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/codebase-design/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-codebase-design-agents-openai-yaml:edebc9e4fcfe"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/codebase-design/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Verification:diagnosing-bugs",
+        "name": "diagnosing-bugs",
+        "description": "Diagnosis loop for hard bugs and performance regressions. Use when the user says \"diagnose\"/\"debug this\", or reports something broken/throwing/failing/slow.",
+        "normative_statement": "Diagnosis loop for hard bugs and performance regressions. Use when the user says \"diagnose\"/\"debug this\", or reports something broken/throwing/failing/slow.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/diagnosing-bugs/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 139
+          },
+          "content_hash": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/diagnosing-bugs/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-skill-md:849198df88cd"
+      ],
+      "rationale": "Skill 'diagnosing-bugs' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-diagnosing-bugs-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/diagnosing-bugs/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/diagnosing-bugs/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "3e430dbe4334a87597488c060cb3dc3786bb00c9182877d6f5ec41f62490e90b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/diagnosing-bugs/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-agents-openai-yaml:3e430dbe4334"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/diagnosing-bugs/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:skills-engineering-diagnosing-bugs-scripts-hitl-loop-templat",
+        "name": "script:hitl-loop.template.sh",
+        "description": "!/usr/bin/env bash",
+        "normative_statement": "Script 'skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+          "line_range": {
+            "start": 1,
+            "end": 45
+          },
+          "content_hash": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-scripts-hitl-loop-template-sh:35103539fc36"
+      ],
+      "rationale": "script unit 'skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Contracts:domain-modeling",
+        "name": "domain-modeling",
+        "description": "Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.",
+        "normative_statement": "Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.",
+        "dimension": "Contracts",
+        "attributes": {
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": [],
+          "required_capabilities": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/domain-modeling/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 75
+          },
+          "content_hash": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/domain-modeling/SKILL.md is a skill unit mapped to Contracts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-skill-md:7b925d7b1e34"
+      ],
+      "rationale": "Skill 'domain-modeling' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Contracts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-domain-modeling-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/domain-modeling/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/domain-modeling/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/domain-modeling/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "f6bf2aa996c6e6f53fdd0708e18a0d16a56aed8322cca59fedbe3c0d2c75f06b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/domain-modeling/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-domain-modeling-agents-openai-yaml:f6bf2aa996c6"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/domain-modeling/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:grill-with-docs",
+        "name": "grill-with-docs",
+        "description": "A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.",
+        "normative_statement": "A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/grill-with-docs/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/grill-with-docs/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-skill-md:7de372c13488"
+      ],
+      "rationale": "Skill 'grill-with-docs' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-grill-with-docs-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/grill-with-docs/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/grill-with-docs/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/grill-with-docs/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/grill-with-docs/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-agents-openai-yaml:94cd0ab161fb"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/grill-with-docs/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:implement-spec",
+        "name": "implement-spec",
+        "description": "Implement the result of /to-spec and /to-tickets in code.",
+        "normative_statement": "Implement the result of /to-spec and /to-tickets in code.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/implement-spec/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 41
+          },
+          "content_hash": "7a22dd2e60b8fcece478ced9d2533582adf3520d695acd3ab715341535c9e56d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/implement-spec/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-skill-md:7a22dd2e60b8"
+      ],
+      "rationale": "Skill 'implement-spec' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-spec-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/implement-spec/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/implement-spec/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/implement-spec/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "fd41efb42c60c96320d6531be7e4bf15cbf5518cd652d57dff27ccffa46988e9",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/implement-spec/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-agents-openai-yaml:fd41efb42c60"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/implement-spec/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:implement",
+        "name": "implement",
+        "description": "Implement a piece of work based on a spec or set of tickets.",
+        "normative_statement": "Implement a piece of work based on a spec or set of tickets.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/implement/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 18
+          },
+          "content_hash": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/implement/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-skill-md:483bdc4ccf4a"
+      ],
+      "rationale": "Skill 'implement' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-implement-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/implement/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/implement/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/implement/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "8970a8596ade0c28ab427f41a4ea242d6bdf6186c59ebf55e1238dbecaab79dc",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/implement/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-agents-openai-yaml:8970a8596ade"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/implement/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:improve-codebase-architecture",
+        "name": "improve-codebase-architecture",
+        "description": "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.",
+        "normative_statement": "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/improve-codebase-architecture/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 72
+          },
+          "content_hash": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/improve-codebase-architecture/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-skill-md:552240a5ab5c"
+      ],
+      "rationale": "Skill 'improve-codebase-architecture' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-improve-codebase-architecture-agents-open",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/improve-codebase-architecture/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/improve-codebase-architecture/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/improve-codebase-architecture/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-improve-codebase-architecture-agents-openai-yaml:c8cb20f68ebf"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/improve-codebase-architecture/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:pr",
+        "name": "pr",
+        "description": "Use when writing a PR body.",
+        "normative_statement": "Use when writing a PR body.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/pr/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 171
+          },
+          "content_hash": "ab63f1cf78647389edcd386c9427c5dfca27ed2836930c24773ffee834c19bcd",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/pr/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-pr-skill-md:ab63f1cf7864"
+      ],
+      "rationale": "Skill 'pr' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-pr-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/pr/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/pr/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/pr/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "2295b586624db4ef546f3fd4695492f039d941a46d8a1593a702ce3ca511b8ad",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/pr/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-pr-agents-openai-yaml:2295b586624d"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/pr/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:prototype",
+        "name": "prototype",
+        "description": "Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.",
+        "normative_statement": "Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/prototype/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 27
+          },
+          "content_hash": "714de632d116bb73f65cdb5a882db15b9369a6713b9a47c0fad827848f0bfbe3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/prototype/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-skill-md:714de632d116"
+      ],
+      "rationale": "Skill 'prototype' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-prototype-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/prototype/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/prototype/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/prototype/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/prototype/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-prototype-agents-openai-yaml:5af65e43ab41"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/prototype/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:research",
+        "name": "research",
+        "description": "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.",
+        "normative_statement": "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/research/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 13
+          },
+          "content_hash": "985569f15739c713d6784887c3d186d4ef9ac85bec5ad9c068d25bf0739928e4",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/research/SKILL.md is a skill unit mapped to Operations (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-research-skill-md:985569f15739"
+      ],
+      "rationale": "Skill 'research' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Operations.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-research-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/research/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/research/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/research/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "9b4c470d63221c1f68f22df70b83e2f12401b317babe0d1b7b5f24a974474d0d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/research/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-research-agents-openai-yaml:9b4c470d6322"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/research/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:retro",
+        "name": "retro",
+        "description": "Conduct a retrospective on a coding session.",
+        "normative_statement": "Conduct a retrospective on a coding session.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/retro/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 45
+          },
+          "content_hash": "33fbc28568e3146f20fd908b12998bc0ab30aa4f4c87288199a40793efa94696",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/retro/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-retro-skill-md:33fbc28568e3"
+      ],
+      "rationale": "Skill 'retro' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-retro-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/retro/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/retro/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/retro/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "cb6fb9d7e6b4be5975f41f6def1dd00a1255bad5d9b02696b124c924a8b8745c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/retro/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-retro-agents-openai-yaml:cb6fb9d7e6b4"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/retro/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:setup-matt-pocock-skills",
+        "name": "setup-matt-pocock-skills",
+        "description": "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills.",
+        "normative_statement": "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 119
+          },
+          "content_hash": "f148858ffb7f63c03c06fca06e6fdb1d91a35c6b293244b8fdfacd5f4cc028c4",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/setup-matt-pocock-skills/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-skill-md:f148858ffb7f"
+      ],
+      "rationale": "Skill 'setup-matt-pocock-skills' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-setup-matt-pocock-skills-agents-openai-ya",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/setup-matt-pocock-skills/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/setup-matt-pocock-skills/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "9527de0110541c45712319025155aeab8dc7d77c6ed6e5e83271bab1851ab939",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/setup-matt-pocock-skills/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-setup-matt-pocock-skills-agents-openai-yaml:9527de011054"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/setup-matt-pocock-skills/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Verification:tdd",
+        "name": "tdd",
+        "description": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests.",
+        "normative_statement": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests.",
+        "dimension": "Verification",
+        "attributes": {
+          "oracle_type": "review",
+          "pass_criteria": [],
+          "assertion_rules": [],
+          "verdict_mapping": {}
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/tdd/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 39
+          },
+          "content_hash": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/tdd/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-skill-md:5505d25bbaa8"
+      ],
+      "rationale": "Skill 'tdd' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Verification.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-tdd-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/tdd/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/tdd/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/tdd/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "ea6f01cf1b8c06a4b0f5b649d74b1b8ce8685e72af1b38d70d877693e092af0b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/tdd/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-agents-openai-yaml:ea6f01cf1b8c"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/tdd/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:to-spec",
+        "name": "to-spec",
+        "description": "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed.",
+        "normative_statement": "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/to-spec/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 76
+          },
+          "content_hash": "43ad9cf318e5e7d3d1fa360253a37021796dc87a0c2e595ad262661a10f85088",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/to-spec/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-skill-md:43ad9cf318e5"
+      ],
+      "rationale": "Skill 'to-spec' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-to-spec-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/to-spec/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/to-spec/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/to-spec/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "1c5b4d1e3d8e52287ef19cc2742fdbbfae1914ac75d33af3e4c8174f08cc55bb",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/to-spec/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-spec-agents-openai-yaml:1c5b4d1e3d8e"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/to-spec/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:to-tickets",
+        "name": "to-tickets",
+        "description": "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).",
+        "normative_statement": "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/to-tickets/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 106
+          },
+          "content_hash": "56ec23c5b2782785d4e65bff9e315b6d3aeb4ef977c174a219e99489fada1995",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/to-tickets/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-skill-md:56ec23c5b278"
+      ],
+      "rationale": "Skill 'to-tickets' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-to-tickets-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/to-tickets/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/to-tickets/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/to-tickets/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "21bc6215fffcd7614e9f772bb1760e87cc5fc7dcc707e7d282bc9414267a6090",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/to-tickets/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-to-tickets-agents-openai-yaml:21bc6215fffc"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/to-tickets/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:triage",
+        "name": "triage",
+        "description": "Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.",
+        "normative_statement": "Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/triage/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 113
+          },
+          "content_hash": "917b0baf74be583e74f110857ed45df2766617f75c00baf61fd136d7af515edf",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/triage/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-triage-skill-md:917b0baf74be"
+      ],
+      "rationale": "Skill 'triage' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-triage-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/triage/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/triage/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/triage/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "2e683717720cf456d165d0bb1a68bb600d0b6a8ccb61841c172e50d26f95351c",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/triage/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-triage-agents-openai-yaml:2e683717720c"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/triage/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:wayfinder",
+        "name": "wayfinder",
+        "description": "Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear.",
+        "normative_statement": "Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/wayfinder/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 129
+          },
+          "content_hash": "9be7b478c389605a24517d27752f278933588da97a1b5921b165f455edf4c5b7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/wayfinder/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-skill-md:9be7b478c389"
+      ],
+      "rationale": "Skill 'wayfinder' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-wayfinder-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/wayfinder/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/wayfinder/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/wayfinder/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "88bc81a11a6d52ac67aeaa76b8b619e387020d47c5133a4dd4927fd15c4ad073",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/wayfinder/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-agents-openai-yaml:88bc81a11a6d"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/wayfinder/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:wizard",
+        "name": "wizard",
+        "description": "Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.",
+        "normative_statement": "Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/wizard/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 45
+          },
+          "content_hash": "bdf31d48211ea559878f95a4f344aeabf8d85897488ba564382bab0b000daac1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/wizard/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-skill-md:bdf31d48211e"
+      ],
+      "rationale": "Skill 'wizard' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-engineering-wizard-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/engineering/wizard/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/engineering/wizard/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/wizard/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "98f44d682d58e262f160dc59a8befc365e0aa65820dd0261864af26aa8e59d83",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/wizard/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wizard-agents-openai-yaml:98f44d682d58"
+      ],
+      "rationale": "agent_definition unit 'skills/engineering/wizard/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:chief-of-staff",
+        "name": "chief-of-staff",
+        "description": "Pursue a long-running goal in a single session by co-ordinating subagents.",
+        "normative_statement": "Pursue a long-running goal in a single session by co-ordinating subagents.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/chief-of-staff/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 46
+          },
+          "content_hash": "6cc6e47ab5022f3e45e5be0fedbb0f6e645f4f0190d6b0c51c7cd60c2d7c1d98",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/chief-of-staff/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-skill-md:6cc6e47ab502"
+      ],
+      "rationale": "Skill 'chief-of-staff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-chief-of-staff-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/chief-of-staff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/chief-of-staff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/chief-of-staff/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "c0f68ed9da6977adc97a791be3bb0830d301b2d27f9c635d92d6f325bffefb83",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/chief-of-staff/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-chief-of-staff-agents-openai-yaml:c0f68ed9da69"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/chief-of-staff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:claude-handoff",
+        "name": "claude-handoff",
+        "description": "Hand the current conversation off to a fresh background agent that picks up the work immediately.",
+        "normative_statement": "Hand the current conversation off to a fresh background agent that picks up the work immediately.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/claude-handoff/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 19
+          },
+          "content_hash": "79357a18425d66d4c24048bedf83dceb79d3bba356f38014950f764a7fab4026",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/claude-handoff/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-skill-md:79357a18425d"
+      ],
+      "rationale": "Skill 'claude-handoff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-claude-handoff-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/claude-handoff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/claude-handoff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/claude-handoff/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "2308a672978864633286fb9f0792b08657e501426b3f7883fc418d5d2eac5eb0",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/claude-handoff/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-claude-handoff-agents-openai-yaml:2308a6729788"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/claude-handoff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:loop-me",
+        "name": "loop-me",
+        "description": "Grill me about specs for the workflows I want to build, within this workspace.",
+        "normative_statement": "Grill me about specs for the workflows I want to build, within this workspace.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/loop-me/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 33
+          },
+          "content_hash": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/loop-me/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-skill-md:e44d1cc3e760"
+      ],
+      "rationale": "Skill 'loop-me' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-loop-me-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/loop-me/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/loop-me/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/loop-me/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "b66fa10079957051be6a812f45e55b67ac394b71d5ba88349962b4c9205802c3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/loop-me/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-agents-openai-yaml:b66fa1007995"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/loop-me/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:setup-ts-deep-modules",
+        "name": "setup-ts-deep-modules",
+        "description": "Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in subfolders and reachable only through its entry-point files. User-invoked.",
+        "normative_statement": "Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in subfolders and reachable only through its entry-point files. User-invoked.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 103
+          },
+          "content_hash": "29acca66ac99d4532e2a6f0370d8125d7cba1e87c9ac66573203c75189d3e6c7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/setup-ts-deep-modules/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-skill-md:29acca66ac99"
+      ],
+      "rationale": "Skill 'setup-ts-deep-modules' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/setup-ts-deep-modules/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/setup-ts-deep-modules/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/setup-ts-deep-modules/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "159f680217d50747702620c05fd65734a152185b3219a8ca5ee4630878a354fa",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/setup-ts-deep-modules/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-setup-ts-deep-modules-agents-openai-yaml:159f680217d5"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/setup-ts-deep-modules/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:writing-beats",
+        "name": "writing-beats",
+        "description": "Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it.",
+        "normative_statement": "Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-beats/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 68
+          },
+          "content_hash": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-beats/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-skill-md:a96abafa2372"
+      ],
+      "rationale": "Skill 'writing-beats' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-beats-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/writing-beats/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/writing-beats/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-beats/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-beats/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-beats-agents-openai-yaml:ddaef01da61d"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/writing-beats/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:writing-fragments",
+        "name": "writing-fragments",
+        "description": "Writing, explore: mine raw fragments, no structure yet.",
+        "normative_statement": "Writing, explore: mine raw fragments, no structure yet.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-fragments/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 80
+          },
+          "content_hash": "298b0edd23df229183630de592ed8aa4289233560f2040691f6eb77caeaad4ea",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-fragments/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-skill-md:298b0edd23df"
+      ],
+      "rationale": "Skill 'writing-fragments' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-fragments-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/writing-fragments/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/writing-fragments/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-fragments/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "81167f25ee8ea1bb4b4958f12b6702ea972ad31b05e03ec91e39fa4bae0c2641",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-fragments/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-fragments-agents-openai-yaml:81167f25ee8e"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/writing-fragments/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:writing-shape",
+        "name": "writing-shape",
+        "description": "Writing, exploit: shape raw material into an article, paragraph by paragraph.",
+        "normative_statement": "Writing, exploit: shape raw material into an article, paragraph by paragraph.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-shape/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 80
+          },
+          "content_hash": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-shape/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-skill-md:f5e6c57bdd85"
+      ],
+      "rationale": "Skill 'writing-shape' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-in-progress-writing-shape-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/in-progress/writing-shape/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/in-progress/writing-shape/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/writing-shape/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/writing-shape/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-writing-shape-agents-openai-yaml:56de45430e23"
+      ],
+      "rationale": "agent_definition unit 'skills/in-progress/writing-shape/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:git-guardrails-claude-code",
+        "name": "git-guardrails-claude-code",
+        "description": "Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destructive git operations, add git safety hooks, or block git push/reset in Claude Code.",
+        "normative_statement": "Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destructive git operations, add git safety hooks, or block git push/reset in Claude Code.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/git-guardrails-claude-code/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 96
+          },
+          "content_hash": "69b291d655626a01602b998a1836fcb93c058ede68dfafddfd71e87f17074764",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/git-guardrails-claude-code/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-skill-md:69b291d65562"
+      ],
+      "rationale": "Skill 'git-guardrails-claude-code' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-misc-git-guardrails-claude-code-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/misc/git-guardrails-claude-code/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/misc/git-guardrails-claude-code/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/git-guardrails-claude-code/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "d53cd783fc0ac208dec9a4c267989284384785aab6422dccdaed42f9e40243ec",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/git-guardrails-claude-code/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-agents-openai-yaml:d53cd783fc0a"
+      ],
+      "rationale": "agent_definition unit 'skills/misc/git-guardrails-claude-code/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:skills-misc-git-guardrails-claude-code-scripts-block-dangero",
+        "name": "script:block-dangerous-git.sh",
+        "description": "!/bin/bash",
+        "normative_statement": "Script 'skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh",
+          "line_range": {
+            "start": 1,
+            "end": 26
+          },
+          "content_hash": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh is a script unit mapped to Operations (unit-kind:script)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-git-guardrails-claude-code-scripts-block-dangerous-git-sh:234922b83c0a"
+      ],
+      "rationale": "script unit 'skills/misc/git-guardrails-claude-code/scripts/block-dangerous-git.sh' contributes Operations meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:migrate-to-shoehorn",
+        "name": "migrate-to-shoehorn",
+        "description": "Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data.",
+        "normative_statement": "Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/migrate-to-shoehorn/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 119
+          },
+          "content_hash": "de4da4c11d924fac79c924b2ee3d2db4a5cb98386eb490a599119463d036ae72",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/migrate-to-shoehorn/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-skill-md:de4da4c11d92"
+      ],
+      "rationale": "Skill 'migrate-to-shoehorn' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-misc-migrate-to-shoehorn-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/misc/migrate-to-shoehorn/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/misc/migrate-to-shoehorn/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/migrate-to-shoehorn/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "395c2db852e66a199f1cd07f7ed92d66cb6f0787460c5475926f1a5e778b699d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/migrate-to-shoehorn/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-migrate-to-shoehorn-agents-openai-yaml:395c2db852e6"
+      ],
+      "rationale": "agent_definition unit 'skills/misc/migrate-to-shoehorn/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:scaffold-exercises",
+        "name": "scaffold-exercises",
+        "description": "Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or set up a new course section.",
+        "normative_statement": "Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or set up a new course section.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/scaffold-exercises/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 107
+          },
+          "content_hash": "75f5c9d771606fb9762f16522efc954df11c324f87148d8ff069bce166257de9",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/scaffold-exercises/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-skill-md:75f5c9d77160"
+      ],
+      "rationale": "Skill 'scaffold-exercises' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-misc-scaffold-exercises-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/misc/scaffold-exercises/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/misc/scaffold-exercises/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/scaffold-exercises/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "525b33913340bea7947ad2de17f2a7c5fb94be543345fe80ae753b9a44ba601d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/scaffold-exercises/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-scaffold-exercises-agents-openai-yaml:525b33913340"
+      ],
+      "rationale": "agent_definition unit 'skills/misc/scaffold-exercises/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Policies:setup-pre-commit",
+        "name": "setup-pre-commit",
+        "description": "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lint-staged, or add commit-time formatting/typechecking/testing.",
+        "normative_statement": "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lint-staged, or add commit-time formatting/typechecking/testing.",
+        "dimension": "Policies",
+        "attributes": {
+          "guardrail_type": "agent-policy",
+          "enforcement_level": "mandatory",
+          "rules": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/setup-pre-commit/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 92
+          },
+          "content_hash": "c9819d7f1e3b198064edc1faa3154224ed67395e9f07f5d3cea4b67cf0a11a98",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/setup-pre-commit/SKILL.md is a skill unit mapped to Policies (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-skill-md:c9819d7f1e3b"
+      ],
+      "rationale": "Skill 'setup-pre-commit' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Policies.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-misc-setup-pre-commit-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/misc/setup-pre-commit/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/misc/setup-pre-commit/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/misc/setup-pre-commit/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "acf41db398c5c43afe504008bb7d615a97b6498b0f1f6c5b2395254c0bfb57d1",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/misc/setup-pre-commit/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-misc-setup-pre-commit-agents-openai-yaml:acf41db398c5"
+      ],
+      "rationale": "agent_definition unit 'skills/misc/setup-pre-commit/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:grill-me",
+        "name": "grill-me",
+        "description": "A relentless interview to sharpen a plan or design.",
+        "normative_statement": "A relentless interview to sharpen a plan or design.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/grill-me/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/grill-me/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-skill-md:caaf8b8de168"
+      ],
+      "rationale": "Skill 'grill-me' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-grill-me-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/grill-me/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/grill-me/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/grill-me/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "c061e39c3e0f9d865fb1b97556d485704af2a8a58f4b8221a8917a5c2074a32b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/grill-me/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-agents-openai-yaml:c061e39c3e0f"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/grill-me/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:grilling",
+        "name": "grilling",
+        "description": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+        "normative_statement": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/grilling/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 31
+          },
+          "content_hash": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/grilling/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-skill-md:befdff1e27a1"
+      ],
+      "rationale": "Skill 'grilling' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-grilling-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/grilling/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/grilling/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/grilling/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/grilling/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grilling-agents-openai-yaml:1411d7df7d99"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/grilling/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:handoff",
+        "name": "handoff",
+        "description": "Compact the current conversation into a handoff document for another agent to pick up.",
+        "normative_statement": "Compact the current conversation into a handoff document for another agent to pick up.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/handoff/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 17
+          },
+          "content_hash": "4cbb043950dad2ffd3662ff1a5a0b51ae676004b5cae10e3787e8ee7a4ee69d3",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/handoff/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-skill-md:4cbb043950da"
+      ],
+      "rationale": "Skill 'handoff' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-handoff-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/handoff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/handoff/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/handoff/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/handoff/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-handoff-agents-openai-yaml:5c479fd562c6"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/handoff/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Operations:teach",
+        "name": "teach",
+        "description": "Teach the user a new skill or concept, within this workspace.",
+        "normative_statement": "Teach the user a new skill or concept, within this workspace.",
+        "dimension": "Operations",
+        "attributes": {
+          "execution_type": "instruction",
+          "side_effects": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/teach/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 141
+          },
+          "content_hash": "550482c2d674b085c9043b87bfdc14a8f2ec453c736119e7fcbb1e9332bffeba",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/teach/SKILL.md is a skill unit mapped to Operations (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-teach-skill-md:550482c2d674"
+      ],
+      "rationale": "Skill 'teach' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Operations.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-teach-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/teach/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/teach/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/teach/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "5856f3ae8aec742f1499c640aecdd5f1d6af5fa210a7c6ec794de8263a6f733f",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/teach/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-teach-agents-openai-yaml:5856f3ae8aec"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/teach/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:to-questionnaire",
+        "name": "to-questionnaire",
+        "description": "Turn a decision you can't fully answer into a questionnaire for someone else to fill in.",
+        "normative_statement": "Turn a decision you can't fully answer into a questionnaire for someone else to fill in.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/to-questionnaire/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 55
+          },
+          "content_hash": "b5eb929842ee0e93d867c5e906d183d350f2f2d149eaeaa86967d94d8eda1d3b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/to-questionnaire/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-skill-md:b5eb929842ee"
+      ],
+      "rationale": "Skill 'to-questionnaire' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-to-questionnaire-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/to-questionnaire/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/to-questionnaire/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/to-questionnaire/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "9e8a06c38c8842eea8d4922cb9d1ead8e3ace647bab259b943c994a1b4742bc2",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/to-questionnaire/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-to-questionnaire-agents-openai-yaml:9e8a06c38c88"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/to-questionnaire/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Workflows:wait-what",
+        "name": "wait-what",
+        "description": "Stop. That last message did not land: re-pitch it.",
+        "normative_statement": "Stop. That last message did not land: re-pitch it.",
+        "dimension": "Workflows",
+        "attributes": {
+          "workflow_type": "procedural",
+          "phases": [],
+          "terminal_conditions": [],
+          "transition_edges": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/wait-what/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "d961bb37defd975c539427edb8f450cdbccdcdd552e213c1ece46676a7970905",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/wait-what/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-skill-md:d961bb37defd"
+      ],
+      "rationale": "Skill 'wait-what' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Workflows.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-wait-what-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/wait-what/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/wait-what/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/wait-what/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 6
+          },
+          "content_hash": "b41faadf741d51e4ea184148b2d1854d93f947aaf754c7844f70a00f04194999",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/wait-what/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-wait-what-agents-openai-yaml:b41faadf741d"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/wait-what/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Artifacts:writing-for-agents",
+        "name": "writing-for-agents",
+        "description": "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.",
+        "normative_statement": "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.",
+        "dimension": "Artifacts",
+        "attributes": {
+          "artifact_type": "document",
+          "persistence_scope": "repository"
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/writing-for-agents/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 82
+          },
+          "content_hash": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/writing-for-agents/SKILL.md is a skill unit mapped to Artifacts (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-skill-md:551adca94222"
+      ],
+      "rationale": "Skill 'writing-for-agents' is atomic at its authoritative SKILL.md boundary; its description and normative statement are the pinned source text, mapped to Artifacts.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    },
+    {
+      "component": {
+        "id": "cmp:mattpocock-skills:main:Traits:skills-productivity-writing-for-agents-agents-openai-yaml",
+        "name": "agent_definition:openai.yaml",
+        "description": "Agent definition 'skills/productivity/writing-for-agents/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "normative_statement": "Agent definition 'skills/productivity/writing-for-agents/agents/openai.yaml' MUST remain present with the meaning encoded in its pinned text.",
+        "dimension": "Traits",
+        "attributes": {
+          "heuristics": []
+        },
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/writing-for-agents/agents/openai.yaml",
+          "line_range": {
+            "start": 1,
+            "end": 4
+          },
+          "content_hash": "eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/writing-for-agents/agents/openai.yaml is a agent_definition unit mapped to Traits (unit-kind:agent_definition)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-writing-for-agents-agents-openai-yaml:eacb24b2a618"
+      ],
+      "rationale": "agent_definition unit 'skills/productivity/writing-for-agents/agents/openai.yaml' contributes Traits meaning distinct from every skill definition and every other unit.",
+      "uncertainty": 0.05,
+      "verdict": "confident"
+    }
+  ],
+  "relationships": [
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:depends_on:grill-me-grilling",
+        "kind": "depends_on",
+        "source_id": "cmp:mattpocock-skills:main:Workflows:grill-me",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:grilling",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/productivity/grill-me/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/productivity/grill-me/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-productivity-grill-me-skill-md:caaf8b8de168"
+      ],
+      "rationale": "grill-me invokes the shared grilling method.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:depends_on:grill-with-docs-grilling",
+        "kind": "depends_on",
+        "source_id": "cmp:mattpocock-skills:main:Workflows:grill-with-docs",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:grilling",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/grill-with-docs/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 8
+          },
+          "content_hash": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/grill-with-docs/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-grill-with-docs-skill-md:7de372c13488"
+      ],
+      "rationale": "grill-with-docs runs the same grilling method with document capture.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:depends_on:loop-me-grilling",
+        "kind": "depends_on",
+        "source_id": "cmp:mattpocock-skills:main:Workflows:loop-me",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:grilling",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/in-progress/loop-me/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 33
+          },
+          "content_hash": "e44d1cc3e760fb86ac42964c2a5f1fcac511715db50fb375f3f7be814de1eaa7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/in-progress/loop-me/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-in-progress-loop-me-skill-md:e44d1cc3e760"
+      ],
+      "rationale": "loop-me grills the user about workflow specs.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:depends_on:implement-spec-implement",
+        "kind": "depends_on",
+        "source_id": "cmp:mattpocock-skills:main:Workflows:implement-spec",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:implement",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/implement-spec/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 41
+          },
+          "content_hash": "7a22dd2e60b8fcece478ced9d2533582adf3520d695acd3ab715341535c9e56d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/implement-spec/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-implement-spec-skill-md:7a22dd2e60b8"
+      ],
+      "rationale": "implement-spec executes the implementation workflow it specifies.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:depends_on:wayfinder-to-tickets",
+        "kind": "depends_on",
+        "source_id": "cmp:mattpocock-skills:main:Workflows:wayfinder",
+        "target_id": "cmp:mattpocock-skills:main:Artifacts:to-tickets",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/wayfinder/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 129
+          },
+          "content_hash": "9be7b478c389605a24517d27752f278933588da97a1b5921b165f455edf4c5b7",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/wayfinder/SKILL.md is a skill unit mapped to Workflows (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-wayfinder-skill-md:9be7b478c389"
+      ],
+      "rationale": "wayfinder publishes decision tickets through the ticket workflow.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:verifies:code-review-implement",
+        "kind": "verifies",
+        "source_id": "cmp:mattpocock-skills:main:Verification:code-review",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:implement",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/code-review/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 90
+          },
+          "content_hash": "09eb147f793e4647949edd32dbad278f0554dfb56e0d46b699cd4c2c55bf0357",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/code-review/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-code-review-skill-md:09eb147f793e"
+      ],
+      "rationale": "code-review verifies work produced by the implementation workflow.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:verifies:tdd-implement",
+        "kind": "verifies",
+        "source_id": "cmp:mattpocock-skills:main:Verification:tdd",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:implement",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/tdd/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 39
+          },
+          "content_hash": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/tdd/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-tdd-skill-md:5505d25bbaa8"
+      ],
+      "rationale": "tdd verifies implementation behavior through tests.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    },
+    {
+      "relationship": {
+        "id": "rel:mattpocock-skills:verifies:diagnosing-bugs-implement",
+        "kind": "verifies",
+        "source_id": "cmp:mattpocock-skills:main:Verification:diagnosing-bugs",
+        "target_id": "cmp:mattpocock-skills:main:Workflows:implement",
+        "provenance": {
+          "repository": "https://github.com/mattpocock/skills.git",
+          "commit_sha": "49dd158d1076134a641b33efb035946536778336",
+          "file_path": "skills/engineering/diagnosing-bugs/SKILL.md",
+          "line_range": {
+            "start": 1,
+            "end": 139
+          },
+          "content_hash": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+          "extraction_method": "llm-structured",
+          "analyzer_version": "1.0.0",
+          "basis_version": "1.0.0",
+          "confidence": 1,
+          "rationale": "Live external judgment: skills/engineering/diagnosing-bugs/SKILL.md is a skill unit mapped to Verification (skill)."
+        }
+      },
+      "evidence_chunk_ids": [
+        "ev:mattpocock-skills:49dd158d:skills-engineering-diagnosing-bugs-skill-md:849198df88cd"
+      ],
+      "rationale": "diagnosing-bugs verifies a fix against a reproduced failure.",
+      "uncertainty": 0.1,
+      "verdict": "confident"
+    }
+  ]
+}

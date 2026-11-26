@@ -473,3 +473,9 @@ export {
 
 export * from "./navigation/index.js";
 
+export {
+  runReplayCommand,
+  type ReplayCommandOptions,
+  type ReplayCommandResult,
+} from "./cli/replay.js";
+

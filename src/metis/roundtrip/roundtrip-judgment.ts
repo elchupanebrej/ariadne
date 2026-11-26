@@ -265,8 +265,12 @@ async function extractSkillChunks(
     remaindersByPath.set(file.path, file.remainder_slice_ids);
   }
 
-  // Determine skills: discovered units with kind === 'skill', or all units if no 'skill' units
-  const skillUnits = discoveryManifest.units.filter((u) => u.kind === "skill");
+  // A standalone skill is a SKILL.md definition. Prompt fragments, reference
+  // material, and test fixtures discovered beneath a skill tree are evidence
+  // for that skill, not independent skills for round-trip judgment.
+  const skillUnits = discoveryManifest.units.filter(
+    (u) => u.kind === "skill" && (u.primary_path === "SKILL.md" || u.primary_path.endsWith("/SKILL.md")),
+  );
   const unitsToProcess = skillUnits.length > 0 ? skillUnits : discoveryManifest.units;
 
   const chunks: SkillRoundtripEvidenceChunk[] = [];

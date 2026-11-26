@@ -28,6 +28,10 @@ const METIS_USAGE = `Usage:
   ariadne metis core-submit --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
   ariadne metis core-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
   ariadne metis reconstruct-snapshots --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--out <dir>]
+  ariadne metis roundtrip-prepare --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] [--reconstruction-dir <dir>]
+  ariadne metis roundtrip-submit  --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments <path>
+  ariadne metis roundtrip-continue --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>]
+  ariadne metis replay --base <id> --target <id> [--base-commit <sha>] [--target-commit <sha>] --judgments-dir <dir> [--out <dir>]
   ariadne metis analyze --repo <id> [--commit <sha>] [--deterministic-only]
   ariadne metis validate --ir <path> [--strict]
   ariadne metis compare --base <ir_a> --target <ir_b> [--matrix] [--diff]
@@ -54,6 +58,10 @@ const METIS_DELEGATED_SUBCOMMANDS = new Set([
   "core-submit",
   "core-continue",
   "reconstruct-snapshots",
+  "roundtrip-prepare",
+  "roundtrip-submit",
+  "roundtrip-continue",
+  "replay",
   "analyze",
   "validate",
   "compare",
