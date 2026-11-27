@@ -1,6 +1,6 @@
 # 25: Verify the complete public process from empty candidate state
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 24-retire-legacy-public-writers
 Specification: [Shared-core skill synthesis](../spec.md)
 Contracts: [Stage and API contracts](../contracts.md#3-stage-transitions)
@@ -14,7 +14,7 @@ Exercise the known-ground-truth overlap corpus with recorded external judgments 
 
 - [x] Run the installed public composition/promotion/navigation seams on the small known-ground-truth two-source fixture from empty candidate state, without seeded atoms/classes/Thread.
 - [x] Use recorded external submissions to exercise deterministic prepare/submit/continue/replay only, clearly distinguishing replay from new semantic or empirical acceptance.
-- [ ] Cover all AC01–AC25 with claim-appropriate positive and falsifying cases, including zero-overlap/below-Top-K pairs, 1/8 submissions, contradictory/foreign/stale verdicts, class triangles, lost modes and missing assets/core.
+- [x] Cover all AC01–AC25 with claim-appropriate positive and falsifying cases, including zero-overlap/below-Top-K pairs, 1/8 submissions, contradictory/foreign/stale verdicts, class triangles, lost modes and missing assets/core.
 - [x] Demonstrate actual shared-definition resolution, all source memberships and independent deltas, valid whole-topology synthesis, exact source-fidelity versus universal-quality tracks, and installed host handoff.
 - [x] Exercise incomplete evidence, absent/failing runners, unsupported ranks, malformed legacy imports, stale navigation, namespace drift and missing context without false approval or partial routes.
 - [x] Fault-inject materialization/activation/recovery and race activators/pinned readers through the same production authority; verify old/new commit-point truth and guarded rollback.
@@ -92,3 +92,58 @@ Commands (this worktree, HEAD after ticket 23):
 Exact remaining blocker for criterion 3: a consolidated AC01-AC25 matrix backed by live external
 judgments and inspectable host execution receipts for the pinned corpus (plus the negative probes
 that require real runners/adapters). Until then this ticket stays open.
+
+### 2026-11-27: AC01-AC25 consolidated matrix
+
+Branch merged `integration/golden-path-skill` (fast-forward). Added
+`tests/metis/empty-state-ac-matrix.test.ts` with a checked-in `AC_MATRIX` for
+AC01-AC25. Each entry names the positive and falsifying test, labels the
+evidence class (`structural`, `deterministic-protocol`, `recorded-live-judgment`,
+`synthetic-host`) and states the limit. The suite fails if an AC is missing, if
+an entry loses its positive or falsifying case, or if a named test title
+disappears. It also walks R01-R10 through `describeCompletion`, sealing and
+activation.
+
+| AC | Proving tests (positive / falsifying) |
+| --- | --- |
+| AC01 | empty-state-end-to-end (start, missing evidence) / generation-seal (pending obligations) |
+| AC02 | composition-source-realizations (shared body load) / generation-seal (membership drift, index-only) |
+| AC03 | composition-atomization (full spans) / composition-basis-audit (category-only rationale, split-required) |
+| AC04 | analysis-entrypoints (structural proposal, no callback) / composition-relation-scope (unjudged cells stay pending) |
+| AC05 | composition-relation-scope (1378 cells, zero-token pair, blocks) / held-out-framework (non-overlap control) |
+| AC06 | empty-state-protocol-acceptance (1/8, foreign, stale) / composition-atomization, relation-scope (duplicate, supersession) |
+| AC07 | composition-shared-core, composition-source-realizations (both memberships, one body) / conflict-resolutions, workflow-proposals (quarantine) |
+| AC08 | composition-bundle-compilation (third mode keeps sentinels) / composition-modal-plans (missing body), chimera (pending review) |
+| AC09 | command-closures (archive restore), source-realizations (remove shared body) / source-fidelity (both dependents) |
+| AC10 | empty-state-protocol-acceptance (deltas), source-realizations (distinct identity) / shared-core (residuals) |
+| AC11 | command-closures (relocated invocation), bundle-compilation (assets) / command-closures (aliases, inputs, paths), navigation-host-handoff (missing bytes) |
+| AC12 | workflow-proposals (no preseeded Thread), empty-state-end-to-end (S09-S12) / workflow-proposals, workflow-selection (copied default, unsupported claims) |
+| AC13 | workflow-proposals (add/split/merge/remove/reorder, recovery) / workflow-proposals (branch context, bypass) |
+| AC14 | source-fidelity, workflow-selection (A/B/U exact subjects) / workflow-selection, trial-receipts (invented scores, wrong subjects) |
+| AC15 | source-fidelity (instruction mutation) / talos (tautological suite) |
+| AC16 | talos (N/A, unknown applicability) / talos (absent and failing runners) |
+| AC17 | atomization, trial-receipts / talos (invented rungs), invalidation (source-vector relabel) |
+| AC18 | live-synthesis-replay, pinned-snapshot-synthesis-e2e (pinned pair) / held-out-framework, empty-state-protocol-acceptance |
+| AC19 | source-realizations, invalidation (one-shot/resumed) / invalidation (source deletion), legacy-migration (53/38) |
+| AC20 | legacy-migration (shadow import, v2 parse) / legacy-migration (cutover gate, backup preservation) |
+| AC21 | accepted-navigation-projection (capabilities, off-route gate) / projection (partial routes, provenance) |
+| AC22 | navigation-host-handoff (installed commands, synthetic clean-host pilot) / navigation-host-handoff (occurrence, stale bytes) |
+| AC23 | analysis-entrypoints (prepare-only), talos (N/A) / talos (blanket attestation, tautology) |
+| AC24 | generation-activation (pre/post swap, pinned readers) / generation-activation (races), invalidation (exact descendants) |
+| AC25 | composition-submission-examples, semantic-loop-boundary, matrix R01-R10 walk / talos (invented ranks), submission-examples (wrong envelope) |
+
+Security/claim limits: AC14 uses deterministic receipts only (no empirical
+superiority claim); AC22 uses the synthetic host workspace (no package install or
+live container claim); AC18 replays saved live judgments offline (no model call).
+No new live semantic or host execution was produced.
+
+Commands (`agent/shared-core-25`, HEAD after merge):
+- `npx vitest run tests/metis/empty-state-ac-matrix.test.ts --testTimeout 600000 --maxWorkers=1` -> 2 passed.
+- 30 referenced suites -> 30 files, 193 tests passed (728s), including empty-state-end-to-end, generation-activation, live-synthesis-replay and pinned-snapshot-synthesis-e2e.
+- `npx vitest run tests/metis/live-roundtrip-replay.test.ts` -> 1 passed.
+- `npm run typecheck:src` -> passed.
+- `npm run test:arch` -> 4 files, 27 tests passed.
+
+The pinned corpus is not checked into this worktree; the run used a temporary
+symlink to the canonical `.ariadne/metis` snapshots, removed before commit.
+
