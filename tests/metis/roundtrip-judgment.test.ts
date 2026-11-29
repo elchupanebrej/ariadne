@@ -10,6 +10,7 @@ import {
   RoundtripEvidenceManifestSchema,
   PersistedRoundtripJudgmentsSchema,
   type FrameworkSourceConfig,
+  type RoundtripStatus,
 } from "../../src/metis/index.js";
 import { sliceSourceFile } from "../../src/metis/extraction/pipeline.js";
 
@@ -895,13 +896,13 @@ async function makeWritable(path: string): Promise<void> {
 function parseEnvelope(output: string): {
   status: "success" | "error";
   command: string;
-  data: Record<string, unknown>;
+  data: { status: RoundtripStatus } & Record<string, unknown>;
   diagnostics: Array<{ code: string; message: string }>;
 } {
   return JSON.parse(output.trim()) as {
     status: "success" | "error";
     command: string;
-    data: Record<string, unknown>;
+    data: { status: RoundtripStatus } & Record<string, unknown>;
     diagnostics: Array<{ code: string; message: string }>;
   };
 }

@@ -38,3 +38,5 @@ Working test invocations:
 
 Known environmental flakes on this checkout:
 1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.
+2. Git porcelain hangs on 9p mounts: porcelain commands such as `git status`, `git diff`, `git commit`, and `git update-index --refresh` hang. Use the git plumbing flow in `docs/agents/git-plumbing.md` (`git add <explicit>`, `git write-tree`, `git commit-tree`, `git update-ref`).
+3. Parallel full-suite runs can flake process-spawning CLI tests (`merge-*`, `preflight-freshness-hook`, `subcommand-help`) under 9p contention; rerun them sequentially.

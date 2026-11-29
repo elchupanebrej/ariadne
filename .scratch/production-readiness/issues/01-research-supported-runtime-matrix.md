@@ -1,5 +1,7 @@
 # Research the supported runtime matrix
 
+> **Policy update (2026-11-27):** Node 22 was removed from the supported matrix. Ariadne now supports Node 24 and Node 26, with Node 26 canonical. This supersedes the answer below. See [ADR-0037](../../../docs/adr/0037-node-24-and-26-supported-runtime-matrix.md).
+
 Type: research
 Status: resolved
 Assignee: runtime_matrix

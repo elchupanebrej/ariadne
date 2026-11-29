@@ -1,6 +1,6 @@
 ---
 name: ariadne-narrative
-description: "Ariadne: Deliberative narrative projection. Voices first-person reflective summaries of epistemic inquiry, trade-offs, dead ends, and locked decisions from deterministic CLI projections."
+description: "Ariadne: Deliberative narrative projection. Voices first-person reflective summaries of epistemic inquiry, trade-offs, dead ends, and locked decisions from deterministic CLI projections. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Deliberative Narrative Projection

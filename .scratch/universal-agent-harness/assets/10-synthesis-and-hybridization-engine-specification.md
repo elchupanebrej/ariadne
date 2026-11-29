@@ -1,8 +1,8 @@
 # Stage 6: Synthesis and Hybridization Engine Specification
 
-**Specification Version**: 1.1.0
+**Specification Version**: 1.2.0
 
-**Status**: Amended by ADR-0031; prior verification covers version 1.0 behavior
+**Status**: Amended by ADR-0031 and ADR-0036; prior verification covers version 1.0 behavior
 
 **Stage**: Stage 6 (ТЗ Section 11 & Section 15 — Stage 6: Синтез и гибридизация)  
 **Authors**: Universal Agent Harness Systems Architecture Lead  
@@ -17,9 +17,11 @@
 - Cross-Framework Comparator: [`08-comparator-and-drift-engine-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/08-comparator-and-drift-engine-schemas.ts)
 - Visualization Engine: [`09-visualization-and-exploration-engine-schemas.ts`](file:///home/elchupanebrej/winhome/Projects/ariadne/.scratch/universal-agent-harness/assets/09-visualization-and-exploration-engine-schemas.ts)
 
-## Current Contract Amendment — ADR-0031
+## Current Contract Amendment — ADR-0031 and ADR-0036
 
-[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 24](../issues/24-llm-mediated-synthesis-conflict-analysis.md) supersede any version 1.0 rule that lets CLI heuristics infer relevance, detect semantic conflicts, classify severity, or select a resolution. The CLI prepares candidate evidence and provenance, then returns control to the agent. The external LLM judges relevance and conflict, proposes a resolution, and submits a structured result through the agent. The CLI validates and applies only that submitted result, subject to explicit recipe constraints. The strategies and conflict categories below are judgment vocabulary, not an automatic local arbitration algorithm; the earlier verification does not cover this amended contract.
+[ADR-0031](../../../docs/adr/0031-external-agent-controlled-llm-semantic-judgment.md) and [issue 24](../issues/24-llm-mediated-synthesis-conflict-analysis.md) supersede any version 1.0 rule that lets CLI heuristics infer relevance, detect semantic conflicts, classify severity, or select a resolution. The CLI prepares candidate evidence and provenance, then returns control to the agent. The external LLM judges relevance and conflict, proposes a resolution, and submits a structured result through the agent. The CLI validates and applies only that submitted result, subject to declared composition-plan constraints. The strategies and conflict categories below are judgment vocabulary, not an automatic local arbitration algorithm; the earlier verification does not cover this amended contract.
+
+[ADR-0036](../../../docs/adr/0036-conflict-judgment-boundary-and-synthesis-retirement.md) completes the amendment: `ariadne metis synthesize` and its recipe-driven heuristic engine are retired, and synthesis runs through the composition coordinator. S03 `CONFLICT` verdicts are the only conflict source; S04 `CompositionPlan.conflict_resolutions` records one explicit external resolution per quarantined atom with rationale, evidence, uncertainty, and any declared deterministic policy. Missing or `needs_evidence` resolutions block S04 acceptance and S05 compilation. The legacy recipe fields and arbitration strategies are historical vocabulary, not a supported execution path.
 
 ---
 

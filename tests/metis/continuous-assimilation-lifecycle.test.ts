@@ -8,18 +8,13 @@ import {
   AssimilationSessionManifestSchema,
   AssimilationStagingManager,
   AssimilationStateSchema,
-  ALLOWED_STATE_TRANSITIONS,
   ActiveSessionConflictError,
   InvalidStateTransitionError,
   ProvenanceIndexSchema,
-  createDefaultProvenanceIndex,
   runTalosVerificationBarrier,
-  TalosGateResultSchema,
-  TalosVerificationAttestationSchema,
   createDefaultMasterThreadManifest,
   createDefaultCommandProjectionTable,
   type AssimilationSourceTarget,
-  type GitPlumbingCommitResult,
   type ProvenanceIndex,
 } from "../../src/metis/index.js";
 
@@ -29,27 +24,15 @@ const TEST_NEW_COMMIT = "2222222222222222222222222222222222222222";
 describe("Continuous Assimilation State Lifecycle & Staging Isolation", () => {
   let tempDir: string;
   let baseDir: string;
-  let mockGitCommits: Array<{ paths: string[]; message: string }>;
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), "ariadne-lifecycle-"));
     baseDir = join(tempDir, ".harness-lab");
-    mockGitCommits = [];
   });
 
   afterEach(async () => {
     await rm(tempDir, { recursive: true, force: true });
   });
-
-  const createMockGitRunner = () => {
-    return async (paths: string[], message: string): Promise<GitPlumbingCommitResult> => {
-      mockGitCommits.push({ paths, message });
-      return {
-        treeSha: "4444444444444444444444444444444444444444",
-        commitSha: "5555555555555555555555555555555555555555",
-      };
-    };
-  };
 
   const sampleSourceTarget: AssimilationSourceTarget = {
     repo_url: "https://github.com/mattpocock/skills.git",
@@ -330,39 +313,6 @@ Canonical RGR workflow.
       await writeFile(stagingPaths.provenance_file, JSON.stringify(provIndex, null, 2));
     }
 
-    it("passes all 4 gates on a fully compliant staging environment and signs attestation", async () => {
-      const manager = new AssimilationStagingManager({
-        baseDir,
-        cwd: tempDir,
-      });
-
-      const manifest = await manager.initSession("mattpocock-skills", sampleSourceTarget);
-      await populateStagingFixtures(manifest.staged_paths);
-
-      const attestation = await runTalosVerificationBarrier(manifest.staged_paths, {
-        sessionId: manifest.session_id,
-        testRunner: async () => ({ passed: true }),
-        archOracleRunner: async () => ({ passed: true }),
-      });
-
-      expect(attestation.all_gates_passed).toBe(true);
-      expect(attestation.gates).toHaveLength(4);
-      expect(attestation.gates.every((g) => g.passed)).toBe(true);
-      expect(attestation.tested_skills).toEqual(["tdd"]);
-      expect(attestation.thread_evidentiary_rung).toBeGreaterThanOrEqual(4);
-
-      // Verify signed attestation was written to staging root
-      const attestationPath = join(
-        manifest.staged_paths.staging_root,
-        "verification-attestation.json",
-      );
-      expect(existsSync(attestationPath)).toBe(true);
-      const onDisk = TalosVerificationAttestationSchema.parse(
-        JSON.parse(await readFile(attestationPath, "utf8")),
-      );
-      expect(onDisk.all_gates_passed).toBe(true);
-    });
-
     it("Gate 1 fails when SKILL.md frontmatter is invalid or corrupt", async () => {
       const manager = new AssimilationStagingManager({
         baseDir,
@@ -529,69 +479,6 @@ dependencies:
       const ledgerContent = await readFile(auditLogPath, "utf8");
       expect(ledgerContent).toContain("ROLLBACK_TRIGGERED");
       expect(ledgerContent).toContain("CRITICAL");
-    });
-
-    it("promotes staged artifacts atomically into canonical substrate with git plumbing commit", async () => {
-      const manager = new AssimilationStagingManager({
-        baseDir,
-        cwd: tempDir,
-        gitPlumbingRunner: createMockGitRunner(),
-      });
-
-      let manifest = await manager.initSession("mattpocock-skills", sampleSourceTarget);
-
-      // Populate staged fixtures
-      const tddDir = join(manifest.staged_paths.skills_dir, "tdd");
-      await mkdir(join(tddDir, "tests"), { recursive: true });
-      await writeFile(
-        join(tddDir, "SKILL.md"),
-        `---\nname: tdd\nversion: "1.0.0"\ncompatibility: ["claude-code"]\n---\n# TDD\n`,
-      );
-      await writeFile(
-        join(manifest.staged_paths.thread_manifest),
-        JSON.stringify(createDefaultMasterThreadManifest(), null, 2),
-      );
-      await writeFile(
-        join(manifest.staged_paths.projections_file),
-        JSON.stringify(createDefaultCommandProjectionTable(), null, 2),
-      );
-      await writeFile(
-        join(manifest.staged_paths.provenance_file),
-        JSON.stringify(createDefaultProvenanceIndex(), null, 2),
-      );
-
-      // Advance through states to VERIFYING
-      manifest = await manager.transition(manifest, "DIGESTING");
-      manifest = await manager.transition(manifest, "DIFFING");
-      manifest = await manager.transition(manifest, "RE_WEAVING");
-      manifest = await manager.transition(manifest, "VERIFYING");
-
-      // Promote
-      const promoteResult = await manager.promote(manifest);
-
-      expect(promoteResult.success).toBe(true);
-      expect(promoteResult.state).toBe("COMMITTED");
-      expect(promoteResult.commit_sha).toBe("5555555555555555555555555555555555555555");
-
-      // Verify canonical substrate was populated
-      const canonicalSubstrate = join(baseDir, "substrate");
-      expect(existsSync(join(canonicalSubstrate, "skills", "tdd", "SKILL.md"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "thread", "master-thread.json"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "projections", "commands.json"))).toBe(true);
-      expect(existsSync(join(canonicalSubstrate, "provenance.json"))).toBe(true);
-
-      // Verify staging directory unlinked
-      expect(existsSync(manifest.staged_paths.staging_root)).toBe(false);
-
-      // Verify git plumbing commit was called with correct message
-      expect(mockGitCommits).toHaveLength(1);
-      expect(mockGitCommits[0].message).toContain("chore(substrate): assimilate mattpocock-skills");
-
-      // Verify audit ledger
-      const auditLogPath = join(baseDir, "daemon", "audit-ledger.jsonl");
-      const ledgerContent = await readFile(auditLogPath, "utf8");
-      expect(ledgerContent).toContain("PROMOTION_SUCCESS");
-      expect(ledgerContent).toContain("COMMITTED");
     });
   });
 

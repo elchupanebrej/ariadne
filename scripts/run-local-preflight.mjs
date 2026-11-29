@@ -131,7 +131,7 @@ async function main() {
     requiredRuns: options.runs,
     safetyFactor: options.safetyFactor,
   });
-  const supportedNodeMajor = [22, 24, 26].includes(Number(process.versions.node.split(".")[0]));
+  const supportedNodeMajor = [24, 26].includes(Number(process.versions.node.split(".")[0]));
   const verdict = supportedNodeMajor ? evaluation.verdict : "uncertain";
   const result = {
     ...evaluation,
@@ -161,7 +161,7 @@ async function main() {
   console.log(`Local contract: ${evaluation.localContractPassed ? "PASS" : "FAIL"}`);
   console.log(`Conservative CI preflight: ${result.ciPreflightPassed ? "PASS" : "FAIL"}`);
   if (!supportedNodeMajor) {
-    console.log("Runtime is outside the supported Node 22/24/26 matrix; CI prediction is uncertain.");
+    console.log("Runtime is outside the supported Node 24/26 matrix; CI prediction is uncertain.");
   }
   console.log(`Wrote ${outputPath}`);
   if (verdict !== "likely-pass") process.exitCode = 1;

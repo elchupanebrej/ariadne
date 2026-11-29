@@ -408,7 +408,7 @@ async function createFixture(): Promise<Fixture> {
     updated_at: "2026-10-14T00:00:00.000Z",
     frameworks: [framework],
   });
-  return { root, repository, storageRoot, commitSha, framework, registry };
+  return { root, storageRoot, commitSha, framework, registry };
 }
 
 async function writeRegistry(storageRoot: string, registry: FrameworkRegistry): Promise<void> {

@@ -1,6 +1,6 @@
 ---
 name: ariadne-explore
-description: "Ariadne: Architectural candidate generation and morphological exploration. Expands solution sets to produce structurally distinct candidate mechanisms across separation principles."
+description: "Ariadne: Architectural candidate generation and morphological exploration. Expands solution sets to produce structurally distinct candidate mechanisms across separation principles. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Explore

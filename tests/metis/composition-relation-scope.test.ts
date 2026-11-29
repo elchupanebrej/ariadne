@@ -11,7 +11,7 @@ import {
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type { WorkSubmission } from "../../src/metis/composition/types.js";
+import type { RelationCell, WorkSubmission } from "../../src/metis/composition/types.js";
 import {
   completeS01,
   completeS02,
@@ -75,11 +75,11 @@ describe("S03 Account for Every Semantic Comparison (Relation Scope)", () => {
       expect(typeof firstCell.diagnostic_hints.lexical_overlap).toBe("number");
 
       // Verify that even zero lexical overlap pairs exist and are NOT excluded
-      const zeroOverlapCell = Object.values(s03Set.evidence_chunks).find(
-        (c: any) => c.diagnostic_hints?.lexical_overlap === 0,
+      const zeroOverlapCell = Object.values(s03Set.evidence_chunks as Record<string, RelationCell>).find(
+        (cell) => cell.diagnostic_hints?.lexical_overlap === 0,
       );
       expect(zeroOverlapCell).toBeDefined();
-      expect(zeroOverlapCell.status).toBe("pending");
+      expect(zeroOverlapCell!.status).toBe("pending");
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

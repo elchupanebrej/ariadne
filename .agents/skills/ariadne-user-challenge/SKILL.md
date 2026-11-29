@@ -1,6 +1,6 @@
 ---
 name: ariadne-user-challenge
-description: "Ariadne: User Challenge contract. Detects unsupported decision-significant premises, conflicts with hard constraints, and enforces severity holds, insistence limits, and structured 5-slot challenges."
+description: "Ariadne: User Challenge contract. Detects unsupported decision-significant premises, conflicts with hard constraints, and enforces severity holds, insistence limits, and structured 5-slot challenges. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: User Challenge Contract

@@ -12,7 +12,11 @@ import {
   startComposition,
   submitStage,
 } from "../../src/metis/composition/coordinator.js";
-import type { WorkSubmission } from "../../src/metis/composition/types.js";
+import type {
+  BasisAuditEvidenceChunk,
+  WorkRequestSet,
+  WorkSubmission,
+} from "../../src/metis/composition/types.js";
 import { BasisAuditError } from "../../src/metis/composition/basis-audit.js";
 import {
   basisAuditSubmission,
@@ -49,6 +53,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
 
       // Verify pagination
       const page1 = await showWorkRequest(basisSet.request.request_id, store, 1, 20);
+      if (!("page_size" in page1)) throw new Error("Expected a paginated basis audit view");
       expect(page1.page).toBe(1);
       expect(page1.page_size).toBe(20);
       expect(page1.items).toHaveLength(20);
@@ -244,7 +249,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       const s01Root = status.stage_roots.S01!;
       const s01IR = (await store.getJson(s01Root)) as any;
 
-      const validSubmission = basisAuditSubmission(status, basisSet, s01IR, {
+      const validSubmission = basisAuditSubmission(status, basisSet as WorkRequestSet<BasisAuditEvidenceChunk>, s01IR, {
         evidence_refs: ["ev:basis:complete"],
       });
 

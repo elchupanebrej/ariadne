@@ -42,16 +42,17 @@ Ariadne targets active and maintenance Node.js Long-Term Support (LTS) releases.
 ```json
 {
   "engines": {
-    "node": "^22.0.0 || ^24.0.0"
+    "node": "^24.0.0 || ^26.0.0"
   }
 }
 ```
-Node 26 is currently exercised by a non-blocking Linux early-warning CI lane,
-but it is not promised by the package engine range or production support
-contract until its LTS transition is explicitly adopted. Odd-numbered versions
-(e.g., Node 23, Node 25) and End-of-Life (EOL) lines (Node 18, Node 20) are
-unsupported in production. The engine boundary advances strictly in
-synchronization with official Node.js LTS transitions.
+Node 26 is the canonical release and benchmark environment; Node 24 remains
+the compatibility lane. Node 22 is not supported: it reaches EOL on
+2027-04-30 and was removed from the engine range for `0.2.0`
+([ADR-0037](../../docs/adr/0037-node-24-and-26-supported-runtime-matrix.md)).
+Odd-numbered versions (e.g., Node 23, Node 25) and End-of-Life (EOL) lines
+(Node 18, Node 20, Node 22) are unsupported in production. The engine boundary
+advances strictly in synchronization with official Node.js LTS transitions.
 
 ### 2.2 Operating Systems and CPU Architectures
 Production support covers standard operating systems within Node.js Tier-1/Tier-2 support definitions:
@@ -67,16 +68,12 @@ Ariadne supports installation and dependency resolution across modern package ma
 
 ### 2.4 Minimal Release-Blocking CI Matrix
 To guarantee platform parity without redundant runner overhead, release-blocking CI enforces a 4-job matrix:
-1. `linux-x64-node22`: Ubuntu Latest, Node.js 22 LTS (Unit, recovery, and security suites).
-2. `linux-x64-node24`: Ubuntu Latest, Node.js 24 LTS (Full test suite, 10K ceiling benchmark, clean-consumer multi-manager verification).
-3. `windows-x64-node24`: Windows Latest, Node.js 24 LTS (Platform path containment, NTFS case sensitivity, and file locking semantics).
-4. `macos-arm64-node24`: macOS Latest (M-series runner), Node.js 24 LTS (APFS filesystem semantics and architecture validation).
+1. `linux-x64-node24`: Ubuntu Latest, Node.js 24 LTS (Unit, recovery, and security suites; compatibility lane).
+2. `linux-x64-node26`: Ubuntu Latest, Node.js 26 LTS (Full test suite, 10K ceiling benchmark, clean-consumer multi-manager verification; canonical lane).
+3. `windows-x64-node26`: Windows Latest, Node.js 26 LTS (Platform path containment, NTFS case sensitivity, and file locking semantics).
+4. `macos-arm64-node26`: macOS Latest (M-series runner), Node.js 26 LTS (APFS filesystem semantics and architecture validation).
 
-The CI workflow also runs `linux-x64-node26-early-warning` with
-`continue-on-error`. This observation lane detects upcoming compatibility
-regressions without expanding the `engines` declaration or the release-blocking
-matrix. Node 26 is therefore not included in authoritative ceiling benchmark
-evidence until the support contract is rebaselined at its LTS transition.
+Node 22 is outside the release-blocking matrix and the package engine range.
 
 ---
 
@@ -504,7 +501,7 @@ The `0.2.0` implementation is designed, benchmarked, and verified to operate smo
 - **Attributable RSS Budget**: The valid increase in high-water Resident Set Size (RSS) attributable to the measured Ariadne process after its fixture baseline, excluding unrelated child-process memory, must not exceed **640 MB** when operating on a graph at the full 10,000-node ceiling.
 
 ### 8.3 Latency Classes (Uniform Wherever Executed)
-All latency thresholds use the same values without platform-specific multipliers. The authoritative ceiling gate runs on Linux x64 Node 22 and Node 24; Windows and macOS smoke/mid evidence uses the same thresholds but does not establish the full ceiling envelope:
+All latency thresholds use the same values without platform-specific multipliers. The authoritative ceiling gate runs on Linux x64 Node 24 and Node 26; Windows and macOS smoke/mid evidence uses the same thresholds but does not establish the full ceiling envelope:
 
 | Latency Tier | Maximum Duration | Permitted Operations |
 |---|---|---|
@@ -529,7 +526,7 @@ flowchart TD
         PR1[actions/dependency-review-action<br/>Fail on Moderate+]
         PR2[Typecheck & docs:test]
         PR3[4-Platform Test Matrix]
-        PR4[10K Ceiling Benchmark<br/>Linux Node 22 & 24]
+        PR4[10K Ceiling Benchmark<br/>Linux Node 24 & 26]
         PR5[Clean Consumer Smoke<br/>npm / pnpm / yarn]
     end
 
@@ -563,8 +560,8 @@ The verification pipeline comprises four sequential gates across `.github/workfl
 1. **Pull Request Gate (`ci.yml`)**:
    - Runs `actions/dependency-review-action` (blocks vulnerabilities $\ge$ `moderate`).
    - Runs `npm run typecheck` and documentation tests (`npm run docs:test`).
-   - Executes unit and specialized scenario tests across the full 4-platform release-blocking matrix and the non-blocking Node 26 early-warning lane.
-   - Executes five independent seed-42 10,000-node ceiling benchmark runs on each of `linux-x64-node22` and `linux-x64-node24` (<100ms/<1.5s/<10s, attributable RSS $\le$ 640 MB).
+   - Executes unit and specialized scenario tests across the full 4-platform release-blocking matrix.
+   - Executes five independent seed-42 10,000-node ceiling benchmark runs on each of `linux-x64-node24` and `linux-x64-node26` (<100ms/<1.5s/<10s, attributable RSS $\le$ 640 MB).
    - Packs the candidate tarball and runs clean-consumer installation smokes across npm, pnpm, and Yarn.
 2. **Merge-to-Main Gate (`ci.yml`)**:
    - Re-runs matrix tests and ceiling benchmarks.
@@ -607,7 +604,7 @@ Ariadne requires four dedicated, isolated test suites:
    - Parameterized synthetic benchmark generator checked into source control.
    - Deterministic graph generation using fixed pseudorandom seeds.
    - Smoke tier (100 nodes) and Mid tier (1,000 nodes) executed on all matrix platforms.
-   - Ceiling tier (10,000 nodes, 25,000 edges, 50,000 events) executed in five independent seed-42 runs on both Linux Node 22 and Node 24, strictly asserting latency classes, valid attributable high-water RSS $\le$ 640 MB, and exact declared capacities.
+   - Ceiling tier (10,000 nodes, 25,000 edges, 50,000 events) executed in five independent seed-42 runs on both Linux Node 24 and Node 26, strictly asserting latency classes, valid attributable high-water RSS $\le$ 640 MB, and exact declared capacities.
    - The repository-local `benchmark:local` preflight repeats the same ceiling corpus in isolated child processes and applies a conservative safety factor (default 75% of each release budget). Its `likely-pass` result is screening-only: a slower local environment may produce a false negative, and a faster local environment cannot certify CI.
 
 ### 9.3 Strict Tarball Manifest Allowlist
@@ -736,10 +733,10 @@ gantt
 ### 11.6 Stage 6: CI Matrix, Specialized Verification Suites & Capacity Benchmarks
 - **Objective**: Establish the complete GitHub Actions verification pipeline, scenario suites, and capacity benchmarks.
 - **Key Tasks**:
-  1. Implement `.github/workflows/ci.yml` configuring the 4-platform matrix (`linux-x64-node22`, `linux-x64-node24`, `windows-x64-node24`, `macos-arm64-node24`).
+  1. Implement `.github/workflows/ci.yml` configuring the 4-platform matrix (`linux-x64-node24`, `linux-x64-node26`, `windows-x64-node26`, `macos-arm64-node26`).
   2. Implement the four specialized scenario suites (`test/scenarios/*`).
   3. Implement the parameterized synthetic benchmark generator (`test/benchmarks/*`).
-  4. Implement dedicated 10,000-node ceiling benchmark on Linux Node 22 and Node 24 (<100ms/<1.5s/<10s, valid attributable high-water RSS $\le$ 640 MB).
+  4. Implement dedicated 10,000-node ceiling benchmark on Linux Node 24 and Node 26 (<100ms/<1.5s/<10s, valid attributable high-water RSS $\le$ 640 MB).
   5. Implement clean-consumer smoke tests across npm, pnpm, and Yarn.
   6. Implement `release.yml` with OIDC trusted publishing and post-publication verification.
 - **Exit Gate**: All 4 matrix runners pass in GitHub Actions; 10K ceiling benchmark meets all budgets; dependency review and `npm audit` pass cleanly.
@@ -765,7 +762,7 @@ Ariadne `0.2.0` is officially accepted for production release when and only when
 1. **Zero Data Loss Path**: The persistence engine demonstrates deterministic recovery from simulated process crashes, power halts during projection staging, and incomplete frame writes without data loss or silent state corruption.
 2. **Legacy Safety**: Every legacy unmigrated workspace is protected from mutation by `AriadneError(MIGRATION_REQUIRED)`, and `ariadne migrate` successfully migrates the repository's own `.ariadne` state with 100% entity and event fidelity.
 3. **Strict Surface Parity**: The root package export exposes exactly the 24 runtime values and 32 types; all internal drivers and speculative modules are deleted.
-4. **4-Platform Determinism**: CI builds green across Linux x64 Node 22/24, Windows x64 Node 24, and macOS arm64 Node 24 with 0 flaky tests.
+4. **4-Platform Determinism**: CI builds green across Linux x64 Node 24/26, Windows x64 Node 26, and macOS arm64 Node 26 with 0 flaky tests.
 5. **Capacity Compliance**: The 10,000-node / 25,000-edge / 50,000-event benchmark meets all latency tiers (<100ms / <1.5s / <10s) and stays under 640 MB attributable RSS.
 6. **Supply Chain Security**: No dependencies with vulnerabilities $\ge$ `moderate`; GitHub Actions workflows use 40-character SHA pinning; npm package publishes with SLSA provenance via OIDC.
 7. **Multi-Manager Support**: Tarball installs and runs cleanly in isolated consumer projects across npm 10-12, pnpm 10-12, and Yarn 4 (node-modules).

@@ -61,6 +61,10 @@ _Avoid_: replica, shadow state, source record
 A deterministic, read-only derived projection comparing two explicit points in canonical graph history that isolates changes to evidence, support relations, decision lifecycles, and affected downstream obligations without storing review workflow state.
 _Avoid_: git diff, file diff, review log, mutation script
 
+**Validated Learning Projection**:
+A deterministic, read-only derived projection over one explicit FRAME root that exports each live supported decision as a lesson with canonical pointers to its evidence, source freshness, and invalidation state, without storing retrieval state or authorizing a decision.
+_Avoid_: lesson store, chat memory, knowledge base, second source of truth
+
 **Test Seam**:
 The sanctioned public surface of the Epistemic Graph Engine through which tests establish Canonical Records and observe Derived Projections; it introduces no test-only seeding surface.
 _Avoid_: seeding API, storage internals, private fixture writer
@@ -463,3 +467,29 @@ _Avoid_: Discarded text, shared extension
 **Semantic Round-Trip**:
 Reconstructing a framework from the Semantic Core, its own Source Extensions, and its Preserved Remainder, then judging every original skill equivalent in meaning, behavior, and constraints to its reconstruction.
 _Avoid_: Byte-for-byte reconstruction, benchmark score
+
+### Skill Synthesis
+
+**Conflict**:
+A judged semantic incompatibility between canonical components from different sources. A conflict must be resolved explicitly before the components can be compiled together.
+_Avoid_: Collision (legacy synonym for the Stage 6 categories), lexical overlap, textual difference
+
+**Collision**:
+The Stage 6 specification v1.0 term for a judged incompatibility. Current contracts use **Conflict**; collision is retained only when referring to the historical four-category vocabulary.
+_Avoid_: Using collision as a distinct current concept
+
+**Conflict Judgment**:
+The external LLM's structured finding that two or more canonical components are mutually exclusive, including its rationale, evidence references, and uncertainty.
+_Avoid_: Heuristic detection, keyword match, priority rule
+
+**Conflict Resolution**:
+The external LLM's submitted disposition of a judged conflict — alternative mode, precedence, union, exclusion, or a request for more evidence — which the CLI validates and applies deterministically.
+_Avoid_: Arbitration strategy, most-restrictive-wins, automatic tie-break
+
+**Needs Evidence**:
+An explicit conflict resolution state recording that the judgment cannot be made from the available evidence. It blocks compilation and leaves the run resumable.
+_Avoid_: Unresolved, pending, assumed compatible
+
+**Quarantined Atom**:
+A canonical component involved in at least one judged conflict and excluded from shared compilation until an explicit resolution assigns it a mode, precedence, or exclusion.
+_Avoid_: Discarded atom, silent omission

@@ -1,6 +1,6 @@
 ---
 name: ariadne-knowledge
-description: "Ariadne: Resolution of decision-significant unknowns. Gathers discriminating empirical facts, designs minimal spikes, and raises provenance to FACT or MEASURED."
+description: "Ariadne: Resolution of decision-significant unknowns. Gathers discriminating empirical facts, designs minimal spikes, and raises provenance to FACT or MEASURED. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Knowledge

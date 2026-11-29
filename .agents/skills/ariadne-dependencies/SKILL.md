@@ -1,6 +1,6 @@
 ---
 name: ariadne-dependencies
-description: "Ariadne: Coupling analysis and change radius calculation. Maps static, dynamic, schema, deployment, and event dependencies across module boundaries."
+description: "Ariadne: Coupling analysis and change radius calculation. Maps static, dynamic, schema, deployment, and event dependencies across module boundaries. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Dependencies

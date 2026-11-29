@@ -25,8 +25,8 @@ describe("Package Manifest & Canonical Skills (Ticket 11)", () => {
       expect(pkg.version).toBe("0.2.0");
     });
 
-    it("locks engines to Node ^22.0.0 || ^24.0.0 || ^26.0.0", () => {
-      expect(pkg.engines?.node).toBe("^22.0.0 || ^24.0.0 || ^26.0.0");
+    it("locks engines to Node ^24.0.0 || ^26.0.0", () => {
+      expect(pkg.engines?.node).toBe("^24.0.0 || ^26.0.0");
     });
 
     it("registers only the canonical Ariadne command binary", () => {

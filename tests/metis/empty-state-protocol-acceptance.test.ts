@@ -16,7 +16,7 @@ import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js"
 import { readSnapshotArchiveFiles } from "../../src/metis/extraction/decomposition.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
 import type { FrameworkSourceConfig } from "../../src/metis/registry/schema.js";
-import type { SourceRegistration } from "../../src/metis/composition/types.js";
+import type { RunStatus, SourceRegistration } from "../../src/metis/composition/types.js";
 
 const repositoryRoot = resolve(process.cwd());
 const fixtureDirectory = resolve(repositoryRoot, "tests/fixtures/shared-core-empty-state");
@@ -169,8 +169,8 @@ describe("empty-state shared-core protocol acceptance (recorded replay only)", (
     expect(afterPartial.run_complete).toBe(false);
     expect(afterPartial.approval_state).toBe("unapproved");
     expect(afterPartial.activation_state).toBe("inactive");
-    expect(afterPartial.next_request.pending_keys.filter((key: string) => key.startsWith("skill:"))).toHaveLength(7);
-    expect(afterPartial.next_request.pending_keys.filter((key: string) => key.startsWith("source_unit:"))).toHaveLength(3);
+    expect(afterPartial.next_request!.pending_keys.filter((key: string) => key.startsWith("skill:"))).toHaveLength(7);
+    expect(afterPartial.next_request!.pending_keys.filter((key: string) => key.startsWith("source_unit:"))).toHaveLength(3);
 
     // Exact replay is idempotent: the same key resolves again but the accepted
     // roots, pending set and revision do not change.
@@ -180,7 +180,7 @@ describe("empty-state shared-core protocol acceptance (recorded replay only)", (
     const afterReplay = await getCompositionStatus(status.run_id, store);
     expect(afterReplay.stage_roots).not.toHaveProperty("S01");
     expect(afterReplay.run_revision).toBe(afterPartial.run_revision);
-    expect(afterReplay.next_request.pending_keys).toEqual(afterPartial.next_request.pending_keys);
+    expect(afterReplay.next_request!.pending_keys).toEqual(afterPartial.next_request!.pending_keys);
 
     // A verdict bound to another run is rejected without mutating the run.
     await expect(submitStage(afterPartial, {
@@ -522,7 +522,7 @@ async function startedHarness(prefix: string) {
 }
 
 async function completeRecordedS01(
-  status: Record<string, any>,
+  status: RunStatus,
   store: FileAnalysisArtifactStore,
   s01Set: Record<string, any>,
   alreadyResolved?: string,
@@ -576,7 +576,7 @@ async function completeRecordedS01(
     };
   }
   await submitStage(status, recordedSubmission(
-    status.next_request,
+    status.next_request!,
     status.run_id,
     status.run_revision,
     "atomization",
@@ -594,7 +594,7 @@ function atomFor(s01IR: Record<string, any>) {
 }
 
 function recordedSubmission(
-  request: Record<string, any>,
+  request: { request_id: string },
   runId: string,
   runRevision: string,
   kind: string,

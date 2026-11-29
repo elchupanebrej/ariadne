@@ -5,7 +5,7 @@ import {
 } from "../../src/metis/index.js";
 
 describe("FrameworkRegistry", () => {
-  it("ships the ten canonical targets and accepts a new configuration without code changes", () => {
+  it("ships the eleven canonical targets and accepts a new configuration without code changes", () => {
     const registry = createDefaultFrameworkRegistry();
 
     expect(registry.list().map((framework) => framework.framework_id)).toEqual([
@@ -19,9 +19,14 @@ describe("FrameworkRegistry", () => {
       "fmk:semantic-kernel",
       "fmk:aider",
       "fmk:opencode",
+      "fmk:obra-superpowers",
     ]);
-    expect(registry.list().slice(0, 2).every((entry) => entry.reference_role === "primary")).toBe(true);
-    expect(registry.list().slice(2).every((entry) => entry.reference_role === "config-only")).toBe(true);
+    expect(registry.list().filter((entry) => entry.reference_role === "primary").map((entry) => entry.framework_id)).toEqual([
+      "fmk:mattpocock-skills",
+      "fmk:backnotprop-pstack",
+      "fmk:obra-superpowers",
+    ]);
+    expect(registry.list().filter((entry) => entry.reference_role === "config-only")).toHaveLength(8);
 
     const added: FrameworkSourceConfig = {
       framework_id: "fmk:custom-agent",
@@ -43,7 +48,7 @@ describe("FrameworkRegistry", () => {
 
     expect(registry.get("fmk:custom-agent")).toEqual(added);
     expect(registry.get("custom-agent")).toEqual(added);
-    expect(registry.list()).toHaveLength(11);
+    expect(registry.list()).toHaveLength(12);
     expect(() => registry.register(added)).toThrow(/unique|duplicate/i);
   });
 });

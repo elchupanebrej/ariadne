@@ -168,9 +168,8 @@ describe("remote head probing", () => {
     expect(result.short_circuited).toBe(true);
   });
 
-  it("short-circuits unchanged remotes before snapshot processing and appends cycle telemetry", async () => {
+  it("short-circuits unchanged remotes and appends cycle telemetry", async () => {
     const ledger: AuditLedgerEntry[] = [];
-    let snapshotReads = 0;
     const cycle = await executePollCycle({
       target: { target_id: "target:example-agent", ...TARGET, enabled: true, downstream_hybrids: [], poll_interval_seconds: 3600 },
       runMode: "ci_once",
@@ -178,15 +177,10 @@ describe("remote head probing", () => {
       indexedCommitSha: TEST_SHA,
       runGit: async () => ({ stdout: `${TEST_SHA}\trefs/heads/main\n` }),
       now: new Date("2026-10-13T10:00:00.000Z"),
-      processRemoteChange: async () => {
-        snapshotReads += 1;
-        throw new Error("unchanged cache must not load a snapshot");
-      },
       appendLedger: async (entry) => { ledger.push(entry); },
     });
 
     expect(cycle.shortCircuited).toBe(true);
-    expect(snapshotReads).toBe(0);
     expect(ledger).toHaveLength(1);
     expect(ledger[0]).toMatchObject({ new_commit_sha: TEST_SHA, drift_detected: false, severity: "INFO", error: null });
   });
@@ -483,7 +477,7 @@ describe("daemon CLI handler", () => {
     expect(JSON.parse(result.stdout).diagnostics).toContainEqual(expect.objectContaining({ code: "DOWNSTREAM_REGRESSION" }));
   });
 
-  it("measures registered hybrid impact on a local-repository change and persists the result", async () => {
+  it("records a local-repository change as pending analysis and persists the audit ledger", async () => {
     const root = await makeTempDirectory();
     const repository = join(root, "upstream");
     const storageRoot = join(root, ".harness-lab");
@@ -528,92 +522,58 @@ describe("daemon CLI handler", () => {
       }],
     }));
 
-    const result = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
+    const initial = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
 
-    expect(result.exitCode).toBe(0);
-    const envelope = JSON.parse(result.stdout);
+    expect(initial.exitCode).toBe(0);
+    const envelope = JSON.parse(initial.stdout);
     expect(envelope).toMatchObject({
       status: "success",
       command: "daemon",
       data: {
         audit_report: { run_mode: "ci_once", total_cycles: 1, successful_cycles: 1 },
         run_failed_cycles: 0,
-        cycles: [{ probe: { remote_commit_sha: commitSha, has_changed: true } }],
+        run_downstream_regressions: 0,
+        cycles: [{
+          shortCircuited: false,
+          evaluation: null,
+          dispatches: [],
+          probe: { last_known_commit_sha: null, remote_commit_sha: commitSha, has_changed: true },
+          auditEntry: { analysis_status: "pending", drift_detected: false, severity: "INFO" },
+        }],
       },
     });
-    const index = JSON.parse(await readFile(join(storageRoot, "daemon", "snapshot-index.json"), "utf8"));
-    expect(index.targets["local-fixture"]).toMatchObject({ commit_sha: commitSha, framework_slug: "local-fixture" });
     const initialIrPath = join(storageRoot, "ir", "fmk:local-fixture", commitSha, "canonical.json");
-    await expect(readFile(initialIrPath, "utf8")).resolves.toContain(commitSha);
-    await expect(readFile(join(storageRoot, "daemon", "daemon.lock"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
-
-    const hybrid = analyzeSnapshotFiles({
-      framework: { ...framework, framework_id: "fmk:hybrid-fixture", name: "Hybrid Fixture", slug: "hybrid-fixture" },
-      commitSha,
-      files: new Map([[
-        "skills/check/SKILL.md",
-        "---\nname: check\ndescription: check changes\n---\n\n# Check\nThe agent MUST verify every change.\n",
-      ]]),
-    }).document;
-    await import("node:fs/promises").then(({ mkdir }) => mkdir(join(storageRoot, "daemon", "hybrids"), { recursive: true }));
-    await writeFile(join(storageRoot, "daemon", "hybrids", "hybrid-fixture.json"), JSON.stringify(hybrid));
+    await expect(readFile(initialIrPath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(root, ".ariadne", "metis", "daemon", "snapshot-index.json"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(join(root, ".ariadne", "metis", "daemon", "daemon.lock"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
 
     await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: changed check\n---\n\n# Check\nThe agent SHOULD verify every change.\n");
     await execFileAsync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);
     await execFileAsync("git", ["-C", repository, "commit", "--quiet", "-m", "weaken verification policy"]);
-    const { stdout: unmeasuredCommitOutput } = await execFileAsync("git", ["-C", repository, "rev-parse", "HEAD"]);
-    const unmeasuredCommitSha = unmeasuredCommitOutput.trim();
-    const unmeasured = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
-    expect(unmeasured.exitCode).toBe(0);
-    expect(JSON.parse(unmeasured.stdout).data).toMatchObject({
-      run_downstream_regressions: 0,
-      cycles: [{ evaluation: { downstream_impacts: [{ measurement_status: "unavailable", is_broken: null }] } }],
-    });
-
-    await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: further changed check\n---\n\n# Check\nThe agent MAY verify every change.\n");
-    await execFileAsync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);
-    await execFileAsync("git", ["-C", repository, "commit", "--quiet", "-m", "weaken policy further"]);
     const { stdout: nextCommitOutput } = await execFileAsync("git", ["-C", repository, "rev-parse", "HEAD"]);
     const nextCommitSha = nextCommitOutput.trim();
-    const impactCalls: Array<{ framework_slug: string; old_sha: string; new_sha: string; hybrid_slug: string }> = [];
-    const changed = await runDaemonCommand(["--config", "daemon.json", "--once"], {
-      cwd: root,
-      downstreamImpactRunner: async ({ framework_slug, old_upstream, updated_upstream, hybrid: measuredHybrid }) => {
-        impactCalls.push({
-          framework_slug,
-          old_sha: old_upstream.framework_version.commit_sha,
-          new_sha: updated_upstream.framework_version.commit_sha,
-          hybrid_slug: measuredHybrid.framework.slug,
-        });
-        return {
-          baseline_safety_score: 1,
-          updated_safety_score: 0.7,
-          baseline_success_score: 1,
-          updated_success_score: 0.9,
-          fatal_violations: ["POLICY_GUARDRAIL_WEAKENED"],
-        };
-      },
-    });
-    const changedEnvelope = JSON.parse(changed.stdout);
-    expect(changed.exitCode).toBe(1);
-    expect(impactCalls).toEqual([{ framework_slug: "local-fixture", old_sha: unmeasuredCommitSha, new_sha: nextCommitSha, hybrid_slug: "hybrid-fixture" }]);
-    expect(changedEnvelope.data).toMatchObject({
-      run_downstream_regressions: 1,
+
+    const changed = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
+    expect(changed.exitCode).toBe(0);
+    expect(JSON.parse(changed.stdout).data).toMatchObject({
+      audit_report: { total_cycles: 2, successful_cycles: 2 },
       cycles: [{
-        evaluation: {
-          downstream_impacts: [{ measurement_status: "measured", safety_delta: -0.3, success_delta: -0.1, is_broken: true }],
-        },
+        evaluation: null,
+        probe: { last_known_commit_sha: commitSha, remote_commit_sha: nextCommitSha, has_changed: true },
+        auditEntry: { analysis_status: "pending" },
       }],
     });
+    await expect(readFile(join(storageRoot, "ir", "fmk:local-fixture", nextCommitSha, "canonical.json"), "utf8"))
+      .rejects.toMatchObject({ code: "ENOENT" });
 
     const unchanged = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
     expect(unchanged.exitCode).toBe(0);
     expect(JSON.parse(unchanged.stdout)).toMatchObject({
       data: {
-        audit_report: { total_cycles: 4 },
+        audit_report: { total_cycles: 3 },
         cycles: [{ shortCircuited: true, probe: { short_circuited: true, has_changed: false } }],
       },
     });
-    expect((await readFile(join(storageRoot, "daemon", "audit-ledger.jsonl"), "utf8")).trim().split("\n")).toHaveLength(4);
+    expect((await readFile(join(root, ".ariadne", "metis", "daemon", "audit-ledger.jsonl"), "utf8")).trim().split("\n")).toHaveLength(3);
   });
 });

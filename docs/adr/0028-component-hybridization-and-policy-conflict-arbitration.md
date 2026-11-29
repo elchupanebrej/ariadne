@@ -1,6 +1,6 @@
 # Cross-Framework Component Hybridization and Policy Conflict Arbitration
 
-**Status: accepted; amended in part by [ADR-0031](0031-external-agent-controlled-llm-semantic-judgment.md).**
+**Status: accepted; amended in part by [ADR-0031](0031-external-agent-controlled-llm-semantic-judgment.md) and [ADR-0036](0036-conflict-judgment-boundary-and-synthesis-retirement.md).**
 
 The external LLM now determines candidate relevance, semantic conflict findings, and proposed resolutions under ADR-0031. The CLI validates and applies the explicitly submitted result. The listed arbitration heuristics do not infer semantic conflicts or choose resolutions. Deterministic relationship rewiring, endpoint validation, and serialization remain in force.
 

@@ -1,6 +1,6 @@
 ---
 name: ariadne-dynamics
-description: "Ariadne: Dynamic systems modeling. Analyzes time, load, queue accumulation, retry storms, metastable failures, and version skew."
+description: "Ariadne: Dynamic systems modeling. Analyzes time, load, queue accumulation, retry storms, metastable failures, and version skew. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Dynamics

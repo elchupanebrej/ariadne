@@ -1,6 +1,6 @@
 ---
 name: ariadne-transform
-description: "Ariadne: System transformation, trimming, and refactoring. Searches for structural changes before parameter tuning, simplifies interfaces, and preserves behavioral invariants."
+description: "Ariadne: System transformation, trimming, and refactoring. Searches for structural changes before parameter tuning, simplifies interfaces, and preserves behavioral invariants. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Transform

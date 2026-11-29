@@ -1,6 +1,6 @@
 ---
 name: ariadne-frame
-description: "Ariadne: Problem and requirements framing. Strips premature technical implementation nouns, separates behavioral requirements from proposed mechanisms, and defines system invariants."
+description: "Ariadne: Problem and requirements framing. Strips premature technical implementation nouns, separates behavioral requirements from proposed mechanisms, and defines system invariants. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Frame

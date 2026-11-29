@@ -62,6 +62,7 @@ describe("Scenario: Verification recipes and stale status flips", () => {
         "ariadne-user-challenge",
         "ariadne-user-challenge-delivery",
         "epistemic-branch-merge",
+        "epistemic-graph-engine-interface",
         "evidence-request-resolution",
         "graphify-visualization",
         "graphify-visualization-delivery",
@@ -109,9 +110,6 @@ describe("Scenario: Verification recipes and stale status flips", () => {
         "ariadne-uncertainty-ingress": [
           "05-semantic-gate-preflight-diagnostics.md",
           "06-semantic-preflight-candidate-cardinality.md",
-        ],
-        "epistemic-graph-engine-interface": [
-          "08-close-storage-package-boundary.md",
         ],
         "installable-skills": [
           "07-npm-first-publish.md",

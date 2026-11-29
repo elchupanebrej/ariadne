@@ -1,6 +1,6 @@
 # Spec: Give the Epistemic Graph Engine its interface
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -22,7 +22,8 @@ Graph Engine, absorbing the write, projection, and atomicity paths it previously
 Pure graph domain logic moves to a dependency-free domain module inside the graph package,
 breaking the import cycle and collapsing the duplicated logic. The CLI workspace resolver
 returns exactly one engine handle, and every external consumer of storage internals is
-migrated to the public interface. Recorded as ADR-0017.
+migrated to the public interface or the domain module (the `init.ts` bootstrap and the
+seams tracked as follow-ups 07–09 excepted — ADR-0017). Recorded as ADR-0017.
 
 ## User Stories
 
@@ -94,8 +95,8 @@ migrated to the public interface. Recorded as ADR-0017.
   recoverable projection error rather than rolling events back (documented on
   `GraphBatch.batch`). Story 5's "atomic" reads at the canonical-record level.
 - `GraphStorage` remains as a private implementation module inside the graph package; it is
-  not exported from the package entry and is not imported outside the graph package once
-  increment (b) completes.
+  not exported from the package entry, and its only importer outside the graph package is the
+  `init.ts` bootstrap exception recorded in ADR-0017.
 - The two-driver divergence risk disappears structurally: only the engine creates storage
   drivers after migration.
 - The import cycle is treated as a locality defect, not a release blocker.
@@ -131,9 +132,16 @@ migrated to the public interface. Recorded as ADR-0017.
 - The CLI argument-parsing consolidation and node-type unification surfaced by the same
   architecture review (independent candidates).
 
-## Verification (2026-09-30)
+## Verification (2026-11-23)
 
-Core implemented (domain split, atomic batch, single-handle workspace). Remaining: close the package boundary — `src/graph/index.ts` still re-exports storage internals (increment (b) closure predicate unmet), and `src/cli/commands/init.ts` still imports lock/journal/legacy directly — though note init.ts is a *sanctioned* bootstrap exception in the ADR-0017 architecture-test allowlist, so closing it may mean amending ADR-0017 rather than deleting the exception. Confirmed real by `tests/architecture/engine-only-imports.test.ts` (a narrate.ts barrel import violation was found and fixed 2026-09-30; the allowlist itself remains).
+Closed. Domain split, atomic batch, and single-handle workspace are implemented, and the package
+boundary now closes at the ADR-0017 protected triple (`storage.ts`, `storage-driver.ts`, graph
+barrel) rather than at "zero imports of any internal". `src/graph/index.ts` re-exports no storage
+internals; `src/cli/commands/init.ts` is the recorded bootstrap exception; `tests/graph/storage.test.ts`
+is the module-subject exception; `tests/architecture/engine-only-imports.test.ts` enforces both and
+is green. Residual `lock`/`journal`/`legacy` source seams are tracked as `graph-engine-followups`
+07–09. The 2026-09-30 verification (core implemented; a `narrate.ts` barrel import found and fixed)
+stays recorded in engine-interface issue 08.
 
 ## Further Notes
 

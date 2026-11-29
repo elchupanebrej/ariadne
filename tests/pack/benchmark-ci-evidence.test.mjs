@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 const writer = fileURLToPath(new URL("../../scripts/write-benchmark-ci-evidence.mjs", import.meta.url));
-const runtime = { platform: "linux", arch: "x64", nodeVersion: "v24.17.0", nodeMajor: 24 };
+const runtime = { platform: "linux", arch: "x64", nodeVersion: "v24.22.3", nodeMajor: 24 };
 
 it("writes a CI receipt when a passing corpus repeats one runtime per run", () => {
   const directory = mkdtempSync(join(tmpdir(), "ariadne-ci-evidence-"));
@@ -35,7 +35,7 @@ it("fails closed when a passing summary claims multiple runtimes", () => {
     writeFileSync(summary, JSON.stringify({
       kind: "capacity-performance-summary",
       passed: true,
-      runtimes: [runtime, { ...runtime, nodeVersion: "v22.23.0", nodeMajor: 22 }],
+      runtimes: [runtime, { ...runtime, nodeVersion: "v26.13.1", nodeMajor: 26 }],
     }));
 
     const result = spawnSync(process.execPath, [writer, "--summary", summary, "--output", output], {

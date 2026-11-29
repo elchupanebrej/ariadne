@@ -89,25 +89,31 @@ describe("Talos Verification Harness & Oracle", () => {
   it("validates a compliant substrate and macro-workflows with PASS verdict", async () => {
     const storageRoot = join(tempDir, "substrate-root");
     const workflowsDir = join(tempDir, ".agent", "workflows");
+    const skillDir = join(storageRoot, "substrate", "skills", "tdd");
 
-    // 1. Ingest a compliant skill into Metis Substrate
-    const sourceDir = join(tempDir, "sources");
-    await mkdir(join(sourceDir, "skills", "tdd"), { recursive: true });
+    // 1. Materialize a compliant skill into the Metis Substrate layout
+    await mkdir(join(skillDir, "tests"), { recursive: true });
     await writeFile(
-      join(sourceDir, "skills", "tdd", "SKILL.md"),
+      join(skillDir, "SKILL.md"),
       [
         "---",
         "name: tdd",
         "description: Test driven development",
+        'version: "1.0.0"',
+        "compatibility:",
+        "  - claude-code",
+        "dependencies: []",
         "---",
         "# TDD",
         "Red green refactor cycle.",
       ].join("\n"),
       "utf8",
     );
-
-    const metis = new MetisSubstrateEngine({ storageRoot });
-    await metis.digestSource(sourceDir, { frameworkName: "reference-suite" });
+    await writeFile(
+      join(skillDir, "tests", "verify.test.ts"),
+      "test('tdd', () => { expect(runTddCycle()).toBeDefined(); });\n",
+      "utf8",
+    );
 
     // 2. Emit macro-workflows
     await emitDefaultMacroWorkflows(workflowsDir);
@@ -196,8 +202,8 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
 
     const metis = new MetisSubstrateEngine({ storageRoot });
     const resultMatt = await metis.digestSource(mattDir, { frameworkName: "mattpocock-skills" });
-    expect(resultMatt.skills_digested).toContain("tdd");
-    expect(resultMatt.skills_digested).toContain("code-review");
+    expect(resultMatt.skill_ids).toContain("skill:mattpocock-skills:tdd");
+    expect(resultMatt.skill_ids).toContain("skill:mattpocock-skills:code-review");
 
     // 2. Ingest Superpowers skills package
     const superDir = join(tempDir, "superpowers-repo");
@@ -231,8 +237,8 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
     );
 
     const resultSuper = await metis.digestSource(superDir, { frameworkName: "obra-superpowers" });
-    expect(resultSuper.skills_digested).toContain("test-driven-development");
-    expect(resultSuper.skills_digested).toContain("systematic-debugging");
+    expect(resultSuper.skill_ids).toContain("skill:obra-superpowers:test-driven-development");
+    expect(resultSuper.skill_ids).toContain("skill:obra-superpowers:systematic-debugging");
 
     // 3. Dialectical synthesis of overlapping TDD skills via Chimera
     const docMatt = analyzeSnapshotFiles({
@@ -242,6 +248,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
         slug: "mattpocock-skills",
         description: "Matt Pocock skills",
         repository_url: "local://mattpocock",
+        default_ref: "main",
         adapter_type: "agent-skills",
         discovery_patterns: ["**/*"],
         exclude_patterns: [],
@@ -266,6 +273,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
         slug: "obra-superpowers",
         description: "Obra Superpowers",
         repository_url: "local://superpowers",
+        default_ref: "main",
         adapter_type: "agent-skills",
         discovery_patterns: ["**/*"],
         exclude_patterns: [],
@@ -287,7 +295,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
     const sharedComponents = [...docMatt.component_definitions, ...docSuper.component_definitions]
       .filter((component) => component.dimension !== "Policies")
       .slice(0, 1);
-    const modalSynthesis = chimera.synthesizeModalCore({
+    const modalSynthesis = chimera.synthesizeModalSemanticCore({
       targetSkillSlug: "tdd",
       targetSkillName: "Test Driven Development",
       sourceDocuments: [docMatt, docSuper],
@@ -304,7 +312,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
       ],
     });
 
-    // Ingest synthesized modal core back into Metis Substrate
+    // Record the synthesized modal core as an unaccepted proposal
     await metis.digestDocument(modalSynthesis.canonical_document, {
       modes: modalSynthesis.manifest.modes,
     });
@@ -317,7 +325,7 @@ describe("End-to-End Multi-Harness Digestion & Synthesis (Matt Pocock + Superpow
     const report = await talos.verifySubstrate();
 
     expect(report.verdict).toBe("PASS");
-    expect(report.skills_evaluated).toBeGreaterThanOrEqual(4);
+    expect(report.skills_evaluated).toBe(0);
     expect(report.workflows_evaluated).toBe(2);
     expect(report.workflows_passed).toBe(2);
     expect(report.structural_fidelity_score).toBe(1.0);

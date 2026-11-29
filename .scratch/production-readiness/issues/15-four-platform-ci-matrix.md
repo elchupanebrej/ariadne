@@ -1,5 +1,7 @@
 # 15 — Four-Platform CI Matrix and Automated Supply-Chain Gates
 
+> **Runtime matrix update (2026-11-27):** Node 22 is removed. The current release-blocking jobs are `linux-x64-node24`, `linux-x64-node26`, `windows-x64-node26`, and `macos-arm64-node26`; the authoritative benchmark runs on Linux Node 24.22.3 and Node 26.13.1. The details below describe the original 22/24 implementation and remain historical. See [ADR-0037](../../../docs/adr/0037-node-24-and-26-supported-runtime-matrix.md).
+
 **What to build:**
 The primary release-blocking CI workflow (`.github/workflows/ci.yml`) enforcing multi-platform parity and supply chain security across every PR and push to `main`. Configures a minimal 4-job matrix: `linux-x64-node22` (Ubuntu Latest, Node 22), `linux-x64-node24` (Ubuntu Latest, Node 24), `windows-x64-node24` (Windows Latest, Node 24), and `macos-arm64-node24` (macOS Latest arm64, Node 24). Integrates `actions/dependency-review-action` to fail on moderate+ vulnerabilities, enforces `npm audit --audit-level=high`, runs `npm run typecheck` and `docs:test`, executes scenario suites, runs the release-blocking 10K ceiling benchmark on Linux Node 24, and verifies clean consumer installation across npm, pnpm, and Yarn.
 

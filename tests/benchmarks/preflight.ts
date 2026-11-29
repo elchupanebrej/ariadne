@@ -174,7 +174,7 @@ export function evaluateLocalPreflight(
       "This is a local screening result, not CI Evidence Result.",
       "The safety factor is a conservative heuristic for local-to-CI variance, not a platform model.",
       "A slower local environment may produce a conservative false negative; a faster local environment cannot guarantee a CI pass.",
-      "Only the clean supported Linux Node 22/24 CI runs can authorize the release baseline.",
+      "Only the clean supported Linux Node 24/26 CI runs can authorize the release baseline.",
     ],
   };
 }

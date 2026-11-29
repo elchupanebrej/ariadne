@@ -22,6 +22,7 @@ This decision establishes Canonical IR v2 accepted results as the single semanti
 | [ADR-0031](0031-external-agent-controlled-llm-semantic-judgment.md) | **Satisfied, unchanged.** The external agent controls the prepare → judge → submit tool loop for semantic decisions (atomization, independence, class consistency, composition, workflow, and qualitative scoring). Complete declared comparison scope is conserved. CLI performs deterministic preparation, validation, and continuation only, with zero internal model callbacks. |
 | [ADR-0032](0032-semantic-independence-of-canonical-components.md) | **Satisfied, unchanged.** Canonical components require explicit semantic non-redundancy and whole-source coverage. Basis category assignment alone does not establish independence. A semantic atom contributes distinct meaning; an executable micro-skill bundle packages one operational responsibility. |
 | [ADR-0033](0033-epistemic-skill-digestion-and-synthesis-substrate.md) | **Partially amended.** Retains dual representation, anchored external semantics, modal cores, and modular reconstruction, with specific replacements detailed below. |
+| [ADR-0036](0036-conflict-judgment-boundary-and-synthesis-retirement.md) | **Amended in clause 3.** `ariadne metis synthesize` is retired; compose is the only synthesis path, and explicit conflict resolutions are recorded at S04. |
 
 ## Normative Replacement Clauses for ADR-0033
 

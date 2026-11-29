@@ -3,9 +3,9 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/first-version]
+    branches: [main, codex/first-version, 'integration/**']
   pull_request:
-    branches: [main, codex/first-version]
+    branches: [main, codex/first-version, 'integration/**']
 
 permissions: read-all
 
@@ -31,12 +31,11 @@ jobs:
 
   # ──────────────────────────────────────────────────────────────────────────
   # Multi-platform release-blocking CI matrix with Node 26 as the canonical
-  # runtime, plus Linux Node 22 and 24 LTS backward-compatibility lanes.
+  # runtime, plus a Linux Node 24 LTS backward-compatibility lane.
   # ──────────────────────────────────────────────────────────────────────────
   ci:
     name: CI / ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.experimental == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,23 +43,15 @@ jobs:
           - os: ubuntu-latest
             node: '26'
             name: linux-x64-node26
-            experimental: false
           - os: ubuntu-latest
             node: '24'
             name: linux-x64-node24
-            experimental: false
-          - os: ubuntu-latest
-            node: '22'
-            name: linux-x64-node22
-            experimental: false
           - os: windows-latest
             node: '26'
             name: windows-x64-node26
-            experimental: false
           - os: macos-latest
             node: '26'
             name: macos-arm64-node26
-            experimental: false
 
     steps:
       - name: Checkout
@@ -96,7 +87,7 @@ jobs:
         run: npm run pack:smoke
 
   # ──────────────────────────────────────────────────────────────────────────
-  # 10K ceiling benchmark — authoritative Linux Node 22, 24, and 26 corpus,
+  # 10K ceiling benchmark — authoritative Linux Node 24 and 26 corpus,
   # runs after the platform matrix passes
   # ──────────────────────────────────────────────────────────────────────────
   benchmark:
@@ -108,11 +99,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - node: '22.23.0'
-            name: linux-x64-node22
-          - node: '24.17.0'
+          - node: '24.22.3'
             name: linux-x64-node24
-          - node: '26.3.1'
+          - node: '26.13.1'
             name: linux-x64-node26
     steps:
       - name: Checkout

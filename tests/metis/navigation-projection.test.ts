@@ -123,7 +123,7 @@ describe("navigation projection compiler", () => {
       NAVIGATION_PROJECTION_PATHS.masterPath,
       NAVIGATION_PROJECTION_PATHS.skillCatalog,
     ].sort());
-    expect(result.outputs.every((file) => file.path.startsWith(".agents/skills/") || file.path.startsWith(".harness-lab/navigation/"))).toBe(true);
+    expect(result.outputs.every((file) => file.path.startsWith(".agents/skills/") || file.path.startsWith(".ariadne/metis/navigation/"))).toBe(true);
     expect(masterPath.snapshot_id).toBe(input().snapshot_id);
     expect(masterPath.entry_phase_id).toBe("entry");
     expect(masterPath.phases[0].gate).toEqual({ kind: "review", applicability: "unknown" });

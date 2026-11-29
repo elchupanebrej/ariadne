@@ -191,9 +191,12 @@ describe("S06 Verify Actual Source Realization Fidelity (Ticket 13)", () => {
       ...validSubmission,
       verdicts: {
         "skill:superpowers:tdd": {
-          ...validSubmission.verdicts["skill:superpowers:tdd"],
-          aspects: undefined as any, // missing aspects!
-        },
+          skill_id: "skill:superpowers:tdd",
+          framework_id: "superpowers",
+          verdict: "accept",
+          rationale: "Missing aspects",
+          uncertainty: 0.05,
+        }, // missing aspects!
         "foreign-skill-id": {
           skill_id: "foreign-skill-id",
           framework_id: "unknown",

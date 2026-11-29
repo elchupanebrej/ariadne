@@ -52,5 +52,18 @@ The refactor lands as two sequenced increments:
   considered and rejected since the curated-mutation surface belongs on `EpistemicGraph`.
 - **The two-driver divergence risk disappears** structurally: once commands stop
   constructing their own `GraphStorage`, only `EpistemicGraph` creates drivers.
+- **The external boundary closes at a protected triple, not at "zero imports".** The
+  closure predicate for increment (b) is *zero non-allowlisted importers of
+  `storage.ts`, `storage-driver.ts`, and the graph barrel*, enforced by
+  `tests/architecture/engine-only-imports.test.ts`. The allowlist is exactly two permanent
+  entries: `src/cli/commands/init.ts` (bootstrap must resolve the root, take the root lock,
+  run the legacy guard, reset canonical authority, and swap the projection before an engine
+  handle can exist) and `tests/graph/storage.test.ts` (the module is its subject).
+  "Zero importers of every storage internal" was rejected as the predicate because it
+  forbids importing `lock`/`journal`/`legacy` in the very tests whose subject is that
+  module, and because three residual source seams — the legacy-workspace guard, framed
+  record read/write, and the attempt/notice write cycle — have no sanctioned public
+  substitute yet. Those seams are tracked as follow-ups (`graph-engine-followups` 07–09);
+  each migration adds its module to the protected set rather than re-opening this ADR.
 - **The import cycle is treated as a locality defect, not a blocker** — the system works
   today; the domain split fixes it as a side effect rather than as an emergency.

@@ -43,6 +43,7 @@ describe("S01 Revision-Bound External Atomization", () => {
 
       const firstKey = chunkKeys[0];
       const chunk = workSet.evidence_chunks[firstKey];
+      if ("kind" in chunk) throw new Error("Expected a skill evidence chunk");
       expect(chunk.frontmatter_span.byte_range[1]).toBeGreaterThan(0);
       expect(chunk.sections.length).toBeGreaterThan(0);
       expect(chunk.raw_content.length).toBeGreaterThan(0);

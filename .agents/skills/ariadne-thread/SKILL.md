@@ -1,6 +1,6 @@
 ---
 name: ariadne-thread
-description: "Use when multiple skill groups, agent corpora, or third-party harnesses must be assimilated, composed, and projected into a single canonical Ariadne's Thread (Golden Path). Drives deterministic Metis coordinator stages S00–S12 with external semantic judgments, trial verification, and generation sealing."
+description: "Use when multiple skill groups, agent corpora, or third-party harnesses must be assimilated, composed, and projected into a single canonical Ariadne's Thread (Golden Path). Drives deterministic Metis coordinator stages S00–S12 with external semantic judgments, trial verification, and generation sealing. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne's Thread: Metis Composition Playbook

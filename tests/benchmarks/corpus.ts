@@ -17,7 +17,7 @@ export const CEILING_CORPUS = {
  * Exact runtimes used by the authoritative ceiling gate. Keeping the patch
  * versions fixed makes Evidence Results comparable across CI runs.
  */
-export const AUTHORITATIVE_NODE_VERSIONS = ["v22.23.0", "v24.17.0", "v26.3.1"] as const;
+export const AUTHORITATIVE_NODE_VERSIONS = ["v24.22.3", "v26.13.1"] as const;
 
 export const REQUIRED_BENCHMARK_METRICS = [
   "getNode",
@@ -48,9 +48,11 @@ export function isAuthoritativeCeilingRuntime(runtime: BenchmarkRuntime): boolea
   return (
     runtime.platform === "linux" &&
     runtime.arch === "x64" &&
-    ((runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[0] && runtime.nodeMajor === 22) ||
-      (runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[1] && runtime.nodeMajor === 24) ||
-      (runtime.nodeVersion === AUTHORITATIVE_NODE_VERSIONS[2] && runtime.nodeMajor === 26))
+    AUTHORITATIVE_NODE_VERSIONS.some(
+      (version) =>
+        version === runtime.nodeVersion &&
+        Number(version.slice(1).split(".")[0]) === runtime.nodeMajor,
+    )
   );
 }
 
@@ -193,7 +195,7 @@ export function summarizeBenchmarkCorpus(
   );
   for (const result of results) {
     if (!isAuthoritativeCeilingRuntime(result.runtime)) {
-      failures.push(`run ${result.run}: runtime is not an authoritative Linux x64 Node 22/24 runtime`);
+      failures.push(`run ${result.run}: runtime is not an authoritative Linux x64 Node 24/26 runtime`);
     }
     if (!result.measurements || !result.observedCapacities) {
       failures.push(`run ${result.run}: benchmark process did not return a complete report`);

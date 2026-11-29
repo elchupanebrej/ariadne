@@ -1,6 +1,6 @@
 ---
 name: ariadne-diagnose
-description: "Ariadne: Causal diagnosis for bugs, regressions, bottlenecks, and metastable failures. Separates symptoms from mechanisms, builds causal hypothesis DAGs, and establishes falsification predicates."
+description: "Ariadne: Causal diagnosis for bugs, regressions, bottlenecks, and metastable failures. Separates symptoms from mechanisms, builds causal hypothesis DAGs, and establishes falsification predicates. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Diagnose

@@ -43,15 +43,15 @@ const readEngines = async (): Promise<string> => {
   try {
     const path = fileURLToPath(new URL("../../../package.json", import.meta.url));
     const raw = JSON.parse(await readFile(path, "utf8")) as { engines?: { node?: string } };
-    return raw.engines?.node ?? ">=22.0.0";
+    return raw.engines?.node ?? ">=24.0.0";
   } catch {
-    return ">=22.0.0";
+    return ">=24.0.0";
   }
 };
 
 /**
  * Engine-range advisory: `package.json` `engines` names the tested majors
- * (`^22.0.0 || ^24.0.0 || ^26.0.0`). Running on a newer major is reported but is not a
+ * (`^24.0.0 || ^26.0.0`). Running on a newer major is reported but is not a
  * workspace failure — the check fails only below the lowest declared major,
  * where the CLI cannot be relied on.
  */

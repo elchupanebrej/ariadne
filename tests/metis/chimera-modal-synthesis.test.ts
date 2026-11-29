@@ -20,6 +20,19 @@ import {
 import { analyzeSnapshotFiles } from "../../src/metis/extraction/decomposition.js";
 import type { ComponentDefinition } from "../../src/metis/metamodel/schema.js";
 
+const fixtureProvenance: ComponentDefinition["provenance"] = {
+  repository: "chimera://test-fixture",
+  commit_sha: "0".repeat(40),
+  file_path: "skills/tdd/SKILL.md",
+  line_range: { start: 1, end: 1 },
+  content_hash: "0".repeat(64),
+  extraction_method: "deterministic-ast",
+  analyzer_version: "1.0.0",
+  basis_version: "1.0.0",
+  confidence: 1,
+  rationale: "Deterministic test fixture component.",
+};
+
 const mattPocockFramework = {
   framework_id: "fmk:mattpocock-skills",
   name: "Matt Pocock Skills",
@@ -77,7 +90,13 @@ describe("Chimera Modal Semantic Core Synthesis & Execution Modes", () => {
         name: "Red-Green-Refactor Cycle",
         description: "Always write a failing test before writing production code.",
         normative_statement: "Never commit production code without a failing test.",
-        attributes: { strictness: "high" },
+        attributes: {
+          preconditions: [],
+          postconditions: [],
+          invariants: ["Never commit production code without a failing test."],
+          required_capabilities: [],
+        },
+        provenance: fixtureProvenance,
       };
 
       const fastPolicy: ComponentDefinition = {
@@ -86,7 +105,12 @@ describe("Chimera Modal Semantic Core Synthesis & Execution Modes", () => {
         name: "Fast Inline Policy",
         description: "For small fixes, execute targeted test runners inline without worktree overhead.",
         normative_statement: "Execute test runners directly in local process for small scope tasks.",
-        attributes: { execution_target: "inline" },
+        attributes: {
+          guardrail_type: "execution",
+          enforcement_level: "advisory",
+          rules: ["Execute test runners directly in local process for small scope tasks."],
+        },
+        provenance: fixtureProvenance,
       };
 
       const isolatedPolicy: ComponentDefinition = {
@@ -95,7 +119,12 @@ describe("Chimera Modal Semantic Core Synthesis & Execution Modes", () => {
         name: "Strict Isolated Worktree Policy",
         description: "Every task must run in an isolated git worktree with subagent review before merging.",
         normative_statement: "Must use an isolated worktree and run subagent review for large scope changes.",
-        attributes: { execution_target: "worktree" },
+        attributes: {
+          guardrail_type: "execution",
+          enforcement_level: "mandatory",
+          rules: ["Must use an isolated worktree and run subagent review for large scope changes."],
+        },
+        provenance: fixtureProvenance,
       };
 
       const input: ModalCoreSynthesisInput = {

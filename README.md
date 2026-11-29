@@ -52,10 +52,10 @@ npx ariadne install             # Skill Bundle into .agents/skills
 Install the Skill Bundle into `.agents/skills` using the exact skill slugs:
 
 ```sh
-npx skills add elchupanebrej/ariadne --skill @ariadne --skill @ariadne-prime
+npx skills add elchupanebrej/ariadne --skill @ariadne --skill @ariadne-prime --skill @ariadne-uncertainty --skill @ariadne-frame --skill @ariadne-diagnose --skill @ariadne-transform --skill @ariadne-explore --skill @ariadne-knowledge --skill @ariadne-dependencies --skill @ariadne-dynamics --skill @ariadne-value --skill @ariadne-validate --skill @ariadne-user-challenge --skill @ariadne-narrative --skill @ariadne-thread
 ```
 
-> **Note on wildcards:** Always install with explicit slugs (`--skill @ariadne --skill @ariadne-prime`). The broad multi-skill wildcard (`--skill '*'`) is never used, because this repository contains External Skills (`codebase-design`, `grilling`, `domain-modeling`) that must not be surfaced under our banner.
+> **Note on wildcards:** Always install with explicit slugs. The broad multi-skill wildcard (`--skill '*'`) is never used, because this repository contains External Skills (`codebase-design`, `grilling`, `domain-modeling`) that must not be surfaced under our banner.
 
 ### Symmetric detection
 
@@ -162,7 +162,7 @@ npm run benchmark:local
 ```
 
 When the repository's npm/node shim is unavailable, invoke the supported Node
-22, Node 24, or Node 26 binary directly:
+24 or Node 26 binary directly:
 
 ```sh
 /absolute/path/to/node --import tsx/esm scripts/run-local-preflight.mjs
@@ -172,8 +172,8 @@ The command performs five isolated runs with seed 42, 20 fast samples, 10 standa
 samples, and 5 batch samples. It applies 75% of the release thresholds by default
 and writes `LOCAL-BENCH-PREFLIGHT.json`. A `likely-pass` is useful preparation for
 CI, not authoritative evidence: a slower machine can produce a false negative,
-and a faster machine cannot guarantee a CI pass. Use a supported Node 22, Node
-24, or Node 26 binary; other runtimes are reported as uncertain.
+and a faster machine cannot guarantee a CI pass. Use a supported Node 24 or
+Node 26 binary; other runtimes are reported as uncertain.
 
 ## Documentation
 

@@ -2,12 +2,15 @@
 
 **What to build:** Storage internals are no longer importable from outside the graph module: every CLI command, test seed, and non-CLI consumer reaches storage only through the public workspace handle and the batch API. No behaviour change for callers; the full suite stays green.
 
+*(Closed at the re-scoped predicate below: protected triple plus two recorded exceptions. The three residual source seams are follow-ups 07–09, per ADR-0017.)*
+
 **Blocked by:** None (can start immediately).
 
-Status: needs-info
+Status: resolved
 
-- [ ] Zero external importers of storage internals (lock/journal/driver/legacy modules) — verifiable by grep
-- [ ] `tsc --noEmit` clean and the full test suite green
+- [x] Zero non-allowlisted importers of the protected triple (`storage.ts`, `storage-driver.ts`, graph barrel) — enforced by `tests/architecture/engine-only-imports.test.ts`, allowlist exactly `init.ts` (bootstrap) and `tests/graph/storage.test.ts` (subject)
+- [x] `npm run typecheck:src` clean and the verification pair green (`typecheck:src`, `test:arch`); the recorded targeted runs (`tests/graph`, `tests/cli`, `tests/core`) stay green as before
+- [x] Residual `lock`/`journal`/`legacy` source seams tracked as follow-ups 07–09 in `.scratch/graph-engine-followups/issues/`, not left implicit
 
 ## Implementation (2026-09-30)
 
@@ -55,3 +58,32 @@ Owner question: (a) record init.ts's raw persistence imports as a permanent allo
 ADR-0017 (or add a sanctioned bootstrap API), and (b) re-scope AC 1 to "zero non-allowlisted
 importers of `storage.ts`/`storage-driver.ts`/barrel" (true and now enforced) plus the recorded
 persistence-subject exceptions — or schedule the class 3 migrations as a follow-up ticket.
+
+## Comments
+
+Resolved 2026-11-23 by owner decision, no code change.
+
+- **(a) init.ts stays a permanent allowlist entry.** ADR-0017 now records the bootstrap exception
+  as part of the interface decision (root resolution, root lock, legacy guard, canonical-authority
+  reset, and projection swap all precede any engine handle). A public bootstrap API was rejected:
+  it would expose the same raw persistence to the same one caller under a new name.
+- **(b) AC 1 re-scoped** to the protected triple, which is true and enforced. "Zero importers of
+  every internal" was rejected because it forbids the module in tests whose subject it is, and
+  because three source seams have no sanctioned substitute yet.
+- **Correction to the 2026-09-30 note:** the residual source class is 11 files, not 4 + the
+  `assertNotLegacyWorkspace` guards. `src/cli/commands/template.ts` (legacy guard) and
+  `src/cli/commands/doctor.ts` (`readFramedRecords`) were missing from class 3. Grouped by seam:
+  `assertNotLegacyWorkspace` in `edge`, `gate`, `invalidate`, `node`, `supersede`, `waive`,
+  `template` (7); `createFramedRecord`/`readFramedRecords` in `merge/three-way.ts`,
+  `cli/commands/doctor.ts` (2); `executeWriteCycle`/`readAttemptEvents`/`appendNoticeRecord` in
+  `harness/attempt.ts`, `adapters/gsd/operational-notice.ts` (2); `init.ts` (allowlisted).
+- **Follow-ups filed** (`.scratch/graph-engine-followups/issues/`): `07-legacy-guard-seam`,
+  `08-framed-record-seam`, `09-attempt-and-notice-write-cycle`. Each closes its seam on the public
+  handle and then adds its module to the protected set in `engine-only-imports.test.ts`.
+- Persistence-subject test imports (`journal`, `lock`, `crash-recovery`, `migration`, and the
+  scenario suites) remain unguarded and unallowlisted while those modules stay outside the
+  protected set; when a module joins the protected set, each remaining site records its reason at
+  the import, as follow-ups 01 did for the framed-byte sites.
+- Verification: `npm run typecheck:src` clean; `npm run test:arch` green. No `src/` or `tests/`
+  change, so the 2026-09-30 targeted results (`tests/graph`, `tests/cli`, `tests/core`) stand. Full
+  suite not re-run (recorded WSL parallel-load flake class; `eval/**` zero-test noise).

@@ -17,6 +17,7 @@ import {
 import { runComposeCommand } from "../../src/metis/cli/compose.js";
 import type {
   CompositionPlan,
+  ModeDefinition,
   PredicateNode,
   RunStatus,
   WorkSubmission,
@@ -238,6 +239,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         modes,
         source_realizations: {},
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: new Date().toISOString(),
       };
@@ -264,6 +266,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         modes,
         source_realizations: {},
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: new Date().toISOString(),
       };
@@ -298,7 +301,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
       const standardBodyInitial = bundleInitial.rendered_modes["mode:standard"].rendered_body;
 
       // Add a 3rd mode with SENTINEL_STREAMING_GAMMA
-      const updatedModes = {
+      const updatedModes: Record<string, ModeDefinition> = {
         ...modes,
         "mode:streaming": {
           mode_ref: "mode:streaming",
@@ -317,6 +320,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         modes: updatedModes,
         source_realizations: {},
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: new Date().toISOString(),
       };
@@ -379,6 +383,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         modes,
         source_realizations: {},
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: new Date().toISOString(),
       };
@@ -405,6 +410,7 @@ describe("S05 Compile Reproducible Shared Bundles", () => {
         modes,
         source_realizations: {},
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: new Date().toISOString(),
       };

@@ -35,6 +35,8 @@ The central canonical repository of digested agent skills, maintaining a dual re
 - **Ariadne's Thread (Master Thread)**: The analyzed canonical workflow graph and state transition matrix, evaluated against empirical evidence and Pareto resource efficiency, interpreted by the host agent.
 - **Platform Overlay**: Harness-specific configuration adapters (hooks, command aliases, environments) for specific host platforms.
 - **Evidence Method / Rung**: Discrete rungs on the Evidentiary Ladder (e.g. AST structural checks vs external LLM semantic judgment vs host behavioral execution vs differential fidelity) bound to specific falsifiable claims.
+- **Evidence Request Resolution**:
+  A request is resolved only by a live Evidence Result linked to it. `isLiveEvidence` defines live explicitly: a result is not live when it is tombstoned, invalidated, removed, superseded, waived, stale, falsified, or awaiting revalidation/revaluation. A supporting result must meet the request's Rung Floor; a live falsifying result resolves at any rung; inconclusive results never resolve.
 - **Completion**: The strict conjunction of all mandatory requirements (R01–R10); missing evidence or partial progress cannot report overall synthesis completion.
 
 ### Skill Digestion

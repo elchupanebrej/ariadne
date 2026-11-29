@@ -1,6 +1,6 @@
 ---
 name: ariadne-validate
-description: "Ariadne: Empirical validation and transition architecture. Executes tests matching Evidentiary Ladder rungs and manages the 6-state migration lifecycle."
+description: "Ariadne: Empirical validation and transition architecture. Executes tests matching Evidentiary Ladder rungs and manages the 6-state migration lifecycle. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Validate

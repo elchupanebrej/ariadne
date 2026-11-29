@@ -43,8 +43,8 @@ export function assembleReleaseEvidence({ input = "release-evidence", output = "
   const postPath = join(root, "EVD-RELEASE-POST.json");
   const preflight = readJson(preflightPath);
   const post = readJson(postPath);
-  const benchmarkReceipts = ["node22", "node24", "node26"].map((node) => readJson(findFile(join(root, `benchmark-${node}`), `EVD-CI-PASS-${node}.json`)));
-  const benchmarkSummaries = ["node22", "node24", "node26"].map((node) =>
+  const benchmarkReceipts = ["node24", "node26"].map((node) => readJson(findFile(join(root, `benchmark-${node}`), `EVD-CI-PASS-${node}.json`)));
+  const benchmarkSummaries = ["node24", "node26"].map((node) =>
     readJson(findFile(join(root, `benchmark-${node}`), "EVD-BENCH-SUMMARY.json")),
   );
 

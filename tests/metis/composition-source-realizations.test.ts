@@ -300,15 +300,16 @@ describe("S05 Compile Portable Source Realizations (Ticket 09)", () => {
         { bundle_ref: "bundle:phantom:nonexistent" },
       ];
       const planDigest = await store.putJson(corruptedPlan);
+      const corruptedStageRoots: RunStatus["stage_roots"] = {
+        ...status.stage_roots,
+        S04: planDigest,
+      };
+      delete corruptedStageRoots.S05_bundles;
+      delete corruptedStageRoots.S05_realizations;
+      delete corruptedStageRoots.S05;
       const corruptedStatus: RunStatus = {
         ...status,
-        stage_roots: {
-          ...status.stage_roots,
-          S04: planDigest,
-          S05_bundles: undefined,
-          S05_realizations: undefined,
-          S05: undefined,
-        } as RunStatus["stage_roots"],
+        stage_roots: corruptedStageRoots,
       };
       await store.saveRunStatus(corruptedStatus);
 

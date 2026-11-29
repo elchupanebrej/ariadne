@@ -1,6 +1,6 @@
 ---
 name: ariadne-uncertainty
-description: "Ariadne: Preflight for decision-significant uncertainty, ambiguity, unverified working premises, or competing interpretations. Prepares the epistemic substrate before specification, grilling, or implementation."
+description: "Ariadne: Preflight for decision-significant uncertainty, ambiguity, unverified working premises, or competing interpretations. Prepares the epistemic substrate before specification, grilling, or implementation. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Uncertainty Ingress

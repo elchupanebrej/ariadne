@@ -56,7 +56,7 @@ A decision-complete formal specification, architecture decision record set, and 
 
 The semantic-decision boundary is decided by ADR-0031, the basis interpretation by ADR-0032, and the first real-framework E2E scope is agreed. The focused spec and approved test seam are recorded in [Issue 26](issues/26-semantic-core-round-trip-e2e-spec.md); implementation remains open in [Issue 23](issues/23-llm-mediated-semantic-comparison-tool-loop.md):
 - [Issue 23](issues/23-llm-mediated-semantic-comparison-tool-loop.md): full-scope decomposition, Semantic Core and Extensions, original-framework reconstruction, and per-skill LLM semantic round-trip using the two pinned snapshots.
-- [Issue 24](issues/24-llm-mediated-synthesis-conflict-analysis.md): deferred third-framework synthesis conflict judgments.
+- [Issue 24](issues/24-llm-mediated-synthesis-conflict-analysis.md): synthesis conflict boundary triaged `ready-for-agent`; implementation is tracked in issues 35–39. Third-framework synthesis design remains deferred.
 - [Issue 25](issues/25-external-llm-benchmark-judging.md): deferred external-LLM benchmark judgments alongside empirical results.
 
 

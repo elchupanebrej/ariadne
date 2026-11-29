@@ -25,22 +25,18 @@ superseding artifacts are recorded in their issue files.
 - Bounded resume briefing (`05`), promoted to [Bounded Resume Briefing](../bounded-resume-briefing/spec.md) with implementation issues 01–03.
 - Decision/support delta (`08`), promoted to [Decision/Support Delta](../decision-support-delta/spec.md) with implementation issues 06–09.
 - Claim/evidence coverage (`09`), promoted to [Claim/Evidence Coverage](../claim-evidence-coverage/spec.md) with implementation issues 01–03.
+- Validated learning projection (`10`), promoted to [Validated Learning Projection](../validated-learning-projection/spec.md) with implementation issues 01–02.
 
 ## Unselected candidates
 
-The following remain `needs-triage` for possible future route selection:
-
-- A public falsification demonstration (`02`). The selected pilot demonstrates
-  changed-source confirmation and recovery, but not this candidate's public
-  falsification example linked from the introduction.
-- A general read-only doctor (`07`). Existing commands cover only parts of its
-  diagnostic scope.
-- Validated learning projection (`10`).
+None. A public falsification demonstration (`02`) and a general read-only doctor
+(`07`) were implemented and are `resolved`.
 
 ## Remaining dependency
 
-Issue 10 depends on issue 08. The old dependencies for issues 03 and 11 are
-closed with their superseding evaluation and pilot work.
+None. The decision/support delta prerequisite for issue 10 was delivered, and
+the old dependencies for issues 03 and 11 are closed with their superseding
+evaluation and pilot work.
 
 ## Frontier
 

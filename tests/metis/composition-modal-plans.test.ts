@@ -87,6 +87,7 @@ describe("S04 Complete Modal and Source Realization Plans", () => {
       expect(s04Set.request.scope.length).toBeGreaterThanOrEqual(53);
 
       const page1 = await showWorkRequest(s04Set.request.request_id, store, 1, 10);
+      if (!("page_size" in page1)) throw new Error("Expected a paginated composition plan view");
       expect(page1.page).toBe(1);
       expect(page1.page_size).toBe(10);
       expect(page1.items).toHaveLength(10);

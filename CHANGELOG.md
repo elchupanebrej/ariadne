@@ -55,6 +55,8 @@ or the public API.
 - The intended 0.2.0 npm package includes prebuilt ESM JavaScript, TypeScript
   declarations, the `ariadne` binary, and the canonical Ariadne, Codebase
   Design, Grilling, and Domain Modeling skills.
+- Raised the supported runtime floor to Node 24. Node 22 is no longer
+  supported; Node 24 and Node 26 are supported, with Node 26 canonical.
 
 ### Release verification
 

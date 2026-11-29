@@ -42,7 +42,9 @@ import {
 import { TRUSTED_EVIDENCE_REVOCATION_REGISTRY_FILE } from "../../src/metis/composition/types.js";
 import type {
   AcceptedBasis,
+  AcceptedComposition,
   AccumulatedRelations,
+  BundleArtifactSet,
   ComposeRequest,
   RunStatus,
   SourceIRSet,
@@ -362,7 +364,7 @@ describe("atom addition and source revision rebinding in relation scope (Ticket 
       const allAtoms = [RELATION_POINTERS[0], RELATION_POINTERS[1], RELATION_POINTERS[2]] as const;
       const nextS01 = await store.putJson(relationSourceIR(allAtoms, digest("source-vector:v1")), "test.s01.next");
       const nextS02 = await store.putJson(relationBasis(allAtoms), "test.s02.next");
-      const afterAdd = { ...afterFirst, stage_roots: { ...afterFirst.stage_roots, S01: nextS01, S02: nextS02 } };
+      const afterAdd: RunStatus = { ...afterFirst, stage_roots: { ...afterFirst.stage_roots, S01: nextS01, S02: nextS02 } };
       await store.saveRunStatus(afterAdd);
 
       const reopened = await prepareRelationScopeRequest(afterAdd, store, { pageSize: 10 });
@@ -412,7 +414,7 @@ describe("atom addition and source revision rebinding in relation scope (Ticket 
 
       const nextS01 = await store.putJson(relationSourceIR(firstAtoms, digest("source-vector:v2")), "test.s01.rebound");
       const nextS02 = await store.putJson(relationBasis(firstAtoms), "test.s02.rebound");
-      const rebound = { ...afterFirst, stage_roots: { ...afterFirst.stage_roots, S01: nextS01, S02: nextS02 } };
+      const rebound: RunStatus = { ...afterFirst, stage_roots: { ...afterFirst.stage_roots, S01: nextS01, S02: nextS02 } };
       await store.saveRunStatus(rebound);
 
       const reopened = await prepareRelationScopeRequest(rebound, store, { pageSize: 10 });
@@ -682,6 +684,7 @@ describe("one-shot and resumed artifact convergence (Ticket 18)", () => {
           covered_obligations: [],
         }])),
         practice_dispositions: {},
+        conflict_resolutions: {},
         capability_contracts: {},
         created_at: "2026-01-01T00:00:00.000Z",
       };

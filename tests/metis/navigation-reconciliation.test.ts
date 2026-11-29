@@ -124,7 +124,7 @@ function withChangedNavigatorBytes(generation: NavigationProjection): Navigation
       [navigatorPath]: navigatorDigest,
     },
   };
-  const manifestPath = ".harness-lab/navigation/generation-manifest.json";
+  const manifestPath = ".ariadne/metis/navigation/generation-manifest.json";
   const manifestContent = `${JSON.stringify(manifest, null, 2)}\n`;
   return {
     ...generation,
@@ -193,7 +193,7 @@ describe("navigation output reconciliation", () => {
     const changedPlan = await planNavigationPromotion({ root, substrateRoot, projection: changedAttestation, stagedRoot: changedStage });
 
     expect(changedPlan.idempotent).toBe(false);
-    expect(changedPlan.writes.map(({ path }) => path)).toContain(join(root, ".harness-lab", "navigation", "skill-catalog.json"));
+    expect(changedPlan.writes.map(({ path }) => path)).toContain(join(root, ".ariadne", "metis", "navigation", "skill-catalog.json"));
   });
 
   it("does not treat different compiled output digests as the same generation", async () => {
@@ -242,8 +242,8 @@ describe("navigation output reconciliation", () => {
   it("rejects unexpected files in the managed navigation namespace before promotion", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-unexpected-"));
     tempDirectories.push(root);
-    const unexpectedPath = join(root, ".harness-lab", "navigation", "local-notes.json");
-    await mkdir(join(root, ".harness-lab", "navigation"), { recursive: true });
+    const unexpectedPath = join(root, ".ariadne", "metis", "navigation", "local-notes.json");
+    await mkdir(join(root, ".ariadne", "metis", "navigation"), { recursive: true });
     await writeFile(unexpectedPath, "{\"local\":true}\n", "utf8");
 
     const nextProjection = projection("cccccccccccccccccccccccccccccccccccccccc", ["tdd"]);
@@ -281,7 +281,7 @@ describe("navigation output reconciliation", () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-provenance-"));
     tempDirectories.push(root);
     const compiled = projection("dddddddddddddddddddddddddddddddddddddddd", ["tdd"]);
-    const masterPath = ".harness-lab/navigation/master-path.json";
+    const masterPath = ".ariadne/metis/navigation/master-path.json";
     const manifest = {
       ...compiled.generation_manifest,
       provenance_links: compiled.generation_manifest.provenance_links.filter((link) => link.output_path !== masterPath),
@@ -291,7 +291,7 @@ describe("navigation output reconciliation", () => {
     const tampered: NavigationProjection = {
       ...compiled,
       generation_manifest: manifest,
-      outputs: compiled.outputs.map((file) => file.path === ".harness-lab/navigation/generation-manifest.json"
+      outputs: compiled.outputs.map((file) => file.path === ".ariadne/metis/navigation/generation-manifest.json"
         ? { ...file, content: manifestContent, content_hash: digest, byte_length: Buffer.byteLength(manifestContent, "utf8") }
         : file),
     };

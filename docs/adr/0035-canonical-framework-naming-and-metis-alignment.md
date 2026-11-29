@@ -32,6 +32,7 @@ Because the package has no external third-party consumers, backwards compatibili
 | [ADR-0018](0018-epistemic-focus-and-host-owned-operations.md) | **Satisfied, unchanged.** Metis remains an analysis and synthesis engine. Host agents retain ownership of model dispatch, task state, workflow loops, and permissions. |
 | [ADR-0033](0033-epistemic-skill-digestion-and-synthesis-substrate.md) | **Amended in command surface and storage.** The digestion substrate and Canonical IR retain their schemas, but operational CLI invocations move from `evolution-lab` to `ariadne metis`, and storage consolidates from `.harness-lab/` to `.ariadne/metis/`. |
 | [ADR-0034](0034-shared-core-skill-synthesis-and-activation.md) | **Amended in command surface and storage.** The composition coordinator and single-pointer activation lifecycle are preserved exactly as designed, but are invoked canonically via `ariadne metis compose <action>`. |
+| [ADR-0036](0036-conflict-judgment-boundary-and-synthesis-retirement.md) | **Amended in clause 3.** `ariadne metis synthesize` is removed from the canonical hierarchy; synthesis runs through `ariadne metis compose`. |
 
 ---
 

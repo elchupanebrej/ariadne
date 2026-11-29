@@ -60,7 +60,7 @@ describe("ariadne doctor", () => {
     expect(result.code).toBe(0);
     const receipt = JSON.parse(result.stdout) as {
       passed: boolean;
-      runtime: { passed: boolean; node_version: string };
+      runtime: { passed: boolean; node_version: string; required_version: string };
       storage: { passed: boolean; root?: string };
       graph: { passed: boolean; nodes: number; edges: number; invalid_references: number };
       projections: { passed: boolean };
@@ -69,6 +69,7 @@ describe("ariadne doctor", () => {
     expect(receipt.passed).toBe(true);
     expect(receipt.runtime.passed).toBe(true);
     expect(receipt.runtime.node_version).toBe(process.version);
+    expect(receipt.runtime.required_version).toBe("^24.0.0 || ^26.0.0");
     expect(receipt.storage.passed).toBe(true);
     expect(receipt.graph).toMatchObject({ passed: true, nodes: 2, edges: 1, invalid_references: 0 });
     expect(receipt.projections.passed).toBe(true);

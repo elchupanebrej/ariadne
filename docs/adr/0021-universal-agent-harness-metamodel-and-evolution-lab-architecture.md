@@ -2,7 +2,7 @@
 
 **Status: accepted.**
 
-The Universal Agent Harness Metamodel & Evolution Lab is co-located as a first-class TypeScript subsystem under `src/evolution-lab/` in the Ariadne repository, sharing the core toolchain (Node.js 22+, ESM, TypeScript 5.9, Zod 4, Vitest 4), complying with `test:arch` invariants, and providing both a standalone executable CLI (`evolution-lab`) and an optional command bridge within `ariadne`.
+The Universal Agent Harness Metamodel & Evolution Lab is co-located as a first-class TypeScript subsystem under `src/evolution-lab/` in the Ariadne repository, sharing the core toolchain (Node.js 24+, ESM, TypeScript 5.9, Zod 4, Vitest 4), complying with `test:arch` invariants, and providing both a standalone executable CLI (`evolution-lab`) and an optional command bridge within `ariadne`.
 
 ## Context and Decision
 
@@ -26,6 +26,6 @@ Furthermore, in accordance with the Wayfinder planning contract (Decision 5.B), 
 ## Consequences
 
 - The Evolution Lab resides under `src/evolution-lab/` with modular internal boundaries (`registry/`, `ingestion/`, `parsers/`, `extractor/`, `metamodel/`, `basis/`, `mapper/`, `ir-store/`, `lineage/`, `comparator/`, `reconstructor/`, `evaluator/`, `synthesizer/`, `visualizer/`, `cli/`, `daemon/`).
-- The subsystem shares Node.js 22+, ESM, TypeScript 5.9, and Zod 4 for runtime schema enforcement, ensuring zero toolchain divergence.
+- The subsystem shares Node.js 24+, ESM, TypeScript 5.9, and Zod 4 for runtime schema enforcement, ensuring zero toolchain divergence.
 - External runtime storage is confined to `.harness-lab/` (excluded from Git tracking via `.gitignore`), organizing raw bare git mirrors and content-addressed canonical IR artifacts.
 - Subsystem imports adhere to architectural constraints enforced by `npm run test:arch`.

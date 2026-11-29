@@ -1,6 +1,6 @@
 ---
 name: ariadne-value
-description: "Ariadne: Multi-candidate selection and trade-off evaluation. Non-compensatory filtering against hard requirements and mandatory adversarial critique."
+description: "Ariadne: Multi-candidate selection and trade-off evaluation. Non-compensatory filtering against hard requirements and mandatory adversarial critique. Requires the `ariadne-reasoning` CLI."
 ---
 
 # Ariadne: Value

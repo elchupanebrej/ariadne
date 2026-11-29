@@ -13,7 +13,7 @@ import {
 import type { BenchmarkReport, MetricResult } from "./runner.js";
 
 const runtime: BenchmarkRuntime = {
-  nodeVersion: "v24.17.0",
+  nodeVersion: "v24.22.3",
   nodeMajor: 24,
   platform: "linux",
   arch: "x64",
@@ -72,9 +72,10 @@ function report(): BenchmarkReport {
 
 describe("authoritative benchmark corpus", () => {
   it("accepts only pinned Linux x64 Node runtimes for authoritative evidence", () => {
-    expect(AUTHORITATIVE_NODE_VERSIONS).toEqual(["v22.23.0", "v24.17.0", "v26.3.1"]);
+    expect(AUTHORITATIVE_NODE_VERSIONS).toEqual(["v24.22.3", "v26.13.1"]);
     expect(isAuthoritativeCeilingRuntime(runtime)).toBe(true);
-    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v26.3.1", nodeMajor: 26 })).toBe(true);
+    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v26.13.1", nodeMajor: 26 })).toBe(true);
+    expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v22.23.5", nodeMajor: 22 })).toBe(false);
     expect(isAuthoritativeCeilingRuntime({ ...runtime, nodeVersion: "v28.0.0", nodeMajor: 28 })).toBe(false);
     expect(isAuthoritativeCeilingRuntime({ ...runtime, platform: "win32" })).toBe(false);
     expect(isAuthoritativeCeilingRuntime({ ...runtime, arch: "arm64" })).toBe(false);
@@ -136,7 +137,7 @@ describe("authoritative benchmark corpus", () => {
 
   it("fails closed when evidence mixes authoritative runtimes", () => {
     const results = Array.from({ length: CEILING_CORPUS.runs }, (_, index) =>
-      createEvidenceResult(report(), index + 1, index === 0 ? runtime : { ...runtime, nodeVersion: "v22.23.0", nodeMajor: 22 }),
+      createEvidenceResult(report(), index + 1, index === 0 ? runtime : { ...runtime, nodeVersion: "v26.13.1", nodeMajor: 26 }),
     );
 
     const summary = summarizeBenchmarkCorpus(results);

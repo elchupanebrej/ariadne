@@ -1,9 +1,7 @@
 import { chmod, cp, lstat, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { NAVIGATION_PROJECTION_PATHS } from "../../src/metis/navigation/accepted-thread-projection.js";
-import { openCandidateManifest } from "../../src/metis/navigation/host-runtime.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import { canonicalSerialize } from "../../src/metis/composition/canonical-serialization.js";
 import { createTrustedEvidenceRevocationRegistry } from "../../src/metis/composition/trial-receipts.js";
@@ -17,12 +15,9 @@ import {
   type TrustedGenerationStorageRoot,
 } from "../../src/metis/composition/generation-activation.js";
 import {
-  makeSyntheticTrustedHostPilot,
-  prepareSealCandidate,
-  seedSyntheticAcceptedComparisonClosure,
-  syntheticCurrentSealEvidence,
-} from "./fixtures/synthetic-generation-approval.js";
-import { createPersistedAcceptedRun } from "./fixtures/persisted-accepted-run.js";
+  prepareSealableGeneration,
+  sealPreparedGeneration,
+} from "./fixtures/approved-generation.js";
 
 const { resolveCalls } = vi.hoisted(() => ({ resolveCalls: [] as string[] }));
 
@@ -58,40 +53,13 @@ async function removeFixtureTree(path: string): Promise<void> {
 }
 
 async function createApprovedGeneration(root: string): Promise<SourceGeneration> {
-  const workRoot = join(root, "cache-work");
-  await mkdir(workRoot, { recursive: true });
-  const fixture = await seedSyntheticAcceptedComparisonClosure(
-    await createPersistedAcceptedRun({
-      root: join(root, "shared-accepted-run"),
-      base_generation: "activation-cache-fixture",
-    }),
-  );
-  const candidate = await prepareSealCandidate(fixture, workRoot, { existing_skill_slugs: [] });
-  const hostCandidateRoot = join(workRoot, "host-candidate");
-  for (const output of candidate.rebuilt.outputs) {
-    const destination = join(hostCandidateRoot, output.path);
-    await mkdir(dirname(destination), { recursive: true });
-    const bytes = output.content_base64 === undefined
-      ? Buffer.from(output.content ?? "", "utf8")
-      : Buffer.from(output.content_base64, "base64");
-    await writeFile(destination, bytes, { mode: output.executable ? 0o755 : 0o644 });
-    if (output.executable) await chmod(destination, 0o755);
-  }
-  const hostOpened = await openCandidateManifest(join(hostCandidateRoot, NAVIGATION_PROJECTION_PATHS.generationManifest));
-  const hostPilot = await makeSyntheticTrustedHostPilot(hostOpened, fixture.store);
-  const sealEvidence = await syntheticCurrentSealEvidence(fixture.run_id, fixture.store, hostPilot);
-  const generationRoot = join(root, "sealed");
-  const { sealGeneration } = await import("../../src/metis/composition/generation-seal.js");
-  const approval = await sealGeneration({
-    run_id: fixture.run_id,
-    candidate_manifest: candidate.candidateManifest,
-    snapshot_root: fixture.snapshot_root,
-    generation_root: generationRoot,
-    host_pilot: hostPilot,
-    ...sealEvidence,
-    passthrough_skill_slugs: candidate.input.existing_skill_slugs,
-  }, fixture.store);
-  return { generation_id: approval.generation_id, generation_root: generationRoot, artifact_store: fixture.store };
+  const prepared = await prepareSealableGeneration(root);
+  const approval = await sealPreparedGeneration(prepared);
+  return {
+    generation_id: approval.generation_id,
+    generation_root: prepared.generationRoot,
+    artifact_store: prepared.store,
+  };
 }
 
 describe("process-local generation cache", () => {
