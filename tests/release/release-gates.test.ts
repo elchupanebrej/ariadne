@@ -50,6 +50,17 @@ describe("production release gates", () => {
     expect(releaseWorkflow).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.NPM_/);
   });
 
+  it("publishes the verified preflight tarball instead of repacking", () => {
+    const publishJob = releaseWorkflow.slice(
+      releaseWorkflow.indexOf("  publish:"),
+      releaseWorkflow.indexOf("  evidence:"),
+    );
+    expect(publishJob).toContain("name: release-preflight");
+    expect(publishJob).toContain("tarball.sha256");
+    expect(publishJob).toContain("npm publish \"$TARBALL\" --provenance --access public");
+    expect(publishJob).not.toContain("npm publish --provenance");
+  });
+
   it("runs every required pre-publication gate before publish", () => {
     const publishIndex = releaseWorkflow.indexOf("npm publish");
     expect(publishIndex).toBeGreaterThan(0);

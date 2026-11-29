@@ -176,11 +176,26 @@ jobs:
           node-version: '26'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Download verified preflight artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-preflight
+          path: release-evidence
 
-      - name: Publish to npm with OIDC provenance
-        run: npm publish --provenance --access public
+      - name: Verify the tarball matches the preflight evidence
+        shell: bash
+        run: |
+          TARBALL=$(node -p "JSON.parse(require('fs').readFileSync('release-evidence/EVD-RELEASE-PRE.json', 'utf8')).tarball.file")
+          EXPECTED=$(node -p "JSON.parse(require('fs').readFileSync('release-evidence/EVD-RELEASE-PRE.json', 'utf8')).tarball.sha256")
+          ACTUAL=$(sha256sum "$TARBALL" | cut -d' ' -f1)
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::Tarball digest $ACTUAL does not match the verified preflight digest $EXPECTED"
+            exit 1
+          fi
+          echo "TARBALL=$TARBALL" >> "$GITHUB_ENV"
+
+      - name: Publish verified tarball with OIDC provenance
+        run: npm publish "$TARBALL" --provenance --access public
 
       - name: Verify registry, dist-tag, CLI, and signatures
         run: |

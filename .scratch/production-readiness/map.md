@@ -37,6 +37,7 @@ A decision-complete Production Hardening Specification for every shipped Ariadne
 - [Make legacy migration atomic, resumable, and path-contained](issues/20-atomic-resumable-migration.md) — durable manifest and marker checkpoints, containment-checked staged swaps and rollback, and marker-aware read barriers prevent mixed authorities during interruption.
 - [Align CLI grammar and diagnostic exit semantics](issues/22-cli-contract-and-exit-semantics.md) — canonical command parsing, help/version output, redacted diagnostics, and distinct exit statuses for success, negative verdicts, and fatal failures, verified by the complete CLI suite.
 - [Assemble the Production Hardening Specification](issues/11-assemble-production-hardening-specification.md) — complete decision-complete implementation specification ([spec.md](spec.md)) consolidating scope, runtime matrix, storage durability, format migration, public compatibility, security boundaries, error model, capacity limits, CI/release gates, Ponytail deletions, and 6-stage rollout to 0.2.0.
+- [Make packaging and release gates trustworthy](issues/24-trustworthy-packaging-release-gates.md) — preflight allowlist derives from the package surface, verified tarballs are published unchanged after digest checks, and release evidence fails closed on missing or mismatched artifacts.
 
 ## Not yet specified
 

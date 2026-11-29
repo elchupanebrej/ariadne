@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve, relative, join } from "node:path";
+import { resolve, relative, join, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 function argument(name, fallback) {
@@ -17,7 +17,7 @@ function readJson(path) {
 function collectFiles(root) {
   const files = [];
   function walk(dir) {
-    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) walk(path);
       else if (entry.isFile()) files.push(path);
@@ -63,6 +63,26 @@ export function assembleReleaseEvidence({ input = "release-evidence", output = "
   }
 
   const sourceFiles = collectFiles(root).filter((path) => resolve(path) !== resolve(output));
+  const sourceNames = sourceFiles.map((path) => relative(root, path).split(sep).join("/"));
+  for (const required of [
+    "EVD-PROVENANCE.json",
+    "RELEASE-NOTES.md",
+    "CHANGELOG.md",
+    "tarball-digest.sha256",
+  ]) {
+    if (!sourceNames.includes(required)) throw new Error(`release evidence bundle is missing ${required}`);
+  }
+  const tarballs = sourceNames.filter((name) => name.endsWith(".tgz"));
+  if (tarballs.length !== 1) {
+    throw new Error(`release evidence bundle must contain exactly one published tarball, found ${tarballs.length}`);
+  }
+  const digest = readFileSync(join(root, "tarball-digest.sha256"), "utf8").trim().split(/\s+/)[0];
+  if (digest !== sha256(join(root, tarballs[0]))) {
+    throw new Error(`tarball-digest.sha256 does not match ${tarballs[0]}`);
+  }
+  if (preflight.releaseNotes?.sha256 !== sha256(join(root, "RELEASE-NOTES.md"))) {
+    throw new Error("RELEASE-NOTES.md does not match the preflight release notes digest");
+  }
   const evidence = {
     schemaVersion: 1,
     kind: "ariadne-release-evidence-bundle",
