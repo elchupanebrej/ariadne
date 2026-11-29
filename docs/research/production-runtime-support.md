@@ -39,7 +39,7 @@ and Node 24 is Maintenance LTS until 2028-04-30.
 | 24 | Maintenance LTS | 2026-10-20 | 2028-04-30 | Support (LTS compatibility) |
 | 26 | Active LTS / Canonical environment | 2027-10-20 | 2029-04-30 | Support as primary canonical release and benchmark environment |
 
-Dates and states come from the [Node.js Release Working Group schedule](https://github.com/nodejs/Release/blob/main/schedule.json); the project explicitly warns that future dates may change. Release CI should therefore select major aliases (`24`, `26`) so it tests the latest security patch of each supported line, and the support table should be reviewed at every Node LTS transition.
+Dates and states come from the [Node.js Release Working Group schedule](https://github.com/nodejs/Release/blob/main/schedule.json); the project explicitly warns that future dates may change. Regular release CI should therefore select major aliases (`24`, `26`) so it tests the latest security patch of each supported line, while authoritative benchmark evidence pins the exact patch versions listed below. The support table should be reviewed at every Node LTS transition.
 
 The current Node distribution index also shows why npm compatibility is not the same as Node compatibility: the latest Node 24 and Node 26 releases ship npm 11, while npm 10 remains supported for consumers who install it explicitly ([official distribution index](https://nodejs.org/dist/index.json)).
 

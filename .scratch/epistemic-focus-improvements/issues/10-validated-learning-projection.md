@@ -1,7 +1,7 @@
 # Validated learning projection
 
 Type: task
-Status: wontfix
+Status: resolved
 Blocked by: none
 Rationale: [10](../../../docs/research/epistemic-focus-improvements/10-validated-learning-projection.md)
 

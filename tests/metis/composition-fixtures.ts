@@ -43,6 +43,9 @@ let pinnedStorageRoot: string | undefined;
 // The superpowers registry entry keeps the capture-time locator expected by the saved replay judgments.
 export function compositionStorageRoot(): string {
   if (pinnedStorageRoot) return pinnedStorageRoot;
+  if (process.platform === "win32") {
+    throw new Error("Pinned composition fixtures need the Windows-safe storage key planned in ticket 28.");
+  }
   const root = mkdtempSync(join(tmpdir(), "ariadne-pinned-storage-"));
   mkdirSync(join(root, "snapshots"), { recursive: true });
   symlinkSync(join(PINNED_STORAGE_FIXTURES, "snapshots", "fmk_mattpocock-skills"), join(root, "snapshots", "fmk:mattpocock-skills"));

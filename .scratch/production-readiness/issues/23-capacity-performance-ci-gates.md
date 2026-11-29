@@ -65,7 +65,7 @@ passes on the supported Linux Node.js 24 runner.
 
   Every run reports the exact declared capacities (10,000 nodes, 25,000 edges, 50,000 events, 10,000 cards, 50 reports, 2 processes), 20 fast / 10 standard / 5 batch samples, and the unchanged thresholds. The benchmark job now supports a `benchmark_only` dispatch, so the authoritative Linux gate does not wait on unrelated platform suites.
 
-  Follow-up commits `4a964a1`, `5813fd1`, and `0339f7d` are test-only: they make the pinned composition fixtures runnable in a clean checkout and keep the committed fixture paths Windows-safe. The remaining Windows/macOS portability failures are tracked in [28-portable-platform-storage-and-lock](28-portable-platform-storage-and-lock.md).
+  Follow-up commits `4a964a1`, `5813fd1`, and `0339f7d` are test-only: they make the pinned composition fixtures runnable in a clean checkout and keep the committed fixture paths checkout-safe on Windows. The remaining Windows/macOS portability failures, including the colon-bearing runtime storage key, are tracked in [28-portable-platform-storage-and-lock](28-portable-platform-storage-and-lock.md).
 
 ### Agent Brief
 

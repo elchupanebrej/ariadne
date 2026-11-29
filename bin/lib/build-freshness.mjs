@@ -44,7 +44,7 @@ export function newestDistMtime(repoRoot) {
   return newestMtimeMs(join(repoRoot, "dist"), () => true);
 }
 
-export function assertDistFresh({ repoRoot, label = "distribution" } = {}) {
+export function assertDistFresh({ repoRoot, label = "distribution" }) {
   const distTime = newestDistMtime(repoRoot);
   if (distTime === null) {
     throw new Error(`[build-freshness] ${label} is missing at '${join(repoRoot, "dist")}'. Run 'npm run build' before this command.`);

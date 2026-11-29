@@ -43,9 +43,10 @@ Already fixed on the way:
 
 - Two architecture suites resolved repository roots with `path.posix.resolve`,
   producing a duplicated absolute path on Windows (commit `4a964a1`).
-- The committed composition fixtures use colon-free directory names and
-  materialize the engine layout in a temporary root, so a Windows checkout no
-  longer fails on fixture paths (commit `0339f7d`).
+- The committed composition fixtures use colon-free directory names, so a
+  Windows checkout no longer fails on fixture paths (commit `0339f7d`). The test
+  helper still materializes the engine's colon-bearing storage layout, so it
+  fails fast on Windows until the storage-key repair below lands.
 
 ## Comments
 
