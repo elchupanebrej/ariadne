@@ -35,9 +35,9 @@ tickets 23 and 25 repairs; Windows and macOS still fail):
 - **Windows stale fixtures.** `snapshot-ingestion` and CLI integration tests
   still construct `.harness-lab` storage roots, which no longer match the
   engine default.
-- **Windows diagnostics counts.** Several Metis CLI tests assert zero warnings
-  but receive warning counts caused by the storage failures above; re-run them
-  after the path repair before changing assertions.
+- **Windows CLI exit codes.** Several Metis CLI integration tests expected exit
+  code 0 but received 2 or 3 because the storage failures above surfaced as
+  fatal errors; re-run them after the path repair before changing assertions.
 
 Already fixed on the way:
 
