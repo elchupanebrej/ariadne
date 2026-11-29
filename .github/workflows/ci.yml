@@ -2,6 +2,11 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      benchmark_only:
+        description: Run only the authoritative Linux benchmark jobs
+        type: boolean
+        default: false
   push:
     branches: [main, codex/first-version, 'integration/**']
   pull_request:
@@ -35,6 +40,7 @@ jobs:
   # ──────────────────────────────────────────────────────────────────────────
   ci:
     name: CI / ${{ matrix.name }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.benchmark_only) }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -94,6 +100,9 @@ jobs:
     name: Benchmark / ${{ matrix.name }}
     runs-on: ubuntu-24.04
     needs: ci
+    # The authoritative benchmark is independent of non-Linux suites; a
+    # benchmark_only dispatch runs it without the platform matrix.
+    if: ${{ always() && (needs.ci.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.benchmark_only)) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import { compositionStorageRoot } from "./composition-fixtures.js";
 import { describe, expect, it } from "vitest";
 import { runMetisCli } from "../../src/metis/cli/runner.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
@@ -36,7 +37,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
         out_dir: tempDir,
       };
 
-      const storageRoot = resolve(process.cwd(), ".ariadne/metis");
+      const storageRoot = compositionStorageRoot();
       const status = await startComposition(request, store, { storageRoot });
 
       // Basic status assertions

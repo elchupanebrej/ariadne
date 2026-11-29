@@ -34,8 +34,9 @@ export const PINNED_SUPERPOWERS: SourceRegistration = {
   registered_aliases: ["superpowers"],
 };
 
+// Pinned snapshots and the default registry are committed so these suites run in a clean checkout.
 export function compositionStorageRoot(): string {
-  return resolve(process.cwd(), ".ariadne/metis");
+  return resolve(process.cwd(), "tests/metis/fixtures/pinned-storage");
 }
 
 export function compositionRequest(

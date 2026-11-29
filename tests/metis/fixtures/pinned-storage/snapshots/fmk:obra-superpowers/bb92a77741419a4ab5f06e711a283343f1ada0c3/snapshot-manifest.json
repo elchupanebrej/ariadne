@@ -1,0 +1,1453 @@
+{
+  "manifest_version": "1.0.0",
+  "framework_id": "fmk:obra-superpowers",
+  "framework_slug": "superpowers",
+  "commit_sha": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  "tree_hash": "4ac675daa3415bc836f707c7e60237ac7b66c7d5",
+  "captured_at": "2026-10-17T19:11:07.593Z",
+  "source_url": "/tmp/superpowers-clone",
+  "resolved_ref": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+  "files": [
+    {
+      "path": ".agents/plugins/marketplace.json",
+      "byte_size": 363,
+      "sha256": "2b94116c190896480e5054222a744e375976f8ae5bdb66ff0ab6b348dfad4182",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".antigravity-plugin/plugin.json",
+      "byte_size": 668,
+      "sha256": "5541e8d6a744ad570e1a6b5e68d5e5d84242268c8e8ede3ca7b79619bffafd0f",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "byte_size": 514,
+      "sha256": "c730744e1f3b159652a7d2ee43b3f5e9e177d692d619212638a01f24eb3267a5",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "byte_size": 497,
+      "sha256": "f1e28bae51b4a6af9ea340868b140362b4a00ba72bd722e7037cec37c23aa0bb",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".codex-plugin/plugin.json",
+      "byte_size": 1730,
+      "sha256": "58c36fd4185719c9bee12fab1a03ce6cce48051c36ee9bdd9492235dd7ab2cfd",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".cursor-plugin/plugin.json",
+      "byte_size": 578,
+      "sha256": "a623f01abe3ce86c053ece5f94f9efe1928c8602664201173f187e7ff0c0a04c",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".devin-plugin/plugin.json",
+      "byte_size": 575,
+      "sha256": "ac7daa69cf87d44d2a7a67f9a929d62638cef0af4519a99b4c9557d90155c985",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".gitattributes",
+      "byte_size": 373,
+      "sha256": "4702b23e09afad9638c184c8900b31af635673ba439c265ecc3d341efb54eaf8",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "byte_size": 62,
+      "sha256": "2f9cdda7b1f3ea4be28bbcc3444c2c6512d7739589e6c5e72fd4f95950d3e7d4",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "byte_size": 1593,
+      "sha256": "32a5b6e5ad3528daac479ad0025502dfad9dd06fe457242c1506ac19c77d6e46",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "byte_size": 241,
+      "sha256": "e955d428a9ac46ed35f407b6532d74d1dade217d89d9a4c7f6b05b72872a004a",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/diagnosis_report.md",
+      "byte_size": 1018,
+      "sha256": "42f87b4f856c872d01e933d2b2f4e1176e2811d1c36631679af6b9e76c3ee072",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "byte_size": 1604,
+      "sha256": "59ad1c8a7b5faca0273fa310f6c78fe2a3ec4917d9f3e12fb1220d5381c8f783",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/platform_support.md",
+      "byte_size": 974,
+      "sha256": "006109a23ce39dbf252cc9f8acb59765cc755a1edfeb840efc79035f2c1d44a9",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "byte_size": 5814,
+      "sha256": "b5cde91d5809bec88f6d11f6e295695549a59ea9fc5e32469ea12ad485cb37fb",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "byte_size": 347,
+      "sha256": "30b79670d7359590a4f1798e99112d9298d8eed889042aba2ee9a1722dc06ebb",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".hermes-plugin/__init__.py",
+      "byte_size": 4901,
+      "sha256": "bcd2edb43fda557ca88b44df80781cf760adc21888b49d2cf9e3a6add7733b29",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".hermes-plugin/plugin.yaml",
+      "byte_size": 151,
+      "sha256": "3c9a8f57352a5ebc608bc05de8e2be42a86cf887a0a3fbd1f03287aa8df58187",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".kimi-plugin/plugin.json",
+      "byte_size": 3090,
+      "sha256": "defa5c228f2ecd51ca4a51af928aa482dd8cda4687006e272d40cf85c466b479",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".muse-plugin/marketplace.json",
+      "byte_size": 507,
+      "sha256": "9001163777872ee0f934602a64b3217f66b3bcff688e135b241756796f6460c4",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".muse-plugin/plugin.json",
+      "byte_size": 2286,
+      "sha256": "1e1b379d71d7fb7b5a9f5a30f7aecd7be100e01ea037d44e2b732ff7442b61d9",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".opencode/INSTALL.md",
+      "byte_size": 5379,
+      "sha256": "5233998c438ef1cef1b1af953e46f965ae7b122876ee16971b0a76d231e2d3a8",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".opencode/plugins/superpowers.js",
+      "byte_size": 17617,
+      "sha256": "c979fe5a9fd6fddc9bc9730b34b25989f9d53939eed7d594c4564f6e47495f26",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".pi/extensions/superpowers.ts",
+      "byte_size": 4283,
+      "sha256": "39c27000c047f8a1399a76e032e4cd239d7bdb0be168a121f46a2ac719deaae0",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "byte_size": 579,
+      "sha256": "73070dfddbcb1e94980a2e7172532e5d6403e44aa3f30ef5de30306b77684f32",
+      "git_mode": "100644"
+    },
+    {
+      "path": ".version-bump.json",
+      "byte_size": 1020,
+      "sha256": "cb4a788a2c54b06b798731aa40d929611bd6290e9c09463dad97f4f84adc6761",
+      "git_mode": "100644"
+    },
+    {
+      "path": "AGENTS.md",
+      "byte_size": 8983,
+      "sha256": "28c88405f9357e01b06fb460fce2078ed0c264b5113160cff59ec6c5ee3cf74f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "byte_size": 13724,
+      "sha256": "5604db48bb38684df7b0816cc2a8b2659a9c7efcfb2fa17936e6b16b1ec79316",
+      "git_mode": "100644"
+    },
+    {
+      "path": "GEMINI.md",
+      "byte_size": 92,
+      "sha256": "0823da8b7277f8b623746d57c0bee75fda02e4c832fe57843e644d0fe633abbc",
+      "git_mode": "100644"
+    },
+    {
+      "path": "LICENSE",
+      "byte_size": 1070,
+      "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+      "git_mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "byte_size": 14589,
+      "sha256": "9b7be460027bf53c29f628eee72dceeebb83e52dd5e94a1b6f9828a64c579198",
+      "git_mode": "100644"
+    },
+    {
+      "path": "RELEASE-NOTES.md",
+      "byte_size": 108999,
+      "sha256": "fbe2d94c8b823a448c2b878fa4767a4164c3943de2b8e7be2a46463d94eea6ab",
+      "git_mode": "100644"
+    },
+    {
+      "path": "assets/antigravity-logo.png",
+      "byte_size": 16690,
+      "sha256": "d9eb1f1893e686de4afc7a8305d1e7a125fdf9df3741a28b2aa0999005e60a3a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "assets/app-icon.png",
+      "byte_size": 48231,
+      "sha256": "b7477eb39b5109617fe37e51dd65d8bdd8dff6c40fda49adfbc21eec445777ee",
+      "git_mode": "100644"
+    },
+    {
+      "path": "assets/superpowers-small.svg",
+      "byte_size": 1733,
+      "sha256": "54a632d9ee6197ccbc10d43d42217e23d08375bea63ba8eb4b6af757c1535038",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/README.kimi.md",
+      "byte_size": 2691,
+      "sha256": "915b112731bbcb635885ed1c5f24a36b43248bc18689fa253bb4f89c937c6585",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/README.opencode.md",
+      "byte_size": 8758,
+      "sha256": "7eebb57660c2e6f6c205643a752e4e26b1f4aae2a8d8f92d16b38ab637980e8f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/plans/2025-11-22-opencode-support-design.md",
+      "byte_size": 8831,
+      "sha256": "4688cb2e4bafa7e6124dd811be57c8873bfb4b8cccb95ddbd7032557a9cfd10b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/plans/2025-11-22-opencode-support-implementation.md",
+      "byte_size": 27539,
+      "sha256": "2cc68cc29ee1174e13a65739b004f2346911a0d89a20744930f9f5b81963b4f3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/plans/2025-11-28-skills-improvements-from-user-feedback.md",
+      "byte_size": 21033,
+      "sha256": "cce0b2e951209ac7d555fcbacfc858d8069b4036019d44dd95bb4334afaf2e65",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/plans/2026-01-17-visual-brainstorming.md",
+      "byte_size": 15107,
+      "sha256": "2ff9c06d8c7cf650becb588d74507c5681c55844c61e21160a290cbe26d41ca4",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/porting-to-a-new-harness.md",
+      "byte_size": 52602,
+      "sha256": "f30e91289a3f4a11ce529b67ecc081e03be1d1d906628d645618e8129e83f519",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-01-22-document-review-system.md",
+      "byte_size": 8999,
+      "sha256": "92875a4d7db7acef7737ace512ed5a6ae29ab76aff421633276a4a824c5d5cf7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-02-19-visual-brainstorming-refactor.md",
+      "byte_size": 18804,
+      "sha256": "fbc67c4e7c5e42ff6e8e647951b749a2610ca2e13639903867258032c175bbbe",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-03-11-zero-dep-brainstorm-server.md",
+      "byte_size": 15576,
+      "sha256": "d1e3b19e1111cab0a113519a9d2d9e881080c5fe13c3227e6c22fa88d08dc11d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-03-23-codex-app-compatibility.md",
+      "byte_size": 19177,
+      "sha256": "28b0335e97ceea066ab2eefa9a02eea6bf30d3e580788ce462976efce13dc709",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-04-06-worktree-rototill.md",
+      "byte_size": 29210,
+      "sha256": "98d21b8bbbee1d7359aaf65ba74a9f1313d9f5114000613301a00244a415f61f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-05-06-lift-drill-into-evals.md",
+      "byte_size": 48218,
+      "sha256": "3b1b5c8748dde0754872181631ef8b6188d0221b2723106ab2a82d2b9290accd",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-05-07-pi-extension-and-evals.md",
+      "byte_size": 5748,
+      "sha256": "887dda265dc5f61ad4a04b9d0da98c059f6d93d08ff79180afbdafa7a000d75e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-06-09-sdd-task-scoped-review-dispatch.md",
+      "byte_size": 28766,
+      "sha256": "1597b91dbf9f8113533c6da8410607c5ac6c47db92b043a1284fff075b037aa8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-06-09-visual-companion-issues.md",
+      "byte_size": 18930,
+      "sha256": "bf939ca1e1398f54e1950193299084836e45767cb00735342e3d7c31ff1fe31e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-06-10-visual-companion-auth-hardening.md",
+      "byte_size": 23632,
+      "sha256": "7387fa4ddbc9bf071088372802c9aed6e44b224875291d2309007d76929af2f2",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-06-11-visual-companion-final-hardening-fixup.md",
+      "byte_size": 36149,
+      "sha256": "5604d33566ba5ca9940924819892a6d3f095a8704e2705e3fcc64a23334ca2f3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-07-06-sdd-plan-scoped-workspace.md",
+      "byte_size": 48630,
+      "sha256": "2d1b484cd2a4ead41fd5be842ccbc4c114b7b5eb52135c79190a6f756acbfd39",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-07-15-sdd-fix-loop-redesign.md",
+      "byte_size": 77641,
+      "sha256": "83189840f8591276c481187dc742f99f3e6add14eec0f7a782b5150a89024648",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-07-30-codex-efficiency-fixes.md",
+      "byte_size": 52609,
+      "sha256": "78e7b8cd163ee78ac16a9ba9fbfffe3ae98b7711c092d75c7283bd325fdf42f7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-06-hermes-version-bump-wiring.md",
+      "byte_size": 9551,
+      "sha256": "3a9669467c0db792fb1465ccee38e086349b8415aa7077e1d6b8633f47eab208",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-27-diagnosing-superpowers.md",
+      "byte_size": 76309,
+      "sha256": "a8a57533a032af65e649a63b9f0f9a306913cc319d3638ec609befcb6c77b7fd",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-06-antigravity-marketplace.md",
+      "byte_size": 27810,
+      "sha256": "5948b389d7c0b263d2b3175a52fbc32790f6c5d5056e430bb7ae9cc11a76a10b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-01-22-document-review-system-design.md",
+      "byte_size": 4723,
+      "sha256": "19dd839168b9e4a072985e8941aa3ae7cf9101357111620755d50dbeb1bea04b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-02-19-visual-brainstorming-refactor-design.md",
+      "byte_size": 9445,
+      "sha256": "f27d0f9c33cc4f34101fd676d48e73d6259e6cd4e1b3adc477ea81f4c7557af7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-03-11-zero-dep-brainstorm-server-design.md",
+      "byte_size": 6021,
+      "sha256": "8f29bac7d4df2b51062c005fe4d591140f1da3ab2030b28537df6f964637b9e9",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-03-23-codex-app-compatibility-design.md",
+      "byte_size": 13369,
+      "sha256": "f351216f0b8abb5f08a9209d71ec3c218c79b1ba9d6a1c68aec990ef00e31a53",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-04-06-worktree-rototill-design.md",
+      "byte_size": 20120,
+      "sha256": "757ce61bbcd16dcb8f61fa69778ca7a3b1d26f7a11a0fcea3d302fd99a52ebae",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-05-05-platform-neutral-config-refs-design.md",
+      "byte_size": 4886,
+      "sha256": "7a3c5e5fb77a3f8a500e9406283653cfee5edf1b98e58d5f267c5f21905eee19",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-05-05-platform-neutral-prose-design.md",
+      "byte_size": 6038,
+      "sha256": "d55fa30a3b1422f8364a81f49c755ada9cc792b2cc10193b1dbd43c551918c19",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-05-05-platform-neutral-readme-design.md",
+      "byte_size": 2100,
+      "sha256": "63eb346415386c6850832f4b7414d03570a033eaf37de0b60d2ec4834169896e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-05-06-lift-drill-into-evals-design.md",
+      "byte_size": 21059,
+      "sha256": "fac3785f6f779bd899a6e93bcd60a934b4946ce4f7e8b6129d7910979650a6a1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-09-sdd-task-scoped-review-dispatch-design.md",
+      "byte_size": 17835,
+      "sha256": "08b6b77be0d3b95e1d19a3dc320b93bba52917ca9beb0084fd74ecd75c015b59",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-10-positive-instruction-redesign-design.md",
+      "byte_size": 10590,
+      "sha256": "3a87b9e873728a3a4331437eb90f9fc5f4c9d7d0b88a931cce2bc3bda041b68b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-10-strict-cost-sdd-design.md",
+      "byte_size": 15315,
+      "sha256": "e8865d184479ffd4f2fe2c3072bf6a2b70179bbb4565cd6cefcbcb127c9f9b28",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-10-visual-companion-auth-hardening-design.md",
+      "byte_size": 8314,
+      "sha256": "8d97d0384c61c0400fb67429a4384ad989bdc11953cce160069c368ac1f7e362",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-11-visual-companion-final-hardening-fixup-design.md",
+      "byte_size": 12956,
+      "sha256": "78c4fbc2b609b1fe3ca0d7aba0f4d800511baf069355d25b37da5cf957dc0e7c",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-07-06-sdd-plan-scoped-workspace-eval-results.md",
+      "byte_size": 24547,
+      "sha256": "c4d2f3f086648ee6b949fd0ed999dd7b0a3a8d45ba290b2024389c66b2ed95b7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-07-06-sdd-plan-scoped-workspace.md",
+      "byte_size": 10210,
+      "sha256": "301328cb8dec833dc35e05e90b4c10a6e67ebd915b33a3a5d34f83927094815d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-07-15-sdd-fix-loop-redesign-design.md",
+      "byte_size": 10963,
+      "sha256": "9ed33fe2821fd9d61e198c03e0377a9151294737a6ea34074637c1eef98c1a06",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-07-30-codex-efficiency-fixes-design.md",
+      "byte_size": 12583,
+      "sha256": "6a6f81dcea03ebb8ffa710536fc92faab285c7bc894430c3348eb0bfa3fea926",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-08-05-hermes-version-bump-wiring-design.md",
+      "byte_size": 2196,
+      "sha256": "f649e3afbd3a14df4c1ac5bd1942ffb4846129836f20b5f2aa3263fd3c19ed69",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-08-27-diagnosing-superpowers-design.md",
+      "byte_size": 27042,
+      "sha256": "da21af32ea629de17c3221f08dc4825c0f26d7bea4902f217eba9e5caf7b966d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-05-brainstorming-rebuild-design.md",
+      "byte_size": 7480,
+      "sha256": "a15a0ceb2df039469ea15b8f66d001782e1b2c1d0690c0891070ac11389870a3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-06-antigravity-marketplace-design.md",
+      "byte_size": 8848,
+      "sha256": "db4b3e15709b9ce2b0c40a59c590a5f63ae551b28f6a1104df3306d1d542ab1d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/testing.md",
+      "byte_size": 3045,
+      "sha256": "2959880663be4abecbcf11331e64e435cfadffae2c9e2fb24eb5509224f51f30",
+      "git_mode": "100644"
+    },
+    {
+      "path": "docs/windows/polyglot-hooks.md",
+      "byte_size": 7119,
+      "sha256": "2ddf6e3dba3de202fe5bca3d6ea26f308a0a27be8e785d10842f26cfed2f644b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "gemini-extension.json",
+      "byte_size": 187,
+      "sha256": "c8b2431e50b1fb626931d9e36a2fb0e00e4c757c430a936db5f1b80820f11d14",
+      "git_mode": "100644"
+    },
+    {
+      "path": "hooks/hooks-cursor.json",
+      "byte_size": 137,
+      "sha256": "53d8ceb3ff5d8bb1c4f283f238cc868b8c1af22e40a3ac30f6d6e4173effefbd",
+      "git_mode": "100644"
+    },
+    {
+      "path": "hooks/hooks.json",
+      "byte_size": 334,
+      "sha256": "47fd72cc8bedf31c72702b35b4ed7bab670294d658c4ce518330337525a3798b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "hooks/run-hook.cmd",
+      "byte_size": 2996,
+      "sha256": "d1fcecfe19df2d083994803f73417710f745bd96c0938f594f87096005b1e403",
+      "git_mode": "100755"
+    },
+    {
+      "path": "hooks/session-start",
+      "byte_size": 3938,
+      "sha256": "5c15e62a90ed13ad8e4b3561148c54c26c6ee28b41ec3a55a241f68b400d886d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "index.js",
+      "byte_size": 536,
+      "sha256": "f0132fd5339befeb99ba903b1619fd9530969e5b4a1ea8cecf0b0a7f0213a099",
+      "git_mode": "100644"
+    },
+    {
+      "path": "package.json",
+      "byte_size": 433,
+      "sha256": "cac93fa9fd478b35465e56b9df4fbf91909f78c8810070f23c202c7cb5474656",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/bump-version.sh",
+      "byte_size": 7639,
+      "sha256": "76dc971d2bb5d8b322eeb89b1d181f983b37f169a92bdf9883517fc746f657e8",
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/lint-shell.sh",
+      "byte_size": 4088,
+      "sha256": "aa34cc2dad4b130231bcf21fdd18f3f91e8fd7ab80d88a82a13e1395f32756f8",
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/package-codex-plugin.sh",
+      "byte_size": 10338,
+      "sha256": "2541617b86519273428d12d18a5f7ec852ac39cfdec74622c01ce71a504bb80d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/render-antigravity-logo.sh",
+      "byte_size": 2027,
+      "sha256": "48a8d329a7e048f5dba229bdb688f71bea7c9feaa1f139176d693ced4eccb9da",
+      "git_mode": "100755"
+    },
+    {
+      "path": "scripts/sync-to-codex-plugin.sh",
+      "byte_size": 15097,
+      "sha256": "90b2117068f55fa095960d1f2c60c389a1b3131958bd132617aabdea49b52ec5",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/brainstorming/SKILL.md",
+      "byte_size": 10073,
+      "sha256": "6ee10d1481b8a2580d5336ff66c5c08acc9d4b251b13bbc3bfd31be99c261d43",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/brainstorming/builder-check-prompt.md",
+      "byte_size": 881,
+      "sha256": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/brainstorming/scripts/frame-template.html",
+      "byte_size": 8094,
+      "sha256": "6a8a4e58bd6a44b904e2e3c57de774481d909204597e1498de53f1b2fecc4c4e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/brainstorming/scripts/helper.js",
+      "byte_size": 5615,
+      "sha256": "43c6d69954a46ec34a2a262bcc62a9a7e83e839c739f199cb72646d397c686e3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/brainstorming/scripts/server.cjs",
+      "byte_size": 25699,
+      "sha256": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/brainstorming/scripts/start-server.sh",
+      "byte_size": 6908,
+      "sha256": "a4e5ae84275bcaacd2f84345afeabe59cf7b00ba080e123da7cc1fb226f12847",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/brainstorming/scripts/stop-server.sh",
+      "byte_size": 3263,
+      "sha256": "0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/brainstorming/visual-companion.md",
+      "byte_size": 13413,
+      "sha256": "6ffcb038b53254bd31debaa15e12dcd4ff24bd63d690e0b644ac6396701cf2e2",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/SKILL.md",
+      "byte_size": 6904,
+      "sha256": "5a652f8132cc901eb5ca61f89157839f87a2f20aed037fc7a2b51051bc37cd19",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/analyst-common.md",
+      "byte_size": 1582,
+      "sha256": "88801c36070be2a54a8a9a29632b01ab21db053e2e76ee49b5252a9b74ca4090",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/cost-and-time.md",
+      "byte_size": 1640,
+      "sha256": "fe97a66d4db3b436816ef82694bda413b522b3a862dd41978da01e358fffecc4",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/plan-adherence.md",
+      "byte_size": 1637,
+      "sha256": "1dcbab82033598a2e9c9ee42e950d4b1822d2c871c02cef9e102cdd5cbbda113",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/quality-evidence.md",
+      "byte_size": 1476,
+      "sha256": "749d11cf678f379ed77a29274cad456634e0284aa523639a1a214a9f2b986eb1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/repeated-work.md",
+      "byte_size": 1469,
+      "sha256": "895027f2dfa4b1b8bcdb7ac9aec8d45a80bff212fad6ec6cad5ab38fa68322f5",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/request-conflicts.md",
+      "byte_size": 1011,
+      "sha256": "e800e38d8b7752c212c76c5c3ed75cd78b749684263ea0c313586f26af6f4b5c",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/scrub-audit.md",
+      "byte_size": 1363,
+      "sha256": "5cc48f05a7f81f5f7e05e0c7ceafc0fb8774bcaf75fe88dcb5c7e408026c70ad",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/scrub.md",
+      "byte_size": 1471,
+      "sha256": "854cb3320cc5377b493cea2f72519d67983464882db68a0f408a7d0a0f040b8c",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/similar-session.md",
+      "byte_size": 1711,
+      "sha256": "b190f713b463df2bb5ec3914647e204074d1bd50643a53159db6d13cace916c1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/skill-timeline.md",
+      "byte_size": 1646,
+      "sha256": "45d604d583b57a77b9033eced8eb875ef342af70fcd66cf7d15c6dc89964890f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/prompts/stumbles.md",
+      "byte_size": 1330,
+      "sha256": "1f2d1f048aff7b8b400006301f1ce8c232ecc7e9d5f705af27a849b2c03ea2e7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/references/context-safety.md",
+      "byte_size": 990,
+      "sha256": "e6be2bd3495f454d4bedee9484d728d245d1fa656e11fc4ceec5693c16e4730a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/references/github-issues.md",
+      "byte_size": 1644,
+      "sha256": "a656f5e15b21c7a200c39c038f5ede74b9d6ea3ceeb90f39af7e930c8d8424d6",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/references/redaction-policy.md",
+      "byte_size": 2243,
+      "sha256": "96b16f47074838fe2d7e609577d6f8b0ad460f8378b281a3f96ee23cb5a08bde",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/references/session-discovery.md",
+      "byte_size": 1859,
+      "sha256": "6d1dced083e5d978448a78df298cf515531b0eb39b2854a4a2afbffeb69a7435",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/templates/bundle-README.md",
+      "byte_size": 3672,
+      "sha256": "2e6ddc6b106028d5ebd00a50ad93a77111d675c219ee1273cd0857869e8d51ec",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/templates/case.md",
+      "byte_size": 2983,
+      "sha256": "597892462be83bc478536ec91f7c285f6dd25d119c560734a3a180fe8471301d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/templates/issue.md",
+      "byte_size": 1851,
+      "sha256": "8f28dbfe60602f77dda76d81815cb4e2dce7d3e2a93348890e1581be8310ac1f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/diagnosing-superpowers/templates/report.md",
+      "byte_size": 2359,
+      "sha256": "38295d0fd785e8608f330815c59ebd7047942002ec7085aecbed54681f56b0c1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/dispatching-parallel-agents/SKILL.md",
+      "byte_size": 6078,
+      "sha256": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/executing-plans/SKILL.md",
+      "byte_size": 20405,
+      "sha256": "f38e8f2ddcf079f65493adc713c1fed78421dfaf5f4dbf6b3a6b2b1d95466e71",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/executing-plans/scripts/task-done",
+      "byte_size": 1692,
+      "sha256": "d0d4f2397c85a4426443ea955e699ef12568b41b408ec6122d4ec2433ee3a5f6",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/executing-plans/scripts/task-start",
+      "byte_size": 963,
+      "sha256": "f833693c8fce3700fc9f841562d80f8015cd40f652c168a3405ac3e46947a1fe",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/finishing-a-development-branch/SKILL.md",
+      "byte_size": 7781,
+      "sha256": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/receiving-code-review/SKILL.md",
+      "byte_size": 6203,
+      "sha256": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/requesting-code-review/SKILL.md",
+      "byte_size": 2974,
+      "sha256": "2180e14a448e9410bec88e6646a2d1f0ce7fdd58de27388c1e052e929679d2bc",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/requesting-code-review/code-reviewer.md",
+      "byte_size": 6449,
+      "sha256": "82e370be6b3447523816286195571e4216ba56ba1ad6ad0e87862294c4c78dcb",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/subagent-driven-development/SKILL.md",
+      "byte_size": 32577,
+      "sha256": "8dde5589ee083fb4999106d116f01c8fdaf3116a8a9813fdedeb80329de49046",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/subagent-driven-development/implementer-prompt.md",
+      "byte_size": 6335,
+      "sha256": "81dd9d5a3fb0b09b96b5829f03b9796842f3199ef7591d1ba1c2db2a515f64d0",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/subagent-driven-development/re-review-prompt.md",
+      "byte_size": 4761,
+      "sha256": "0828a5e9cbb12ba49f14621dd8c3953c48c0fc383e75bb5494f055ed0d6d824f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/subagent-driven-development/scripts/review-package",
+      "byte_size": 2029,
+      "sha256": "f9275175b2276b1d5fdb1bae0bedaadd2a950659b7c6f311ea37ff85e1861b1f",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/subagent-driven-development/scripts/sdd-workspace",
+      "byte_size": 3684,
+      "sha256": "4fd9770e7a49b6bde488c0e92bac1b3bd01fcbdaf8f06b6c4efbe3a1abd99f86",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/subagent-driven-development/scripts/task-brief",
+      "byte_size": 1322,
+      "sha256": "cc563538e09abf719b34ddf4b2fa7a65cf3b301729039dbfa923cb060f729146",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/subagent-driven-development/task-reviewer-prompt.md",
+      "byte_size": 9031,
+      "sha256": "bfed55c8f19d0ff6ed57b0fe09127c92890e9311c6c73917129598826bf9ebe8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/CREATION-LOG.md",
+      "byte_size": 4257,
+      "sha256": "c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/SKILL.md",
+      "byte_size": 9530,
+      "sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/condition-based-waiting-example.ts",
+      "byte_size": 5054,
+      "sha256": "40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/condition-based-waiting.md",
+      "byte_size": 3516,
+      "sha256": "e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/defense-in-depth.md",
+      "byte_size": 3650,
+      "sha256": "1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/find-polluter.sh",
+      "byte_size": 1986,
+      "sha256": "dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/systematic-debugging/root-cause-tracing.md",
+      "byte_size": 5321,
+      "sha256": "75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/test-academic.md",
+      "byte_size": 653,
+      "sha256": "fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/test-pressure-1.md",
+      "byte_size": 1900,
+      "sha256": "0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/test-pressure-2.md",
+      "byte_size": 2283,
+      "sha256": "b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/systematic-debugging/test-pressure-3.md",
+      "byte_size": 2692,
+      "sha256": "96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/test-driven-development/SKILL.md",
+      "byte_size": 9578,
+      "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/test-driven-development/writing-good-tests.md",
+      "byte_size": 8268,
+      "sha256": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-git-worktrees/SKILL.md",
+      "byte_size": 6813,
+      "sha256": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/SKILL.md",
+      "byte_size": 3192,
+      "sha256": "82c5c8866ad7f5dd4440ce66bd7806ba48a2f13771beae5cf112e53f08fe36ba",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/antigravity-tools.md",
+      "byte_size": 1495,
+      "sha256": "4880f6de3da4e32f9659ebe7a72b9e0ebfff04e028c2ed96173f86d0387a04c0",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/claude-code-tools.md",
+      "byte_size": 1469,
+      "sha256": "21479a3fee27448cab8748a3b5687e53bb257883bda9c070426f9a1ab5cebf1b",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/codex-tools.md",
+      "byte_size": 4762,
+      "sha256": "1a38ad9b188c393052f58d95657a1c35ea6aafc8b5a27f198f3922912f70bbe7",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/gemini-tools.md",
+      "byte_size": 4598,
+      "sha256": "62b9157bcb0ee3c6784e3d0da0798ddfa5872f9e0c34bea48f3079dabea71965",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/hermes-tools.md",
+      "byte_size": 1964,
+      "sha256": "e2185c976a3c87503910e05e2aea58cc89bc8e569bb624b93df9958ac47a9190",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/muse-tools.md",
+      "byte_size": 1908,
+      "sha256": "5a1da5c575fe18456ca71cd47ebfd8a38c745f8d82a67fe64d5b83080000eeb3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/using-superpowers/references/pi-tools.md",
+      "byte_size": 1242,
+      "sha256": "703dbc83d23ecab9c6f388460c38abc482e9dee2fe6772a8c7a255152ad3a4d5",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/verification-before-completion/SKILL.md",
+      "byte_size": 3646,
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-plans/SKILL.md",
+      "byte_size": 10335,
+      "sha256": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/SKILL.md",
+      "byte_size": 26623,
+      "sha256": "bbdfe742f853562e643a3d40d64476359d47881e39cef80a189283fa26d11ab9",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/anthropic-best-practices.md",
+      "byte_size": 46197,
+      "sha256": "217629b356c09c9bd11017c9788e8fc654ca1b32c92d4a51cd490e16dd65e59a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/examples/CLAUDE_MD_TESTING.md",
+      "byte_size": 5423,
+      "sha256": "0b379a3415e185d3c434b3ad283d8aa132f3022c2a4f210f168865b5986bcef0",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/graphviz-conventions.dot",
+      "byte_size": 5970,
+      "sha256": "e2890a593c91370e384b42f2f67b1a6232c9e69dddea7891a0c1c46d7b20b694",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/persuasion-principles.md",
+      "byte_size": 5901,
+      "sha256": "a51bc9bf75189ea73a27b3fb504a2fdfdb966fb1f7f1cdf03203230a216ccc03",
+      "git_mode": "100644"
+    },
+    {
+      "path": "skills/writing-skills/render-graphs.js",
+      "byte_size": 4968,
+      "sha256": "c7f412cc629461c4d10287e668731874c0497707023e3e3f74a5355eb2cee196",
+      "git_mode": "100755"
+    },
+    {
+      "path": "skills/writing-skills/testing-skills-with-subagents.md",
+      "byte_size": 12558,
+      "sha256": "c711346852c911b24a84aa161e0cff06a4cd7f4e2fa9e9c0a266cead5afcbade",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/antigravity/run-tests.sh",
+      "byte_size": 319,
+      "sha256": "76355b01132d4f27cc5545c15926eb0c3614d38db2b5d6988a2d818918d9eaf1",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/antigravity/test-antigravity-tools.sh",
+      "byte_size": 1975,
+      "sha256": "c38a501650f5ba63337514044083636998824749adb4c564431253f3cc66254c",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/antigravity/test-logo.sh",
+      "byte_size": 1603,
+      "sha256": "d7d133df78b917bf00b24c93be19f7b21e185dbcb6d475542993eb3d5c0f3cc3",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/antigravity/test-plugin-manifest.sh",
+      "byte_size": 4804,
+      "sha256": "627d97c59d806a6d495e54dff5dd57447eba21d8a3293251b472898f28268c12",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/brainstorm-server/auth.test.js",
+      "byte_size": 12084,
+      "sha256": "8efa43628b582973dcc543c0768e91066cf9834292e2e724657c6801b63df062",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/branding.test.js",
+      "byte_size": 12213,
+      "sha256": "b116f645b46130a3a58867493863a1398cf5426375d695203c858c95eb5e8d02",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/browser-launcher.test.js",
+      "byte_size": 1768,
+      "sha256": "ffb9ccecf27968b9359049ff96b50725669b1f86863f88b583b9aa0c3aa37c94",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/helper.test.js",
+      "byte_size": 8240,
+      "sha256": "9917fc944e8c5594430ba2600035ff5fd8212119b9cae2d62c75f5725de94061",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/lifecycle.test.js",
+      "byte_size": 23089,
+      "sha256": "686e19a12c6ba9b3003f4dedf840161b05f5c42dfb87c49a6b9c8abc596f1156",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/package-lock.json",
+      "byte_size": 861,
+      "sha256": "80f45a9d8857e27d9363d47789284a26d13fb47388fa8596ef0db7207e6d7c10",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/package.json",
+      "byte_size": 374,
+      "sha256": "d785483894bfedbccf9731fd7ed52f959973f62dc9c42a8a7407fc7779d220c8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/server.test.js",
+      "byte_size": 24805,
+      "sha256": "87e23a66d4ef57c9621ed6a479383cefa530133ec9c12d71b2dc44e11fc554e9",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/start-server.test.sh",
+      "byte_size": 3099,
+      "sha256": "fb0c928e206fbd6a0fe77e750198d71ae0c331e361b13e9a8b8742cdb22302b5",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/brainstorm-server/stop-server.test.sh",
+      "byte_size": 6346,
+      "sha256": "35e150e95f0e97d50470f2c0a30bc7c9c8c5cb7721c53dcff887b430067490db",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/brainstorm-server/windows-lifecycle.test.sh",
+      "byte_size": 12043,
+      "sha256": "7dc8e09edfe0a4cc34550fdb0e5ae5117758991d490756971be51c88e4f5908d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/brainstorm-server/ws-protocol.test.js",
+      "byte_size": 15002,
+      "sha256": "abd0a10eaffe4e30a9918c79c7692775db36c8a3e132e04d52ec06d6cddaa132",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/claude-code/README.md",
+      "byte_size": 4724,
+      "sha256": "df8cc7a1709b5fd881f41f6e7afc180f1b686c14b97624c27e4957a174c09911",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/claude-code/analyze-token-usage.py",
+      "byte_size": 6733,
+      "sha256": "b3b124b975086e66540dca1328d7b6b75416450b0c93fc246f0d7d148fc2394c",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/run-skill-tests.sh",
+      "byte_size": 5334,
+      "sha256": "a7bffa447f489be5a9507114027ddcdb94409eba3156df88c9338307710502a4",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-executing-plans-scripts.sh",
+      "byte_size": 6093,
+      "sha256": "4bb8ac69cd96add9d524c5d9d04726853f4e82810aefcb87fd8965d9a55cbc76",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-helpers.sh",
+      "byte_size": 5438,
+      "sha256": "b06a890c9d371195d8f256b1227607dd32ad28831658be1033756cc8dbcd86a7",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-sdd-workspace.sh",
+      "byte_size": 16039,
+      "sha256": "dd258732aebae183b0019d480422df661468b7f3664025d3960e0bc5fcb6385d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-subagent-driven-development-integration.sh",
+      "byte_size": 10779,
+      "sha256": "0794d17e3cc5d8a64c07a6c181538e1142819b86382d171f677510cfe6a3f722",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-subagent-driven-development.sh",
+      "byte_size": 5511,
+      "sha256": "37e9a1fbb20f9f6ca2e7eb62f16b4b04c90da2874ec48ec3d2cc5c73ed99155d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-worktree-native-preference.sh",
+      "byte_size": 6680,
+      "sha256": "1c0a94fb097ad33186bb7ea2b0321b11d8ba92ed8c6ef61464a2246eec33acf6",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/claude-code/test-worktree-path-policy.sh",
+      "byte_size": 2546,
+      "sha256": "3498f973a9cf288f2959b7a02fc3acea09ee11650b46d689aef81b394f8ab85c",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/codex-plugin-sync/test-sync-to-codex-plugin.sh",
+      "byte_size": 24818,
+      "sha256": "df2dd25436dd61f79912bbd36b76e5921c6cbdef3f12941d4a102d35babbec13",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/codex/test-marketplace-manifest.sh",
+      "byte_size": 2889,
+      "sha256": "9c5afb24318bd959606f5063f444042e08e6fc2c6ff8c4988760476021e4ec90",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/codex/test-package-codex-plugin.sh",
+      "byte_size": 9650,
+      "sha256": "bbf76d50eac33b60d73318946bc1418a6e6c6d52cdd918f39c7b18b8eaa0b0f4",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/devin/test-devin-plugin.sh",
+      "byte_size": 2610,
+      "sha256": "e156be13b2e902449ef8bd1836b9dc60a7fc5f2f670896f4faf621d9a1f3a6e4",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/diagnosing-superpowers/test-skill-structure.sh",
+      "byte_size": 5449,
+      "sha256": "35baf007e9a744621c6d374200cfac3b597a5b969bbf824178975257f239854b",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/action-oriented.txt",
+      "byte_size": 173,
+      "sha256": "4ee13db41ce891b5b328f8ad5284e516253f87dc65307df0e60a2713a47442d1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/after-planning-flow.txt",
+      "byte_size": 551,
+      "sha256": "7da11dd7918b083c43087cd21e241d3b397d5488ba1e06bebed74488c4827d22",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/claude-suggested-it.txt",
+      "byte_size": 498,
+      "sha256": "cb46492d9f905ebf6098aa6d0884f046a1b863b39036e5ec9a3244991b758d6f",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/i-know-what-sdd-means.txt",
+      "byte_size": 366,
+      "sha256": "64f33d0b328471c800541e268996a91e360d625bfe151b476b65bb64f0f1cd8d",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt",
+      "byte_size": 119,
+      "sha256": "601301c1da6e138427c5c1b18acf34b3931bdd08397c3aec7bc94bec30d5c606",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/please-use-brainstorming.txt",
+      "byte_size": 73,
+      "sha256": "de9508ffad9e29ee8ddda26ed9403b4a650e1081df39800edb6b56a6a3a859dd",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/skip-formalities.txt",
+      "byte_size": 171,
+      "sha256": "b4c1fc115fc67d9919a29db6d8ceaa57a41933bde343168bd0858a62cfe11c51",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt",
+      "byte_size": 36,
+      "sha256": "c2499520cb588008437148facc965800e4a302baa1cc4d726f5b02bfcfc5f3e1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/prompts/use-systematic-debugging.txt",
+      "byte_size": 52,
+      "sha256": "4aa7a8da6f68bb22d2b1fb66aeb26c1bed6fdf86d33d2d6f7a9752334856a990",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/explicit-skill-requests/run-all.sh",
+      "byte_size": 1977,
+      "sha256": "b657ef562b6ce3d02b3422eb5ab8571be5545525249088034ab36c27343b95cc",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/explicit-skill-requests/run-extended-multiturn-test.sh",
+      "byte_size": 3407,
+      "sha256": "1004578e3ef68d6fda8646c9257d27dd4ca30c4c1bdc986a50fbcb929ea0934d",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/explicit-skill-requests/run-haiku-test.sh",
+      "byte_size": 4042,
+      "sha256": "27b92722271fd25dfcad9b04e8c45b81e2a51a51005c3bcf13dd9d5a70567d01",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/explicit-skill-requests/run-multiturn-test.sh",
+      "byte_size": 4564,
+      "sha256": "dc22f0b1ed0d367811ecf046c942430d15e87f4b8b2b4cc8260d60e00bee6ecb",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/explicit-skill-requests/run-test.sh",
+      "byte_size": 4327,
+      "sha256": "841f1d014f231c84f441cc6b91f388cc3e9e788012e6d36f5e78406c1f4c9b49",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/hermes/__init__.py",
+      "byte_size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/hermes/conftest.py",
+      "byte_size": 1036,
+      "sha256": "6cf5e434b124d912e1b53b4e6c1287f72c9af8d60aa01e8b49722c98e8a41dc8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/hermes/test_bootstrap.py",
+      "byte_size": 3341,
+      "sha256": "a4aaeb394779f3d22106866bfe67723301a5cf317dfad7a1386994eddd7a3031",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/hermes/test_plugin.py",
+      "byte_size": 6923,
+      "sha256": "95c48697239d0fe31d60168419fd145c2efad0f210024b307910ab856be46790",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/hooks/test-run-hook-cmd-windows.sh",
+      "byte_size": 8452,
+      "sha256": "1630ca0accde617b06cac968d821f5420ec124672a2d7b79eb2bc81c39b94154",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/hooks/test-session-start.sh",
+      "byte_size": 10082,
+      "sha256": "036c13ac48192e459c6ad327614161670f8b142fcf70e4e670d05c43775a54ad",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/kimi/run-tests.sh",
+      "byte_size": 127,
+      "sha256": "fb53a9ce91ae119146764ef2d55c63a5d20b86198e2ee08759fbae8194177ff0",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/kimi/test-plugin-manifest.sh",
+      "byte_size": 2301,
+      "sha256": "d7ca4db2e67c8611d3d1fe1fbf28fe41a33b187155563f1a553212df04250aaa",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/run-tests.sh",
+      "byte_size": 4592,
+      "sha256": "b2f2067cfefa61aec22da47686dcc7b60e4de16bca439d1f3e4631d71ad78054",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/setup.sh",
+      "byte_size": 2864,
+      "sha256": "0e8600fa5e56d7613f41d19732601397d2c18087a71da2801cc53443756a6348",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-bootstrap-caching.mjs",
+      "byte_size": 9837,
+      "sha256": "7966d45d3bfa281679c917c03704824ae9752f2e624173b598baaea961bebafa",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/opencode/test-bootstrap-caching.sh",
+      "byte_size": 1060,
+      "sha256": "b13d826fdae77feaf922f4009f544d0ad51ce722258dee997b252f76af70330a",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-plugin-loading.sh",
+      "byte_size": 2589,
+      "sha256": "41389f92e160766cfb27bfd15849e3ef546427444f88d241506915044209bed0",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-priority.sh",
+      "byte_size": 6994,
+      "sha256": "123a82b72f22a5a0d1be2c6cfb898bf4d8d772ee4c7ba2f4540562a1b62a0902",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-session-bootstrap.mjs",
+      "byte_size": 9235,
+      "sha256": "843f69300ee5f93f5ec9a8cedf7467427cc254f91a6d21e4b4ddc15f849c3aa1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/opencode/test-session-bootstrap.sh",
+      "byte_size": 181,
+      "sha256": "8dd9605232ac6030f052ab0102fcea6109dfe6a44e74a2bbe15fd6eb450fe7db",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-skill-registration.mjs",
+      "byte_size": 9176,
+      "sha256": "779ba75046c2860096e232b5efa298c2073b459234e7279d87510e10fdeacd79",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/opencode/test-skill-registration.sh",
+      "byte_size": 899,
+      "sha256": "0d01ec62a39b3d996ca8c3160a93e7d5f0bc3591941a8ee6d48f65dd61eddd28",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/opencode/test-tools.sh",
+      "byte_size": 3383,
+      "sha256": "ae8bfae51fd2d25b9659177ec257c0551bc521d7f9e7c60c34110497b501e182",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/pi/test-pi-extension.mjs",
+      "byte_size": 5828,
+      "sha256": "0f84e8fe4190575e907a109e3b2540a21832ddac4f1bdb76f1074489f4f605c6",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/shell-lint/test-lint-shell.sh",
+      "byte_size": 4719,
+      "sha256": "e777907226ed8614fe1cbc06afd538e223e4081c368757b26a5f77dfb4355b40",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/systematic-debugging/test-find-polluter.sh",
+      "byte_size": 2609,
+      "sha256": "7c5ae1adb7c6e292b73eccba6ba442501c442aefe8c883a94c9fdd809d592cea",
+      "git_mode": "100755"
+    },
+    {
+      "path": "tests/version-bump/test-bump-version.sh",
+      "byte_size": 2864,
+      "sha256": "9979d56389d953449cd1bdb93017e1f9abbab5f5522e80e9b91dcd6a00baf820",
+      "git_mode": "100644"
+    },
+    {
+      "path": "tests/writing-skills/test-render-graphs.sh",
+      "byte_size": 2660,
+      "sha256": "e758c2e751fcfa73ceaeac7114251d48cd7ece167ac535dd765c3f9d95a6a9a9",
+      "git_mode": "100755"
+    }
+  ],
+  "excluded_files": [],
+  "total_files": 238,
+  "total_bytes": 2068598,
+  "overall_sha256": "73583ea8235872526381dcc3871028193a2b625418ed5d0561ce39b0f4d04653",
+  "performance": {
+    "duration_ms": 215,
+    "git_plumbing_calls": 4,
+    "stat_calls_count": 0,
+    "bytes_read": 2293760,
+    "bytes_written": 2293760,
+    "cache_hit": false
+  },
+  "sealed": true
+}
