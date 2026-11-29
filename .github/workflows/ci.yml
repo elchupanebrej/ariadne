@@ -136,6 +136,8 @@ jobs:
           if-no-files-found: error
 
       - name: Generate CI pass evidence
+        env:
+          BENCHMARK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_only }}
         run: node scripts/write-benchmark-ci-evidence.mjs
 
       - name: Upload CI pass evidence
