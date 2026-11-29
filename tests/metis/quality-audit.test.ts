@@ -24,7 +24,7 @@ describe("Ariadne Metis quality audit API", () => {
     const root = await mkdtemp(join(tmpdir(), "uah-quality-audit-"));
     roots.push(root);
     const repository = join(root, "upstream");
-    const storageRoot = join(root, ".harness-lab");
+    const storageRoot = join(root, ".ariadne/metis");
     await mkdir(join(repository, "skills", "quality"), { recursive: true });
     await writeFile(join(repository, "skills", "quality", "SKILL.md"), [
       "---",

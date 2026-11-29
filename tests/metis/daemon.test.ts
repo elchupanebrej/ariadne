@@ -480,7 +480,7 @@ describe("daemon CLI handler", () => {
   it("records a local-repository change as pending analysis and persists the audit ledger", async () => {
     const root = await makeTempDirectory();
     const repository = join(root, "upstream");
-    const storageRoot = join(root, ".harness-lab");
+    const storageRoot = join(root, ".ariadne/metis");
     await import("node:fs/promises").then(({ mkdir }) => mkdir(join(repository, "skills", "check"), { recursive: true }));
     await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: check changes\n---\n\n# Check\nThe agent MUST verify every change.\n");
     await execFileAsync("git", ["init", "--quiet", "--initial-branch=main", repository]);

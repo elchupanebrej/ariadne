@@ -165,7 +165,7 @@ describe("navigation output reconciliation", () => {
   it("is idempotent when the exact compiled generation is already active", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-exact-repeat-"));
     tempDirectories.push(root);
-    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const substrateRoot = join(root, ".ariadne/metis", "substrate");
     const generation = projection("abababababababababababababababababababab", ["tdd"]);
     const stageRoot = await stageProjection(root, generation);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: generation, stagedRoot: stageRoot });
@@ -181,7 +181,7 @@ describe("navigation output reconciliation", () => {
   it("does not treat a changed gate attestation as the same generation", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-gate-state-"));
     tempDirectories.push(root);
-    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const substrateRoot = join(root, ".ariadne/metis", "substrate");
     const snapshotId = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
     const firstProjection = projection(snapshotId, ["tdd"]);
     const firstStage = await stageProjection(root, firstProjection);
@@ -199,7 +199,7 @@ describe("navigation output reconciliation", () => {
   it("does not treat different compiled output digests as the same generation", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-output-digest-"));
     tempDirectories.push(root);
-    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const substrateRoot = join(root, ".ariadne/metis", "substrate");
     const initial = projection("ffffffffffffffffffffffffffffffffffffffff", ["tdd"]);
     const firstStage = await stageProjection(root, initial);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: initial, stagedRoot: firstStage });
@@ -216,7 +216,7 @@ describe("navigation output reconciliation", () => {
   it("removes only unchanged demoted outputs and preserves edited ones with a conflict report", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-"));
     tempDirectories.push(root);
-    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const substrateRoot = join(root, ".ariadne/metis", "substrate");
     const firstProjection = projection("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ["tdd", "lint", "shellcheck"]);
     const firstStage = await stageProjection(root, firstProjection);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
@@ -250,7 +250,7 @@ describe("navigation output reconciliation", () => {
     const nextStage = await stageProjection(root, nextProjection);
     await expect(planNavigationPromotion({
       root,
-      substrateRoot: join(root, ".harness-lab", "substrate"),
+      substrateRoot: join(root, ".ariadne/metis", "substrate"),
       projection: nextProjection,
       stagedRoot: nextStage,
     })).rejects.toThrow(/unexpected.*navigation|navigation.*unexpected/i);
@@ -260,7 +260,7 @@ describe("navigation output reconciliation", () => {
   it("rejects and preserves stray files inside an existing managed skill directory", async () => {
     const root = await mkdtemp(join(tmpdir(), "navigation-reconcile-managed-skill-stray-"));
     tempDirectories.push(root);
-    const substrateRoot = join(root, ".harness-lab", "substrate");
+    const substrateRoot = join(root, ".ariadne/metis", "substrate");
     const firstProjection = projection("1212121212121212121212121212121212121212", ["tdd"]);
     const firstStage = await stageProjection(root, firstProjection);
     const firstPlan = await planNavigationPromotion({ root, substrateRoot, projection: firstProjection, stagedRoot: firstStage });
@@ -299,7 +299,7 @@ describe("navigation output reconciliation", () => {
 
     await expect(planNavigationPromotion({
       root,
-      substrateRoot: join(root, ".harness-lab", "substrate"),
+      substrateRoot: join(root, ".ariadne/metis", "substrate"),
       projection: tampered,
       stagedRoot: stageRoot,
     })).rejects.toThrow(/provenance/i);

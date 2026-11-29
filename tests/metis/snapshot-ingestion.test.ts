@@ -23,7 +23,7 @@ describe("snapshot ingestion", () => {
     const root = await mkdtemp(join(tmpdir(), "ariadne-metis-snapshot-"));
     temporaryRoots.push(root);
     const repository = join(root, "source");
-    const storageRoot = join(root, ".harness-lab");
+    const storageRoot = join(root, ".ariadne/metis");
     await mkdir(join(repository, "skills", "example"), { recursive: true });
     await mkdir(join(repository, "node_modules"), { recursive: true });
     await mkdir(join(repository, "large"), { recursive: true });

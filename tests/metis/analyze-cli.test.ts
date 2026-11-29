@@ -23,7 +23,7 @@ describe("analyze command handler", () => {
     const root = await mkdtemp(join(tmpdir(), "uah-analyze-cli-"));
     roots.push(root);
     const repository = join(root, "upstream");
-    const storageRoot = join(root, ".harness-lab");
+    const storageRoot = join(root, ".ariadne/metis");
     await mkdir(join(repository, "skills", "check"), { recursive: true });
     await writeFile(join(repository, "skills", "check", "SKILL.md"), "# Check\nThe agent MUST verify every change.\n```bash\nnpm run test:arch\n```\nUnclassified note: preserve review context.\n");
     await execFileAsync("git", ["init", "--quiet", repository]);

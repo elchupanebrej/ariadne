@@ -180,7 +180,7 @@ async function createAnalyzedFixture(): Promise<AnalyzedFixture> {
   const root = await mkdtemp(join(tmpdir(), "fw-validate-provenance-"));
   temporaryRoots.push(root);
   const repository = join(root, "upstream");
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne/metis");
   await mkdir(join(repository, "skills", "check"), { recursive: true });
   await writeFile(
     join(repository, "skills", "check", "SKILL.md"),

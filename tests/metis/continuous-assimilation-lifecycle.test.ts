@@ -27,7 +27,7 @@ describe("Continuous Assimilation State Lifecycle & Staging Isolation", () => {
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), "ariadne-lifecycle-"));
-    baseDir = join(tempDir, ".harness-lab");
+    baseDir = join(tempDir, ".ariadne/metis");
   });
 
   afterEach(async () => {

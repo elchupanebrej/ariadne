@@ -65,7 +65,7 @@ describe("ariadne metis sync CLI", () => {
 
     const result = await runMetisCli(["sync", "--repo", "cli-fixture"], {
       cwd: root,
-      storageRoot: join(root, ".harness-lab"),
+      storageRoot: join(root, ".ariadne/metis"),
       registry,
     });
 
@@ -76,7 +76,7 @@ describe("ariadne metis sync CLI", () => {
       data: {
         framework_id: "fmk:cli-fixture",
         commit_sha: commitSha,
-        source_tar_path: join(root, ".harness-lab", "snapshots", "fmk:cli-fixture", commitSha, "source.tar"),
+        source_tar_path: join(root, ".ariadne/metis", "snapshots", "fmk:cli-fixture", commitSha, "source.tar"),
         manifest: { sealed: true },
       },
       diagnostics: [],

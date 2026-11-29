@@ -368,7 +368,7 @@ async function createFixture(): Promise<Fixture> {
   const root = await mkdtemp(join(tmpdir(), "uah-basis-audit-"));
   temporaryRoots.push(root);
   const repository = join(root, "upstream");
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne/metis");
   await mkdir(join(repository, "skills", "check"), { recursive: true });
   await mkdir(join(repository, "skills", "guard"), { recursive: true });
   await mkdir(join(repository, "notes"), { recursive: true });

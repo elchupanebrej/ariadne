@@ -338,7 +338,7 @@ function policyId(prefix: "base" | "target"): string {
 async function createTwoFrameworkFixture(): Promise<TwoFrameworkFixture> {
   const root = await mkdtemp(join(tmpdir(), "evo-core-classification-"));
   temporaryRoots.push(root);
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne/metis");
 
   const baseRepo = join(root, "base-repo");
   await mkdir(join(baseRepo, "skills", "check"), { recursive: true });

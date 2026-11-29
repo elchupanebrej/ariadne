@@ -32,7 +32,8 @@ Any change under `src/` must run the verification pair `npm run typecheck:src` (
 
 Working test invocations:
 - Targeted: `npx vitest run <file> --testTimeout 15000` (or `npm test <file>`). A single file under `tests/architecture/` uses `--testTimeout 60000` (or run `npm run test:arch`), because the architecture suite scans all `src/` across 9p on a cold run.
-- Full suite under 9p filesystem load: `npx vitest run --maxWorkers=4 --testTimeout 15000` to prevent process exhaustion and spawn timeouts.
+- Full Metis suite under 9p filesystem load: `npx vitest run tests/metis --maxWorkers=4 --testTimeout 120000`. The 120-second budget is required by the heavy Metis suites (`empty-state-end-to-end`, `generation-activation`, `generation-seal`, `held-out-framework`, `analysis-entrypoints`); their 15-second failures are environmental timeouts, not assertion failures.
+- Full repository suite under 9p filesystem load: `npx vitest run --maxWorkers=4 --testTimeout 120000`; the process-spawning CLI suites in known flake 3 can still time out under parallel load, so rerun those files sequentially.
 - Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run, while subsequent runs are fast. The `test:arch` script itself owns a 60-second per-test budget; do not pass a per-test timeout.
 - After changing `src/`, run `npm run build` before invoking `node dist/cli/index.js`; `dist` is not refreshed automatically.
 

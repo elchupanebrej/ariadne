@@ -56,7 +56,7 @@ interface SampleFixture {
 async function createSampleRepositoryFixture(): Promise<SampleFixture> {
   const root = await makeTempDirectory("fixture-root-");
   const repoDir = join(root, "sample-repo");
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne/metis");
 
   // Create micro-skill structure: skills/tdd/SKILL.md & test
   const tddDir = join(repoDir, "skills", "tdd");

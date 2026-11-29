@@ -582,7 +582,7 @@ interface CompleteFixture {
 async function createCompleteRoundtripFixture(): Promise<CompleteFixture> {
   const root = await mkdtemp(join(tmpdir(), "evo-roundtrip-judgment-"));
   temporaryRoots.push(root);
-  const storageRoot = join(root, ".harness-lab");
+  const storageRoot = join(root, ".ariadne/metis");
   const reconstructionDir = join(root, "reconstructed");
 
   const baseRepo = join(root, "base-repo");
