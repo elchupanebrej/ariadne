@@ -35,6 +35,7 @@ export const PINNED_SUPERPOWERS: SourceRegistration = {
 };
 
 // Pinned snapshots and the default registry are committed so these suites run in a clean checkout.
+// The superpowers registry entry keeps the capture-time locator expected by the saved replay judgments.
 export function compositionStorageRoot(): string {
   return resolve(process.cwd(), "tests/metis/fixtures/pinned-storage");
 }

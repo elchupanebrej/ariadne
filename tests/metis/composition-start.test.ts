@@ -110,6 +110,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
   it("exposes compose start and compose status through the ariadne metis CLI with JSON envelope", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-cli-"));
     const reqFile = join(tempDir, "request.json");
+    const storageRoot = compositionStorageRoot();
     try {
       const requestPayload: ComposeRequest = {
         sources: [PINNED_MATT_POCOCK, PINNED_SUPERPOWERS],
@@ -127,7 +128,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
 
       expect(startResult.exitCode).toBe(0);
       const startJson = JSON.parse(startResult.stdout);
@@ -147,7 +148,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
 
       expect(statusResult.exitCode).toBe(0);
       const statusJson = JSON.parse(statusResult.stdout);
@@ -164,6 +165,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
   it("exposes compose through the ariadne metis CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-bridge-"));
     const reqFile = join(tempDir, "request.json");
+    const storageRoot = compositionStorageRoot();
     try {
       const requestPayload: ComposeRequest = {
         sources: [PINNED_MATT_POCOCK],
@@ -188,7 +190,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
       });
 
       const exitCode = await runCli(
-        ["metis", "compose", "start", "--request", reqFile, "--out", tempDir, "--json"],
+        ["metis", "compose", "start", "--request", reqFile, "--out", tempDir, "--storage-root", storageRoot, "--json"],
         { cwd: process.cwd(), stdout: stdoutStream, stderr: stderrStream },
       );
 
@@ -205,6 +207,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-policy-"));
     const reqFile = join(tempDir, "request.json");
     const policyFile = join(tempDir, "policy.json");
+    const storageRoot = compositionStorageRoot();
     try {
       await writeFile(reqFile, JSON.stringify({
         sources: [PINNED_MATT_POCOCK],
@@ -220,7 +223,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
         allow_untrusted_self_report: false,
       }, null, 2), "utf8");
 
-      const started = await runMetisCli(["compose", "start", "--request", reqFile, "--out", tempDir, "--json"]);
+      const started = await runMetisCli(["compose", "start", "--request", reqFile, "--out", tempDir, "--json"], { storageRoot });
       expect(started.exitCode).toBe(0);
       const run = JSON.parse(started.stdout).data as { run_id: string; run_revision: string };
 
@@ -233,6 +236,7 @@ describe("S00 Pinned Composition Start and Inventory", () => {
           "--policy", policyFile,
           "--expected-revision", run.run_revision,
           "--out", tempDir,
+          "--storage-root", storageRoot,
           "--json",
         ],
         {

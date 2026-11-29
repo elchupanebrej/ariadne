@@ -323,7 +323,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
   it("exposes compose prepare, show, submit, and continue through the CLI", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-cli-s02-"));
     try {
-      const { store, status } = await setupCompletedS01(tempDir);
+      const { store, status, storageRoot } = await setupCompletedS01(tempDir);
       const s01IR = (await store.getJson(status.stage_roots.S01!)) as any;
       const sampleAtomRef = Object.keys(s01IR.atoms)[0];
 
@@ -338,7 +338,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
       expect(prepRes.exitCode).toBe(0);
       const prepJson = JSON.parse(prepRes.stdout);
       expect(prepJson.status).toBe("success");
@@ -355,7 +355,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
       expect(showRes.exitCode).toBe(0);
       const showJson = JSON.parse(showRes.stdout);
       expect(showJson.data.page).toBe(1);
@@ -394,7 +394,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
       expect(invalidSubmitRes.exitCode).toBe(2);
 
       // 4. CLI continue
@@ -406,7 +406,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
         "--out",
         tempDir,
         "--json",
-      ]);
+      ], { storageRoot });
       expect(contRes.exitCode).toBe(0);
       const contJson = JSON.parse(contRes.stdout);
       expect(contJson.data.run_id).toBe(status.run_id);

@@ -203,6 +203,7 @@ describe("S01 Revision-Bound External Atomization", () => {
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-comp-cli-atom-"));
     const reqFile = join(tempDir, "request.json");
     const subFile = join(tempDir, "submission.json");
+    const storageRoot = compositionStorageRoot();
     try {
       const requestPayload = compositionRequest(tempDir, [PINNED_MATT_POCOCK]);
       await writeFile(reqFile, JSON.stringify(requestPayload, null, 2), "utf8");
@@ -210,7 +211,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       // 1. compose start
       const startRes = await runMetisCli([
         "compose", "start", "--request", reqFile, "--out", tempDir, "--json",
-      ]);
+      ], { storageRoot });
       expect(startRes.exitCode).toBe(0);
       const startJson = JSON.parse(startRes.stdout).data;
       const runId = startJson.run_id;
@@ -219,7 +220,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       // 2. compose prepare --run <id> --stage S01
       const prepRes = await runMetisCli([
         "compose", "prepare", "--run", runId, "--stage", "S01", "--out", tempDir, "--json",
-      ]);
+      ], { storageRoot });
       expect(prepRes.exitCode).toBe(0);
       const prepJson = JSON.parse(prepRes.stdout).data;
       const requestId = prepJson.request.request_id;
@@ -229,7 +230,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       // 3. compose show --request <id> --page 1
       const showRes = await runMetisCli([
         "compose", "show", "--request", requestId, "--page", "1", "--out", tempDir, "--json",
-      ]);
+      ], { storageRoot });
       expect(showRes.exitCode).toBe(0);
       const showJson = JSON.parse(showRes.stdout).data;
       expect(showJson.items).toHaveLength(10);
@@ -255,7 +256,7 @@ describe("S01 Revision-Bound External Atomization", () => {
 
       const submitRes = await runMetisCli([
         "compose", "submit", "--run", runId, "--submission", subFile, "--out", tempDir, "--json",
-      ]);
+      ], { storageRoot });
       expect(submitRes.exitCode).toBe(0);
       const submitJson = JSON.parse(submitRes.stdout).data;
       expect(submitJson.resolved_keys).toContain(targetSkillId);
@@ -263,7 +264,7 @@ describe("S01 Revision-Bound External Atomization", () => {
       // 5. compose continue --run <id>
       const continueRes = await runMetisCli([
         "compose", "continue", "--run", runId, "--out", tempDir, "--json",
-      ]);
+      ], { storageRoot });
       expect(continueRes.exitCode).toBe(0);
       const contJson = JSON.parse(continueRes.stdout).data;
       expect(contJson.run_id).toBe(runId);

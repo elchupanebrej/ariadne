@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runReplayCommand } from "../../src/metis/index.js";
+import { compositionStorageRoot } from "./composition-fixtures.js";
 
 const EVIDENCE_ROOT = resolve(process.cwd(), ".scratch/universal-agent-harness/evidence/34-live-roundtrip");
 
@@ -67,7 +68,7 @@ describe("live pinned-snapshot round-trip replay (ticket 34)", () => {
           "--out", outputDir,
           "--json",
         ],
-        { cwd: process.cwd() },
+        { cwd: process.cwd(), storageRoot: compositionStorageRoot() },
       );
 
       expect(result.stderr).toBe("");
