@@ -20,7 +20,7 @@ The normative guarantees in this specification govern:
 1. **Public Library API**: The root ESM entrypoint (`"."`) of the `ariadne-reasoning` npm package and its generated TypeScript declarations.
 2. **CLI Binary**: The single installed executable `ariadne`, its commands, argument syntax, exit codes, and structured JSON output.
 3. **Persisted Storage (`.ariadne/`)**: The local-filesystem storage engine, canonical journal logs, derived projections, process locks, and format migrations.
-4. **Packaged Agent Skills**: The two canonical skills bundled within the npm package (`ariadne`, `ariadne-prime`), clarifying that external companion skills (`codebase-design`, `grilling`, `domain-modeling`) are detected rather than shipped.
+4. **Packaged Agent Skills**: The fifteen Ariadne-authored skills bundled within the npm package, with `ariadne` and `ariadne-prime` as entry-point skills, plus the Metis CLI reference `docs/metis-cli.md`. External companion skills (`codebase-design`, `grilling`, `domain-modeling`) are detected rather than shipped.
 5. **Git Integration & Merge Protocol**: Repository-local hooks, the three-way epistemic merge driver, and Merge Receipts.
 6. **Ecosystem Seam**: The CLI-based `ingest` boundary for foreign artifacts and workflows.
 
@@ -348,18 +348,31 @@ Every CLI command exits with one of three deterministic status classes:
 - **`2` (Fatal Infrastructure / Validation / Integrity Stop)**: Fatal failure preventing command execution (invalid CLI syntax, schema validation failure, lock contention, corrupted history, permission denied, or capacity ceiling exceeded).
 
 ### 5.4 Packaged Agent Skills
-The npm tarball bundles exactly two canonical skills under `.agents/skills/` (declared in `SKILL_BUNDLE`):
-1. `ariadne`: Epistemic reasoning, frontier tracking, and decision validation.
-2. `ariadne-prime`: Specialized companion reasoning skill for prime epistemics and epistemic routing.
+The npm tarball bundles fifteen Ariadne-authored skills under `.agents/skills/` (declared in `SKILL_BUNDLE`) plus the Metis CLI reference `docs/metis-cli.md`:
+1. `ariadne`: Entry-point skill for epistemic reasoning, frontier tracking, and decision validation.
+2. `ariadne-prime`: Entry-point skill that activates the epistemic contract for the current task across downstream skill switches.
+3. `ariadne-uncertainty`: Preflight for decision-significant uncertainty, ambiguity, and competing interpretations.
+4. `ariadne-frame`: Problem and requirements framing, separating behavioral requirements from proposed mechanisms.
+5. `ariadne-diagnose`: Causal diagnosis for bugs, regressions, bottlenecks, and metastable failures.
+6. `ariadne-transform`: System transformation, trimming, and refactoring with behavioral invariants preserved.
+7. `ariadne-explore`: Architectural candidate generation and morphological exploration.
+8. `ariadne-knowledge`: Resolution of decision-significant unknowns through discriminating empirical facts.
+9. `ariadne-dependencies`: Coupling analysis and change-radius calculation across module boundaries.
+10. `ariadne-dynamics`: Dynamic systems modeling for time, load, queues, retry storms, and version skew.
+11. `ariadne-value`: Multi-candidate selection and trade-off evaluation.
+12. `ariadne-validate`: Empirical validation and transition architecture.
+13. `ariadne-user-challenge`: User Challenge contract for unsupported premises and hard-constraint conflicts.
+14. `ariadne-narrative`: Deliberative narrative projection of inquiry, trade-offs, and dead ends.
+15. `ariadne-thread`: Assimilation of skill groups and harnesses into a canonical Ariadne's Thread.
 
-*Amend Justification (Issue 27)*:
-The original specification proposed bundling four skills including external companion skills (`codebase-design`, `grilling`, `domain-modeling`). In the owner checkpoint for issue 27, the specification was formally amended rather than trimming `ariadne-prime` from the bundle. External skills belong to another author (Matt Pocock) and must not be redistributed under Ariadne's banner to avoid attribution and license leakage; `ariadne-prime` is the specialized companion reasoning skill shipped in the canonical bundle. Ariadne detects external skills in the host workspace when present, but only ships its own canonical skills (`ariadne` and `ariadne-prime`).
+*Amend Justification (Issues 27 and 32)*:
+The original specification proposed bundling four skills including external companion skills (`codebase-design`, `grilling`, `domain-modeling`). Issue 27 amended it to the two entry-point skills that were then shipped. Issue 32 supersedes that decision: the shipped `SKILL_BUNDLE` now contains fifteen Ariadne-authored skills, all bundled with the Metis CLI reference `docs/metis-cli.md`. External skills belong to another author (Matt Pocock) and must not be redistributed under Ariadne's banner to avoid attribution and license leakage. Ariadne detects external skills in the host workspace when present, but ships only its own skills.
 
 *Packaging Rules*:
 - Every skill is self-contained. Path traversal (`../`) escaping the skill folder is prohibited.
 - External skills (`codebase-design`, `grilling`, `domain-modeling`) are strictly excluded from package files and tarball contents (zero leakage).
 - Speculative harness skills (`methodize-harness`) and experimental teach skills are removed.
-- Each canonical bundled skill includes an executable `example/check.mjs` test that exits `0` and prints `All verification checks passed!` when verified against installed artifacts.
+- The entry-point skills (`ariadne`, `ariadne-prime`) include an executable `example/check.mjs` test that exits `0` and prints `All verification checks passed!` when verified against installed artifacts.
 
 ### 5.5 Git Integration & Merge Protocol
 - **Merge Protocol Version**: `v1` (tracked independently from npm package version).
@@ -610,14 +623,28 @@ Ariadne requires four dedicated, isolated test suites:
 ### 9.3 Strict Tarball Manifest Allowlist
 The release tarball created by `npm pack` must strictly match the following allowlist:
 ```text
-dist/**                             # Bundled ESM code, CLI, and .d.ts declarations
-.agents/skills/ariadne/**           # Canonical Ariadne skill
-.agents/skills/ariadne-prime/**     # Canonical Ariadne Prime skill
-README.md                           # Documentation
-LICENSE                             # MIT License
-package.json                        # Manifest
+dist/**                               # Bundled ESM code, CLI, and .d.ts declarations
+.agents/skills/ariadne/**             # Entry-point reasoning and routing skill
+.agents/skills/ariadne-prime/**       # Entry-point epistemic contract skill
+.agents/skills/ariadne-uncertainty/** # Uncertainty preflight skill
+.agents/skills/ariadne-frame/**       # Problem and requirements framing skill
+.agents/skills/ariadne-diagnose/**    # Causal diagnosis skill
+.agents/skills/ariadne-transform/**   # System transformation skill
+.agents/skills/ariadne-explore/**     # Architectural exploration skill
+.agents/skills/ariadne-knowledge/**   # Unknown resolution skill
+.agents/skills/ariadne-dependencies/** # Coupling analysis skill
+.agents/skills/ariadne-dynamics/**    # Dynamic systems modeling skill
+.agents/skills/ariadne-value/**       # Trade-off evaluation skill
+.agents/skills/ariadne-validate/**    # Empirical validation skill
+.agents/skills/ariadne-user-challenge/** # User Challenge contract skill
+.agents/skills/ariadne-narrative/**   # Narrative projection skill
+.agents/skills/ariadne-thread/**      # Ariadne's Thread composition skill
+docs/metis-cli.md                     # Metis CLI reference
+README.md                             # Documentation
+LICENSE                               # MIT License
+package.json                          # Manifest
 ```
-*Zero-Leakage Enforcement*: Packaging fails immediately if any TypeScript source file (`src/**`), test file (`test/**`, `*.test.ts`), configuration (`tsconfig*.json`, `vitest.config.ts`), workflow (`.github/**`), scratch artifact (`.scratch/**`), or external skill (`.agents/skills/codebase-design/**`, `.agents/skills/grilling/**`, `.agents/skills/domain-modeling/**`) is included in the tarball.
+*Zero-Leakage Enforcement*: Packaging fails immediately if any TypeScript source file (`src/**`), test file (`tests/**`, `*.test.ts`), configuration (`tsconfig*.json`, `vitest.config.ts`), workflow (`.github/**`), scratch artifact (`.scratch/**`), or external skill (`.agents/skills/codebase-design/**`, `.agents/skills/grilling/**`, `.agents/skills/domain-modeling/**`) is included in the tarball.
 
 ### 9.4 Release Evidence Bundle Artifacts
 Every published release attaches a permanent verification receipt to GitHub Releases:
@@ -721,12 +748,12 @@ gantt
 - **Exit Gate**: `npm run docs:test` passes; no internal types or removed commands accessible from package entrypoint.
 
 ### 11.5 Stage 5: Packaging, Manifest Realignment & Skill Allowlist
-- **Objective**: Finalize package manifest, configure engine floors, bundle canonical skills, and verify tarball.
+- **Objective**: Finalize package manifest, configure engine floors, bundle the fifteen skills plus the Metis CLI reference, and verify tarball.
 - **Key Tasks**:
-  1. Update `package.json`: bump version to `"0.2.0"`, configure `"engines": { "node": "^22.0.0 || ^24.0.0" }`.
+  1. Update `package.json`: bump version to `"0.2.0"`, configure `"engines": { "node": "^24.0.0 || ^26.0.0" }`.
   2. Restrict `"bin": { "ariadne": "dist/cli/index.js" }`.
-  3. Lock `"files"` array to `dist`, the 2 canonical skills (`SKILL_BUNDLE`: `ariadne`, `ariadne-prime`), `README.md`, and `LICENSE`. Delete `.agents/skills/methodize-harness`.
-  4. Ensure both canonical skills include valid `example/check.mjs` test scripts.
+  3. Lock `"files"` array to `dist`, the fifteen bundled skills (`SKILL_BUNDLE`), `docs/metis-cli.md`, `README.md`, and `LICENSE`. Delete `.agents/skills/methodize-harness`.
+  4. Ensure the entry-point skills (`ariadne`, `ariadne-prime`) include valid `example/check.mjs` test scripts.
   5. Implement `scripts/pack-smoke.mjs` enforcing strict tarball allowlist.
 - **Exit Gate**: `npm run pack:smoke` passes cleanly; clean-consumer installation test succeeds.
 
@@ -769,4 +796,4 @@ Ariadne `0.2.0` is officially accepted for production release when and only when
 
 ## Verification (2026-09-30)
 
-PARTIAL 2026-09-30 (revised after re-verification): scenario and benchmark test layers exist and pass (`tests/scenarios/`, `tests/benchmarks/` — tickets 13/14 resolved; an earlier note claiming they were absent was wrong). Remaining gaps live in the open/claimed tickets: 17 (v0.2.0 cut), 23 (capacity/CI evidence), 24 (packaging and release gates), 25 (verification gaps and worktree curation — including `eval/**` workspace test files that vitest collects with zero tests and flaky pack-smoke timeouts on slow filesystems), plus parity questions 26 (CLI ships `waive`/`supersede`/`submit-evidence`/`freshness` absent from the spec grammar) and 27 (skills packaging parity resolved: spec amended to 2 canonical bundled skills matching SKILL_BUNDLE).
+PARTIAL 2026-09-30 (revised after re-verification): scenario and benchmark test layers exist and pass (`tests/scenarios/`, `tests/benchmarks/` — tickets 13/14 resolved; an earlier note claiming they were absent was wrong). Remaining gaps live in the open/claimed tickets: 17 (v0.2.0 cut), 23 (capacity/CI evidence), 24 (packaging and release gates), 25 (verification gaps and worktree curation — including `eval/**` workspace test files that vitest collects with zero tests and flaky pack-smoke timeouts on slow filesystems), plus parity questions 26 (CLI ships `waive`/`supersede`/`submit-evidence`/`freshness` absent from the spec grammar), 27 (skills packaging parity: its two-skill decision is superseded by 32), and 32 (spec now declares the fifteen bundled skills plus `docs/metis-cli.md`, pinned to `SKILL_BUNDLE` by `tests/skills/spec-skill-bundle-parity.test.ts`).

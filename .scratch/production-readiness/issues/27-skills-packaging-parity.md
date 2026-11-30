@@ -22,3 +22,5 @@ Admitted skills and recorded justifications under Section 1.2, Section 5.4, Sect
 - External companion skills (`codebase-design`, `domain-modeling`, `grilling`): Authored by Matt Pocock; retained in the workspace repository and detected dynamically when present, but strictly excluded from package files and distribution tarballs to prevent attribution and license leakage.
 
 `tests/skills/canonical-skills.test.ts` has been extended with a BDD scenario verifying packaged skills parity with the amended specification and asserting that external skills remain strictly excluded from release packages.
+
+- 2026-11-30 — Superseded by [ticket 32](32-spec-skill-bundle-parity.md): the shipped Skill Bundle now contains fifteen Ariadne-authored skills plus the Metis CLI reference `docs/metis-cli.md`. The spec's sections 1.2, 5.4, 9.3, and 11.5 were realigned, and `tests/skills/spec-skill-bundle-parity.test.ts` now pins the tarball allowlist to `SKILL_BUNDLE` and `package.json#files`. The two-skill decision recorded above no longer applies.
