@@ -50,6 +50,18 @@ describe("production release gates", () => {
     expect(releaseWorkflow).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.NPM_/);
   });
 
+  it("runs the synthetic release preflight after tests without uploading it as evidence", () => {
+    const testIndex = ciWorkflow.indexOf("run: npm test");
+    const preflightIndex = ciWorkflow.indexOf("npm run release:preflight-evidence");
+    expect(testIndex).toBeGreaterThanOrEqual(0);
+    expect(preflightIndex).toBeGreaterThan(testIndex);
+    expect(ciWorkflow).toContain("if: matrix.name == 'linux-x64-node26'");
+    expect(ciWorkflow).toContain("tests/fixtures/release-preflight/EVD-BENCH-SUMMARY.synthetic.json");
+    expect(ciWorkflow.match(/EVD-RELEASE-PRE\.json/g)).toHaveLength(1);
+    expect(ciWorkflow).toContain('--output "$RUNNER_TEMP/EVD-RELEASE-PRE.json"');
+    expect(ciWorkflow).not.toContain("path: $RUNNER_TEMP");
+  });
+
   it("publishes the verified preflight tarball instead of repacking", () => {
     const publishJob = releaseWorkflow.slice(
       releaseWorkflow.indexOf("  publish:"),

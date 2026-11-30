@@ -84,6 +84,16 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Release preflight evidence (synthetic benchmark)
+        if: matrix.name == 'linux-x64-node26'
+        shell: bash
+        run: |
+          TARBALL=$(npm pack --pack-destination "$RUNNER_TEMP" 2>/dev/null | tail -n 1)
+          npm run release:preflight-evidence -- \
+            --tarball "$RUNNER_TEMP/$TARBALL" \
+            --benchmark-summary tests/fixtures/release-preflight/EVD-BENCH-SUMMARY.synthetic.json \
+            --output "$RUNNER_TEMP/EVD-RELEASE-PRE.json"
+
       - name: Documentation tests
         run: npm run docs:test
         continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "kind": "capacity-performance-summary",
+  "synthetic": true,
+  "authoritative": false,
+  "passed": true,
+  "note": "Test-only fixture for pull-request preflight evidence. Never release evidence."
+}
