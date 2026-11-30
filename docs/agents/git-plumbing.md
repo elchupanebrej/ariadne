@@ -34,6 +34,9 @@ that blocks even plumbing. Recover: confirm no git process is running
 - Stage explicitly: `git add <explicit paths>` (never a whole-tree pathspec)
 - Review staged: `git diff --cached --stat`, `git diff --cached --name-only`,
   `git diff --cached --name-status`
+- Reviewing uncommitted work: stage the changes explicitly and use
+  `git diff --cached`; request a fixed point (commit, branch, or tag) only
+  when the index is empty
 - Review a commit without touching the working tree:
   `git diff-tree --no-commit-id --name-status -r <commit>` or
   `git show --name-status --format= <commit>`

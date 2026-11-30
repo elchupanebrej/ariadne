@@ -24,6 +24,8 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
+When the reference is a bare `<NN>`, list every matching `<NN>-*.md` file in the target `issues/` directory and read each one. Resolve the bare number only when exactly one matching ticket is neither `Status: resolved` nor `Status: wontfix`; otherwise ask which ticket is meant.
+
 ## Wayfinding operations
 
 Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
