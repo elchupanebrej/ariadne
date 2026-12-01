@@ -485,6 +485,7 @@ describe("daemon CLI handler", () => {
     await import("node:fs/promises").then(({ mkdir }) => mkdir(join(repository, "skills", "check"), { recursive: true }));
     await writeFile(join(repository, "skills", "check", "SKILL.md"), "---\nname: check\ndescription: check changes\n---\n\n# Check\nThe agent MUST verify every change.\n");
     await execFileAsync("git", ["init", "--quiet", "--initial-branch=main", repository]);
+    await execFileAsync("git", ["-C", repository, "config", "core.autocrlf", "false"]);
     await execFileAsync("git", ["-C", repository, "config", "user.name", "Daemon Test"]);
     await execFileAsync("git", ["-C", repository, "config", "user.email", "daemon@example.test"]);
     await execFileAsync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);

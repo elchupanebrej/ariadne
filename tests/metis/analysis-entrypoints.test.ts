@@ -43,6 +43,7 @@ async function createEntrypointFixture(prefix: string, name = "fixture"): Promis
     "# Check\nThe agent MUST verify every change before reporting success.\n```bash\nnpm run test:arch\n```\nPreserve review context.\n",
   );
   execFileSync("git", ["init", "--quiet", repository]);
+  execFileSync("git", ["-C", repository, "config", "core.autocrlf", "false"]);
   execFileSync("git", ["-C", repository, "config", "user.name", "Harness Test"]);
   execFileSync("git", ["-C", repository, "config", "user.email", "harness@example.test"]);
   execFileSync("git", ["-C", repository, "add", "skills/check/SKILL.md"]);

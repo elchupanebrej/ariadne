@@ -456,6 +456,7 @@ async function writeSyntheticSnapshot(
   }
   const records = files.map((file) => file.record);
   execFileSync("git", ["init", "--quiet", sourceRoot]);
+  execFileSync("git", ["-C", sourceRoot, "config", "core.autocrlf", "false"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Harness Test"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.email", "harness@example.test"]);
   execFileSync("git", ["-C", sourceRoot, "add", "."]);

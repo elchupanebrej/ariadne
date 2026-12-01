@@ -1,4 +1,4 @@
-import { chmod, cp, lstat, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, lstat, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -96,7 +96,7 @@ describe("process-local generation cache", () => {
       filesystem,
       storage,
     });
-    const sourceRoot = `${resolve(generation.generation_root)}:${generation.generation_id}`;
+    const sourceRoot = `${await realpath(generation.generation_root)}:${generation.generation_id}`;
     expect(resolveCalls.filter((call) => call === sourceRoot)).toHaveLength(1);
     await activateGeneration(plan, filesystem, storage);
     expect(resolveCalls.filter((call) => call === sourceRoot)).toHaveLength(1);

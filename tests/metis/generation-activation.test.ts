@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, readlink, lstat, rm, unlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readlink, lstat, realpath, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -127,7 +127,7 @@ describe("S12 atomic generation activation and recovery (Ticket 21)", () => {
     expect(active.approval).toEqual(context.approval);
     const pinned = await openPinnedGeneration(context.filesystem, context.approval.generation_id, context.storage);
     expect(pinned.pin_kind).toBe("explicit-generation");
-    expect(pinned.root).toBe(materializedRoot);
+    expect(pinned.root).toBe(await realpath(materializedRoot));
   });
 
   it("rejects competing activators from a stale base and live writer locks", async () => {
@@ -270,6 +270,7 @@ describe("S12 atomic generation activation and recovery (Ticket 21)", () => {
   it("records Git with plumbing and a dedicated ref without disturbing the user index", async () => {
     const context = await prepareActivation("ariadne-activation-git-");
     execFileSync("git", ["init", "--quiet", context.workspaceRoot]);
+    execFileSync("git", ["-C", context.workspaceRoot, "config", "core.autocrlf", "false"]);
     execFileSync("git", ["-C", context.workspaceRoot, "config", "user.name", "Fixture"]);
     execFileSync("git", ["-C", context.workspaceRoot, "config", "user.email", "fixture@example.test"]);
     execFileSync("git", ["-C", context.workspaceRoot, "commit", "--quiet", "--allow-empty", "-m", "fixture base"]);

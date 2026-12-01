@@ -47,10 +47,10 @@ describe("reconstruct native verified snapshot reads", () => {
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout).data.structural_verdict).toBe("PASS");
     expect(await readFile(join(fixture.outputPath, "README.md"))).toEqual(sourceFiles.get("README.md"));
-    expect((await stat(join(fixture.outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
+    if (process.platform !== "win32") expect((await stat(join(fixture.outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
     const linkPath = join(fixture.outputPath, "docs/link.md");
     expect((await lstat(linkPath)).isSymbolicLink()).toBe(true);
-    expect(await readlink(linkPath)).toBe("../README.md");
+    expect((await readlink(linkPath)).replaceAll("\\", "/")).toBe("../README.md");
   });
 
   it("rejects a tampered Merkle root with VALIDATION_FAILURE", async () => {
@@ -176,6 +176,7 @@ async function createSealedFixture(): Promise<SealedFixture> {
     else await writeFile(target, bytes);
   }
   execFileSync("git", ["init", "--quiet", sourceRoot]);
+  execFileSync("git", ["-C", sourceRoot, "config", "core.autocrlf", "false"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Harness Test"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.email", "harness@example.test"]);
   execFileSync("git", ["-C", sourceRoot, "add", "."]);

@@ -420,6 +420,7 @@ async function createTwoFrameworkFixture(): Promise<TwoFrameworkFixture> {
 
 function initGitRepo(dir: string): void {
   runGit(dir, ["init", "--initial-branch=main"]);
+  runGit(dir, ["config", "core.autocrlf", "false"]);
   runGit(dir, ["config", "user.email", "test@example.test"]);
   runGit(dir, ["config", "user.name", "Test User"]);
   runGit(dir, ["add", "."]);

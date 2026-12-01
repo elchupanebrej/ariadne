@@ -89,6 +89,7 @@ async function writeSealedSnapshot(
   }
   records.sort((left, right) => left.path.localeCompare(right.path));
   execFileSync("git", ["init", "--quiet", sourceRoot]);
+  execFileSync("git", ["-C", sourceRoot, "config", "core.autocrlf", "false"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Migration Test"]);
   execFileSync("git", ["-C", sourceRoot, "config", "user.email", "migration@example.test"]);
   execFileSync("git", ["-C", sourceRoot, "add", "."]);

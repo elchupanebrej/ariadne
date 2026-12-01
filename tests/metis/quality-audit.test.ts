@@ -39,6 +39,7 @@ describe("Ariadne Metis quality audit API", () => {
       "",
     ].join("\n"));
     execFileSync("git", ["init", "--quiet", repository]);
+    execFileSync("git", ["-C", repository, "config", "core.autocrlf", "false"]);
     execFileSync("git", ["-C", repository, "config", "user.name", "Audit Test"]);
     execFileSync("git", ["-C", repository, "config", "user.email", "audit@example.test"]);
     execFileSync("git", ["-C", repository, "add", "."]);

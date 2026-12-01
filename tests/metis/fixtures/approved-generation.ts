@@ -147,7 +147,7 @@ async function writeFixtureTree(repository: string, directory: string): Promise<
     }
     const fileBytes = await readFile(entryPath);
     const objectId = runGit(repository, ["hash-object", "-w", "--stdin", "--path", entry.name], fileBytes).trim();
-    const executable = (await stat(entryPath)).mode & 0o111;
+    const executable = entry.name.endsWith(".sh") || ((await stat(entryPath)).mode & 0o111);
     treeRecords.push({ name: entry.name, mode: executable ? "100755" : "100644", type: "blob", objectId });
   }
   treeRecords.sort((left, right) => left.name.localeCompare(right.name));

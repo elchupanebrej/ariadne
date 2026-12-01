@@ -142,6 +142,7 @@ describe("reconstruct CLI command handler", () => {
       await writeFile(target, bytes);
     }
     execFileSync("git", ["init", "--quiet", sourceRoot]);
+    execFileSync("git", ["-C", sourceRoot, "config", "core.autocrlf", "false"]);
     execFileSync("git", ["-C", sourceRoot, "config", "user.name", "Harness Test"]);
     execFileSync("git", ["-C", sourceRoot, "config", "user.email", "harness@example.test"]);
     execFileSync("git", ["-C", sourceRoot, "add", "."]);
@@ -182,6 +183,6 @@ describe("reconstruct CLI command handler", () => {
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout).data.structural_verdict).toBe("PASS");
     expect(await readFile(join(outputPath, "README.md"))).toEqual(sourceFiles.get("README.md"));
-    expect((await stat(join(outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
+    if (process.platform !== "win32") expect((await stat(join(outputPath, "scripts/check.sh"))).mode & 0o111).toBeGreaterThan(0);
   });
 });

@@ -63,6 +63,7 @@ async function createSource(
     await writeFile(target, content);
   }
   execFileSync("git", ["init", "--quiet", repository]);
+  execFileSync("git", ["-C", repository, "config", "core.autocrlf", "false"]);
   execFileSync("git", ["-C", repository, "config", "user.name", "Held-Out Fixture"]);
   execFileSync("git", ["-C", repository, "config", "user.email", "fixture@example.test"]);
   execFileSync("git", ["-C", repository, "add", "."]);
