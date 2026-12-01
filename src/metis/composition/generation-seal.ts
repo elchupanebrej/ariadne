@@ -7,6 +7,7 @@ import { buildSourceInventory } from "./inventory.js";
 import { buildCommandClosures } from "./command-closures.js";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
+import { resolveSnapshotDirectory, resolveSnapshotManifestPath, storageKey } from "../ingestion/storage.js";
 import { COMPILER_VERSION } from "./bundle-compilation.js";
 import { REALIZATION_GENERATOR_VERSION } from "./source-realizations.js";
 import { GenerationApprovalPolicySchema } from "./generation-policy.js";
@@ -452,8 +453,8 @@ async function validateSourceSnapshots(
   const inventories: RunStatus["inventories"] = {};
   const symlinks: z.infer<typeof SourceSymlinkRecordSchema>[] = [];
   for (const source of sources) {
-    const snapshotDir = join(root, "snapshots", source.framework_id, source.commit_sha);
-    const manifestBytes = await readFile(join(snapshotDir, "snapshot-manifest.json"));
+    const snapshotDir = resolveSnapshotDirectory(root, source.framework_id, source.commit_sha);
+    const manifestBytes = await readFile(resolveSnapshotManifestPath(root, source.framework_id, source.commit_sha));
     const manifest = SnapshotManifestSchema.parse(JSON.parse(manifestBytes.toString("utf8")));
     if (manifest.framework_id !== source.framework_id || manifest.framework_slug !== source.framework_slug || manifest.commit_sha !== source.commit_sha || manifest.tree_hash !== source.tree_hash) fail("FOREIGN_SOURCE_SNAPSHOT", source.framework_id);
     const archivePath = join(snapshotDir, "source.tar");
@@ -952,7 +953,7 @@ function addGenerationIndexes(
       if (path.startsWith("cas/")) return [path.slice("cas/".length)];
       if (path.startsWith("snapshots/")) {
         const [, frameworkId, ...rest] = path.split("/");
-        const source = status.sources.find((item) => item.framework_id === frameworkId && rest[0] === item.commit_sha);
+        const source = status.sources.find((item) => (item.framework_id === frameworkId || storageKey(item.framework_id) === frameworkId) && rest[0] === item.commit_sha);
         return source ? [source.snapshot_digest, source.manifest_digest, source.archive_digest] : [];
       }
       if (path === "source-links.json") {
@@ -1009,8 +1010,8 @@ function addGenerationIndexes(
         record_ref: fileRef,
         cas_ref: status.stage_roots.S00,
         source_revision_ref: source.snapshot_digest,
-        archive_path: `snapshots/${source.framework_id}/${source.commit_sha}/source.tar`,
-        manifest_path: `snapshots/${source.framework_id}/${source.commit_sha}/snapshot-manifest.json`,
+        archive_path: `snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/source.tar`,
+        manifest_path: `snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/snapshot-manifest.json`,
       }];
     })));
     const index = {
@@ -1055,8 +1056,8 @@ function addGenerationIndexes(
         git_mode: file.git_mode,
         skill_id: file.skill_id,
         command_name: file.command_name,
-        archive_path: `snapshots/${source.framework_id}/${source.commit_sha}/source.tar`,
-        manifest_path: `snapshots/${source.framework_id}/${source.commit_sha}/snapshot-manifest.json`,
+        archive_path: `snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/source.tar`,
+        manifest_path: `snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/snapshot-manifest.json`,
       }))).sort((left, right) => `${left.framework_id}:${left.path}`.localeCompare(`${right.framework_id}:${right.path}`)),
       accepted_root_outputs: rootOutputs,
       output_sources: outputMembership.map(({ path, source_refs }) => ({ path, source_refs })),
@@ -1417,8 +1418,8 @@ async function sealCurrentGeneration(input: SealGenerationInput, store: Analysis
   for (const [ref, bytes] of cas) material.set(`cas/${ref}`, { bytes, executable: false });
   for (const source of status.sources) {
     for (const name of ["source.tar", "snapshot-manifest.json"]) {
-      const bytes = await readFile(join(input.snapshot_root, "snapshots", source.framework_id, source.commit_sha, name));
-      material.set(`snapshots/${source.framework_id}/${source.commit_sha}/${name}`, { bytes, executable: false });
+      const bytes = await readFile(join(resolveSnapshotDirectory(input.snapshot_root, source.framework_id, source.commit_sha), name));
+      material.set(`snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/${name}`, { bytes, executable: false });
     }
   }
   const acceptedRoots: Record<string, string> = { ...acceptedStageRoots, S10: s10 };
@@ -1588,8 +1589,8 @@ const pilotRefs = await validatePilot(candidate, pilot, policy.trusted_hosts, st
   }
   for (const [ref, bytes] of cas) addExpected(`cas/${ref}`, { bytes, executable: false });
   for (const source of proof.sources) for (const name of ["source.tar", "snapshot-manifest.json"]) {
-    addExpected(`snapshots/${source.framework_id}/${source.commit_sha}/${name}`, {
-      bytes: await readFile(join(root, "snapshots", source.framework_id, source.commit_sha, name)),
+    addExpected(`snapshots/${storageKey(source.framework_id)}/${source.commit_sha}/${name}`, {
+      bytes: await readFile(join(resolveSnapshotDirectory(root, source.framework_id, source.commit_sha), name)),
       executable: false,
     });
   }

@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { ZodError } from "zod";
 import { redactSecrets } from "../../core/exec.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
-import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, DEFAULT_METIS_STORAGE_DIR } from "../ingestion/storage.js";
+import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, storageKey, DEFAULT_METIS_STORAGE_DIR } from "../ingestion/storage.js";
 import { readVerifiedSnapshotFiles, SnapshotReadError } from "../ingestion/verified-read.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
@@ -160,7 +160,7 @@ function parseArguments(args: readonly string[]): AnalyzeArguments {
 }
 
 async function findLatestSnapshotCommit(storageRoot: string, frameworkId: string, pinnedCommit?: string): Promise<string> {
-  const snapshotsPath = join(storageRoot, "snapshots", frameworkId);
+  const snapshotsPath = join(storageRoot, "snapshots", storageKey(frameworkId));
   if (pinnedCommit && await pathExists(resolveSnapshotManifestPath(storageRoot, frameworkId, pinnedCommit))) return pinnedCommit;
   const entries = await readdir(snapshotsPath, { withFileTypes: true }).catch((error: unknown) => {
     if (isMissingFile(error)) throw new AnalyzeCommandError(`No ingested snapshots found for '${frameworkId}'; run sync first`, 2);

@@ -8,6 +8,7 @@ import {
   runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveEvidenceBundlePath, resolveJudgmentsPath } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -306,7 +307,7 @@ interface Fixture {
 }
 
 function judgmentsPath(fixture: Fixture): string {
-  return join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "judgments.json");
+  return resolveJudgmentsPath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha);
 }
 
 function provenanceFor(fixture: Fixture, path: string): {
@@ -511,7 +512,7 @@ async function syncAndPrepare(fixture: Fixture): Promise<void> {
 async function readChunkIds(fixture: Fixture): Promise<string[]> {
   const evidence = JSON.parse(
     await readFile(
-      join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "evidence.json"),
+      resolveEvidenceBundlePath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
       "utf8",
     ),
   ) as { chunks: Array<{ chunk_id: string }> };

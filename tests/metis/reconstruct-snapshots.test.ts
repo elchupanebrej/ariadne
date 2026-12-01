@@ -10,6 +10,7 @@ import {
   SnapshotReconstructionManifestSchema,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveEvidenceManifestPath } from "../../src/metis/ingestion/storage.js";
 import { sliceSourceFile } from "../../src/metis/extraction/pipeline.js";
 
 const temporaryRoots: string[] = [];
@@ -548,7 +549,7 @@ async function syncPrepareAndDecompose(
 
 async function readChunkIds(f: FrameworkFixture, storageRoot: string): Promise<string[]> {
   const manifest = JSON.parse(
-    await readFile(join(storageRoot, "evidence", f.framework.framework_id, f.commitSha, "evidence-manifest.json"), "utf8"),
+    await readFile(resolveEvidenceManifestPath(storageRoot, f.framework.framework_id, f.commitSha), "utf8"),
   ) as { chunk_ids: string[] };
   return [...manifest.chunk_ids].sort();
 }

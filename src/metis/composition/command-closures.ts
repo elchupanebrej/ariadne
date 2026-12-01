@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { CandidateSkillLoader } from "./source-realizations.js";
+import { resolveSnapshotManifestPath } from "../ingestion/storage.js";
 import type {
   BundleArtifactSet,
   CommandInvocationResult,
@@ -223,13 +224,7 @@ export async function restoreSourceArchive(
   storageRoot: string,
   outDir: string,
 ): Promise<SourceArchiveRestorationResult> {
-  const manifestPath = join(
-    storageRoot,
-    "snapshots",
-    source.framework_id,
-    source.commit_sha,
-    "snapshot-manifest.json",
-  );
+  const manifestPath = resolveSnapshotManifestPath(storageRoot, source.framework_id, source.commit_sha);
 
   let manifestBytes: Buffer;
   try {

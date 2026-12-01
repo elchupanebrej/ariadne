@@ -4,7 +4,7 @@ import { z } from "zod";
 import { computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { SnapshotManifestSchema } from "../ingestion/manifest.js";
-import { DEFAULT_METIS_STORAGE_DIR } from "../ingestion/storage.js";
+import { DEFAULT_METIS_STORAGE_DIR, resolveSnapshotDirectory } from "../ingestion/storage.js";
 import type {
   AnalysisArtifactStore,
   AccumulatedBasisAudit,
@@ -222,7 +222,7 @@ async function sourceUnitEvidenceChunks(
       throw new BasisAuditError(`Source inventory '${frameworkId}' has no pinned source revision`, "INVALID_REQUEST");
     }
 
-    const snapshotDir = join(storageRoot, "snapshots", frameworkId, source.commit_sha);
+    const snapshotDir = resolveSnapshotDirectory(storageRoot, frameworkId, source.commit_sha);
     const manifestPath = join(snapshotDir, "snapshot-manifest.json");
     const archivePath = join(snapshotDir, "source.tar");
     const [manifestBytes, archiveBytes] = await Promise.all([readFile(manifestPath), readFile(archivePath)]);

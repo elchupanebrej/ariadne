@@ -10,6 +10,7 @@ import {
   runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveEvidenceBundlePath, resolveEvidenceManifestPath } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -55,13 +56,7 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
 
     const manifest = JSON.parse(
       await readFile(
-        join(
-          fixture.storageRoot,
-          "evidence",
-          fixture.framework.framework_id,
-          fixture.commitSha,
-          "evidence-manifest.json",
-        ),
+        resolveEvidenceManifestPath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
         "utf8",
       ),
     ) as {
@@ -83,13 +78,7 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
     };
     const evidence = JSON.parse(
       await readFile(
-        join(
-          fixture.storageRoot,
-          "evidence",
-          fixture.framework.framework_id,
-          fixture.commitSha,
-          "evidence.json",
-        ),
+        resolveEvidenceBundlePath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
         "utf8",
       ),
     ) as {
@@ -179,19 +168,13 @@ describe("prepare pinned framework evidence (ticket 27)", () => {
     expect(second.exitCode).toBe(0);
     const secondManifest = JSON.parse(
       await readFile(
-        join(
-          fixture.storageRoot,
-          "evidence",
-          fixture.framework.framework_id,
-          fixture.commitSha,
-          "evidence-manifest.json",
-        ),
+        resolveEvidenceManifestPath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
         "utf8",
       ),
     ) as typeof manifest;
     const secondEvidence = JSON.parse(
       await readFile(
-        join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "evidence.json"),
+        resolveEvidenceBundlePath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
         "utf8",
       ),
     ) as typeof evidence;

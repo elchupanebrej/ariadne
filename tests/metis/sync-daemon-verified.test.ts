@@ -11,6 +11,7 @@ import {
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
 import { runDaemonCommand } from "../../src/metis/cli/daemon.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -220,7 +221,7 @@ async function createSyncFixture(): Promise<SyncFixture> {
     root,
     storageRoot,
     framework,
-    snapshotDir: (commitSha: string) => join(storageRoot, "snapshots", framework.framework_id, commitSha),
+    snapshotDir: (commitSha: string) => resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha),
   };
 }
 
@@ -260,7 +261,7 @@ async function createDaemonFixture(): Promise<DaemonFixture> {
     framework,
     repository,
     commitSha,
-    snapshotDir: (sha: string) => join(base.storageRoot, "snapshots", framework.framework_id, sha),
+    snapshotDir: (sha: string) => resolveSnapshotDirectory(base.storageRoot, framework.framework_id, sha),
     irPath: (sha: string) => join(base.storageRoot, "ir", framework.framework_id, sha, "canonical.json"),
   };
 }

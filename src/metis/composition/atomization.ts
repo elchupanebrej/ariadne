@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
-import { DEFAULT_METIS_STORAGE_DIR } from "../ingestion/storage.js";
+import { DEFAULT_METIS_STORAGE_DIR, resolveSnapshotDirectory } from "../ingestion/storage.js";
 import { computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
 import { isAtomizationSourceUnit, sourceUnitRef } from "./inventory.js";
 import {
@@ -307,7 +307,7 @@ export async function prepareAtomizationRequest(
   const allSourceUnitRefs: string[] = [];
 
   for (const source of runStatus.sources) {
-    const snapshotDir = join(storageRoot, "snapshots", source.framework_id, source.commit_sha);
+    const snapshotDir = resolveSnapshotDirectory(storageRoot, source.framework_id, source.commit_sha);
     const manifestPath = join(snapshotDir, "snapshot-manifest.json");
     const tarPath = join(snapshotDir, "source.tar");
 

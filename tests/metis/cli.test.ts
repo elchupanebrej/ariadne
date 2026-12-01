@@ -8,6 +8,7 @@ import {
   runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveSnapshotSourceTarPath } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -76,7 +77,7 @@ describe("ariadne metis sync CLI", () => {
       data: {
         framework_id: "fmk:cli-fixture",
         commit_sha: commitSha,
-        source_tar_path: join(root, ".ariadne/metis", "snapshots", "fmk:cli-fixture", commitSha, "source.tar"),
+        source_tar_path: resolveSnapshotSourceTarPath(join(root, ".ariadne/metis"), "fmk:cli-fixture", commitSha),
         manifest: { sealed: true },
       },
       diagnostics: [],

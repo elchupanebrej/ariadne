@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename } from "node:path";
 import { computeCanonicalDigest, computeRawDigest } from "./canonical-serialization.js";
+import { resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
 import type {
   DiscoveredCommand,
   DiscoveredSkill,
@@ -85,9 +86,8 @@ export async function buildSourceInventory(
   source: SourceRegistration,
   storageRoot: string,
 ): Promise<{ revision: SourceRevision; inventory: SourceInventory }> {
-  const snapshotDir = join(storageRoot, "snapshots", source.framework_id, source.commit_sha);
-  const manifestPath = join(snapshotDir, "snapshot-manifest.json");
-  const tarPath = join(snapshotDir, "source.tar");
+  const manifestPath = resolveSnapshotManifestPath(storageRoot, source.framework_id, source.commit_sha);
+  const tarPath = resolveSnapshotSourceTarPath(storageRoot, source.framework_id, source.commit_sha);
 
   let manifestBytes: Buffer;
   let tarBytes: Buffer;

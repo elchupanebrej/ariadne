@@ -9,6 +9,7 @@ import {
   readFile,
   readdir,
   readlink,
+  rename,
   rm,
   symlink,
   writeFile,
@@ -17,6 +18,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { computeSnapshotMerkleRoot, type SnapshotFileRecord } from "../../src/metis/ingestion/manifest.js";
+import { resolveSnapshotDirectory, storageKey } from "../../src/metis/ingestion/storage.js";
 import {
   importLegacyState,
   inventoryLegacyState,
@@ -65,7 +67,7 @@ async function writeSealedSnapshot(
   framework: Framework,
   skills: string[],
 ): Promise<void> {
-  const snapshotDir = join(legacyRoot, "snapshots", framework.framework_id, framework.commit);
+  const snapshotDir = resolveSnapshotDirectory(legacyRoot, framework.framework_id, framework.commit);
   const sourceRoot = join(workRoot, `source-${framework.slug}`);
   await mkdir(snapshotDir, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
@@ -174,6 +176,26 @@ describe("legacy migration retirement contract", () => {
       expect(report.backup.entries.some((entry) => entry.path.includes("etc/passwd"))).toBe(false);
       expect(report.backup.entries.some((entry) => entry.path.startsWith("snapshots/snapshots/"))).toBe(false);
       await expect(lstat(join(out, "legacy-backup", "etc", "passwd"))).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await rm(workRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a legacy colon-bearing snapshot directory without renaming it", async () => {
+    const workRoot = await mkdtemp(join(tmpdir(), "ariadne-legacy-colon-"));
+    try {
+      const legacyRoot = join(workRoot, "legacy");
+      await writeSealedSnapshot(workRoot, legacyRoot, ALPHA, ["alpha-01"]);
+      const keyedParent = join(legacyRoot, "snapshots", storageKey(ALPHA.framework_id));
+      const colonParent = join(legacyRoot, "snapshots", ALPHA.framework_id);
+      await mkdir(colonParent, { recursive: true });
+      await rename(join(keyedParent, ALPHA.commit), join(colonParent, ALPHA.commit));
+      await rm(keyedParent, { recursive: true, force: true });
+
+      const report = await inventoryLegacyState({ legacy_root: legacyRoot, out: join(workRoot, "out") });
+
+      expect(report.inventory.source_inventories.map((source) => source.framework_id)).toEqual([ALPHA.framework_id]);
+      expect(report.inventory.source_inventories[0]!.manifest_path).toBe(`snapshots/${ALPHA.framework_id}/${ALPHA.commit}/snapshot-manifest.json`);
     } finally {
       await rm(workRoot, { recursive: true, force: true });
     }

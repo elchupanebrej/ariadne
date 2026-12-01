@@ -12,6 +12,7 @@ import {
   type FrameworkSourceConfig,
   type RoundtripStatus,
 } from "../../src/metis/index.js";
+import { resolveEvidenceManifestPath, resolveRoundtripEvidencePath } from "../../src/metis/ingestion/storage.js";
 import { sliceSourceFile } from "../../src/metis/extraction/pipeline.js";
 
 const temporaryRoots: string[] = [];
@@ -231,7 +232,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     );
 
     const evidenceRaw = JSON.parse(
-      await readFile(join(fixture.storageRoot, "roundtrip-judgments", `${fixture.base.framework.framework_id.replace(/^fmk:/, "")}_${fixture.base.commitSha.slice(0, 8)}--${fixture.target.framework.framework_id.replace(/^fmk:/, "")}_${fixture.target.commitSha.slice(0, 8)}`, "roundtrip-evidence.json"), "utf8"),
+      await readFile(resolveRoundtripEvidencePath(fixture.storageRoot, fixture.base.framework.framework_id, fixture.base.commitSha, fixture.target.framework.framework_id, fixture.target.commitSha), "utf8"),
     );
     const evidence = RoundtripEvidenceManifestSchema.parse(evidenceRaw);
 
@@ -315,7 +316,7 @@ describe("judge per-skill semantic round-trip (ticket 32)", () => {
     );
 
     const evidenceRaw = JSON.parse(
-      await readFile(join(fixture.storageRoot, "roundtrip-judgments", `${fixture.base.framework.framework_id.replace(/^fmk:/, "")}_${fixture.base.commitSha.slice(0, 8)}--${fixture.target.framework.framework_id.replace(/^fmk:/, "")}_${fixture.target.commitSha.slice(0, 8)}`, "roundtrip-evidence.json"), "utf8"),
+      await readFile(resolveRoundtripEvidencePath(fixture.storageRoot, fixture.base.framework.framework_id, fixture.base.commitSha, fixture.target.framework.framework_id, fixture.target.commitSha), "utf8"),
     );
     const evidence = RoundtripEvidenceManifestSchema.parse(evidenceRaw);
 
@@ -860,7 +861,7 @@ async function readChunkIds(
   storageRoot: string,
 ): Promise<string[]> {
   const manifest = JSON.parse(
-    await readFile(join(storageRoot, "evidence", f.framework.framework_id, f.commitSha, "evidence-manifest.json"), "utf8"),
+    await readFile(resolveEvidenceManifestPath(storageRoot, f.framework.framework_id, f.commitSha), "utf8"),
   ) as { chunk_ids: string[] };
   return [...manifest.chunk_ids].sort();
 }

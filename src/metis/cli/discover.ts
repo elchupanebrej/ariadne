@@ -8,7 +8,7 @@ import {
   readVerifiedSnapshotManifest,
   SnapshotReadError,
 } from "../ingestion/verified-read.js";
-import { DEFAULT_METIS_STORAGE_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath } from "../ingestion/storage.js";
+import { DEFAULT_METIS_STORAGE_DIR, resolveSnapshotManifestPath, resolveSnapshotSourceTarPath, storageKey } from "../ingestion/storage.js";
 import { createDefaultFrameworkRegistry, FrameworkRegistry } from "../registry/framework-registry.js";
 import { GitCommitShaSchema } from "../registry/schema.js";
 import { ANALYZER_VERSION, BASIS_VERSION, METAMODEL_VERSION } from "../metamodel/schema.js";
@@ -156,7 +156,7 @@ function parseArguments(argv: readonly string[]): DiscoverArguments {
 
 async function findLatestSnapshotCommit(storageRoot: string, frameworkId: string, pinnedCommit?: string): Promise<string> {
   if (pinnedCommit && await pathExists(resolveSnapshotManifestPath(storageRoot, frameworkId, pinnedCommit))) return pinnedCommit;
-  const snapshotsPath = join(storageRoot, "snapshots", frameworkId);
+  const snapshotsPath = join(storageRoot, "snapshots", storageKey(frameworkId));
   let entries;
   try {
     entries = await readdir(snapshotsPath, { withFileTypes: true });

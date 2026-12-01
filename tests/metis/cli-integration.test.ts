@@ -13,6 +13,7 @@ import {
   runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -78,12 +79,12 @@ describe("ariadne metis command integration", () => {
     });
     expect(sync.exitCode).toBe(0);
 
-    const sourceTarPath = join(fixture.storageRoot, "snapshots", fixture.framework.framework_id, fixture.commitSha, "source.tar");
-    const manifest = JSON.parse(await readFile(join(fixture.storageRoot, "snapshots", fixture.framework.framework_id, fixture.commitSha, "snapshot-manifest.json"), "utf8")) as Parameters<typeof readSnapshotArchiveFiles>[1];
+    const snapshotPath = resolveSnapshotDirectory(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha);
+    const sourceTarPath = join(snapshotPath, "source.tar");
+    const manifest = JSON.parse(await readFile(join(snapshotPath, "snapshot-manifest.json"), "utf8")) as Parameters<typeof readSnapshotArchiveFiles>[1];
     const files = await readSnapshotArchiveFiles(sourceTarPath, manifest);
     expect(files.get("skills/check/SKILL.md")?.toString("utf8")).toContain("MUST verify");
 
-    const snapshotPath = join(fixture.storageRoot, "snapshots", fixture.framework.framework_id, fixture.commitSha);
     await expect(readdir(join(snapshotPath, "raw"))).rejects.toMatchObject({ code: "ENOENT" });
 
     const result = await runMetisCli(["discover", "--repo", fixture.framework.slug, "--commit", fixture.commitSha, "--json"], {

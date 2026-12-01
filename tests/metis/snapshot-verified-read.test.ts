@@ -14,6 +14,7 @@ import {
   type FrameworkSourceConfig,
   type SnapshotManifest,
 } from "../../src/metis/index.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -277,7 +278,7 @@ async function createSealedFixture(): Promise<SealedFixture> {
   return {
     root,
     storageRoot,
-    snapshotDir: join(storageRoot, "snapshots", framework.framework_id, commitSha),
+    snapshotDir: resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha),
     manifestPath: synced.manifest_path,
     sourceTarPath: synced.source_tar_path,
     commitSha,

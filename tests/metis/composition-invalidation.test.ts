@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { computeSnapshotMerkleRoot } from "../../src/metis/ingestion/manifest.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import {
   getCompositionStatus,
@@ -436,7 +437,7 @@ async function writeSyntheticSnapshot(
   commitSha: string,
   skills: Record<string, string>,
 ): Promise<void> {
-  const snapshotDir = join(storageRoot, "snapshots", frameworkId, commitSha);
+  const snapshotDir = resolveSnapshotDirectory(storageRoot, frameworkId, commitSha);
   const sourceRoot = join(storageRoot, "sources", frameworkId, commitSha);
   await mkdir(snapshotDir, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });

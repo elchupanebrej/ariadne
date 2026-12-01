@@ -15,6 +15,7 @@ import {
 import { FileAnalysisArtifactStore } from "../../src/metis/composition/store.js";
 import { readSnapshotArchiveFiles } from "../../src/metis/extraction/decomposition.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 import type { FrameworkSourceConfig } from "../../src/metis/registry/schema.js";
 import type { RunStatus, SourceRegistration } from "../../src/metis/composition/types.js";
 
@@ -418,7 +419,7 @@ describe("empty-state shared-core protocol acceptance (recorded replay only)", (
     const readArchive = async (sourceKey: string) => {
       const source = groundTruth.sources.find((candidate) => candidate.key === sourceKey)!;
       const registration = sources.find((candidate) => candidate.framework_id === source.framework_id)!;
-      const archiveRoot = join(storageRoot, "snapshots", registration.framework_id, registration.commit_sha);
+      const archiveRoot = resolveSnapshotDirectory(storageRoot, registration.framework_id, registration.commit_sha);
       const manifest = JSON.parse(await readFile(join(archiveRoot, "snapshot-manifest.json"), "utf8"));
       return { manifest, files: await readSnapshotArchiveFiles(join(archiveRoot, "source.tar"), manifest) };
     };

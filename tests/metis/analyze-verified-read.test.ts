@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { runAnalyzeCommand } from "../../src/metis/cli/analyze.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 import { FrameworkRegistry } from "../../src/metis/registry/framework-registry.js";
 import type { FrameworkSourceConfig } from "../../src/metis/registry/schema.js";
 import type { SnapshotManifest } from "../../src/metis/ingestion/manifest.js";
@@ -208,7 +209,7 @@ async function createTwoSnapshotFixture(): Promise<SealedFixture> {
   expect(secondCommit).not.toBe(first.commitSha);
   return {
     ...first,
-    snapshotDir: join(storageRoot, "snapshots", first.framework.framework_id, secondCommit),
+    snapshotDir: resolveSnapshotDirectory(storageRoot, first.framework.framework_id, secondCommit),
     manifestPath: synced.manifest_path,
     sourceTarPath: synced.source_tar_path,
     commitSha: secondCommit,
@@ -251,7 +252,7 @@ async function materializeFixture(
   return {
     root,
     storageRoot,
-    snapshotDir: join(storageRoot, "snapshots", framework.framework_id, commitSha),
+    snapshotDir: resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha),
     manifestPath: synced.manifest_path,
     sourceTarPath: synced.source_tar_path,
     commitSha,

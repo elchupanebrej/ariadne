@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { computeSnapshotMerkleRoot, type SnapshotFileRecord } from "../../src/metis/ingestion/manifest.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 import {
   importLegacyState,
   inventoryLegacyState,
@@ -27,7 +28,7 @@ async function writeSealedSnapshot(
   framework: { framework_id: string; slug: string; commit: string },
   skills: string[],
 ): Promise<void> {
-  const snapshotDir = join(legacyRoot, "snapshots", framework.framework_id, framework.commit);
+  const snapshotDir = resolveSnapshotDirectory(legacyRoot, framework.framework_id, framework.commit);
   const sourceRoot = join(workRoot, `source-${framework.slug}`);
   await mkdir(snapshotDir, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });

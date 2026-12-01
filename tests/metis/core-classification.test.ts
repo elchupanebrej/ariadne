@@ -9,6 +9,7 @@ import {
   syncFrameworkSnapshot,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveCoreEvidencePath, resolveEvidenceManifestPath } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -530,14 +531,19 @@ async function syncPrepareAndDecompose(
 
 async function readChunkIds(f: FrameworkFixture, storageRoot: string): Promise<string[]> {
   const manifest = JSON.parse(
-    await readFile(join(storageRoot, "evidence", f.framework.framework_id, f.commitSha, "evidence-manifest.json"), "utf8"),
+    await readFile(resolveEvidenceManifestPath(storageRoot, f.framework.framework_id, f.commitSha), "utf8"),
   ) as { chunk_ids: string[] };
   return [...manifest.chunk_ids].sort();
 }
 
 function coreEvidencePath(fixture: TwoFrameworkFixture): string {
-  const pairKey = `${fixture.base.framework.framework_id.replace(/^fmk:/, "")}_${fixture.base.commitSha.slice(0, 8)}--${fixture.target.framework.framework_id.replace(/^fmk:/, "")}_${fixture.target.commitSha.slice(0, 8)}`;
-  return join(fixture.storageRoot, "core-classification", pairKey, "comparison-evidence.json");
+  return resolveCoreEvidencePath(
+    fixture.storageRoot,
+    fixture.base.framework.framework_id,
+    fixture.base.commitSha,
+    fixture.target.framework.framework_id,
+    fixture.target.commitSha,
+  );
 }
 
 function parseEnvelope(stdout: string): {

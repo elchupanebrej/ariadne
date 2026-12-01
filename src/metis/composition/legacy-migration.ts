@@ -18,6 +18,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { z } from "zod";
 import { readSnapshotArchiveFiles } from "../extraction/decomposition.js";
 import { SnapshotManifestSchema, computeSnapshotMerkleRoot } from "../ingestion/manifest.js";
+import { storageKey } from "../ingestion/storage.js";
 import { BASIS_DIMENSIONS, BASIS_VERSION, CanonicalIRDocumentSchema } from "../metamodel/schema.js";
 import { canonicalSerialize, computeCanonicalDigest } from "./canonical-serialization.js";
 import { startComposition } from "./coordinator.js";
@@ -758,18 +759,18 @@ async function scanSealedSnapshots(
   }
 
   for (const frameworkEntry of frameworkEntries.filter((entry) => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const frameworkId = frameworkEntry.name;
-    const revisionsPath = join(snapshotsPath, frameworkId);
+    const frameworkKey = frameworkEntry.name;
+    const revisionsPath = join(snapshotsPath, frameworkKey);
     for (const revisionEntry of (await readdir(revisionsPath, { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
       .sort((a, b) => a.name.localeCompare(b.name))) {
       const commitSha = revisionEntry.name;
       if (commitSha === "git-bare") {
-        preservedUnscopedArchivePaths.push("snapshots/" + frameworkId + "/" + commitSha);
+        preservedUnscopedArchivePaths.push("snapshots/" + frameworkKey + "/" + commitSha);
         continue;
       }
-      const manifestPath = "snapshots/" + frameworkId + "/" + commitSha + "/snapshot-manifest.json";
-      const archivePath = `snapshots/${frameworkId}/${commitSha}/source.tar`;
+      const manifestPath = "snapshots/" + frameworkKey + "/" + commitSha + "/snapshot-manifest.json";
+      const archivePath = `snapshots/${frameworkKey}/${commitSha}/source.tar`;
       try {
         const manifestBytes = await readRegularFile(root, manifestPath);
         const manifestRaw = JSON.parse(manifestBytes.toString("utf8")) as unknown;
@@ -785,7 +786,8 @@ async function scanSealedSnapshots(
           continue;
         }
         const manifest = manifestResult.data;
-        if (manifest.framework_id !== frameworkId || manifest.commit_sha !== commitSha) {
+        const manifestMatchesDirectory = frameworkKey === manifest.framework_id || frameworkKey === storageKey(manifest.framework_id);
+        if (!manifestMatchesDirectory || manifest.commit_sha !== commitSha) {
           addObligation(obligations, "repair", "SNAPSHOT_IDENTITY_MISMATCH", manifestPath, "Manifest framework and commit must match their immutable directory identity.");
           continue;
         }
@@ -797,7 +799,7 @@ async function scanSealedSnapshots(
         await readSnapshotArchiveFiles(join(root, archivePath), manifest);
         const skillPaths = manifest.files.filter((file) => file.path.endsWith("SKILL.md")).map((file) => file.path).sort();
         results.push({
-          framework_id: frameworkId,
+          framework_id: manifest.framework_id,
           framework_slug: manifest.framework_slug,
           repository_locator: manifest.source_url,
           commit_sha: commitSha,
@@ -807,7 +809,7 @@ async function scanSealedSnapshots(
           overall_sha256: manifest.overall_sha256,
           file_count: manifest.files.length,
           skill_paths: skillPaths,
-          source_members: skillPaths.map((path) => `${frameworkId}@${commitSha}:${path}`),
+          source_members: skillPaths.map((path) => `${manifest.framework_id}@${commitSha}:${path}`),
         });
       } catch (error: unknown) {
         addObligation(

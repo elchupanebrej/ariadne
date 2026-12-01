@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { analyzeSnapshotFiles } from "../../src/metis/extraction/decomposition.js";
 import { runReconstructCommand } from "../../src/metis/cli/reconstruct.js";
 import { computeSnapshotMerkleRoot, type SnapshotFileRecord } from "../../src/metis/ingestion/manifest.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 
 const commitSha = "0123456789abcdef0123456789abcdef01234567";
 const framework = {
@@ -121,7 +122,7 @@ describe("reconstruct CLI command handler", () => {
     const irPath = join(cwd, "canonical.json");
     const outputPath = join(cwd, "native-output");
     const storageRoot = join(cwd, "storage");
-    const snapshotPath = join(storageRoot, "snapshots", framework.framework_id, commitSha);
+    const snapshotPath = resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha);
     const sourceRoot = join(cwd, "archive-source");
     const sourceTarPath = join(snapshotPath, "source.tar");
     await writeFile(irPath, `${JSON.stringify(document)}\n`);

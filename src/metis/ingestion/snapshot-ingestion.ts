@@ -18,6 +18,7 @@ import {
   resolveBareMirrorPath,
   resolveSnapshotDirectory,
   resolveSnapshotManifestPath,
+  storageKey,
   resolveSnapshotSourceTarPath,
 } from "./storage.js";
 import { readVerifiedSnapshotManifest, SnapshotReadError } from "./verified-read.js";
@@ -69,7 +70,7 @@ export async function syncFrameworkSnapshot(
 
   const storageRoot = resolve(options.storageRoot);
   const cwd = options.cwd ?? process.cwd();
-  const idDirectory = join(storageRoot, "snapshots", framework.framework_id);
+  const idDirectory = join(storageRoot, "snapshots", storageKey(framework.framework_id));
   const mirrorPath = resolveBareMirrorPath(storageRoot, framework.framework_id);
   await mkdir(idDirectory, { recursive: true });
 

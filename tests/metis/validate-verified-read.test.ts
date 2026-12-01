@@ -7,6 +7,7 @@ import { runAnalyzeCommand } from "../../src/metis/cli/analyze.js";
 import { runValidateCommand } from "../../src/metis/cli/validate.js";
 import { computeSnapshotMerkleRoot, type SnapshotManifest } from "../../src/metis/ingestion/manifest.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
+import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
 import { FrameworkRegistry } from "../../src/metis/registry/framework-registry.js";
 import type { FrameworkSourceConfig } from "../../src/metis/registry/schema.js";
 
@@ -227,7 +228,7 @@ async function createAnalyzedFixture(): Promise<AnalyzedFixture> {
   return {
     root,
     storageRoot,
-    snapshotDir: join(storageRoot, "snapshots", framework.framework_id, commitSha),
+    snapshotDir: resolveSnapshotDirectory(storageRoot, framework.framework_id, commitSha),
     manifestPath: synced.manifest_path,
     sourceTarPath: synced.source_tar_path,
     commitSha,

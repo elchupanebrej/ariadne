@@ -8,6 +8,7 @@ import {
   runMetisCli,
   type FrameworkSourceConfig,
 } from "../../src/metis/index.js";
+import { resolveBasisAuditPath, resolveBasisReviewPath, resolveEvidenceBundlePath } from "../../src/metis/ingestion/storage.js";
 
 const temporaryRoots: string[] = [];
 
@@ -318,11 +319,11 @@ interface BasisPayload {
 }
 
 function reviewPath(fixture: Fixture): string {
-  return join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "basis-review.json");
+  return resolveBasisReviewPath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha);
 }
 
 function auditPath(fixture: Fixture): string {
-  return join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "basis-audit.json");
+  return resolveBasisAuditPath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha);
 }
 
 function operationId(): string {
@@ -483,7 +484,7 @@ async function syncPrepareAndDecompose(fixture: Fixture): Promise<void> {
 async function readChunkIds(fixture: Fixture): Promise<string[]> {
   const evidence = JSON.parse(
     await readFile(
-      join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "evidence.json"),
+      resolveEvidenceBundlePath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
       "utf8",
     ),
   ) as { chunks: Array<{ chunk_id: string }> };
@@ -493,7 +494,7 @@ async function readChunkIds(fixture: Fixture): Promise<string[]> {
 async function chunkPathMap(fixture: Fixture): Promise<Map<string, string>> {
   const evidence = JSON.parse(
     await readFile(
-      join(fixture.storageRoot, "evidence", fixture.framework.framework_id, fixture.commitSha, "evidence.json"),
+      resolveEvidenceBundlePath(fixture.storageRoot, fixture.framework.framework_id, fixture.commitSha),
       "utf8",
     ),
   ) as { chunks: Array<{ chunk_id: string; source_path: string }> };

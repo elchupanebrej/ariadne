@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -39,18 +39,13 @@ export const PINNED_SUPERPOWERS: SourceRegistration = {
 const PINNED_STORAGE_FIXTURES = resolve(process.cwd(), "tests/metis/fixtures/pinned-storage");
 let pinnedStorageRoot: string | undefined;
 
-// Pinned fixtures use Windows-safe directory names; materialize the framework-id layout the engine expects.
-// The superpowers registry entry keeps the capture-time locator expected by the saved replay judgments.
+// The pinned fixtures already use the portable storage key (`fmk_...`) the engine resolves.
+// Some composition flows write evidence and classification output under the storage root, so
+// each process gets a disposable copy and the tracked fixtures stay immutable.
 export function compositionStorageRoot(): string {
   if (pinnedStorageRoot) return pinnedStorageRoot;
-  if (process.platform === "win32") {
-    throw new Error("Pinned composition fixtures need the Windows-safe storage key planned in ticket 28.");
-  }
   const root = mkdtempSync(join(tmpdir(), "ariadne-pinned-storage-"));
-  mkdirSync(join(root, "snapshots"), { recursive: true });
-  symlinkSync(join(PINNED_STORAGE_FIXTURES, "snapshots", "fmk_mattpocock-skills"), join(root, "snapshots", "fmk:mattpocock-skills"));
-  symlinkSync(join(PINNED_STORAGE_FIXTURES, "snapshots", "fmk_obra-superpowers"), join(root, "snapshots", "fmk:obra-superpowers"));
-  copyFileSync(join(PINNED_STORAGE_FIXTURES, "registry.json"), join(root, "registry.json"));
+  cpSync(PINNED_STORAGE_FIXTURES, root, { recursive: true });
   process.once("exit", () => rmSync(root, { recursive: true, force: true }));
   pinnedStorageRoot = root;
   return root;

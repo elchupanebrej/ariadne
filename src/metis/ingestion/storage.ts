@@ -2,8 +2,15 @@ import { join } from "node:path";
 
 export const DEFAULT_METIS_STORAGE_DIR = ".ariadne/metis" as const;
 
+/** Characters Windows rejects in a path component, plus control characters. */
+const STORAGE_KEY_UNSAFE = /[<>:"/\\|?*\u0000-\u001F\u007F]/g;
+
+export function storageKey(value: string): string {
+  return value.replace(STORAGE_KEY_UNSAFE, "_");
+}
+
 export function resolveSnapshotDirectory(storageRoot: string, frameworkId: string, commitSha: string): string {
-  return join(storageRoot, "snapshots", frameworkId, commitSha);
+  return join(storageRoot, "snapshots", storageKey(frameworkId), commitSha);
 }
 
 export function resolveSnapshotManifestPath(storageRoot: string, frameworkId: string, commitSha: string): string {
@@ -15,11 +22,11 @@ export function resolveSnapshotSourceTarPath(storageRoot: string, frameworkId: s
 }
 
 export function resolveBareMirrorPath(storageRoot: string, frameworkId: string): string {
-  return join(storageRoot, "snapshots", frameworkId, "git-bare");
+  return join(storageRoot, "snapshots", storageKey(frameworkId), "git-bare");
 }
 
 export function resolveEvidenceDirectory(storageRoot: string, frameworkId: string, commitSha: string): string {
-  return join(storageRoot, "evidence", frameworkId, commitSha);
+  return join(storageRoot, "evidence", storageKey(frameworkId), commitSha);
 }
 
 export function resolveEvidenceManifestPath(storageRoot: string, frameworkId: string, commitSha: string): string {
@@ -49,7 +56,7 @@ export function resolveCoreDirectory(
   targetFrameworkId: string,
   targetCommitSha: string,
 ): string {
-  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  const pairKey = `${storageKey(baseFrameworkId.replace(/^fmk:/, ""))}_${baseCommitSha.slice(0, 8)}--${storageKey(targetFrameworkId.replace(/^fmk:/, ""))}_${targetCommitSha.slice(0, 8)}`;
   return join(storageRoot, "core-classification", pairKey);
 }
 
@@ -80,7 +87,7 @@ export function resolveRoundtripReconstructionDirectory(
   targetFrameworkId: string,
   targetCommitSha: string,
 ): string {
-  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  const pairKey = `${storageKey(baseFrameworkId.replace(/^fmk:/, ""))}_${baseCommitSha.slice(0, 8)}--${storageKey(targetFrameworkId.replace(/^fmk:/, ""))}_${targetCommitSha.slice(0, 8)}`;
   return join(storageRoot, "reconstructions", "roundtrip", pairKey);
 }
 
@@ -91,7 +98,7 @@ export function resolveRoundtripJudgmentsDirectory(
   targetFrameworkId: string,
   targetCommitSha: string,
 ): string {
-  const pairKey = `${baseFrameworkId.replace(/^fmk:/, "")}_${baseCommitSha.slice(0, 8)}--${targetFrameworkId.replace(/^fmk:/, "")}_${targetCommitSha.slice(0, 8)}`;
+  const pairKey = `${storageKey(baseFrameworkId.replace(/^fmk:/, ""))}_${baseCommitSha.slice(0, 8)}--${storageKey(targetFrameworkId.replace(/^fmk:/, ""))}_${targetCommitSha.slice(0, 8)}`;
   return join(storageRoot, "roundtrip-judgments", pairKey);
 }
 
