@@ -281,7 +281,7 @@ describe("S02 Atomicity, Independence and Semantic Coverage (Basis Audit)", () =
       expect(replayRes.accepted_submission_ref).toBe(submitRes.accepted_submission_ref);
 
       // Invalidation test: modifying S01 invalidates S02
-      const s01Reprep = await prepareStage(updated, "S01", store);
+      const s01Reprep = await prepareStage(updated, "S01", store, { storageRoot });
       const sampleSkillId = Object.keys(s01IR.skills)[0];
       const targetSkill = s01IR.skills[sampleSkillId];
 

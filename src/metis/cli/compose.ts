@@ -180,7 +180,13 @@ export async function runComposeCommand(
 ): Promise<ComposeCommandResult> {
   const startedAt = Date.now();
   const cwd = options.cwd ?? process.cwd();
-  const storageRoot = options.storageRoot ?? resolve(cwd, DEFAULT_METIS_STORAGE_DIR);
+  const storageRootFlag = argv.indexOf("--storage-root");
+  const storageRootValue = storageRootFlag >= 0 ? argv[storageRootFlag + 1] : undefined;
+  const storageRoot = storageRootValue && !storageRootValue.startsWith("--")
+    ? resolveCliPath(storageRootValue, cwd)
+    : options.storageRoot
+      ? resolveCliPath(options.storageRoot, cwd)
+      : resolve(cwd, DEFAULT_METIS_STORAGE_DIR);
 
   const isJson = argv.includes("--json");
   const filteredArgs = argv.filter((a) => a !== "--json");
@@ -254,6 +260,9 @@ Migration and replay:
   migrate inventory --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
   migrate import --legacy-root <path> --out <isolated-root> [--sources <pinned-source-list.json>] [--json]
   migrate assess --run <shadow-run-id> --out <isolated-root> [--review <json>] [--json]
+
+Storage:
+  [--storage-root <trusted-root>] overrides the default .ariadne/metis root for any command.
 `;
     return { exitCode: 0, stdout: help, stderr: "" };
   }
