@@ -1514,7 +1514,7 @@ async function approvedRunId(resolved: { approval: ApprovedGeneration; root: str
   const acceptedRunFile = await readRegularBytes(acceptedRunPath);
   if (computeRawDigest(acceptedRunFile.bytes) !== closureEntry.content_hash ||
     acceptedRunFile.bytes.byteLength !== closureEntry.byte_length ||
-    (acceptedRunFile.mode & 0o111 ? true : false) !== closureEntry.executable) {
+    (process.platform !== "win32" && (acceptedRunFile.mode & 0o111 ? true : false) !== closureEntry.executable)) {
     fail("APPROVED_GENERATION_DRIFT", "Accepted-run proof differs from the approved closure");
   }
   let value: unknown;
@@ -1546,7 +1546,8 @@ async function approvedPlanSource(plan: ActivationPlan): Promise<{ approval: App
   const approvalEntry = plan.materialization_entries.find((entry) => entry.path === "approval.json");
 const expectedApprovalMode = plan.operation === "rollback" ? approvalEntry?.mode : approvalEntry?.source_mode;
   if (!approvalEntry || computeRawDigest(approvalFile.bytes) !== approvalEntry.content_hash ||
-approvalFile.bytes.byteLength !== approvalEntry.byte_length || approvalFile.mode !== expectedApprovalMode) {
+approvalFile.bytes.byteLength !== approvalEntry.byte_length ||
+(process.platform !== "win32" && approvalFile.mode !== expectedApprovalMode)) {
     fail("APPROVED_GENERATION_DRIFT", "Approval record differs from the activation plan");
   }
 

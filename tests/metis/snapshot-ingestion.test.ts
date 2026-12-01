@@ -32,6 +32,7 @@ describe("snapshot ingestion", () => {
     await writeFile(join(repository, "node_modules", "ignored.txt"), "ignored\n");
     await writeFile(join(repository, "large", "oversized.bin"), "012345678901234567890123456789");
     runGit(repository, ["init", "--initial-branch=main"]);
+    runGit(repository, ["config", "core.autocrlf", "false"]);
     runGit(repository, ["config", "user.email", "snapshot@example.test"]);
     runGit(repository, ["config", "user.name", "Snapshot Test"]);
     runGit(repository, ["add", "README.md", "skills", "node_modules", "large"]);

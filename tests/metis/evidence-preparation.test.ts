@@ -222,6 +222,7 @@ async function createFixture() {
   await writeFile(join(repository, "node_modules", "ignored.txt"), "ignored\n");
   await writeFile(join(repository, "large", "oversized.bin"), `${"0123456789".repeat(20)}`);
   runGit(repository, ["init", "--initial-branch=main"]);
+  runGit(repository, ["config", "core.autocrlf", "false"]);
   runGit(repository, ["config", "user.email", "evidence@example.test"]);
   runGit(repository, ["config", "user.name", "Evidence Test"]);
   runGit(repository, ["add", "."]);
