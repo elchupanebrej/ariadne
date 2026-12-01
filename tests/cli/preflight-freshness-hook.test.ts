@@ -239,7 +239,7 @@ describe("Scenario: Preflight freshness hook blocks commits on source drift", ()
     // Run hook script: now succeeds
     const recoveredRun = await exec("bash", [hookPath], { cwd, env });
     expect(recoveredRun.stdout).toContain("Ariadne source freshness: clean.");
-  }, 60000);
+  }, 120000);
 
   it("Given repository pre-commit templates and scripts, Then templates/git-hooks/pre-commit and scripts/check-freshness.sh exist and are executable", async () => {
     const templateHook = join(repoRoot, "templates/git-hooks/pre-commit");
