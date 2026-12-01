@@ -33,6 +33,20 @@ get_lock_dir() {
   echo "${cdir}/worktree-harness.lock"
 }
 
+to_posix_path() {
+  local value="$1"
+  case "$value" in
+    [A-Za-z]:[\\/]*)
+      if command -v cygpath >/dev/null 2>&1; then
+        cygpath -u "$value"
+      else
+        printf '%s\n' "$value" | sed 's#\\#/#g'
+      fi
+      ;;
+    *) printf '%s\n' "$value" ;;
+  esac
+}
+
 acquire_lock() {
   local timeout="${1:-30}"
   local lock_dir
@@ -337,15 +351,16 @@ cmd_rebase_check() {
     exit 1
   }
 
+  wt_path="$(to_posix_path "$wt_path")"
   case "$wt_path" in
     /*) ;;
     *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
   esac
 
   local rebase_merge
-  rebase_merge="$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)"
+  rebase_merge="$(to_posix_path "$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)")"
   local rebase_apply
-  rebase_apply="$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)"
+  rebase_apply="$(to_posix_path "$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)")"
 
   case "$rebase_merge" in
     /*) ;;
@@ -524,15 +539,16 @@ cmd_rebase_abort() {
     exit 1
   }
 
+  wt_path="$(to_posix_path "$wt_path")"
   case "$wt_path" in
     /*) ;;
     *) [ -e "$wt_path" ] && wt_path="$(cd "$wt_path" && pwd -P)" || wt_path="$(pwd -P)/$wt_path" ;;
   esac
 
   local rebase_merge
-  rebase_merge="$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)"
+  rebase_merge="$(to_posix_path "$(git -C "$wt_path" rev-parse --git-path rebase-merge 2>/dev/null || true)")"
   local rebase_apply
-  rebase_apply="$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)"
+  rebase_apply="$(to_posix_path "$(git -C "$wt_path" rev-parse --git-path rebase-apply 2>/dev/null || true)")"
 
   case "$rebase_merge" in
     /*) ;;

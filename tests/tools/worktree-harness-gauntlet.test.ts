@@ -112,10 +112,12 @@ describe("Safe Merge Gauntlet and Worktree Teardown (Issue 07)", () => {
       const rootStat = statSync(HARNESS_SCRIPT);
       const skillStat = statSync(SKILL_HARNESS_SCRIPT);
 
-      // Then: Exact match and executable bits present (0o111)
+      // Then: Exact match and, on POSIX, executable bits present (0o111)
       expect(rootContent).toBe(skillContent);
-      expect((rootStat.mode & 0o111) !== 0).toBe(true);
-      expect((skillStat.mode & 0o111) !== 0).toBe(true);
+      if (process.platform !== "win32") {
+        expect((rootStat.mode & 0o111) !== 0).toBe(true);
+        expect((skillStat.mode & 0o111) !== 0).toBe(true);
+      }
     });
   });
 

@@ -322,7 +322,7 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       expect(existsSync(sentinelPath)).toBe(true);
 
       const sentinelContent = readFileSync(sentinelPath, "utf8").trim();
-      expect(realpathSync(sentinelContent)).toBe(realpathSync(customWtPath));
+      expect(realpathSync.native(fromHarnessPath(sentinelContent))).toBe(realpathSync.native(customWtPath));
     });
   });
 

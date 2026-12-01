@@ -3399,7 +3399,7 @@ export async function qualifyActivationFilesystem(workspaceRootValue: string): P
     await symlink(oldViewTarget, viewProbePath, "dir");
     await symlink(newViewTarget, viewProbeNext, "dir");
     await replaceSymlinkPointer(viewProbeNext, viewProbePath);
-    if (await readlink(viewProbePath) !== newViewTarget) {
+    if ((await readlink(viewProbePath)).split("\\").join("/") !== newViewTarget) {
       fail("UNSUPPORTED_ACTIVATION_FILESYSTEM", "Atomic symbolic-link replacement probe failed");
     }
     await syncDirectory(probeRoot);
@@ -3410,7 +3410,7 @@ export async function qualifyActivationFilesystem(workspaceRootValue: string): P
     await open(outsideTarget, "wx", 0o600).then(async (handle) => { await handle.writeFile("outside"); await handle.sync(); await handle.close(); });
     const relativeOutside = relative(dirname(linkPath), outsideTarget).split(sep).join("/");
     await symlink(relativeOutside, linkPath);
-    if (await readlink(linkPath) !== relativeOutside) fail("UNSUPPORTED_ACTIVATION_FILESYSTEM", "Symbolic link target metadata did not round-trip");
+    if ((await readlink(linkPath)).split("\\").join("/") !== relativeOutside) fail("UNSUPPORTED_ACTIVATION_FILESYSTEM", "Symbolic link target metadata did not round-trip");
     const resolvedLink = await realpath(linkPath);
     if (resolvedLink !== outsideTarget) fail("UNSUPPORTED_ACTIVATION_FILESYSTEM", "Symbolic link resolution did not match its target");
     let escapeRejected = false;
