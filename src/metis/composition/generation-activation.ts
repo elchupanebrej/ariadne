@@ -1063,6 +1063,9 @@ function parseCapabilityReceipt(value: unknown): ActivationFilesystemCapabilityR
 }
 
 async function currentHostIdentity(): Promise<string> {
+  if (process.platform !== "linux") {
+    return computeCanonicalDigest({ host: hostname(), machine_id: "non-linux", pid_namespace: "host" }, "ariadne.activation.host-profile");
+  }
   let machineId: string | undefined;
   for (const path of ["/etc/machine-id", "/var/lib/dbus/machine-id"]) {
     try {

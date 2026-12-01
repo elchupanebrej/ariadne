@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { link, lstat, mkdir, open, readFile, readlink, unlink } from "node:fs/promises";
+import { hostname } from "node:os";
 import { dirname } from "node:path";
 import { z } from "zod";
 import { canonicalSerialize } from "./canonical-serialization.js";
@@ -16,6 +17,12 @@ const LockOwnerSchema = z.strictObject({
 export type RecoverableLockIdentity = Pick<z.infer<typeof LockOwnerSchema>, "host_id" | "boot_id" | "pid_namespace">;
 
 export async function currentRecoverableLockIdentity(): Promise<RecoverableLockIdentity> {
+  if (process.platform !== "linux") {
+    // macOS and Windows have no machine-id or PID namespace. Hostname plus a
+    // fixed boot marker keeps normal acquisition portable; stale reaping still
+    // verifies the PID before unlinking.
+    return { host_id: hostname().trim() || "unknown-host", boot_id: "host", pid_namespace: "host" };
+  }
   let hostId: string | undefined;
   for (const path of ["/etc/machine-id", "/var/lib/dbus/machine-id"]) {
     try {
@@ -147,7 +154,63 @@ async function releaseOwner(lockPath: string, identity: LockIdentity): Promise<v
   }
 }
 
+async function reapDeadOwnerPortable(lockPath: string, errors: RecoverableFileLockErrors): Promise<"removed" | "live"> {
+  const reaperPath = `${lockPath}.reap`;
+  let handle: Awaited<ReturnType<typeof open>>;
+  try {
+    handle = await open(reaperPath, "wx", 0o600);
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "EEXIST") {
+      throw codedError(errors.recovery_unavailable_code, `Cannot safely recover stale lock '${lockPath}': another recovery is active`);
+    }
+    throw error;
+  }
+  try {
+    const before = await lstat(lockPath).catch((error: unknown) => {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (!before) return "removed";
+    if (before.isSymbolicLink() || !before.isFile()) {
+      throw codedError(errors.invalid_owner_code, `Lock '${lockPath}' has an invalid owner record`);
+    }
+    let owner: z.infer<typeof LockOwnerSchema>;
+    try {
+      owner = LockOwnerSchema.parse(JSON.parse(await readFile(lockPath, "utf8")));
+    } catch {
+      throw codedError(errors.invalid_owner_code, `Lock '${lockPath}' has an invalid owner record`);
+    }
+    const current = await currentRecoverableLockIdentity();
+    if (owner.host_id !== current.host_id || owner.boot_id !== current.boot_id || owner.pid_namespace !== current.pid_namespace) {
+      throw codedError(errors.recovery_unavailable_code, `Cannot safely recover stale lock '${lockPath}': owner belongs to another host or namespace`);
+    }
+    try {
+      process.kill(owner.pid, 0);
+      return "live";
+    } catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || (error.code !== "ESRCH" && error.code !== "EINVAL")) return "live";
+    }
+    const after = await lstat(lockPath).catch((error: unknown) => {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (!after) return "removed";
+    if (after.isSymbolicLink() || !after.isFile()) {
+      throw codedError(errors.invalid_owner_code, `Lock '${lockPath}' has an invalid owner record`);
+    }
+    if (Number(after.dev) !== Number(before.dev) || Number(after.ino) !== Number(before.ino)) return "removed";
+    await unlink(lockPath);
+    return "removed";
+  } finally {
+    await handle.close();
+    await unlink(reaperPath).catch((error: unknown) => {
+      if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) throw error;
+    });
+  }
+}
+
 async function reapDeadOwner(lockPath: string, errors: RecoverableFileLockErrors): Promise<"removed" | "live"> {
+  if (process.platform !== "linux") return reapDeadOwnerPortable(lockPath, errors);
   const reaperLockPath = `${lockPath}.reap`;
   const result = spawnSync("flock", ["--exclusive", reaperLockPath, process.execPath, "-e", ReapOwnerScript, lockPath], {
     encoding: "utf8",
