@@ -26,6 +26,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fromHarnessPath } from "./worktree-harness-path.js";
 
 const HARNESS_SCRIPT = resolve(
   fileURLToPath(new URL("../../scripts/worktree-harness.sh", import.meta.url))
@@ -85,7 +86,11 @@ function runHarness(
   cwd: string,
   args: string[]
 ): { stdout: string; stderr: string; status: number; json: any } {
-  const result = spawnSync(HARNESS_SCRIPT, args, {
+  const command = process.platform === "win32" ? "bash" : HARNESS_SCRIPT;
+  const commandArgs = process.platform === "win32"
+    ? [HARNESS_SCRIPT.replace(/\\/g, "/"), ...args.map((arg) => arg.replace(/\\/g, "/").replace(/^([A-Za-z]):\//, (_, drive: string) => `/${drive.toLowerCase()}/`))]
+    : args;
+  const result = spawnSync(command, commandArgs, {
     cwd,
     encoding: "utf8",
   });
@@ -159,12 +164,12 @@ describe("Scenario: Multi-Task Orchestration End-to-End Verification", () => {
     for (const res of provisionResults) {
       expect(res.status).toBe(0);
       expect(res.json.ok).toBe(true);
-      expect(existsSync(res.json.worktree_path)).toBe(true);
+      expect(existsSync(fromHarnessPath(res.json.worktree_path))).toBe(true);
     }
 
-    const wtAuth = provisionResults[0].json.worktree_path;
-    const wtCache = provisionResults[1].json.worktree_path;
-    const wtConflict = provisionResults[2].json.worktree_path;
+    const wtAuth = fromHarnessPath(provisionResults[0].json.worktree_path);
+    const wtCache = fromHarnessPath(provisionResults[1].json.worktree_path);
+    const wtConflict = fromHarnessPath(provisionResults[2].json.worktree_path);
 
     // Verify all worktrees pass plumbing inspection
     expect(

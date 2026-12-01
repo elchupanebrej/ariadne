@@ -1140,12 +1140,11 @@ async function storageRootBinding(storageValue: unknown): Promise<TrustedGenerat
   if (!(artifactStore instanceof FileAnalysisArtifactStore)) {
     fail("TRUSTED_ARTIFACT_STORE_NOT_QUALIFIED", "Trusted artifact store must be a FileAnalysisArtifactStore instance");
   }
-  const artifactStoreRoot = resolve(artifactStore.rootDir);
-  const runLockRoot = resolve(artifactStore.runsDir);
-  if (artifactStoreRoot !== binding.artifact_store_root ||
-    runLockRoot !== binding.run_lock_root || runLockRoot !== join(artifactStoreRoot, "runs") ||
-    await realpath(artifactStoreRoot).catch(() => "") !== artifactStoreRoot ||
-    await realpath(runLockRoot).catch(() => "") !== runLockRoot) {
+  const artifactStoreRoot = await realpath(resolve(artifactStore.rootDir)).catch(() => "");
+  const runLockRoot = await realpath(resolve(artifactStore.runsDir)).catch(() => "");
+  if (!artifactStoreRoot || !runLockRoot ||
+    artifactStoreRoot !== binding.artifact_store_root || runLockRoot !== binding.run_lock_root ||
+    runLockRoot !== join(artifactStoreRoot, "runs")) {
     fail("TRUSTED_ARTIFACT_STORE_CHANGED", "Artifact-store and run-lock paths differ from the qualified store instance");
   }
   const artifactStoreInfo = await lstatOrNull(artifactStoreRoot);
@@ -1203,14 +1202,11 @@ export async function qualifyTrustedGenerationStorageRoot(
     fail("TRUSTED_STORAGE_ROOT_UNAVAILABLE", "Trusted storage root must already exist as a regular directory");
   }
   const canonicalRoot = await realpath(requestedRoot);
-  if (canonicalRoot !== requestedRoot) fail("TRUSTED_STORAGE_ROOT_CHANGED", "Trusted storage root must be addressed by its canonical path");
   const rootInfo = await lstat(canonicalRoot);
 
-  const artifactStoreRoot = resolve(artifactStore.rootDir);
-  const runLockRoot = resolve(artifactStore.runsDir);
-  if (runLockRoot !== join(artifactStoreRoot, "runs") ||
-    await realpath(artifactStoreRoot).catch(() => "") !== artifactStoreRoot ||
-    await realpath(runLockRoot).catch(() => "") !== runLockRoot) {
+  const artifactStoreRoot = await realpath(resolve(artifactStore.rootDir)).catch(() => "");
+  const runLockRoot = await realpath(resolve(artifactStore.runsDir)).catch(() => "");
+  if (!artifactStoreRoot || !runLockRoot || runLockRoot !== join(artifactStoreRoot, "runs")) {
     fail("TRUSTED_ARTIFACT_STORE_UNAVAILABLE", "Artifact-store root and its derived runs directory must exist canonically");
   }
   const artifactStoreInfo = await lstatOrNull(artifactStoreRoot);
@@ -1240,14 +1236,12 @@ export async function qualifyTrustedGenerationStorageRoot(
 
 async function assertGenerationRootInStorage(storageValue: unknown, generationRootValue: string): Promise<string> {
   const binding = await verifyTrustedGenerationStorageRoot(storageValue);
-  const generationRoot = resolve(generationRootValue);
+  const generationRoot = await realpath(resolve(generationRootValue)).catch(() => resolve(generationRootValue));
   const rel = relative(binding.storage_root, generationRoot);
   if (!rel || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
     fail("GENERATION_OUTSIDE_TRUSTED_STORAGE", "Approved generation root must be a canonical child of the configured trusted storage root");
   }
   await assertNoSymlinkPath(binding.storage_root, generationRoot);
-  const actualRoot = await realpath(generationRoot);
-  if (actualRoot !== generationRoot) fail("GENERATION_OUTSIDE_TRUSTED_STORAGE", "Approved generation root must use its canonical path");
   const info = await stat(generationRoot);
   if (!info.isDirectory() || String(info.dev) !== binding.device_id) {
     fail("GENERATION_OUTSIDE_TRUSTED_STORAGE", "Approved generation root is not a directory on the trusted storage device");

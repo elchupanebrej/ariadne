@@ -284,7 +284,8 @@ Storage:
       }
       const parsedSealInput = SealGenerationInputSchema.parse(sealInputValue);
       const environment = await lifecycleEnvironment(parsed);
-      const generationRoot = resolveCliPath(parsedSealInput.generation_root, cwd);
+      const requestedGenerationRoot = resolveCliPath(parsedSealInput.generation_root, cwd);
+      const generationRoot = await canonicalizePathWithMissingSuffix(requestedGenerationRoot);
       if (dirname(generationRoot) !== environment.trustedRoot) {
         throw Object.assign(new Error(`generation_root must be a direct child of trusted storage root '${environment.trustedRoot}' so sealing and activation use the same revocation registry`), { code: "INVALID_GENERATION_ROOT" });
       }

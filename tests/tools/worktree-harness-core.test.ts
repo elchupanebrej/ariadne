@@ -22,6 +22,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fromHarnessPath } from "./worktree-harness-path.js";
 
 const HARNESS_SCRIPT = resolve(
   fileURLToPath(new URL("../../scripts/worktree-harness.sh", import.meta.url))
@@ -72,7 +73,11 @@ function runHarness(
   cwd: string,
   args: string[]
 ): { stdout: string; stderr: string; status: number } {
-  const result = spawnSync(HARNESS_SCRIPT, args, {
+  const command = process.platform === "win32" ? "bash" : HARNESS_SCRIPT;
+  const commandArgs = process.platform === "win32"
+    ? [HARNESS_SCRIPT.replace(/\\/g, "/"), ...args.map((arg) => arg.replace(/\\/g, "/").replace(/^([A-Za-z]):\//, (_, drive: string) => `/${drive.toLowerCase()}/`))]
+    : args;
+  const result = spawnSync(command, commandArgs, {
     cwd,
     encoding: "utf8",
   });
@@ -204,7 +209,7 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
         expect(out.ok).toBe(true);
         expect(out.task_id).toBe(result.taskId);
         expect(out.expected_base).toBe(baseSha);
-        expect(existsSync(out.worktree_path)).toBe(true);
+        expect(existsSync(fromHarnessPath(out.worktree_path))).toBe(true);
       }
 
       // And: All tasks are recorded in manifest.json
@@ -254,7 +259,7 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       );
       const out = JSON.parse(res.stdout);
       expect(out.ok).toBe(true);
-      expect(existsSync(out.worktree_path)).toBe(true);
+      expect(existsSync(fromHarnessPath(out.worktree_path))).toBe(true);
 
       // And: The lock is released after completion
       expect(existsSync(lockDir)).toBe(false);
@@ -286,7 +291,7 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       const out = JSON.parse(res.stdout);
       expect(out.ok).toBe(true);
       expect(out.branch).toBe("task/worker-alpha");
-      expect(realpathSync(out.worktree_path)).toBe(realpathSync(customWtPath));
+      expect(realpathSync(fromHarnessPath(out.worktree_path))).toBe(realpathSync(customWtPath));
 
       // And: The worktree is on the dedicated branch
       const activeWtBranch = execFileSync(

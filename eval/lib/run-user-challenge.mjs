@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   USER_CHALLENGE_CASES,
   USER_CHALLENGE_CONDITIONS,
@@ -493,7 +494,7 @@ async function main() {
   throw new Error(`unknown user-challenge command: ${command}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(`USER-CHALLENGE-ERROR ${error.message}`);
     process.exitCode = 1;

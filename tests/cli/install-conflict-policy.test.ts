@@ -166,7 +166,7 @@ describe("Conflict policy and --force (installable-skills 12)", () => {
     expect(lstatSync(danglingLink).isSymbolicLink()).toBe(true);
   });
 
-  it("Scenario: Unreadable target directory aborts before any write and names the path", async () => {
+  it.skipIf(process.platform === "win32")("Scenario: Unreadable target directory aborts before any write and names the path", async () => {
     const projectSkillsDir = join(projectDir, ".agents", "skills");
     const unreadablePrimeDir = join(projectSkillsDir, "ariadne-prime");
     mkdirSync(unreadablePrimeDir, { recursive: true });

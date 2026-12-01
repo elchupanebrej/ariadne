@@ -70,7 +70,11 @@ function runHarness(
   cwd: string,
   args: string[]
 ): { stdout: string; stderr: string; status: number } {
-  const result = spawnSync(HARNESS_SCRIPT, args, {
+  const command = process.platform === "win32" ? "bash" : HARNESS_SCRIPT;
+  const commandArgs = process.platform === "win32"
+    ? [HARNESS_SCRIPT.replace(/\\/g, "/"), ...args.map((arg) => arg.replace(/\\/g, "/").replace(/^([A-Za-z]):\//, (_, drive: string) => `/${drive.toLowerCase()}/`))]
+    : args;
+  const result = spawnSync(command, commandArgs, {
     cwd,
     encoding: "utf8",
   });

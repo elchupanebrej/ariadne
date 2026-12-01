@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { Writable } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -303,10 +303,11 @@ describe("installed navigator host handoff (Ticket 17)", () => {
       expect(continuation.status).toBe("checkpoint");
 
       const commands = await readFile(join(exampleOut, "commands.sh"), "utf8");
+      const canonicalManifest = await realpath(workspace.manifest);
       expect(commands).toContain("command -v ariadne");
       expect(commands).toContain("ariadne metis nav version --json");
-      expect(commands).toContain(`ariadne metis nav open --candidate-manifest '${workspace.manifest}' --json`);
-      expect(commands).toContain(`ariadne metis nav load --candidate-manifest '${workspace.manifest}' --bundle '${CORE_BUNDLE}'`);
+      expect(commands).toContain(`ariadne metis nav open --candidate-manifest '${canonicalManifest}' --json`);
+      expect(commands).toContain(`ariadne metis nav load --candidate-manifest '${canonicalManifest}' --bundle '${CORE_BUNDLE}'`);
       for (const feature of NAVIGATION_CLI_FEATURES) expect(commands).toContain(feature);
 
       const again = await runNav(workspace, ["example", "--candidate-manifest", workspace.manifest, "--out", exampleOut, "--json"]);
