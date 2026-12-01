@@ -41,6 +41,7 @@ interface GitFixture {
 function createGitFixture(branch = "main"): GitFixture {
   const dir = mkdtempSync(join(tmpdir(), "ariadne-harness-rebase-bdd-"));
   execFileSync("git", ["init", "-b", branch], { cwd: dir, stdio: "pipe" });
+  execFileSync("git", ["config", "core.autocrlf", "false"], { cwd: dir, stdio: "pipe" });
   execFileSync("git", ["config", "user.name", "Ariadne Test"], {
     cwd: dir,
     stdio: "pipe",
@@ -111,11 +112,13 @@ describe("Non-Destructive Rebase Protocol and Scope Guard (Issue 08)", () => {
       // Then: Contents are identical
       expect(harnessContent).toBe(skillContent);
 
-      // And: Both are executable (mode & 0o111 != 0)
-      const harnessMode = statSync(HARNESS_SCRIPT).mode;
-      const skillMode = statSync(SKILL_HARNESS_SCRIPT).mode;
-      expect(harnessMode & 0o111).not.toBe(0);
-      expect(skillMode & 0o111).not.toBe(0);
+      // And: Both are executable (mode & 0o111 != 0); Windows has no POSIX mode bits.
+      if (process.platform !== "win32") {
+        const harnessMode = statSync(HARNESS_SCRIPT).mode;
+        const skillMode = statSync(SKILL_HARNESS_SCRIPT).mode;
+        expect(harnessMode & 0o111).not.toBe(0);
+        expect(skillMode & 0o111).not.toBe(0);
+      }
     });
   });
 

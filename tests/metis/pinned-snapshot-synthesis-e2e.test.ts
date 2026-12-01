@@ -251,7 +251,7 @@ describe("pinned snapshot S00 -> S05 synthesis conflict E2E (ticket 38)", () => 
   it("applies only the saved external judgment over the two real pinned snapshots", async () => {
     const judgment = await loadSavedJudgment();
     expect(judgment.fixture_scope).toBe("test-only");
-    expect(JUDGMENT_PATH).toContain("/tests/metis/fixtures/");
+    expect(JUDGMENT_PATH.replaceAll("\\", "/")).toContain("/tests/metis/fixtures/");
     const tempDir = await mkdtemp(join(tmpdir(), "ariadne-pinned-synthesis-"));
     try {
       const result = await runPinnedSynthesis(tempDir, judgment);

@@ -44,6 +44,7 @@ interface GitFixture {
 function createGitFixture(branch = "main"): GitFixture {
   const dir = mkdtempSync(join(tmpdir(), "ariadne-harness-core-bdd-"));
   execFileSync("git", ["init", "-b", branch], { cwd: dir, stdio: "pipe" });
+  execFileSync("git", ["config", "core.autocrlf", "false"], { cwd: dir, stdio: "pipe" });
   execFileSync("git", ["config", "user.name", "Ariadne Test"], {
     cwd: dir,
     stdio: "pipe",
@@ -113,10 +114,12 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       const rootStat = statSync(HARNESS_SCRIPT);
       const skillStat = statSync(SKILL_HARNESS_SCRIPT);
 
-      // Then: Exact match and executable bits present (0o111)
+      // Then: Exact match and, on POSIX, executable bits present (0o111)
       expect(rootContent).toBe(skillContent);
-      expect((rootStat.mode & 0o111) !== 0).toBe(true);
-      expect((skillStat.mode & 0o111) !== 0).toBe(true);
+      if (process.platform !== "win32") {
+        expect((rootStat.mode & 0o111) !== 0).toBe(true);
+        expect((skillStat.mode & 0o111) !== 0).toBe(true);
+      }
     });
   });
 

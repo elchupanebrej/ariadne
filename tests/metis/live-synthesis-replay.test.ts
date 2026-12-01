@@ -81,7 +81,7 @@ describe("live external synthesis replay (ticket 39)", () => {
     const replay = await readJson<LiveReplay>("replay.json");
     expect(replay.schema).toBe("ariadne.live-synthesis-replay/1");
     expect(replay.fixture_scope).toBe("live-external-judgment");
-    expect(EVIDENCE_ROOT).toContain("/.scratch/universal-agent-harness/evidence/39-live-synthesis");
+    expect(EVIDENCE_ROOT.replaceAll("\\", "/")).toContain("/.scratch/universal-agent-harness/evidence/39-live-synthesis");
 
     const savedS01 = await readJson<WorkSubmission>(replay.judgment_files.s01);
     const savedS02 = await readJson<WorkSubmission>(replay.judgment_files.s02);

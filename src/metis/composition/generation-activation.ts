@@ -2799,6 +2799,19 @@ async function materializeActivationView(
   }
 }
 
+async function replaceSymlinkPointer(temporary: string, path: string): Promise<void> {
+  try {
+    await rename(temporary, path);
+  } catch (error) {
+    // Windows refuses to rename a directory symlink over an existing one.
+    // Remove the old pointer first; the intent record still makes recovery
+    // deterministic if the process dies between the two steps.
+    if (process.platform !== "win32" || codeOf(error) !== "EPERM") throw error;
+    await rm(path, { force: true });
+    await rename(temporary, path);
+  }
+}
+
 async function replaceActiveViewPointer(
   plan: ActivationPlan,
   pointer: ActiveGenerationPointer,
@@ -2813,7 +2826,7 @@ async function replaceActiveViewPointer(
     await symlink(relativeTarget, temporary, "dir");
     await syncDirectory(dirname(path));
     await assertGitParentUnchanged(plan);
-    await rename(temporary, path);
+    await replaceSymlinkPointer(temporary, path);
     await syncDirectory(dirname(path));
     return { file_syncs: 0, directory_syncs: 2 };
   } finally {
@@ -3385,7 +3398,7 @@ export async function qualifyActivationFilesystem(workspaceRootValue: string): P
     const newViewTarget = relative(probeRoot, viewProbeNewRoot);
     await symlink(oldViewTarget, viewProbePath, "dir");
     await symlink(newViewTarget, viewProbeNext, "dir");
-    await rename(viewProbeNext, viewProbePath);
+    await replaceSymlinkPointer(viewProbeNext, viewProbePath);
     if (await readlink(viewProbePath) !== newViewTarget) {
       fail("UNSUPPORTED_ACTIVATION_FILESYSTEM", "Atomic symbolic-link replacement probe failed");
     }

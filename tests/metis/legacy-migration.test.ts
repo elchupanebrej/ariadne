@@ -171,7 +171,7 @@ describe("legacy migration retirement contract", () => {
 
       const links = report.backup.entries.filter((entry) => entry.kind === "symlink");
       expect(links.map((entry) => entry.path).sort()).toEqual(["escape", "snapshots/snapshots"]);
-      expect(links.find((entry) => entry.path === "escape")!.link_target).toBe("/etc/passwd");
+      expect(links.find((entry) => entry.path === "escape")!.link_target.replaceAll("\\", "/")).toMatch(/(^|\/)etc\/passwd$/);
       expect(links.find((entry) => entry.path === "snapshots/snapshots")!.link_target).toBe(".");
       expect(report.backup.entries.some((entry) => entry.path.includes("etc/passwd"))).toBe(false);
       expect(report.backup.entries.some((entry) => entry.path.startsWith("snapshots/snapshots/"))).toBe(false);

@@ -40,6 +40,7 @@ interface GitFixture {
 function createGitFixture(branch = "main"): GitFixture {
   const dir = mkdtempSync(join(tmpdir(), "ariadne-orchestration-e2e-"));
   execFileSync("git", ["init", "-b", branch], { cwd: dir, stdio: "pipe" });
+  execFileSync("git", ["config", "core.autocrlf", "false"], { cwd: dir, stdio: "pipe" });
   execFileSync("git", ["config", "user.name", "Ariadne Test Orchestrator"], {
     cwd: dir,
     stdio: "pipe",
