@@ -20,6 +20,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fromHarnessPath } from "./worktree-harness-path.js";
 
 const HARNESS_SCRIPT = resolve(
   fileURLToPath(new URL("../../scripts/worktree-harness.sh", import.meta.url))
@@ -450,7 +451,7 @@ describe("Safe Merge Gauntlet and Worktree Teardown (Issue 07)", () => {
 
       // And: Main content is restored intact
       const mainReadme = readFileSync(join(dir, "README.md"), "utf8");
-      expect(mainReadme).toBe("# Main Conflict\n");
+      expect(mainReadme.replace(/\r\n/g, "\n")).toBe("# Main Conflict\n");
 
       const mainHeadAfter = execFileSync("git", ["rev-parse", "HEAD"], {
         cwd: dir,
@@ -547,7 +548,7 @@ describe("Safe Merge Gauntlet and Worktree Teardown (Issue 07)", () => {
       expect(res.status).toBe(0);
       const resJson = JSON.parse(res.stdout);
       expect(resJson.ok).toBe(true);
-      expect(resJson.removed_path).toBe(wtPath);
+      expect(fromHarnessPath(resJson.removed_path)).toBe(wtPath);
       expect(resJson.removed_branch).toBe("task/remove-task");
 
       // And: Directory is force-removed

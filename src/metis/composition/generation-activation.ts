@@ -1307,13 +1307,19 @@ async function syncFile(path: string): Promise<void> {
 }
 
 async function syncDirectory(path: string): Promise<void> {
-  const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
-    const info = await handle.stat();
-    if (!info.isDirectory()) fail("UNSAFE_ACTIVATION_PATH", `Cannot sync non-directory '${path}'`);
-    await handle.sync();
-  } finally {
-    await handle.close();
+    const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    try {
+      const info = await handle.stat();
+      if (!info.isDirectory()) fail("UNSAFE_ACTIVATION_PATH", `Cannot sync non-directory '${path}'`);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    // Windows rejects directory fsync. File fsync still covers the data; the
+    // rename-plus-directory guarantee remains POSIX-only.
+    if (codeOf(error) !== "EPERM" && codeOf(error) !== "EISDIR" && codeOf(error) !== "EINVAL") throw error;
   }
 }
 
@@ -3484,7 +3490,7 @@ export async function refreshActivationNamespace(inputValue: {
     filesystem: z.custom<QualifiedActivationFilesystem>(),
   }).parse(inputValue);
   const filesystemReceipt = await verifyQualifiedFilesystem(input.filesystem);
-  const workspaceRoot = resolve(input.workspace_root);
+  const workspaceRoot = await realpath(resolve(input.workspace_root)).catch(() => resolve(input.workspace_root));
   if (workspaceRoot !== input.filesystem.workspace_root || workspaceRoot !== filesystemReceipt.workspace_root) {
     fail("FILESYSTEM_RECEIPT_ROOT_MISMATCH", "Namespace refresh workspace differs from its qualified filesystem");
   }
@@ -3547,7 +3553,7 @@ export async function planActivation(inputValue: PlanActivationInput): Promise<A
   }).parse(inputValue);
   const filesystemReceipt = await verifyQualifiedFilesystem(input.filesystem);
   const trustedStorage = await verifyTrustedGenerationStorageRoot(input.storage);
-  const workspaceRoot = resolve(input.workspace_root);
+  const workspaceRoot = await realpath(resolve(input.workspace_root)).catch(() => resolve(input.workspace_root));
   if (workspaceRoot !== input.filesystem.workspace_root || workspaceRoot !== filesystemReceipt.workspace_root) {
     fail("FILESYSTEM_RECEIPT_ROOT_MISMATCH", "Plan workspace differs from its qualified filesystem");
   }
@@ -3751,7 +3757,7 @@ export async function recoverActivation(
     filesystem: z.custom<QualifiedActivationFilesystem>(),
     storage: z.custom<TrustedGenerationStorageRoot>(),
   }).parse({ ...inputValue, filesystem, storage });
-  const workspaceRoot = resolve(input.workspace_root);
+  const workspaceRoot = await realpath(resolve(input.workspace_root)).catch(() => resolve(input.workspace_root));
   if (workspaceRoot !== filesystem.workspace_root) fail("FILESYSTEM_RECEIPT_ROOT_MISMATCH", "Recovery workspace differs from its qualified filesystem");
   await verifyQualifiedFilesystem(filesystem);
   await verifyTrustedGenerationStorageRoot(storage);
@@ -3822,7 +3828,7 @@ export async function rollbackGeneration(
   if (input.target_generation_id === input.expected_active) fail("ROLLBACK_TARGET_ALREADY_ACTIVE", input.target_generation_id);
   const filesystemReceipt = await verifyQualifiedFilesystem(input.filesystem);
   const trustedStorage = await verifyTrustedGenerationStorageRoot(input.storage);
-  const workspaceRoot = resolve(input.workspace_root);
+  const workspaceRoot = await realpath(resolve(input.workspace_root)).catch(() => resolve(input.workspace_root));
   if (workspaceRoot !== input.filesystem.workspace_root || workspaceRoot !== filesystemReceipt.workspace_root) {
     fail("FILESYSTEM_RECEIPT_ROOT_MISMATCH", "Rollback workspace differs from its qualified filesystem");
   }

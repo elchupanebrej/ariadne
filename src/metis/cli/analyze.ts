@@ -81,7 +81,7 @@ export async function runAnalyzeCommand(argv: readonly string[], options: Analyz
     }
     const result = await analyzeSnapshotArchive({ framework, commitSha, sourceTarPath, manifest });
 const canonical = CanonicalIRDocumentSchema.parse(result.document);
-    const irPath = join(storageRoot, "ir", framework.framework_id, commitSha, "canonical.json");
+    const irPath = join(storageRoot, "ir", storageKey(framework.framework_id), commitSha, "canonical.json");
     await persistCanonicalIR(irPath, canonical);
     return envelopeResult(0, {
       status: "success", command: "analyze", metamodel_version: METAMODEL_VERSION, basis_version: BASIS_VERSION, analyzer_version: ANALYZER_VERSION,

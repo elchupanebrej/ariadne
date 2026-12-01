@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { runAnalyzeCommand } from "../../src/metis/cli/analyze.js";
 import { syncFrameworkSnapshot } from "../../src/metis/ingestion/snapshot-ingestion.js";
-import { resolveSnapshotDirectory } from "../../src/metis/ingestion/storage.js";
+import { resolveSnapshotDirectory, storageKey } from "../../src/metis/ingestion/storage.js";
 import { FrameworkRegistry } from "../../src/metis/registry/framework-registry.js";
 import type { FrameworkSourceConfig } from "../../src/metis/registry/schema.js";
 import type { SnapshotManifest } from "../../src/metis/ingestion/manifest.js";
@@ -263,7 +263,7 @@ async function materializeFixture(
 }
 
 function irPathFor(fixture: SealedFixture, commitSha: string): string {
-  return join(fixture.storageRoot, "ir", fixture.framework.framework_id, commitSha, "canonical.json");
+  return join(fixture.storageRoot, "ir", storageKey(fixture.framework.framework_id), commitSha, "canonical.json");
 }
 
 async function rewriteManifest(fixture: SealedFixture, manifest: SnapshotManifest): Promise<void> {

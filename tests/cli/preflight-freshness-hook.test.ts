@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { Writable } from "node:stream";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli/index.js";
@@ -44,7 +44,7 @@ const setupWorkspace = async () => {
   await mkdir(binDir, { recursive: true });
   await writeFile(
     join(binDir, "ariadne"),
-    `#!/usr/bin/env node\nimport { runCli } from "${builtCli}";\nconst code = await runCli(process.argv.slice(2));\nprocess.exit(code);\n`,
+    `#!/usr/bin/env node\nimport { runCli } from "${pathToFileURL(builtCli).href}";\nconst code = await runCli(process.argv.slice(2));\nprocess.exit(code);\n`,
     "utf8",
   );
   try {

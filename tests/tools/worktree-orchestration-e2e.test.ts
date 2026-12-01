@@ -359,7 +359,7 @@ describe("Scenario: Multi-Task Orchestration End-to-End Verification", () => {
     expect(branchCheck.status).toBe(0);
 
     // 7. Step 6: Whole-tree verification on active branch
-    const projectTests = spawnSync("./run-tests.sh", [], {
+    const projectTests = spawnSync(process.platform === "win32" ? "bash" : "./run-tests.sh", process.platform === "win32" ? ["./run-tests.sh"] : [], {
       cwd: fixture.dir,
       encoding: "utf8",
     });

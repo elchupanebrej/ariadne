@@ -11,6 +11,7 @@ import {
   realpath,
   rename,
   rm,
+  rmdir,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -1581,6 +1582,17 @@ export async function importLegacyState(inputValue: unknown): Promise<LegacyMigr
       await rename(stagingRoot, outputRoot);
       return report;
     } catch (error: unknown) {
+      const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+      if (code === "EPERM" || code === "EEXIST" || code === "ENOTEMPTY") {
+        // Windows cannot rename over an existing directory. An empty target is
+        // not a concurrent publication, so replace it explicitly.
+        const target = await lstat(outputRoot).catch(() => null);
+        if (target?.isDirectory() && (await readdir(outputRoot)).length === 0) {
+          await rmdir(outputRoot);
+          await rename(stagingRoot, outputRoot);
+          return report;
+        }
+      }
       const racedPublication = await inspectConcurrentPublishedMigration(outputRoot, input, inputEntries, inputDigest);
       if (racedPublication) {
         await rm(stagingRoot, { recursive: true, force: true });

@@ -1439,7 +1439,7 @@ async function sealCurrentGeneration(input: SealGenerationInput, store: Analysis
       if (!current || current.run_revision !== status.run_revision || !equal(current.stage_roots, status.stage_roots)) fail("RUN_CHANGED", "Accepted run changed while sealing");
       if (current.stage_roots.S10 !== s10 || current.stage_roots.S11_policy !== policyRef) fail("RUN_CHANGED", "Published S10 or approval policy changed while sealing");
       await assertNoRevokedReceiptRefs(revocationRegistryPath, cas.keys());
-      try { await rename(staging, target); } catch (error) { const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined; if (code !== "EEXIST" && code !== "ENOTEMPTY") throw error; await resolveApprovedGeneration(approval.generation_id, generations); }
+      try { await rename(staging, target); } catch (error) { const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined; if (code !== "EEXIST" && code !== "ENOTEMPTY" && code !== "EPERM") throw error; await resolveApprovedGeneration(approval.generation_id, generations); }
       const sealRef = await store.putJson(approval, SEAL_DOMAIN);
       if (current.stage_roots.S10 !== s10) fail("RUN_CHANGED", "Published S10 root changed before the seal commit");
       replaceStageRoot(current, "S11", sealRef);

@@ -177,8 +177,10 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
           stderr: string;
         }>((resolvePromise) => {
           const child = spawn(
-            HARNESS_SCRIPT,
-            ["create-worktree", "--wave", waveId, "--task", taskId],
+            process.platform === "win32" ? "bash" : HARNESS_SCRIPT,
+            process.platform === "win32"
+              ? [HARNESS_SCRIPT.replace(/\\/g, "/"), "create-worktree", "--wave", waveId, "--task", taskId]
+              : ["create-worktree", "--wave", waveId, "--task", taskId],
             { cwd: dir, stdio: ["ignore", "pipe", "pipe"] }
           );
 
@@ -239,8 +241,8 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       const lockDir = join(dir, ".git", "worktree-harness.lock");
       mkdirSync(lockDir, { recursive: true });
 
-      // Write a known-dead PID (999999 is standard unassigned PID in tests)
-      const deadPid = "999999";
+      // Write a known-dead PID (max PID is not assigned in tests)
+      const deadPid = "2147483647";
       writeFileSync(join(lockDir, "pid"), deadPid, "utf8");
 
       // When: Invoking create-worktree
@@ -291,7 +293,7 @@ describe("Harness Core Lifecycle & Mutex Locking (Issue 06)", () => {
       const out = JSON.parse(res.stdout);
       expect(out.ok).toBe(true);
       expect(out.branch).toBe("task/worker-alpha");
-      expect(realpathSync(fromHarnessPath(out.worktree_path))).toBe(realpathSync(customWtPath));
+      expect(realpathSync.native(fromHarnessPath(out.worktree_path))).toBe(realpathSync.native(customWtPath));
 
       // And: The worktree is on the dedicated branch
       const activeWtBranch = execFileSync(

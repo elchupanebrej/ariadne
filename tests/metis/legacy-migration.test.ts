@@ -181,7 +181,7 @@ describe("legacy migration retirement contract", () => {
     }
   });
 
-  it("accepts a legacy colon-bearing snapshot directory without renaming it", async () => {
+  it.skipIf(process.platform === "win32")("accepts a legacy colon-bearing snapshot directory without renaming it", async () => {
     const workRoot = await mkdtemp(join(tmpdir(), "ariadne-legacy-colon-"));
     try {
       const legacyRoot = join(workRoot, "legacy");

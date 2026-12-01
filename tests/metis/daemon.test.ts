@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
+import { storageKey } from "../../src/metis/ingestion/storage.js";
 import {
   acquireDaemonLock,
   appendAuditLedgerEntry,
@@ -542,7 +543,7 @@ describe("daemon CLI handler", () => {
         }],
       },
     });
-    const initialIrPath = join(storageRoot, "ir", "fmk:local-fixture", commitSha, "canonical.json");
+    const initialIrPath = join(storageRoot, "ir", storageKey("fmk:local-fixture"), commitSha, "canonical.json");
     await expect(readFile(initialIrPath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     await expect(readFile(join(root, ".ariadne", "metis", "daemon", "snapshot-index.json"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     await expect(readFile(join(root, ".ariadne", "metis", "daemon", "daemon.lock"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
@@ -563,7 +564,7 @@ describe("daemon CLI handler", () => {
         auditEntry: { analysis_status: "pending" },
       }],
     });
-    await expect(readFile(join(storageRoot, "ir", "fmk:local-fixture", nextCommitSha, "canonical.json"), "utf8"))
+    await expect(readFile(join(storageRoot, "ir", storageKey("fmk:local-fixture"), nextCommitSha, "canonical.json"), "utf8"))
       .rejects.toMatchObject({ code: "ENOENT" });
 
     const unchanged = await runDaemonCommand(["--config", "daemon.json", "--once"], { cwd: root });
