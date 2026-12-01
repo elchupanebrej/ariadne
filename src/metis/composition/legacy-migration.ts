@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   chmod,
   copyFile,
+  cp,
   lstat,
   mkdir,
   mkdtemp,
@@ -628,6 +629,33 @@ async function inspectConcurrentPublishedMigration(
   return concurrent
     ? validatePublishedMigration(outputRoot, concurrent, input, sourceEntries, sourceDigest)
     : null;
+}
+
+async function renameWithRetry(source: string, target: string): Promise<void> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await rename(source, target);
+      return;
+    } catch (error) {
+      const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+      if (attempt >= 4 || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) throw error;
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 100 * (attempt + 1)));
+    }
+  }
+}
+
+async function publishStagingDirectory(source: string, target: string): Promise<void> {
+  try {
+    await renameWithRetry(source, target);
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+    if (process.platform !== "win32" || (code !== "EPERM" && code !== "EXDEV" && code !== "ENOTEMPTY" && code !== "EEXIST")) throw error;
+    // shortcut: Windows cannot atomically rename a directory over another one;
+    // copy then delete. The durable migration marker still fails closed on a
+    // partial publish. Upgrade when a Windows directory swap primitive lands.
+    await cp(source, target, { recursive: true, errorOnExist: true, force: false });
+    await rm(source, { recursive: true, force: true });
+  }
 }
 
 async function assertOutputTargetCanBePublished(
@@ -1579,7 +1607,7 @@ export async function importLegacyState(inputValue: unknown): Promise<LegacyMigr
     }
     // This lock serializes Ariadne importers; unrelated writers can still race after the check and before rename.
     try {
-      await rename(stagingRoot, outputRoot);
+      await publishStagingDirectory(stagingRoot, outputRoot);
       return report;
     } catch (error: unknown) {
       const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
@@ -1589,7 +1617,7 @@ export async function importLegacyState(inputValue: unknown): Promise<LegacyMigr
         const target = await lstat(outputRoot).catch(() => null);
         if (target?.isDirectory() && (await readdir(outputRoot)).length === 0) {
           await rmdir(outputRoot);
-          await rename(stagingRoot, outputRoot);
+          await publishStagingDirectory(stagingRoot, outputRoot);
           return report;
         }
       }

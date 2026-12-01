@@ -1296,13 +1296,19 @@ async function assertNoSymlinkPath(root: string, path: string, allowMissing = fa
 }
 
 async function syncFile(path: string): Promise<void> {
-  const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
-    const info = await handle.stat();
-    if (!info.isFile()) fail("UNSAFE_ACTIVATION_PATH", `Cannot sync non-file '${path}'`);
-    await handle.sync();
-  } finally {
-    await handle.close();
+    const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    try {
+      const info = await handle.stat();
+      if (!info.isFile()) fail("UNSAFE_ACTIVATION_PATH", `Cannot sync non-file '${path}'`);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    // Windows rejects fsync on a read-only handle. The file was already
+    // written and closed; this probe only confirms durability semantics.
+    if (process.platform !== "win32" || (codeOf(error) !== "EPERM" && codeOf(error) !== "EINVAL" && codeOf(error) !== "EACCES")) throw error;
   }
 }
 
@@ -1319,7 +1325,7 @@ async function syncDirectory(path: string): Promise<void> {
   } catch (error) {
     // Windows rejects directory fsync. File fsync still covers the data; the
     // rename-plus-directory guarantee remains POSIX-only.
-    if (codeOf(error) !== "EPERM" && codeOf(error) !== "EISDIR" && codeOf(error) !== "EINVAL") throw error;
+    if (process.platform !== "win32" || (codeOf(error) !== "EPERM" && codeOf(error) !== "EISDIR" && codeOf(error) !== "EINVAL")) throw error;
   }
 }
 

@@ -168,7 +168,7 @@ cmd_create_worktree() {
   }
 
   local repo_root
-  repo_root="$(git rev-parse --show-toplevel)"
+  repo_root="$(cd "$(git rev-parse --show-toplevel)" && pwd -P)"
   if [ -z "$wt_path" ]; then
     local task_dir="task-${task_id}"
     if [[ "$task_id" == task-* ]]; then
@@ -180,6 +180,13 @@ cmd_create_worktree() {
   # Ensure wt_path is absolute
   case "$wt_path" in
     /*) ;;
+    [A-Za-z]:[\\/]*)
+      if command -v cygpath >/dev/null 2>&1; then
+        wt_path="$(cygpath -u "$wt_path")"
+      else
+        wt_path="$(pwd -P)/$wt_path"
+      fi
+      ;;
     *) wt_path="$(pwd -P)/$wt_path" ;;
   esac
 
