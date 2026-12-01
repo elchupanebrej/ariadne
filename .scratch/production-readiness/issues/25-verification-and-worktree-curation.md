@@ -3,7 +3,7 @@
 **What to build:**
 Produce a commit-ready production-hardening change set with no unexplained verification failures and no accidental generated artifacts. Reconcile tests with the approved contracts, remove or explicitly classify temporary benchmark and rendering outputs, and record the final verification evidence.
 
-**Blocked by:** 19-journal-recovery-fail-closed, 20-atomic-resumable-migration, 24-trustworthy-packaging-release-gates, 29-restore-verification-contract, 31-release-preflight-pr-gate, 32-spec-skill-bundle-parity
+**Blocked by:** 19-journal-recovery-fail-closed, 20-atomic-resumable-migration, 24-trustworthy-packaging-release-gates, 28-portable-platform-storage-and-lock, 29-restore-verification-contract, 31-release-preflight-pr-gate, 32-spec-skill-bundle-parity
 
 Status: ready-for-agent
 
@@ -21,3 +21,5 @@ Status: ready-for-agent
 2026-11-30 — Re-blocked on `29-restore-green-verification-at-head`, `30-exercise-release-preflight-in-pr-ci`, and `32-reconcile-spec-packaging-surface`: the full suite must be green, the release preflight must run in pull-request CI, and the spec must match the shipped package surface before final verification. The existing `19`/`20`/`24` references were expanded to full ticket ids per the tracker convention. `31-review-staged-work-without-fixed-point` and `33-disambiguate-ticket-ids-and-evidence-paths` remain independent.
 
 2026-11-30 — Finding 1 (the verification contract) is fixed by [29-restore-verification-contract](29-restore-verification-contract.md) and verified by [33-verify-retro-change-set](33-verify-retro-change-set.md): typecheck, architecture invariants, and the full suite under the documented 9p recipe pass at HEAD; the two `merge-*` suites hit the documented flake 3 under parallel load and pass when rerun sequentially.
+
+2026-12-02 — Verification is green on Linux x64 Node 24/26 and macOS arm64 Node 26 at `d04b8f2` (CI run [`46755614135`](https://github.com/elchupanebrej/ariadne/actions/runs/46755614135)). Windows x64 Node 26 still fails 23 tests across 12 files, so acceptance criterion 4 is not met and this ticket stays blocked on [28-portable-platform-storage-and-lock](28-portable-platform-storage-and-lock.md). The verification timeout contract now uses the documented 120-second full-suite budget, the preflight hook test uses the same budget, and vitest 4.1.12 clears the two moderate `@vitest/mocker` advisories. The detailed matrix, retained evidence, worktree classification, and the remaining Windows failures are in the [final status report](../final-status-report.md).

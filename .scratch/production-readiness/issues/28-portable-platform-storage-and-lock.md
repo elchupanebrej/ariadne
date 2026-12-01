@@ -7,12 +7,12 @@ thresholds.
 
 **Blocked by:** None.
 
-Status: needs-triage
+Status: ready-for-agent
 
-- [ ] macOS acquires and releases composition/generation locks without Linux-only host identity.
-- [ ] Stale-lock recovery either works safely on macOS/Windows or fails closed with an explicit diagnostic and test.
-- [ ] Snapshot, evidence, and mirror paths are safe on NTFS (no `:`-bearing `framework_id` directory names).
-- [ ] Windows fixture paths no longer assume POSIX separators, drive-relative roots, or `.harness-lab`.
+- [x] macOS acquires and releases composition/generation locks without Linux-only host identity.
+- [x] Stale-lock recovery either works safely on macOS/Windows or fails closed with an explicit diagnostic and test.
+- [x] Snapshot, evidence, and mirror paths are safe on NTFS (no `:`-bearing `framework_id` directory names).
+- [x] Windows fixture paths no longer assume POSIX separators, drive-relative roots, or `.harness-lab`.
 - [ ] `windows-x64-node26` and `macos-arm64-node26` pass the full suite on a clean checkout.
 - [ ] Linux lanes and the authoritative benchmark remain green.
 
@@ -55,3 +55,7 @@ Already fixed on the way:
 - 2026-11-29 — Filed while completing ticket 23. The authoritative Linux
   benchmark passes; the remaining failures are platform portability defects,
   not capacity regressions.
+
+- 2026-12-02 — Triage: `ready-for-agent`. The macOS and storage halves are implemented at `d04b8f2`: portable lock identity and an in-process stale-owner reaper, canonical macOS path handling, Windows-safe storage keys for snapshots/evidence/mirrors/core/roundtrip/IR, Git-Bash invocation and path conversion for the worktree harness, file-URL entrypoints, CRLF-neutral fixtures, and Windows mode/durability guards. macOS arm64 Node 26 and both Linux lanes are green in CI run [`46755614135`](https://github.com/elchupanebrej/ariadne/actions/runs/46755614135).
+
+  Windows x64 Node 26 still fails 23 tests in 12 files. The remaining blockers are: `accepted-run.json` is missing from the sealed generation during activation (`generation-activation`, `generation-activation-cache`, `held-out-framework`, `empty-state-*`); `roundtrip-prepare` exits 1; `reconstruct-snapshots` exits 1; two migration-failure tests report a publish-lock or snapshot-expectation error instead of the preserved staging path; `evidence-preparation` still sees a trailing CR; `snapshot-ingestion` lists one extra or missing archive entry; and two worktree rebase scenarios do not observe the rebase state. Reproduce on a Windows host starting with the sealed closure and the roundtrip prepare command. The full matrix is in the [final status report](../final-status-report.md).
