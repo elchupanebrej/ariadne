@@ -387,7 +387,9 @@ function spawnGitArchive(mirrorPath: string, commitSha: string, cwd: string): {
   child: ChildProcessByStdio<null, Readable, Readable>;
   completion: Promise<{ exitCode: number | null; stderr: string }>;
 } {
-  const child = spawn("git", ["--git-dir", mirrorPath, "archive", "--format=tar", commitSha], {
+  // The mirror has no working tree, so host-level core.autocrlf would otherwise
+  // rewrite LF blobs to CRLF in the archive and break content-addressed hashes.
+  const child = spawn("git", ["-c", "core.autocrlf=false", "-c", "core.eol=lf", "--git-dir", mirrorPath, "archive", "--format=tar", commitSha], {
     cwd,
     shell: false,
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },

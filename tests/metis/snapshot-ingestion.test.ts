@@ -46,7 +46,9 @@ describe("snapshot ingestion", () => {
     framework.pinned_commit_sha = undefined;
     framework.max_file_size_bytes = 24;
 
-    const first = await syncFrameworkSnapshot(framework, { storageRoot });
+    // Windows Git installs default core.autocrlf=true; the bare mirror must not
+    // let that host setting rewrite archive bytes.
+    const first = await withHostAutoCrlf(root, () => syncFrameworkSnapshot(framework, { storageRoot }));
     if (!first.snapshot_path || !first.manifest_path) throw new Error("expected a materialized snapshot");
 
     expect(first.cache_hit).toBe(false);
@@ -73,12 +75,25 @@ describe("snapshot ingestion", () => {
       first.manifest?.overall_sha256,
     );
 
-    const second = await syncFrameworkSnapshot(framework, { storageRoot });
+    const second = await withHostAutoCrlf(root, () => syncFrameworkSnapshot(framework, { storageRoot }));
     expect(second.cache_hit).toBe(true);
     expect(second.manifest?.commit_sha).toBe(commitSha);
     expect(second.manifest?.performance.cache_hit).toBe(true);
   });
 });
+
+async function withHostAutoCrlf<T>(root: string, run: () => Promise<T>): Promise<T> {
+  const previous = process.env.GIT_CONFIG_GLOBAL;
+  const config = join(root, "host-gitconfig");
+  await writeFile(config, "[core]\n\tautocrlf = true\n\teol = crlf\n");
+  process.env.GIT_CONFIG_GLOBAL = config;
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+    else process.env.GIT_CONFIG_GLOBAL = previous;
+  }
+}
 
 function runGit(repository: string, args: string[]): string {
   return execFileSync("git", args, { cwd: repository, encoding: "utf8" });
