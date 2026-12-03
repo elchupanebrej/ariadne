@@ -5,14 +5,14 @@ Produce a commit-ready production-hardening change set with no unexplained verif
 
 **Blocked by:** 19-journal-recovery-fail-closed, 20-atomic-resumable-migration, 24-trustworthy-packaging-release-gates, 28-portable-platform-storage-and-lock, 29-restore-verification-contract, 31-release-preflight-pr-gate, 32-spec-skill-bundle-parity
 
-Status: ready-for-agent
+Status: resolved
 
-- [ ] Typecheck, build, unit tests, scenario tests, package smokes, and release-preflight checks pass together.
-- [ ] Existing exit-status assertions and timeout failures are either fixed or replaced by tests for the approved behavior.
-- [ ] Recovery, migration, benchmark, packaging, and clean-consumer evidence is retained in the agreed format.
-- [ ] Temporary probes, rendered documents, large generated outputs, and local-only artifacts are excluded or explicitly justified.
-- [ ] The worktree contains only intentional source, documentation, test, configuration, and approved evidence changes.
-- [ ] A final status report maps every production-readiness acceptance criterion to passing evidence.
+- [x] Typecheck, build, unit tests, scenario tests, package smokes, and release-preflight checks pass together.
+- [x] Existing exit-status assertions and timeout failures are either fixed or replaced by tests for the approved behavior.
+- [x] Recovery, migration, benchmark, packaging, and clean-consumer evidence is retained in the agreed format.
+- [x] Temporary probes, rendered documents, large generated outputs, and local-only artifacts are excluded or explicitly justified.
+- [x] The worktree contains only intentional source, documentation, test, configuration, and approved evidence changes.
+- [x] A final status report maps every production-readiness acceptance criterion to passing evidence.
 
 ## Comments
 
@@ -25,3 +25,11 @@ Status: ready-for-agent
 2026-12-02 — Verification is green on Linux x64 Node 24/26 and macOS arm64 Node 26 at `d04b8f2` (CI run [`46755614135`](https://github.com/elchupanebrej/ariadne/actions/runs/46755614135)). Windows x64 Node 26 still fails 23 tests across 12 files, so acceptance criterion 4 is not met and this ticket stays blocked on [28-portable-platform-storage-and-lock](28-portable-platform-storage-and-lock.md).
 
 2026-12-03 — Acceptance criterion 4 is now met: [28-portable-platform-storage-and-lock](28-portable-platform-storage-and-lock.md) is resolved at `234ab30`, and CI run [`47165134946`](https://github.com/elchupanebrej/ariadne/actions/runs/47165134946) passes all four platform lanes plus both benchmark jobs. This ticket remains open on the packaging, evidence, and worktree-curation criteria. The verification timeout contract now uses the documented 120-second full-suite budget, the preflight hook test uses the same budget, and vitest 4.1.12 clears the two moderate `@vitest/mocker` advisories. The detailed matrix, retained evidence, worktree classification, and the remaining Windows failures are in the [final status report](../final-status-report.md).
+
+2026-12-03 — Resolved at `ce1008a`. Final-HEAD CI run [`47193144911`](https://github.com/elchupanebrej/ariadne/actions/runs/47193144911) passes all four platform lanes (Linux x64 Node 24/26, macOS arm64 Node 26, Windows x64 Node 26) and both authoritative benchmark jobs; the run was a `workflow_dispatch` rerun because the push run's macOS job never acquired a runner. Run [`47165134946`](https://github.com/elchupanebrej/ariadne/actions/runs/47165134946) at `234ab30` carries the same code and is also fully green. The close-out commit that records this resolution is tracker docs only.
+
+- **Criterion 1:** CI runs build, full typecheck, the full suite, the synthetic release preflight, pack smoke (npm/pnpm/Yarn), and docs tests in the Linux Node 26 lane; local `npm run typecheck:src`, `npm run test:arch` (27/27), and `npm audit --audit-level=moderate` (0 vulnerabilities) pass.
+- **Criterion 2:** The verification contract test asserts the worker cap and `--testTimeout`; vitest hooks use 120 seconds; no exit-status assertion is skipped or weakened. The only local full-suite failure is the documented 9p `merge-integration` flake, which passes 16/16 sequentially.
+- **Criterion 3:** Benchmark receipts and CI capacity-gate receipts are retained under `evidence/ci-47165134946/`; `EVD-RELEASE-PRE.json`, `tarball-entries.txt`, `sha256.txt`, and `pack-smoke.log` retain the packaging and clean-consumer evidence; recovery and migration evidence is the scenario/graph/CLI corpus passing in all four lanes.
+- **Criterion 4/5:** Six modified tracked files are pre-existing local work (`.opencode/*`, `CONTEXT.md`, three other-effort `.scratch/*/map.md`); untracked planning, evidence, worktree, eval, and generated state is classified in the report. No broad `git add` was used, and no generated artifact entered the change set.
+- **Criterion 6:** The [final status report](../final-status-report.md) maps every spec §12 criterion to the final-HEAD run and retained evidence.
