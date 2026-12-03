@@ -64,7 +64,7 @@ Windows x64 Node 26.14.0, clean checkout, full suite: 2305 passed, 6 skipped. Th
 
 ## Worktree curation
 
-The intentional change set at `d04b8f2` is limited to the Metis portability repairs, the verification timeout/audit fixes, the worktree harness portability tests, and this report plus the ticket updates.
+The intentional change set at `cb3b10b` is limited to the Metis portability repairs (including the Windows archive/hook fixes), the verification timeout/audit fixes, the worktree harness portability tests, and this report plus the ticket updates.
 
 Excluded or explicitly classified:
 
