@@ -278,9 +278,7 @@ describe("Non-Destructive Rebase Protocol and Scope Guard (Issue 08)", () => {
         ["rev-parse", "--git-path", "rebase-merge"],
         { cwd: wtPath, encoding: "utf8" }
       ).trim();
-      const resolvedRebaseDir = rebaseMergeDir.startsWith("/")
-        ? rebaseMergeDir
-        : join(wtPath, rebaseMergeDir);
+      const resolvedRebaseDir = resolve(wtPath, rebaseMergeDir);
       expect(existsSync(resolvedRebaseDir)).toBe(true);
 
       // When: rebase-abort is invoked
@@ -369,9 +367,7 @@ describe("Non-Destructive Rebase Protocol and Scope Guard (Issue 08)", () => {
         ["rev-parse", "--git-path", "rebase-merge"],
         { cwd: wtPath, encoding: "utf8" }
       ).trim();
-      const resolvedRebaseDir = rebaseMergeDir.startsWith("/")
-        ? rebaseMergeDir
-        : join(wtPath, rebaseMergeDir);
+      const resolvedRebaseDir = resolve(wtPath, rebaseMergeDir);
       expect(existsSync(resolvedRebaseDir)).toBe(false);
 
       // And: Worktree directory remains intact on disk for human inspection
@@ -499,9 +495,7 @@ describe("Non-Destructive Rebase Protocol and Scope Guard (Issue 08)", () => {
         ["rev-parse", "--git-path", "rebase-merge"],
         { cwd: wtPath, encoding: "utf8" }
       ).trim();
-      const resolvedRebaseDir = rebaseMergeDir.startsWith("/")
-        ? rebaseMergeDir
-        : join(wtPath, rebaseMergeDir);
+      const resolvedRebaseDir = resolve(wtPath, rebaseMergeDir);
       expect(existsSync(resolvedRebaseDir)).toBe(true);
 
       // Simulate resolution

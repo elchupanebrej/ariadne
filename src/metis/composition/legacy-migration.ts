@@ -413,7 +413,16 @@ async function preserveFailedImportStage(
       error_code: error instanceof Error && "code" in error ? String(error.code) : "LEGACY_IMPORT_FAILED",
       error_message: error instanceof Error ? error.message : String(error),
     });
-    await rename(stagingRoot, failedRoot);
+    try {
+      await renameWithRetry(stagingRoot, failedRoot);
+    } catch (renameError) {
+      const code = typeof renameError === "object" && renameError !== null && "code" in renameError ? renameError.code : undefined;
+      if (process.platform !== "win32" || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) throw renameError;
+      // Windows can refuse a directory rename while a handle is still closing;
+      // copy the preserved stage instead so the failure record is never lost.
+      await cp(stagingRoot, failedRoot, { recursive: true, errorOnExist: true, force: false });
+      await rm(stagingRoot, { recursive: true, force: true });
+    }
     return failedRoot;
   } catch {
     return null;

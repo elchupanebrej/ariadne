@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readFile, readlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   getCompositionStatus,
@@ -160,7 +160,7 @@ describe("empty-state end-to-end synthesis through S12 (Ticket 25)", () => {
     // The approval artifact records activation separately; the active pointer is
     // verified by the activation receipt/pointer, not by mutating approval bytes.
     expect(openedData.activation_state).toBe("inactive");
-    const pointerTarget = await readlink(join(workspaceRoot, ".ariadne-activation", "active-view"));
+    const pointerTarget = (await readlink(join(workspaceRoot, ".ariadne-activation", "active-view"))).split(sep).join("/");
     expect(pointerTarget).toMatch(/^views\/[a-f0-9]{64}$/);
     expect(openedData.generation_id).toBe(approval.generation_id);
 

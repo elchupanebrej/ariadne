@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readlink, lstat, realpath, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   activateGeneration,
@@ -107,7 +107,7 @@ describe("S12 atomic generation activation and recovery (Ticket 21)", () => {
     const metadataRoot = join(context.workspaceRoot, ACTIVATION_METADATA_DIRECTORY);
     const pointerPath = join(metadataRoot, "active-view");
     expect((await lstat(pointerPath)).isSymbolicLink()).toBe(true);
-    expect(await readlink(pointerPath)).toBe(`views/${activationPlan.activation_id}`);
+    expect((await readlink(pointerPath)).split(sep).join("/")).toBe(`views/${activationPlan.activation_id}`);
     const intent = JSON.parse(await readFile(activationPlan.intent_path, "utf8"));
     expect(intent.state).toBe("complete");
     expect(intent.receipt).toEqual(receipt);
@@ -201,7 +201,7 @@ describe("S12 atomic generation activation and recovery (Ticket 21)", () => {
     expect(postSwapError.code).toBe("ACTIVATION_COMMITTED_AUDIT_PENDING");
     expect(postSwapError.active_generation_id).toBe(postSwap.approval.generation_id);
     const committedPointer = await readlink(join(postSwap.workspaceRoot, ACTIVATION_METADATA_DIRECTORY, "active-view"));
-    expect(committedPointer).toBe(`views/${postSwapPlan.activation_id}`);
+    expect(committedPointer.split(sep).join("/")).toBe(`views/${postSwapPlan.activation_id}`);
     const recoveredPost = await recoverActivation({ workspace_root: postSwap.workspaceRoot, activation_id: postSwapPlan.activation_id }, postSwap.filesystem, postSwap.storage);
     expect(recoveredPost.active_generation_id).toBe(postSwap.approval.generation_id);
     const replay = await recoverActivation({ workspace_root: postSwap.workspaceRoot, activation_id: postSwapPlan.activation_id }, postSwap.filesystem, postSwap.storage);

@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { Writable } from "node:stream";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -58,7 +58,7 @@ const setupWorkspace = async () => {
     dir,
     env: {
       ...process.env,
-      PATH: `${binDir}:${process.env.PATH}`,
+      PATH: `${binDir}${delimiter}${process.env.PATH}`,
     },
   };
 };
@@ -202,7 +202,7 @@ describe("Scenario: Preflight freshness hook blocks commits on source drift", ()
     expect(existsSync(hookPath)).toBe(true);
 
     // Initial run: clean -> exit 0
-    const cleanRun = await exec("bash", [hookPath], { cwd, env });
+    const cleanRun = await exec("bash", ["pre-commit-hook.sh"], { cwd, env });
     expect(cleanRun.stdout).toContain("Checking Ariadne epistemic source freshness...");
     expect(cleanRun.stdout).toContain("Ariadne source freshness: clean.");
 
@@ -212,7 +212,7 @@ describe("Scenario: Preflight freshness hook blocks commits on source drift", ()
     // Run hook script: must fail non-zero with error diagnostics
     let failed = false;
     try {
-      await exec("bash", [hookPath], { cwd, env });
+      await exec("bash", ["pre-commit-hook.sh"], { cwd, env });
     } catch (error: any) {
       failed = true;
       expect(error.code).toBe(1);
@@ -237,7 +237,7 @@ describe("Scenario: Preflight freshness hook blocks commits on source drift", ()
     });
 
     // Run hook script: now succeeds
-    const recoveredRun = await exec("bash", [hookPath], { cwd, env });
+    const recoveredRun = await exec("bash", ["pre-commit-hook.sh"], { cwd, env });
     expect(recoveredRun.stdout).toContain("Ariadne source freshness: clean.");
   }, 120000);
 

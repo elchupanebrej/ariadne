@@ -477,6 +477,11 @@ function equal(left: unknown, right: unknown): boolean {
   return canonicalSerialize(left, false) === canonicalSerialize(right, false);
 }
 
+// NTFS file ids are 64-bit; keep a stable safe-integer identity for plan/receipt digests.
+function portableInode(value: number | bigint): number {
+  return Number(BigInt(value) % BigInt(Number.MAX_SAFE_INTEGER));
+}
+
 function ensureRelativePath(path: string): string {
   if (!path || path.includes("\\") || isAbsolute(path) ||
     path.split("/").some((part) => !part || part === "." || part === "..")) {
@@ -657,6 +662,10 @@ async function activationGitRegularFile(
   };
 }
 
+async function portableReadlink(path: string): Promise<string> {
+  return (await readlink(path)).split(sep).join("/");
+}
+
 async function activationGitSymlink(
   workspaceRoot: string,
   path: string,
@@ -664,8 +673,8 @@ async function activationGitSymlink(
 ): Promise<ActivationGitTreeEntry> {
   const info = await lstatOrNull(path);
   if (!info?.isSymbolicLink()) fail("GIT_RECORDING_OUTPUT_DRIFT", `Activation-owned symlink '${path}' is missing`);
-  const target = await readlink(path);
-  if (target !== expectedTarget) fail("GIT_RECORDING_OUTPUT_DRIFT", `Activation-owned symlink '${path}' differs from its validated target`);
+  const target = await portableReadlink(path);
+  if (target !== expectedTarget.split(sep).join("/")) fail("GIT_RECORDING_OUTPUT_DRIFT", `Activation-owned symlink '${path}' differs from its validated target`);
   return { path: workspaceGitPath(workspaceRoot, path), mode: "120000", bytes: Buffer.from(target, "utf8") };
 }
 
@@ -1123,7 +1132,7 @@ async function storageRootBinding(storageValue: unknown): Promise<TrustedGenerat
   }
   const rootInfo = await lstatOrNull(binding.storage_root);
   if (!rootInfo || rootInfo.isSymbolicLink() || !rootInfo.isDirectory() ||
-    String(rootInfo.dev) !== binding.device_id || Number(rootInfo.ino) !== binding.inode_id) {
+    String(rootInfo.dev) !== binding.device_id || portableInode(rootInfo.ino) !== binding.inode_id) {
     fail("TRUSTED_STORAGE_ROOT_CHANGED", "Trusted storage root device or directory identity changed");
   }
   const expectedRegistryPath = join(binding.storage_root, TRUSTED_EVIDENCE_REVOCATION_REGISTRY_FILE);
@@ -1150,12 +1159,12 @@ async function storageRootBinding(storageValue: unknown): Promise<TrustedGenerat
   const artifactStoreInfo = await lstatOrNull(artifactStoreRoot);
   if (!artifactStoreInfo || artifactStoreInfo.isSymbolicLink() || !artifactStoreInfo.isDirectory() ||
     String(artifactStoreInfo.dev) !== binding.artifact_store_device_id ||
-    Number(artifactStoreInfo.ino) !== binding.artifact_store_inode_id) {
+    portableInode(artifactStoreInfo.ino) !== binding.artifact_store_inode_id) {
     fail("TRUSTED_ARTIFACT_STORE_CHANGED", "Artifact-store root device or directory identity changed");
   }
   const runLockInfo = await lstatOrNull(runLockRoot);
   if (!runLockInfo || runLockInfo.isSymbolicLink() || !runLockInfo.isDirectory() ||
-    String(runLockInfo.dev) !== binding.run_lock_device_id || Number(runLockInfo.ino) !== binding.run_lock_inode_id) {
+    String(runLockInfo.dev) !== binding.run_lock_device_id || portableInode(runLockInfo.ino) !== binding.run_lock_inode_id) {
     fail("TRUSTED_RUN_LOCK_ROOT_CHANGED", "Artifact-store run-lock directory identity changed");
   }
   return binding;
@@ -1219,13 +1228,13 @@ export async function qualifyTrustedGenerationStorageRoot(
     storage_root: canonicalRoot,
     registry_path: join(canonicalRoot, TRUSTED_EVIDENCE_REVOCATION_REGISTRY_FILE),
     device_id: String(rootInfo.dev),
-    inode_id: Number(rootInfo.ino),
+    inode_id: portableInode(rootInfo.ino),
     artifact_store_root: artifactStoreRoot,
     artifact_store_device_id: String(artifactStoreInfo.dev),
-    artifact_store_inode_id: Number(artifactStoreInfo.ino),
+    artifact_store_inode_id: portableInode(artifactStoreInfo.ino),
     run_lock_root: runLockRoot,
     run_lock_device_id: String(runLockInfo.dev),
-    run_lock_inode_id: Number(runLockInfo.ino),
+    run_lock_inode_id: portableInode(runLockInfo.ino),
   });
   const binding = TrustedGenerationStorageRootSchema.parse(candidate);
   const capability = Object.freeze({ ...binding });
@@ -1930,7 +1939,7 @@ function namespaceAliasPath(workspaceRoot: string, aliasPath: string): string {
 }
 
 function expectedWorkspaceAliasTarget(workspaceRoot: string, aliasPath: string, viewPath: string): string {
-  return relative(dirname(namespaceAliasPath(workspaceRoot, aliasPath)), viewPath);
+  return relative(dirname(namespaceAliasPath(workspaceRoot, aliasPath)), viewPath).split(sep).join("/");
 }
 
 async function verifyWorkspaceNamespaceAliases(
@@ -1954,7 +1963,7 @@ async function verifyWorkspaceNamespaceAliases(
       alias.alias_path,
       join(workspaceRoot, ACTIVATION_METADATA_DIRECTORY, ACTIVE_VIEW_POINTER, alias.target_path),
     );
-    if (!info || !info.isSymbolicLink() || await readlink(aliasPath) !== expectedTarget) {
+    if (!info || !info.isSymbolicLink() || await portableReadlink(aliasPath) !== expectedTarget) {
       fail("ACTIVATION_NAMESPACE_ALIAS_DRIFT", `Namespace alias '${alias.alias_path}' does not point through '${ACTIVE_VIEW_POINTER}'`);
     }
     const resolvedAlias = await realpath(aliasPath).catch(() => "");
@@ -1984,7 +1993,7 @@ async function verifyBootstrapNamespaceState(plan: ActivationPlan): Promise<void
         alias.alias_path,
         join(plan.workspace_root, ACTIVATION_METADATA_DIRECTORY, ACTIVE_VIEW_POINTER, alias.target_path),
       );
-      if (await readlink(aliasPath) !== expectedTarget) {
+      if (await portableReadlink(aliasPath) !== expectedTarget) {
         fail("ACTIVATION_NAMESPACE_ALIAS_DRIFT", `Namespace alias '${alias.alias_path}' points to an unsupported target`);
       }
       if (snapshot.roots.find((root) => root.alias_path === alias.alias_path)?.present) {
@@ -2031,7 +2040,7 @@ async function installWorkspaceNamespaceAliases(
     const current = await lstatOrNull(aliasPath);
     const staged = await lstatOrNull(stagingPath);
     if (current?.isSymbolicLink()) {
-      if (await readlink(aliasPath) !== expectedTarget) {
+      if (await portableReadlink(aliasPath) !== expectedTarget) {
         fail("ACTIVATION_NAMESPACE_ALIAS_DRIFT", `Namespace alias '${alias.alias_path}' points to an unsupported target`);
       }
       if (snapshot.roots.find((root) => root.alias_path === alias.alias_path)?.present) {
@@ -2101,7 +2110,7 @@ async function restoreBootstrapNamespaceAliases(plan: ActivationPlan): Promise<v
         alias.alias_path,
         join(plan.workspace_root, ACTIVATION_METADATA_DIRECTORY, ACTIVE_VIEW_POINTER, alias.target_path),
       );
-      if (await readlink(aliasPath) !== expectedTarget) {
+      if (await portableReadlink(aliasPath) !== expectedTarget) {
         fail("ACTIVATION_NAMESPACE_ALIAS_DRIFT", `Refusing to restore over foreign namespace link '${alias.alias_path}'`);
       }
       await rm(aliasPath);
@@ -2193,7 +2202,7 @@ async function verifyNamespaceViewAt(
     const aliasPath = join(skillsRoot, name);
     const targetPath = join(generationRoot, GENERATION_PROJECTION_ROOT, ".agents", "skills", name);
     const info = await lstat(aliasPath);
-    if (!info.isSymbolicLink() || await readlink(aliasPath) !== relative(skillsRoot, targetPath) ||
+    if (!info.isSymbolicLink() || await portableReadlink(aliasPath) !== relative(skillsRoot, targetPath).split(sep).join("/") ||
       await realpath(aliasPath).catch(() => "") !== targetPath) {
       fail("INVALID_ACTIVE_POINTER", `Generated discovery entry '${name}' does not resolve to its immutable generation output`);
     }
@@ -2202,7 +2211,7 @@ async function verifyNamespaceViewAt(
     const aliasPath = join(skillsRoot, name);
     const targetPath = join(passthroughTree, ".agents", "skills", name);
     const info = await lstat(aliasPath);
-    if (!info.isSymbolicLink() || await readlink(aliasPath) !== relative(skillsRoot, targetPath) ||
+    if (!info.isSymbolicLink() || await portableReadlink(aliasPath) !== relative(skillsRoot, targetPath).split(sep).join("/") ||
       await realpath(aliasPath).catch(() => "") !== await realpath(targetPath).catch(() => "")) {
       fail("INVALID_ACTIVE_POINTER", `Unmanaged discovery entry '${name}' does not resolve to its stable passthrough backup`);
     }
@@ -2213,7 +2222,7 @@ async function verifyNamespaceViewAt(
   if (substrateSnapshot.present) {
     const targetPath = join(passthroughTree, ".ariadne", "metis", "substrate");
     const info = await lstat(legacySubstrateRoot);
-    if (!info.isSymbolicLink() || await readlink(legacySubstrateRoot) !== relative(namespaceRoot, targetPath) ||
+    if (!info.isSymbolicLink() || await portableReadlink(legacySubstrateRoot) !== relative(namespaceRoot, targetPath).split(sep).join("/") ||
       await realpath(legacySubstrateRoot).catch(() => "") !== targetPath) {
       fail("INVALID_ACTIVE_POINTER", "Legacy substrate compatibility snapshot does not resolve to its stable passthrough backup");
     }
@@ -2227,7 +2236,7 @@ async function verifyNamespaceViewAt(
   const navigationRoot = join(namespaceRoot, "navigation");
   const navigationTarget = join(generationRoot, GENERATION_PROJECTION_ROOT, ".ariadne", "metis", "navigation");
   const navigationInfo = await lstat(navigationRoot);
-  if (!navigationInfo.isSymbolicLink() || await readlink(navigationRoot) !== relative(namespaceRoot, navigationTarget) ||
+  if (!navigationInfo.isSymbolicLink() || await portableReadlink(navigationRoot) !== relative(namespaceRoot, navigationTarget).split(sep).join("/") ||
     await realpath(navigationRoot).catch(() => "") !== navigationTarget) {
     fail("INVALID_ACTIVE_POINTER", "Navigation view does not resolve to the pinned generation projection");
   }
@@ -2578,11 +2587,11 @@ async function readPointer(workspaceRoot: string): Promise<ActiveGenerationPoint
   const info = await lstatOrNull(paths.pointerPath);
   if (!info) return null;
   if (!info.isSymbolicLink()) fail("INVALID_ACTIVE_POINTER", `Active view pointer '${paths.pointerPath}' must be a symbolic link`);
-  const target = await readlink(paths.pointerPath);
+  const target = await portableReadlink(paths.pointerPath);
   if (isAbsolute(target)) fail("INVALID_ACTIVE_POINTER", "Active view pointer must use a relative target");
   const viewRoot = resolve(dirname(paths.pointerPath), target);
   const pointer = await verifyActivationViewAt(workspaceRoot, viewRoot);
-  if (target !== join("views", pointer.activation_id)) {
+  if (target !== join("views", pointer.activation_id).split(sep).join("/")) {
     fail("INVALID_ACTIVE_POINTER", "Active view pointer does not use the canonical relative view path");
   }
   return pointer;
@@ -2651,12 +2660,13 @@ async function materializeGeneration(
       const sourcePath = containedPath(source.root, entry.path);
       await assertNoSymlinkPath(source.root, sourcePath);
       const sourceFile = await readRegularBytes(sourcePath);
-      if (computeRawDigest(sourceFile.bytes) !== entry.content_hash || sourceFile.bytes.byteLength !== entry.byte_length || sourceFile.mode !== entry.source_mode) {
+      if (computeRawDigest(sourceFile.bytes) !== entry.content_hash || sourceFile.bytes.byteLength !== entry.byte_length ||
+        (process.platform !== "win32" && sourceFile.mode !== entry.source_mode)) {
         fail("APPROVED_GENERATION_DRIFT", entry.path);
       }
       const destination = containedPath(stagingRoot, entry.path);
       const parent = dirname(destination);
-      await makeDirectoryTree(stagingRoot, relative(stagingRoot, parent));
+      await makeDirectoryTree(stagingRoot, relative(stagingRoot, parent).split(sep).join("/"));
       const handle = await open(destination, "wx", entry.mode);
       try {
         await handle.writeFile(sourceFile.bytes);
@@ -2758,20 +2768,20 @@ async function materializeActivationView(
       if (!info || info.isSymbolicLink() || (!info.isDirectory() && !info.isFile())) {
         fail("INVALID_ACTIVATION_PLAN", `Generated discovery entry '${name}' is missing or unsupported in the approved generation`);
       }
-      await symlink(relative(skillsRoot, source), join(skillsRoot, name), info.isDirectory() ? "dir" : "file");
+      await symlink(relative(skillsRoot, source).split(sep).join("/"), join(skillsRoot, name), info.isDirectory() ? "dir" : "file");
     }
     for (const name of namespaceEntryNames(snapshot, ".agents/skills")) {
       const source = join(passthroughTree, ".agents", "skills", name);
       const info = await lstatOrNull(source);
       if (!info) fail("ACTIVATION_NAMESPACE_BACKUP_INVALID", `Passthrough discovery entry '${name}' is missing from its stable backup`);
-      await symlink(relative(skillsRoot, source), join(skillsRoot, name), info.isDirectory() ? "dir" : "file");
+      await symlink(relative(skillsRoot, source).split(sep).join("/"), join(skillsRoot, name), info.isDirectory() ? "dir" : "file");
     }
     await chmod(skillsRoot, 0o555);
 
     const substrateSnapshot = snapshot.roots.find((root) => root.alias_path === ".ariadne/metis/substrate")!;
     if (substrateSnapshot.present) {
       const source = join(passthroughTree, ".ariadne", "metis", "substrate");
-      await symlink(relative(namespacePayloadRoot, source), join(namespacePayloadRoot, "legacy-substrate-snapshot"), "dir");
+      await symlink(relative(namespacePayloadRoot, source).split(sep).join("/"), join(namespacePayloadRoot, "legacy-substrate-snapshot"), "dir");
     } else {
       await mkdir(join(namespacePayloadRoot, "legacy-substrate-snapshot"), { mode: 0o555 });
     }
@@ -2780,12 +2790,12 @@ async function materializeActivationView(
     if (!navigationInfo || navigationInfo.isSymbolicLink() || !navigationInfo.isDirectory()) {
       unsupportedActivationProfile("Approved generation has no regular '.ariadne/metis/navigation' projection for the active namespace view");
     }
-    await symlink(relative(namespacePayloadRoot, navigationSource), join(namespacePayloadRoot, "navigation"), "dir");
+    await symlink(relative(namespacePayloadRoot, navigationSource).split(sep).join("/"), join(namespacePayloadRoot, "navigation"), "dir");
     await syncDirectory(skillsRoot);
     await syncDirectory(namespacePayloadRoot);
     directorySyncs += 2;
     await chmod(namespacePayloadRoot, 0o555);
-    await symlink(relative(plan.target_view_root, generationRoot), join(stagingRoot, ACTIVATION_VIEW_GENERATION_LINK), "dir");
+    await symlink(relative(plan.target_view_root, generationRoot).split(sep).join("/"), join(stagingRoot, ACTIVATION_VIEW_GENERATION_LINK), "dir");
     await syncDirectory(stagingRoot);
     directorySyncs += 1;
     await chmod(stagingRoot, 0o555);
@@ -2822,7 +2832,7 @@ async function replaceActiveViewPointer(
   const current = await lstatOrNull(path);
   if (current && !current.isSymbolicLink()) fail("INVALID_ACTIVE_POINTER", "Refusing to replace a non-symbolic active-view pointer");
   const temporary = join(dirname(path), `.${ACTIVE_VIEW_POINTER}-${randomUUID()}.next`);
-  const relativeTarget = relative(dirname(path), plan.target_view_root);
+  const relativeTarget = relative(dirname(path), plan.target_view_root).split(sep).join("/");
   try {
     await symlink(relativeTarget, temporary, "dir");
     await syncDirectory(dirname(path));
@@ -2917,7 +2927,7 @@ async function verifyQualifiedFilesystem(filesystem: QualifiedActivationFilesyst
   }
   const workspaceInfo = await lstatOrNull(workspaceRoot);
   if (!workspaceInfo || workspaceInfo.isSymbolicLink() || !workspaceInfo.isDirectory() ||
-    String(workspaceInfo.dev) !== receipt.device_id || Number(workspaceInfo.ino) !== receipt.workspace_inode_id) {
+    String(workspaceInfo.dev) !== receipt.device_id || portableInode(workspaceInfo.ino) !== receipt.workspace_inode_id) {
     fail("ACTIVATION_FILESYSTEM_CHANGED", "Activation workspace device or directory type changed after qualification");
   }
   await verifyHostProfile(workspaceRoot, receipt.host_identity);
@@ -3472,7 +3482,7 @@ export async function qualifyActivationFilesystem(workspaceRootValue: string): P
       profile: ACTIVATION_FILESYSTEM_PROFILE,
       workspace_root: workspaceRoot,
       device_id: String(workspaceInfo.dev),
-      workspace_inode_id: Number(workspaceInfo.ino),
+      workspace_inode_id: portableInode(workspaceInfo.ino),
       host_identity: hostIdentity,
       lock_scope: "same-host-same-boot-same-pid-namespace-only",
       same_device_rename: true,
