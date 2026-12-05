@@ -41,6 +41,7 @@ that blocks even plumbing. Recover: confirm no git process is running
   `git diff-tree --no-commit-id --name-status -r <commit>` or
   `git show --name-status --format= <commit>`
 - Index metadata without statting: `git ls-files -s`
+- Worktree vs index: compare `git hash-object --no-filters <file>` with the blob in `git ls-files -s`. Plain `git hash-object <file>` applies clean filters and reports false modifications.
 - Tree metadata without statting: `git ls-tree -r <tree>`, `git cat-file -p <ref>`
 - History/identity: `git log`, `git rev-parse`, `git ls-files`,
   `git ls-files --others --exclude-standard -- <pathspec>`,

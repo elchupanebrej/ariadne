@@ -20,7 +20,7 @@ Single-context layout (`CONTEXT.md` + `docs/adr/`). See `docs/agents/domain.md`.
 
 Porcelain and any working-tree comparison hangs on 9p mounts. Never run `git status`, un-cached `git diff`, `git commit`, `git update-index --refresh`, `git stash`, `git clean -n`, `git add -A/./-u`, or `git ls-files --modified/--deleted` (`-m`/`-d`). Use index/tree metadata instead: `git diff --cached --name-status`, `git diff-tree --no-commit-id --name-status -r <commit>`, `git ls-files -s`, `git ls-tree -r <tree>`, `git cat-file -p <ref>`. See `docs/agents/git-plumbing.md`.
 
-Before editing, verify the checkout matches HEAD: run `git rev-parse --short HEAD` and `git ls-files --others --exclude-standard -- src tests docs`; an untracked path that shadows a tracked path is a stale checkout, so restore it with `git checkout HEAD -- <path>` before editing. `.scratch/*/evidence/**` is generated and untracked, so the pathspec stays narrow rather than scanning `.scratch` wholesale.
+Before editing, verify the checkout matches HEAD: run `git rev-parse --short HEAD` and `git ls-files --others --exclude-standard -- src tests docs`; an untracked path that shadows a tracked path is a stale checkout, so restore it with `git checkout HEAD -- <path>` before editing. Most `.scratch/*/evidence/**` is generated and untracked, but some older evidence trees are tracked; keep the pathspec narrow rather than scanning `.scratch` wholesale.
 
 ### Search
 
@@ -36,6 +36,7 @@ Working test invocations:
 - Full repository suite under 9p filesystem load: `npx vitest run --maxWorkers=4 --testTimeout 120000`; the worker cap avoids process exhaustion and spawn timeouts, and the process-spawning CLI suites in known flake 3 can still time out under parallel load, so rerun those files sequentially.
 - Architecture suite first-run timeout: `npm run test:arch` scans all `src/` files across 9p and AST compilation can take longer on a cold first run, while subsequent runs are fast. The `test:arch` script itself owns a 60-second per-test budget; do not pass a per-test timeout.
 - After changing `src/`, run `npm run build` before invoking `node dist/cli/index.js`; `dist` is not refreshed automatically.
+- Final-HEAD CI: `gh workflow run ci.yml --ref <branch>`, then wait for all four lanes and both benchmark jobs. `gh run rerun --failed` leaves a dependent benchmark job skipped when a lane fails, and a cancelled macOS job may never acquire a runner.
 
 Known environmental flakes on this checkout:
 1. `tests/pack/pack-smoke.test.ts`: real package installations flake with `ETIMEDOUT` under heavy parallel load; it is skipped by default and runs via `npm run pack:smoke` and dedicated CI.
